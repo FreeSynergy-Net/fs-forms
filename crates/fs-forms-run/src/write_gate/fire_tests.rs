@@ -1,8 +1,8 @@
 //! The gestures of a place (`FormWrite::fire`, `may_fire`): the way gesture, action, command, channel only for a slot with `args`.
 //!
 //! Tests: a drop is ONE call of `card.move` straight from the gesture, with column, lane and place as the gesture gives them (no channel
-//! name in between); an argument of the slot the gesture gives no value (the end of a column has no `before`, a board without lanes no
-//! `lane`) is carried WITHOUT value and never filled from the record, a gesture no
+//! name in between); a `lane` the gesture does not name stays (the lane of the record), an EMPTY `lane` takes it away
+//! (sent as empty text), no place is made up, a gesture no
 //! action binds at THIS place is `gesture-unbound`, an action at another place does not open it, a slot without args calls the command
 //! with the record only (and only with a record), an `open` action is refused with its own code, a card the module does not allow is
 //! `locked` and the module is not asked, several actions on one gesture without an entry are `gesture-ambiguous`, the entry of `menu` (the command of the action) picks one, an unknown entry is `gesture-unbound`.
@@ -16,8 +16,8 @@ use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteValue};
 use super::WriteGate;
 use crate::view::ActionView;
 use crate::write::fixture::{
-    CREATE as CREATE_KEY, FakeWriter, MOVE as MOVE_KEY, REMOVE, data, field, first, other_column,
-    records, second,
+    CREATE as CREATE_KEY, FakeWriter, MOVE as MOVE_KEY, REMOVE, data, field, first, lane_of,
+    other_column, records, second,
 };
 
 pub(super) const PLACE: &str = "block:board/main";
@@ -112,14 +112,29 @@ fn a_drop_calls_the_command_of_the_action_with_what_the_gesture_carries_and_the_
 }
 
 #[test]
-fn a_drop_at_the_end_carries_no_place_and_no_lane_it_was_not_given_even_when_the_record_has_them() {
-    let w = Arc::new(FakeWriter::default());
-    let g = gate(bound(), &w);
+fn a_drop_without_lane_leaves_the_lane_and_a_drop_with_an_empty_lane_takes_it_away() {
     let (d, a) = (data(), first());
     let to = other_column(&d, &a);
-    g.fire(Gesture::new("drop"), Some(&a), &[text("column", &to)])
+    let (col, board) = (field(&d, "column"), field(&d, "lane"));
+    // no `lane` (move by key, click, menu): the lane stays
+    let w = Arc::new(FakeWriter::default());
+    gate(bound(), &w)
+        .fire(Gesture::new("drop"), Some(&a), &[text("column", &to)])
         .expect("accepted");
-    assert_eq!(args_of_call(&w), [(field(&d, "column"), to)]);
+    assert_eq!(
+        args_of_call(&w),
+        [(col.clone(), to.clone()), (board.clone(), lane_of(&d, &a))]
+    );
+    // an EMPTY `lane` (a drop into "without lane"): it is sent as empty text, never silently dropped and never the old lane
+    let w = Arc::new(FakeWriter::default());
+    gate(bound(), &w)
+        .fire(
+            Gesture::new("drop"),
+            Some(&a),
+            &[text("column", &to), text("lane", "")],
+        )
+        .expect("accepted");
+    assert_eq!(args_of_call(&w), [(col, to), (board, String::new())]);
 }
 
 #[test]

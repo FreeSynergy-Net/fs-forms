@@ -26,7 +26,7 @@ use crate::view::ActionView;
 /// How a gesture reaches the module.
 enum Way {
     /// A channel of the form, with the arguments of the slot (named as the channels).
-    Channel { channel: String, args: Vec<String> },
+    Channel(String),
     /// A command key with the record only.
     Command(String),
 }
@@ -73,7 +73,7 @@ impl WriteGate {
             .records
             .channel_of(&self.form, &action.command)
             .ok_or_else(|| WriteRefused::unbound(trigger))?;
-        Ok(Way::Channel { channel, args })
+        Ok(Way::Channel(channel))
     }
 
     /// Every way of the gesture (one per action), or the first refusal.
@@ -92,9 +92,7 @@ impl WriteGate {
     ) -> Result<(), WriteRefused> {
         for way in self.ways(gesture)? {
             let yes = match way {
-                Way::Channel { channel, .. } => {
-                    self.records.can_channel(&self.form, &channel, record)
-                }
+                Way::Channel(channel) => self.records.can_channel(&self.form, &channel, record),
                 // a slot without arguments acts on a record: without one there is nothing to call
                 Way::Command(command) => {
                     record.is_some() && self.records.can_command(&self.form, &command, record)
@@ -117,21 +115,11 @@ impl WriteGate {
         self.may_gesture(gesture, record)?;
         for way in self.ways(gesture)? {
             let answer = match way {
-                Way::Channel {
-                    channel,
-                    args: carried,
-                } => {
-                    let mut values: Vec<(String, String)> = args
+                Way::Channel(channel) => {
+                    let values: Vec<(String, String)> = args
                         .iter()
                         .map(|a| (a.name.clone(), text_of(&a.value)))
                         .collect();
-                    // an argument of the slot the gesture gives no value (a drop at the end of a column has no `before`) is handed on
-                    // as "carried, without value" (empty text): the rule of [`crate::write::args_of`] never fills it from the record
-                    for name in carried {
-                        if !values.iter().any(|(c, _)| *c == name) {
-                            values.push((name, String::new()));
-                        }
-                    }
                     self.records.invoke(&self.form, &channel, record, &values)
                 }
                 Way::Command(command) => self.records.invoke_command(&self.form, &command, record),

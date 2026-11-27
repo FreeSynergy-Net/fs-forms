@@ -5,9 +5,9 @@
 //! key and to field is in the declaration of the module (`map`), what the person may do is in `may`.
 //!
 //! The rule for the arguments (one function, [`args_of`]): for every channel the command writes, the value of the gesture is taken;
-//! without one, only when the gesture does not name the channel at all, the current value of the record (its context, e.g. `lane`);
-//! a channel the gesture names without a value (the place `order` of a drop at the end) is left out, NEVER filled from the record (the old
-//! place would be sent again); a channel that has neither is left out. A channel the
+//! without one, only when the gesture does not name the channel at all, the current value of the record (its context, e.g. `lane` = the lane stays);
+//! a channel the gesture names with an EMPTY text is sent as an empty text (`lane`: the lane is taken away), a required one is missing; the
+//! a named empty reference (a place without neighbour) is no value, and a place is never in the record; a channel that has neither is left out. A channel the
 //! gesture must deliver (`!`) without a value ends the call BEFORE it is sent (`form-write-missing`): the module is never asked.
 //!
 //! Pattern: Port (`Writer`: invoke and read again) + pure functions (the rule); a refusal is a code, never a panic.
@@ -95,10 +95,12 @@ pub fn args_of(
         .ok_or_else(|| Coded::new("form-write-unmapped").with("channel", channel))?;
     let mut out = Vec::new();
     for w in writes {
-        // a channel the gesture names is the gesture's alone (an empty value: carried without a value, e.g. no place = the end);
-        // only a channel it never names takes the context of the record (`lane`). The place must never come from the record.
+        // a channel the gesture names is the gesture's alone: its text goes as it is, an EMPTY text of a text channel too (`lane`: the lane is taken away);
+        // only a channel it never names (the board sends no `after` at the top, no `lane` for a move by key) takes the context of the record.
+        // A required channel without text is no value.
         let value = match values.iter().find(|(c, _)| *c == w.channel) {
-            Some((_, v)) => Some(v.as_str()).filter(|v| !v.is_empty()),
+            Some((_, v)) => Some(v.as_str())
+                .filter(|v| !v.is_empty() || (!w.required && takes_empty(data, &w.channel))),
             None => record.and_then(|r| r.get(&w.channel)),
         };
         let Some(value) = value else {
@@ -112,6 +114,14 @@ pub fn args_of(
         out.push((field.to_owned(), value.to_owned()));
     }
     Ok(out)
+}
+
+/// Whether an empty text is a value of the channel: a channel of art text takes it (`lane`: the lane is taken away); an empty reference
+/// is no reference (a place `after`/`before` without a neighbour).
+fn takes_empty(data: &FormData, channel: &str) -> bool {
+    definition(data)
+        .and_then(|f| f.channel(channel))
+        .is_some_and(|c| c.arts == [Art::Text])
 }
 
 /// Whether the call of `channel` on `record` may be tried now, by the conditions of the schnitt: (ii) the channel is a command of

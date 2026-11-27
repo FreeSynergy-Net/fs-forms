@@ -25,6 +25,7 @@ mod clock_port;
 mod compose;
 mod described;
 mod draw;
+mod empty_page;
 mod error;
 mod feed;
 mod file;

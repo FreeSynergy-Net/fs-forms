@@ -14,6 +14,7 @@ use fs_components_app::{Element, Surface};
 use fs_components_widgets::states::{self, EmptyState};
 
 use crate::draw::{self, Ctx};
+use crate::empty_page;
 use crate::panel;
 use crate::parts::{Part, notice};
 use crate::unfinished;
@@ -83,7 +84,8 @@ impl Page {
     fn column(&self, parts: &[Part], width: f32, height: f32) -> Div {
         let inner = (width - 2.0 * PAD).max(0.0);
         let mut column = div().flex_col().gap_px(16.0).p_px(PAD).w(width);
-        for part in parts {
+        let state = empty_page::shown(parts, unfinished::has_data(&*self.ctx.records));
+        for part in &state {
             column = match part {
                 Part::Locked { name, lines } => {
                     column.child(notice(&self.labels, name, lines).build())

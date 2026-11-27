@@ -60,6 +60,11 @@ at = "main"
 block = "contact-row"
 source = 1
 
+# OPEN (empty state): the place `empty` (block empty-state: "Noch keine Einträge" + button "Neu anlegen" = action `person.profile.create`, C3, not landed)
+# is NOT written yet: the frame `workbench` of the block contract has no place `empty` (layout check `place-unknown`, tests/people_descriptions.rs),
+# and empty-state has no command slot for the button. Cards to C4 in .scratch/woche-11-23/form/BERICHT-empty-create.md. The host already draws the place
+# (src/empty_page.rs) as soon as a description has it.
+
 [[view]]
 elem = "view:contact-sheet"
 view = "contact-sheet"

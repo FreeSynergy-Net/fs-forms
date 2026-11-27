@@ -116,7 +116,6 @@ fn a_drop_without_lane_leaves_the_lane_and_a_drop_with_an_empty_lane_takes_it_aw
     let (d, a) = (data(), first());
     let to = other_column(&d, &a);
     let (col, board) = (field(&d, "column"), field(&d, "lane"));
-    // no `lane` (move by key, click, menu): the lane stays
     let w = Arc::new(FakeWriter::default());
     gate(bound(), &w)
         .fire(Gesture::new("drop"), Some(&a), &[text("column", &to)])

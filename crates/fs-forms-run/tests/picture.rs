@@ -150,15 +150,19 @@ fn the_side_list_stands_beside_the_board_not_above_it_light_and_dark() {
             !uniform(&p, 260..470, 700..712),
             "{scheme}: the board is as tall as the main area"
         );
-        // the column has no frame of its own any more (fs-components K2c: the column is its heading and its cards on the one ground), so
-        // its left edge shows as its text: the column starts 24 px from the main area (its text 16 px further), not 96 px
+        // the board is a grid of cards (fs-components P5): the frame of the grid starts 24 px from the main area (its first column head
+        // text 18 px further), not 96 px; the frame edge is drawn, and nothing is drawn between the main area and it
         assert!(
-            !uniform(&p, 256..300, 98..118),
-            "{scheme}: the first column starts 24 px (not 96) from the main area"
+            !uniform(&p, 242..248, 70..470),
+            "{scheme}: the frame of the grid starts 24 px (not 96) from the main area"
         );
         assert!(
-            uniform(&p, 221..256, 60..700),
-            "{scheme}: nothing left of the first column"
+            !uniform(&p, 256..300, 90..110),
+            "{scheme}: the first column head is in the frame"
+        );
+        assert!(
+            uniform(&p, 221..242, 60..700),
+            "{scheme}: nothing left of the frame of the grid"
         );
     }
 }

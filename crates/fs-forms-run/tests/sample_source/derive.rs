@@ -46,7 +46,13 @@ impl Sources for Derived {
         match (specs.pop(), specs.is_empty()) {
             (Some(one), true) => {
                 let scope = wants.first().map_or("", |w| w.scope.as_str());
-                Ok(Arc::new(WithSide::of(records_scoped(one, scope))))
+                let side = Arc::new(WithSide::of(records_scoped(one, scope)));
+                // `FS_SAMPLE_EDIT=1`: the sample may be edited and deleted (the picture host of the row dialogs); nothing is written
+                Ok(if std::env::var_os("FS_SAMPLE_EDIT").is_some() {
+                    Arc::new(Editable { inner: side })
+                } else {
+                    side
+                })
             }
             (None, _) => Err(Coded::new("sample-no-source")),
             (Some(_), false) => Err(Coded::new("sample-many-sources")),
@@ -81,21 +87,7 @@ impl Records for WithSide {
     fn forms(&self) -> Arc<Vec<FormData>> {
         self.inner.forms()
     }
-    fn command_of(&self, form: &str, channel: &str) -> Option<String> {
-        self.inner.command_of(form, channel)
-    }
-    fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
-        self.inner.can_channel(form, channel, record)
-    }
-    fn invoke(
-        &self,
-        form: &str,
-        channel: &str,
-        record: Option<&str>,
-        values: &[(String, String)],
-    ) -> Answer {
-        self.inner.invoke(form, channel, record, values)
-    }
+    fs_forms_run::delegate_gestures!(me => me.inner);
     fn history(&self) -> UndoState {
         self.inner.history()
     }
@@ -125,5 +117,58 @@ impl Records for WithSide {
     }
     fn unavailable(&self) -> Option<String> {
         self.inner.unavailable()
+    }
+}
+
+/// Records that offer `person.update` and `person.delete` on every record, with the parameters a person has, and take every call (the
+/// sample writes nothing). For the pictures of the row dialogs only.
+struct Editable {
+    inner: Arc<dyn Records>,
+}
+
+impl Records for Editable {
+    fn side(&self) -> Vec<SideItem> {
+        self.inner.side()
+    }
+    fn forms(&self) -> Arc<Vec<FormData>> {
+        self.inner.forms()
+    }
+    fn can_command(&self, _form: &str, command: &str, record: Option<&str>) -> bool {
+        record.is_some() && ["person.update", "person.delete"].contains(&command)
+    }
+    fn command_params(&self, command: &str) -> Vec<fs_forms_run::CommandParam> {
+        if command == "person.update" {
+            vec![
+                fs_forms_run::CommandParam::new("name", true),
+                fs_forms_run::CommandParam::new("email", false),
+                fs_forms_run::CommandParam::new("phone", false),
+            ]
+        } else {
+            Vec::new()
+        }
+    }
+    fn invoke_command(
+        &self,
+        _form: &str,
+        _command: &str,
+        _record: Option<&str>,
+        _args: &[(String, String)],
+    ) -> Answer {
+        Answer::Accepted
+    }
+    fn is_sample(&self) -> bool {
+        self.inner.is_sample()
+    }
+    fn clock(&self) -> Arc<dyn Clock> {
+        self.inner.clock()
+    }
+    fn module_words(&self) -> Option<Arc<dyn fs_forms_run::ModuleWords>> {
+        self.inner.module_words()
+    }
+    fn channel_of(&self, form: &str, command: &str) -> Option<String> {
+        self.inner.channel_of(form, command)
+    }
+    fn command_of(&self, form: &str, channel: &str) -> Option<String> {
+        self.inner.command_of(form, channel)
     }
 }

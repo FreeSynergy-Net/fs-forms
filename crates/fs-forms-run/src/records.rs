@@ -33,6 +33,21 @@ pub fn refused(code: &str) -> Answer {
     Answer::Refused(Reason::new(code, ""))
 }
 
+/// The text a refusal carries when it names a field (`Reason` has no parameters): `field=<name>`; [`field_of`] reads it back.
+const FIELD: &str = "field=";
+
+/// A refusal by code that names the field of the command it is about (the module said which argument it refuses).
+#[must_use]
+pub fn refused_field(code: &str, field: &str) -> Answer {
+    Answer::Refused(Reason::new(code, format!("{FIELD}{field}")))
+}
+
+/// The field a refusal names, if it does (see [`refused_field`]).
+#[must_use]
+pub fn field_of(reason: &Reason) -> Option<&str> {
+    reason.text.strip_prefix(FIELD)
+}
+
 /// The answer of records that cannot do an operation.
 fn unsupported() -> Answer {
     refused("unsupported")
@@ -94,6 +109,14 @@ macro_rules! delegate_gestures {
         fn can_revert(&self, command: &str) -> bool {
             let $me = self;
             $inner.can_revert(command)
+        }
+        fn command_params(&self, command: &str) -> Vec<$crate::CommandParam> {
+            let $me = self;
+            $inner.command_params(command)
+        }
+        fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
+            let $me = self;
+            $inner.prefill(form, record, field)
         }
     };
 }

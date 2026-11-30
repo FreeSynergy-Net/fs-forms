@@ -87,33 +87,63 @@ fn the_line_a_person_types_is_the_field_the_module_maps_to_the_naming_channel() 
     );
 }
 
-/// The question with the gate of `gate(..)` and a fresh `AskLine`.
-fn question(g: WriteGate) -> crate::create_ask::Question {
-    crate::create_ask::Question {
-        ask: Arc::default(),
+/// Overlays that keep what a question asked: no window, the dialog is the request.
+#[derive(Default)]
+struct Asked {
+    requests: std::sync::Mutex<Vec<fs_components_core::overlays::AskRequest>>,
+}
+
+impl fs_components_core::overlays::Overlays for Asked {
+    fn open_menu(&self, _req: fs_components_core::overlays::MenuRequest) {}
+    fn ask(&self, req: fs_components_core::overlays::AskRequest) {
+        self.requests.lock().unwrap().push(req);
+    }
+    fn toast(&self, _text: &str, _undo: bool) {}
+}
+
+fn question(g: WriteGate) -> (crate::create_ask::Question, Arc<Asked>) {
+    let asked = Arc::new(Asked::default());
+    let q = crate::create_ask::Question {
+        overlays: asked.clone(),
         gate: Arc::new(g),
-        labels: fs_components_widgets::dialogs::Labels::default(),
         action: action(Some(PLACE), "activate", MAKE),
         field: "name".to_owned(),
-    }
+        origin: "empty-action".to_owned(),
+    };
+    (q, asked)
 }
 
 #[test]
-fn a_refusal_keeps_the_dialog_open_with_its_code_and_an_acceptance_closes_it_after_one_call() {
-    // refused: the page does not offer the command
+fn the_question_is_one_required_text_field_asked_through_the_overlays() {
     let w = Arc::new(FakeWriter::default());
-    let q = question(gate(false, false, &w));
-    q.open("", None);
-    assert!(q.ask.current().is_some());
-    q.submit("Ann");
-    assert!(q.ask.current().is_some(), "the dialog stays open");
-    assert_eq!(q.ask.said().as_deref(), Some("locked"), "and says why");
+    let (q, asked) = question(gate(true, false, &w));
+    q.open();
+    let requests = asked.requests.lock().unwrap();
+    assert_eq!(
+        requests.len(),
+        1,
+        "one request, no dialog of the host's own"
+    );
+    assert_eq!(requests[0].origin, "empty-action");
+    let fields = requests[0].ask.fields();
+    assert_eq!(fields.len(), 1);
+    assert_eq!(
+        (fields[0].name.as_str(), fields[0].required),
+        ("name", true)
+    );
+}
+
+#[test]
+fn a_refusal_is_the_dialogs_with_its_reason_and_an_acceptance_is_one_call() {
+    // refused: the page does not offer the command; the dialog gets the reason (it stays open: `Err`), nothing was sent
+    let w = Arc::new(FakeWriter::default());
+    let (q, _) = question(gate(false, false, &w));
+    let refused = q.submit(&[WriteArg::text("name", "Ann")]).unwrap_err();
+    assert_eq!(refused.reason, "locked");
     assert!(w.calls.lock().unwrap().is_empty());
-    // accepted: one call, the dialog is closed
+    // accepted: `Ok` closes the dialog, exactly one call
     let w = Arc::new(FakeWriter::default());
-    let q = question(gate(true, false, &w));
-    q.open("", None);
-    q.submit("Ann");
-    assert!(q.ask.current().is_none(), "the dialog is closed");
-    assert_eq!(w.calls.lock().unwrap().len(), 1, "exactly one call");
+    let (q, _) = question(gate(true, false, &w));
+    assert!(q.submit(&[WriteArg::text("name", "Ann")]).is_ok());
+    assert_eq!(w.calls.lock().unwrap().len(), 1);
 }

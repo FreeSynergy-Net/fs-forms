@@ -267,7 +267,11 @@ impl FormRecords {
             crate::write::log::line(&self.provider, call, &answer)
         );
         if let Err(c) = answer {
-            return crate::records::refused(&c.code);
+            // the module may say which argument it refuses (`field`): the dialog then shows the reason at that field
+            return match c.params.iter().find(|(k, _)| k == "field") {
+                Some((_, field)) => crate::records::refused_field(&c.code, field),
+                None => crate::records::refused(&c.code),
+            };
         }
         if let Ok(all) = writer.reload() {
             *self.fresh.write().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(all));

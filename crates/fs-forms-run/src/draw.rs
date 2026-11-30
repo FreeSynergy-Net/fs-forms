@@ -69,6 +69,8 @@ pub(crate) struct Ctx {
     pub clock: Arc<dyn Clock>,
     /// The names of weekdays and months in the language of the reader, made once per window (`fs_components_mf2::date_names`).
     pub dates: Arc<dyn DateNames>,
+    /// The menus, dialogs and toasts of the window (one for all its places: at most one overlay is open).
+    pub overlays: Arc<fs_components_app::BlincOverlays>,
 }
 
 /// Whether the reader of this window sees the dark scheme.
@@ -142,6 +144,7 @@ fn draw_ctx(
         }),
         Arc::new(move || input_for(&*records, &block, &feeds)),
     )
+    .with_overlays(ctx.overlays.clone())
     .with_dates(ctx.dates.clone())
     .with_clock(Arc::new(ClockPort(ctx.clock.clone())))
 }

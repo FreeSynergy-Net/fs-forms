@@ -25,6 +25,9 @@ fn ctx() -> Ctx {
         feeds: Arc::default(),
         clock: Arc::new(crate::clock::SystemClock),
         dates: date_names(&NoDates, &Locale::english()),
+        overlays: Arc::new(fs_components_app::BlincOverlays::new(Arc::new(
+            |k: &str| k.to_owned(),
+        ))),
     }
 }
 

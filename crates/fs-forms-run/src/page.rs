@@ -11,7 +11,6 @@ use std::sync::{Arc, Mutex};
 use fs_components::blinc::layout::div::{Div, div};
 use fs_components::blinc::layout::widgets::scroll::{Scroll, ScrollPhysics};
 use fs_components_app::{Element, Surface};
-use fs_components_widgets::dialogs::modal;
 use fs_components_widgets::states;
 
 use crate::block_styles;
@@ -81,8 +80,6 @@ pub(crate) struct Page {
     pub frame: String,
     pub parts: Vec<Part>,
     pub labels: states::Labels,
-    /// The question of the empty state ("Create new"), when it is open.
-    pub ask: Arc<crate::create_ask::AskLine>,
 }
 
 impl Page {
@@ -139,9 +136,9 @@ impl Page {
     /// tooltip ("not finished yet"), never "empty".
     fn empty_slot(&self, place: &str, elem: &str, sentence: &str, parts: &[Part]) -> Div {
         match unfinished::slot(unfinished::has_data(&*self.ctx.records)) {
-            unfinished::Slot::Empty => div().child(
-                create_ask::empty_state(&self.ctx, parts, &self.ask, elem, sentence).build(),
-            ),
+            unfinished::Slot::Empty => {
+                div().child(create_ask::empty_state(&self.ctx, parts, elem, sentence).build())
+            }
             unfinished::Slot::Unfinished => unfinished::unfinished(&self.ctx.locale, place, place),
         }
     }
@@ -176,37 +173,20 @@ impl Page {
 
 impl Surface for Page {
     fn build(&self, width: f32, height: f32) -> Box<dyn Element> {
-        // a page whose empty state can ask for a line is drawn in an area that draws again when the question opens or closes
-        if !self
-            .parts
-            .iter()
-            .any(|p| matches!(p, Part::Block { block, .. } if block == "empty-state"))
-        {
-            return Box::new(self.shell(width, height));
-        }
-        let (me, ask) = (self.clone(), self.ask.clone());
-        Box::new(self.ask.live.region("ask", move || {
-            match ask.current() {
-                // the layers of the modal fill their parent: it needs the size of the page (the area gives it only a width). The page
-                // behind is NOT drawn: its components (a button, a notice) are drawn above the scrim of the modal (measured, picture
-                // empty-new-asking.png of the report); a card to C4
-                Some(dialog) => div()
-                    .w(width)
-                    .h(height)
-                    .child(modal(div().w_full().h_full(), dialog.build())),
-                None => me.shell(width, height),
-            }
-        }))
+        // time passes for the toasts of the window with every drawing
+        self.ctx.overlays.tick();
+        Box::new(self.shell(width, height))
     }
 
     fn styles(&self) -> String {
         format!(
-            "{}{}{}{}{}{}.fs-forms-side {{ flex-shrink: 0; border-right-width: 1px; border-right-color: var(--border); background: var(--surface); }}\n",
+            "{}{}{}{}{}{}{}.fs-forms-side {{ flex-shrink: 0; border-right-width: 1px; border-right-color: var(--border); background: var(--surface); }}\n",
             fs_components_workbenches::people::styles(),
             states::STYLES,
             fs_components_widgets::disabled::STYLES,
             panel::STYLES,
             fs_components_widgets::dialogs::STYLES,
+            fs_components_app::ASK_STYLES,
             // the sheets of the widgets this page shows (the board has its own)
             block_styles::of(&self.parts),
         )

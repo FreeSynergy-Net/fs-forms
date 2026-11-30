@@ -176,16 +176,26 @@ fn values_are_checked_against_the_declared_parameters_with_or_without_answered()
             .params
             .contains(&("field".to_owned(), "bogus".to_owned()))
     );
-    // a required one missing, no `answered`
-    let missing = g
+    // a required one sent empty (cleared), no `answered`
+    let cleared = g
         .fire(
             Gesture::menu_entry(EDIT),
             Some(&first()),
-            &[text("note", "n")],
+            &[text(&title, "")],
         )
         .unwrap_err();
-    assert_eq!(missing.code, "form-write-missing");
+    assert_eq!(cleared.code, "form-write-missing");
     assert!(w.calls.lock().unwrap().is_empty());
+    // not sent at all: an edit sends only what changed, the row has the title, so the call goes
+    g.fire(
+        Gesture::menu_entry(EDIT),
+        Some(&first()),
+        &[text("note", "n")],
+    )
+    .expect("unchanged required field");
+    w.calls.lock().unwrap().clear();
+    // a call reloads the forms (and their `may`): the next one gets a fresh gate
+    let g = gate(menu(), &[EDIT], &w);
     // no values at all (a record-only call) is not checked here; and a complete one is sent
     g.fire(
         Gesture::menu_entry(EDIT),
@@ -236,5 +246,53 @@ fn a_command_the_module_can_take_back_runs_at_once_and_is_marked_undoable_unless
         asks(true, false, true),
         Asks::Confirm { danger: false },
         "the description asked"
+    );
+}
+
+/// Records whose module refuses the call and names the argument.
+struct Names;
+
+impl Records for Names {
+    fn side(&self) -> Vec<SideItem> {
+        Vec::new()
+    }
+    fn can_command(&self, _f: &str, _c: &str, _r: Option<&str>) -> bool {
+        true
+    }
+    fn invoke_command(
+        &self,
+        _f: &str,
+        _c: &str,
+        _r: Option<&str>,
+        _a: &[(String, String)],
+    ) -> fs_components_kanban::Answer {
+        crate::records::refused_field("bad-arguments", "note")
+    }
+}
+
+#[test]
+fn a_refusal_that_names_a_field_reaches_the_dialog_with_it_and_one_that_does_not_has_none() {
+    let g = WriteGate {
+        records: Arc::new(Names),
+        actions: Arc::new(vec![action(Some(PLACE), "menu", EDIT)]),
+        form: "cards-in-columns".into(),
+        block: "task-row".into(),
+        place: PLACE.into(),
+        after: crate::after_write::AfterWrite::default(),
+    };
+    let why = g
+        .fire(Gesture::menu_entry(EDIT).answered(), Some("k"), &[])
+        .unwrap_err();
+    assert_eq!(why.code, "bad-arguments");
+    assert!(
+        why.params
+            .contains(&("field".to_owned(), "note".to_owned()))
+    );
+    assert_eq!(crate::ask_refused(&why).field.as_deref(), Some("note"));
+    let (plain, _) = over(true, vec![action(Some(PLACE), "menu", EDIT)]);
+    assert!(
+        plain
+            .fire(Gesture::menu_entry(EDIT), Some("k"), &[])
+            .is_ok()
     );
 }

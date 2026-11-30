@@ -133,7 +133,7 @@ impl WriteGate {
                     // values given (a dialog answered, or a caller that fills fields itself): a required parameter without a value and a
                     // name that is no parameter are never sent. A call without values (a menu delete on a record) is not checked here.
                     if gesture.answered || !args.is_empty() {
-                        self.require(&command, args)?;
+                        self.require(&command, record, args)?;
                     }
                     let values = texts_of(args)?;
                     self.records
@@ -149,7 +149,12 @@ impl WriteGate {
 impl WriteGate {
     /// Every required parameter of `command` has a value among `args` (`form-write-missing{field}`), and every name among `args` is a
     /// declared parameter (`form-write-unknown{field}`); the checks are off while the module declares no parameters.
-    fn require(&self, command: &str, args: &[WriteArg]) -> Result<(), WriteRefused> {
+    fn require(
+        &self,
+        command: &str,
+        record: Option<&str>,
+        args: &[WriteArg],
+    ) -> Result<(), WriteRefused> {
         let params = self.records.command_params(command);
         if params.is_empty() {
             return Ok(());
@@ -163,9 +168,15 @@ impl WriteGate {
             return Err(why);
         }
         for p in params.iter().filter(|p| p.required) {
-            let given = args
-                .iter()
-                .any(|a| a.name == p.name && text_of(&a.value).is_some_and(|t| !t.is_empty()));
+            let sent = args.iter().find(|a| a.name == p.name);
+            let given = match sent {
+                // sent and empty: the field was cleared, a required field cannot be
+                Some(a) => text_of(&a.value).is_some_and(|t| !t.is_empty()),
+                // not sent: an edit sends only what changed, so the field stands as the record has it; a create has nothing
+                None => {
+                    record.is_some_and(|r| !self.records.prefill(&self.form, r, &p.name).is_empty())
+                }
+            };
             if !given {
                 let mut why = WriteRefused::new("form-write-missing");
                 why.params.push(("field".to_owned(), p.name.clone()));
@@ -182,7 +193,13 @@ impl WriteGate {
                 self.after.fire();
                 Ok(WriteDone::default())
             }
-            Answer::Refused(reason) => Err(WriteRefused::new(&reason.code)),
+            Answer::Refused(reason) => {
+                let mut why = WriteRefused::new(&reason.code);
+                if let Some(field) = crate::records::field_of(&reason) {
+                    why.params.push(("field".to_owned(), field.to_owned()));
+                }
+                Err(why)
+            }
             // the gate asks no question of the reader: a question is a refusal with its own code, never a silent "unsupported"
             Answer::Ask(_) => Err(WriteRefused::new(
                 fs_components_core::form_write::ASK_UNSUPPORTED,

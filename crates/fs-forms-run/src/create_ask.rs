@@ -1,58 +1,24 @@
 //! The action of the empty state ("Create new"): the description binds `activate` at the place `empty` to the command that makes a
 //! record (`[[action]] trigger = "activate"`, `at` = the place). The button shows only when the records say the person may (the `may`
 //! of the page); a click asks for the ONE line that names the record (the field the module maps to the naming channel of the form,
-//! [`crate::Records::naming_field`]) in an `input-dialog`, and the gesture goes through the gate with that line; a refusal keeps the
-//! dialog open and says its code. The words are the messages of the description under the key of the command with its dots as dashes, made into
+//! [`crate::Records::naming_field`]) through the overlays of the window (the dialog of every command with fields), and the gesture
+//! goes through the gate with that line; a refusal keeps the dialog open and says its reason at the field. The words are the messages of the description under the key of the command with its dots as dashes, made into
 //! `ActionView::label` and `hint` when the view is built (`person-profile-create` = the button and the title, `person-profile-create-placeholder`
 //! = the hint of the field: a message key is kebab case); nothing here knows a command or a program.
 //!
-//! Pattern: Command over Observer (the dialog is the question, the gate carries it out; a refresh draws the question).
+//! Pattern: Command over Mediator (the question is an `AskRequest` to the window's overlays, the gate carries the answer out).
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
 
+use fs_components_core::ask::{AskField, AskItem, AskKind, AskRefused, CommandAsk};
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
-use fs_components_core::live::Live;
-use fs_components_widgets::dialogs::{InputDialog, Labels};
+use fs_components_core::overlays::{AskRequest, Overlays};
 use fs_components_widgets::states::EmptyState;
-use fs_components_words::Localized;
 
 use crate::draw::Ctx;
 use crate::parts::Part;
 use crate::view::ActionView;
 use crate::write_gate::WriteGate;
-
-/// The open question to the reader and the area that draws it (one per page).
-#[derive(Default)]
-pub(crate) struct AskLine {
-    dialog: Mutex<Option<InputDialog>>,
-    /// The code the open dialog says (the last refusal), none when it is asked for the first time.
-    said: Mutex<Option<String>>,
-    pub live: Live,
-}
-
-impl AskLine {
-    /// The dialog that is open now.
-    pub fn current(&self) -> Option<InputDialog> {
-        self.dialog
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
-    }
-
-    /// The code the open dialog says.
-    #[cfg(test)]
-    pub fn said(&self) -> Option<String> {
-        self.said
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
-    }
-
-    fn set(&self, dialog: Option<InputDialog>) {
-        *self.dialog.lock().unwrap_or_else(PoisonError::into_inner) = dialog;
-        self.live.refresh_now();
-    }
-}
 
 /// The form the page draws records of: the first form of a records block of the page that the records offer.
 fn form_of(ctx: &Ctx, parts: &[Part]) -> Option<String> {
@@ -78,54 +44,55 @@ fn gate_of(ctx: &Ctx, form: String, elem: &str) -> WriteGate {
     }
 }
 
-/// The question: one line for the gesture; what was typed is given to the gate, a refusal keeps the dialog open (with the line and
-/// the code), an acceptance closes it.
+/// The question: one line for the gesture, asked through the overlays of the window (the same dialog every command with fields uses:
+/// `AskRequest`). What was typed goes to the gate; a refusal comes back as `AskRefused` and the dialog stays open at the field with the
+/// reason, an acceptance closes it. There is no dialog of the host's own.
 #[derive(Clone)]
 pub(crate) struct Question {
-    pub ask: Arc<AskLine>,
+    pub overlays: Arc<dyn Overlays>,
     pub gate: Arc<WriteGate>,
-    pub labels: Labels,
     pub action: ActionView,
     /// The field of the module the line is written to.
     pub field: String,
+    /// The id of the element that asks (the focus goes back there).
+    pub origin: String,
 }
 
 impl Question {
-    /// Opens the dialog with `initial` in the field; `said` is the code of the last refusal.
-    pub fn open(&self, initial: &str, said: Option<&str>) {
-        let (me, left) = (self.clone(), self.ask.clone());
+    /// What the dialog asks: one required text field, named as the module names it, with the word and the hint of the action.
+    pub fn ask(&self) -> CommandAsk {
         let a = &self.action;
-        let mut dialog = InputDialog::new(&self.labels, &a.label, &a.hint)
-            .id("create")
-            .initial(initial);
-        if let Some(why) = said {
-            dialog = dialog.message(why);
+        let mut field = AskField::new(&self.field, AskKind::Text, &a.hint);
+        field.required = true;
+        CommandAsk {
+            title: a.label.clone(),
+            items: vec![AskItem::Field(field)],
+            confirm: None,
         }
-        *self.ask.said.lock().unwrap_or_else(PoisonError::into_inner) = said.map(str::to_owned);
-        let dialog = dialog
-            .on_input(move |line| me.submit(line))
-            .on_cancel(move || left.set(None));
-        self.ask.set(Some(dialog));
     }
 
-    /// The reader confirmed `line`: the gesture goes through the gate once.
-    pub fn submit(&self, line: &str) {
-        let args = [WriteArg::text(&self.field, line)];
-        match self.gate.fire(Gesture::new("activate"), None, &args) {
-            Ok(_) => self.ask.set(None),
-            Err(why) => self.open(line, Some(&crate::write_gate::ask_refused(&why).reason)),
-        }
+    /// Opens the dialog.
+    pub fn open(&self) {
+        let (me, ask) = (self.clone(), self.ask());
+        self.overlays.ask(AskRequest {
+            origin: self.origin.clone(),
+            ask,
+            on_submit: Arc::new(move |args| me.submit(&args)),
+            on_cancel: Arc::new(|| {}),
+        });
+    }
+
+    /// The reader confirmed `args`: the gesture goes through the gate once; the refusal is the dialog's, with the field when it has one.
+    pub fn submit(&self, args: &[WriteArg]) -> Result<(), AskRefused> {
+        self.gate
+            .fire(Gesture::new("activate").answered(), None, args)
+            .map(|_| ())
+            .map_err(|why| crate::write_gate::ask_refused(&why))
     }
 }
 
 /// The empty state of `place`: with the button when the description binds `activate` here and the records allow it, else the sentence only.
-pub(crate) fn empty_state(
-    ctx: &Ctx,
-    parts: &[Part],
-    ask: &Arc<AskLine>,
-    elem: &str,
-    sentence: &str,
-) -> EmptyState {
+pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str) -> EmptyState {
     let plain = EmptyState::new(sentence);
     let Some(action) = ctx
         .actions
@@ -148,11 +115,11 @@ pub(crate) fn empty_state(
     };
     let label = action.label.clone();
     let question = Question {
-        ask: ask.clone(),
+        overlays: ctx.overlays.clone(),
         gate,
-        labels: Labels::for_locale(&ctx.locale),
         action: action.clone(),
         field,
+        origin: format!("{elem}-action"),
     };
-    plain.action(&label, move || question.open("", None))
+    plain.action(&label, move || question.open())
 }

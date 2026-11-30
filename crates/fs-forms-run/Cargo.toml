@@ -51,7 +51,7 @@ fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "f
 # `InterfaceVersion` (V-1, fs-types rev cf1b18d7 = v0.0.8, the same rev as fs-components): the one reader of "name@x.y.z"; the block catalog answers `draws(&InterfaceVersion)`.
 fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb", version = "0.0.8" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.1.0" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "6a7964faa66f8c79678f3bc2a5c969106fb33d7b", version = "0.1.4" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
 # `UndoState` (the depth of the undo of one actor) for `Records::history`: one type, no copy. The rev is the one of S3-3 (v0.0.11); only the type is used.
 fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "c566bf1d0376d8e10f59ca11cf8789dc46a07e03", version = "0.0.11" }
 tokio = { version = "1", features = ["rt", "sync", "net", "time"] }

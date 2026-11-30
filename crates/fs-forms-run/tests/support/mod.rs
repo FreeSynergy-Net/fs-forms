@@ -32,12 +32,23 @@ pub fn draw_code(args: &[&str], scheme: &str, path: &Path, code: i32) -> Option<
         scheme,
         path,
         code,
+        &[],
     )
 }
 
 /// Like `draw` for args with `--sample-data`, with the sources of the tests: it is answered from the description (`examples/sample_host.rs`, the
 /// process of `tests/sample_source`), the way the starter answers it.
 pub fn draw_sample(args: &[&str], scheme: &str, path: &Path) -> Option<Picture> {
+    draw_sample_env(args, scheme, path, &[])
+}
+
+/// Like `draw_sample`, with more variables for the host (`FS_SAMPLE_EDIT=1`: the sample may be edited and deleted).
+pub fn draw_sample_env(
+    args: &[&str],
+    scheme: &str,
+    path: &Path,
+    env: &[(&str, &str)],
+) -> Option<Picture> {
     // cargo builds the examples of a package before its tests, next to `deps` (or, with a separate build dir, above the test binary)
     let name = format!("sample_host{}", std::env::consts::EXE_SUFFIX);
     let exe = std::env::current_exe().unwrap();
@@ -46,10 +57,17 @@ pub fn draw_sample(args: &[&str], scheme: &str, path: &Path) -> Option<Picture> 
         .map(|d| d.join("examples").join(&name))
         .find(|p| p.exists())
         .expect("the test host `examples/sample_host` is built with the tests");
-    draw_by(&host, args, scheme, path, 0)
+    draw_by(&host, args, scheme, path, 0, env)
 }
 
-fn draw_by(program: &Path, args: &[&str], scheme: &str, path: &Path, code: i32) -> Option<Picture> {
+fn draw_by(
+    program: &Path,
+    args: &[&str],
+    scheme: &str,
+    path: &Path,
+    code: i32,
+    env: &[(&str, &str)],
+) -> Option<Picture> {
     let out = Command::new(program)
         .args(args)
         .arg("--picture")
@@ -59,6 +77,7 @@ fn draw_by(program: &Path, args: &[&str], scheme: &str, path: &Path, code: i32) 
         .env_remove("FS_RENDER_SCHEME")
         .env_remove("LC_ALL")
         .env_remove("LC_MESSAGES")
+        .envs(env.iter().copied())
         .output()
         .unwrap();
     let err = String::from_utf8_lossy(&out.stderr).into_owned();

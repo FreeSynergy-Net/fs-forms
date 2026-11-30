@@ -9,7 +9,7 @@ repository.workspace = true
 rust-version.workspace = true
 publish = false
 
-# Same pins as the rest of the workspace (fs-interfaces f75c6e38, fs-types cf1b18d7, fs-objects c566bf1d, fs-components 2b90eef3);
+# Same pins as the rest of the workspace (fs-interfaces f75c6e38, fs-types cf1b18d7, fs-objects c566bf1d, fs-components 1e20720c);
 # fs-jscalendar c29609b1 is the rev fs-tasks-testdata pins together with fs-types cf1b18d7 (one fs-types in the graph).
 [dependencies]
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.1.0" }

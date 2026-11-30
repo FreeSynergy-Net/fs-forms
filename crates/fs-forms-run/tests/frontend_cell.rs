@@ -107,8 +107,10 @@ fn gc4h_the_menu_data_are_the_listed_frontends_and_a_click_changes_the_frontend(
                         .any(|e| e.id.starts_with("layout.frontend."))
                 })
                 .expect("menu View");
+            // the view line of the description stands first in the same menu: only the frontends are compared here
             view.entries
                 .iter()
+                .filter(|e| e.id.starts_with("layout.frontend."))
                 .map(|e| (e.id.clone(), Some(e.checked)))
                 .collect::<Vec<_>>()
         })

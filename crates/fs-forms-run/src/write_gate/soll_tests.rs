@@ -75,7 +75,7 @@ fn a_word_id_the_words_do_not_know_is_no_question_the_word_of_the_command_comes(
         .expect("a delete still asks");
     let message = ask.confirm.expect("a confirmation").message;
     assert_ne!(message, ASK, "never the raw word id as a question");
-    assert!(!message.is_empty());
+    assert_ne!(message, "");
 }
 
 /// A command with no parameters declared whose id is the record (`one_of`), like a module that says only that.

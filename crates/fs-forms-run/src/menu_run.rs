@@ -2,7 +2,7 @@
 //! them); this file makes them honest at the time the menu is made. A command line is `Enabled` only when the records say the person may
 //! run it (the `may` of the page, [`Records::can_command`]) AND a click has something to do (the dialog of the command, or the one line
 //! that names a record, the same as the button of the empty state); a line that works on a selection has none in a menu of the program;
-//! a view line is the frontend switch of the host. Everything else stays `Coming`, with its tooltip. A click on an enabled line opens
+//! a view line is the view this description draws (on; see `menus`). Everything else stays `Coming`, with its tooltip. A click on an enabled line opens
 //! that dialog; the gate carries the answer out like every other gesture.
 //!
 //! Pattern: Command over Specification (the facts decide `Enabled`, the same facts build the command that a click runs; one function
@@ -93,7 +93,9 @@ pub(crate) fn resolved(items: &[MenuItem], click: Option<&Click>) -> Vec<MenuIte
         .iter()
         .map(|i| {
             let mut i = i.clone();
-            if i.state == MenuState::Coming && click.is_some_and(|c| question(c, &i).is_some()) {
+            // a view line needs no click: it is the view this description draws (`menus`: on, nothing to switch)
+            let opens = i.command.is_none() || click.is_some_and(|c| question(c, &i).is_some());
+            if i.state == MenuState::Coming && !i.needs_record && opens {
                 i.state = MenuState::Enabled;
             }
             i

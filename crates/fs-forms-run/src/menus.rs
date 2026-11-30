@@ -2,6 +2,10 @@
 //! frontend of the program (the rows come from the catalog, [`FrontendRow`] of `fs-components-commands`; the line of the chosen one
 //! is on). Nothing is drawn here: the shell of `fs-components-app` draws what these lines say.
 //!
+//! The view lines of the description (`kind = "view"`: the view this description draws) are lines of the menu `View` of the host, not a
+//! second menu of the same name: the one title holds them first, then the frontends. A view line is on (the description IS that view)
+//! and a click on it changes nothing; the other views are other frontends, chosen by their lines.
+//!
 //! Pattern: Builder (data in, menu model out); the id of a line is the id of its command (`layout.frontend.<frontend>`), so a click
 //! reaches the owner as the command `layout.frontend`.
 
@@ -15,6 +19,10 @@ use crate::view::{MenuItem, MenuState, View};
 fn menu_entry(texts: &Mf2Texts, item: &MenuItem) -> Option<MenuEntry> {
     match item.state {
         MenuState::Hidden => None, // rights come before "coming": a command she may not run is not shown at all
+        // a line of a view is the view this description draws: on, nothing to switch (the other views are other frontends)
+        MenuState::Enabled if item.command.is_none() => {
+            Some(MenuEntry::new(&item.id, &item.label).radio(true))
+        }
         MenuState::Enabled => Some(MenuEntry::new(&item.id, &item.label)),
         // described but nothing behind it: said on the line and in its tooltip, never a line that looks open
         MenuState::Coming => Some(
@@ -33,13 +41,29 @@ fn menu_entry(texts: &Mf2Texts, item: &MenuItem) -> Option<MenuEntry> {
 
 /// The menus of the program, one per title the description gives its lines (`[[menu]]` with a `label`, the words from its
 /// `[[message]]`), in the order of the description; the lines of no titled menu go under the word of the host. `click` = what a click
-/// can run (`None`: nothing, every line stays `Coming`). Empty when no line is to be shown.
+/// can run (`None`: nothing, every command line stays `Coming`). Empty when no line is to be shown. The view lines stand in their group
+/// here (a window without frontends has no menu `View` of the host); [`menus_of`] puts them into that menu instead.
 pub(crate) fn program_menus(texts: &Mf2Texts, view: &View, click: Option<&Click>) -> Vec<Menu> {
+    split_menus(texts, view, click, false).0
+}
+
+/// The menus of the program and, apart, the view lines (`apart`: they are not in a group but the second part of the result).
+fn split_menus(
+    texts: &Mf2Texts,
+    view: &View,
+    click: Option<&Click>,
+    apart: bool,
+) -> (Vec<Menu>, Vec<MenuEntry>) {
     let mut groups: Vec<(String, Vec<MenuEntry>)> = Vec::new();
+    let mut views = Vec::new();
     for item in crate::menu_run::resolved(&view.menu, click) {
         let Some(entry) = menu_entry(texts, &item) else {
             continue;
         };
+        if apart && item.command.is_none() {
+            views.push(entry);
+            continue;
+        }
         let title = if item.group.is_empty() {
             texts.plain("host-title")
         } else {
@@ -50,10 +74,11 @@ pub(crate) fn program_menus(texts: &Mf2Texts, view: &View, click: Option<&Click>
             None => groups.push((title, vec![entry])),
         }
     }
-    groups
+    let menus = groups
         .into_iter()
         .map(|(title, entries)| Menu::new(title, entries))
-        .collect()
+        .collect();
+    (menus, views)
 }
 
 /// The prefix of the id of a frontend line: what follows is the name of the frontend.
@@ -61,15 +86,19 @@ pub(crate) fn line_prefix() -> String {
     format!("{FRONTEND}.")
 }
 
-/// The menu `View`: one radio line per row, the row `chosen` on. Fewer than two rows is no choice: no menu.
-pub(crate) fn frontend_menu(texts: &Mf2Texts, rows: &[FrontendRow], chosen: &str) -> Option<Menu> {
-    (rows.len() > 1).then(|| {
-        let entries = rows
-            .iter()
-            .map(|r| MenuEntry::new(frontend_line_id(r).as_str(), &r.id).radio(r.id == chosen))
-            .collect();
-        Menu::new(texts.plain("host-menu-view"), entries)
-    })
+/// The menu `View`: the view lines of the description first, then one radio line per row, the row `chosen` on. Fewer than two rows is
+/// no choice: no lines of frontends (the menu stays when the description has a view line).
+pub(crate) fn frontend_menu(
+    texts: &Mf2Texts,
+    (lines, rows): (Vec<MenuEntry>, &[FrontendRow]),
+    chosen: &str,
+) -> Option<Menu> {
+    let frontends = rows
+        .iter()
+        .filter(|_| rows.len() > 1)
+        .map(|r| MenuEntry::new(frontend_line_id(r).as_str(), &r.id).radio(r.id == chosen));
+    let entries: Vec<MenuEntry> = lines.into_iter().chain(frontends).collect();
+    (!entries.is_empty()).then(|| Menu::new(texts.plain("host-menu-view"), entries))
 }
 
 /// The menus of a window, in the order of the title bar: the program's (one or more), "Edit" (undo, redo), "View".
@@ -80,9 +109,10 @@ pub(crate) fn menus_of(
     chosen: &str,
     (edit, click): (Menu, Option<&Click>),
 ) -> Vec<Menu> {
-    program_menus(texts, view, click)
+    let (menus, lines) = split_menus(texts, view, click, true);
+    menus
         .into_iter()
         .chain([edit])
-        .chain(frontend_menu(texts, rows, chosen))
+        .chain(frontend_menu(texts, (lines, rows), chosen))
         .collect()
 }

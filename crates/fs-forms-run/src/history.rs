@@ -214,6 +214,13 @@ impl Attached {
     pub fn hook(&self) -> AfterWrite {
         self.1.clone()
     }
+
+    /// Sets the lines of the menus again (what a line may do is read from the records anew): for the moment the records changed behind the
+    /// back of the window, e.g. the `may` of a module that came after the window was built ([`crate::ChangeWatch::read_if_grew`] says
+    /// `true`). Nothing happens while no window is attached.
+    pub fn refresh_menus(&self) {
+        self.1.fire();
+    }
 }
 
 impl Drop for Attached {
@@ -287,3 +294,6 @@ impl Edit {
         }
     }
 }
+
+#[cfg(test)]
+mod attached_tests;

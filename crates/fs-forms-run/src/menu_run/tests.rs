@@ -1,7 +1,7 @@
 //! The program menu from the real descriptions: the titles and words are the description's (German and English), a line is open only
 //! when the page may run its command AND a click has something to do, a line of a selection never is, `Hidden` is not shown.
 //!
-//! Pattern: none (tests). Mutant (by hand, red): `resolved` that never opens a line (everything `Coming` as before) fails
+//! Pattern: none (tests). Mutants (by hand, red): `resolved` that opens a view line only with a click (a view line `Coming`), and `resolved` that never opens a line (everything `Coming` as before) fails
 //! `a_command_the_page_may_run_is_open_and_one_it_may_not_stays_coming`.
 
 use std::sync::Arc;
@@ -113,22 +113,29 @@ fn a_command_the_page_may_run_is_open_and_one_it_may_not_stays_coming() {
         MenuState::Coming,
         "no module"
     );
-    // the view line is the frontend switch of the host: nothing behind it here
-    let c = click(may(true));
-    let month = resolved(&view.menu, Some(&c));
-    assert_eq!(
-        month.iter().find(|m| m.id == "month").expect("line").state,
-        MenuState::Coming
-    );
+    // the view line is the view this description draws: on whatever the rights are, it needs no command
+    for records in [
+        may(true),
+        may(false),
+        Arc::new(NoRecords) as Arc<dyn Records>,
+    ] {
+        let c = click(records);
+        let month = resolved(&view.menu, Some(&c));
+        assert_eq!(
+            month.iter().find(|m| m.id == "month").expect("line").state,
+            MenuState::Enabled
+        );
+    }
 }
 
 #[test]
 fn a_window_that_cannot_carry_a_click_out_opens_no_line() {
     let view = description("calendar/C-F1-monat.toml", "en");
+    // a command line stays `Coming`; a view line needs no click
     assert!(
         resolved(&view.menu, None)
             .iter()
-            .all(|m| m.state == MenuState::Coming)
+            .all(|m| (m.command.is_none()) == (m.state == MenuState::Enabled))
     );
 }
 
@@ -237,4 +244,38 @@ fn an_unknown_id_or_a_view_line_is_not_taken_so_the_frontend_handler_goes_on() {
     assert!(!run(&items, &c, "layout.frontend.x"));
     assert!(!run(&items, &c, "month"));
     assert!(rec.0.lock().unwrap().is_empty());
+}
+
+#[test]
+fn the_view_line_of_the_description_stands_in_the_one_menu_view_of_the_host_not_in_a_second_one() {
+    use crate::menus::menus_of;
+    use fs_components_commands::FrontendRow;
+    let l = Locale::english();
+    let texts = words(&l);
+    let view = description("calendar/C-F1-monat.toml", "en");
+    let edit = fs_components_app::Menu::new("Edit", Vec::new());
+    let rows = [
+        FrontendRow::new("calendar-month"),
+        FrontendRow::new("calendar-week"),
+    ];
+    let menus = menus_of(&texts, &view, &rows, "calendar-month", (edit.clone(), None));
+    let titles: Vec<&str> = menus.iter().map(|m| m.label.as_str()).collect();
+    assert_eq!(titles, ["Event", "Edit", "View"], "one View, not two");
+    let lines: Vec<&str> = menus[2].entries.iter().map(|e| e.id.as_str()).collect();
+    assert_eq!(
+        lines,
+        [
+            "month",
+            "layout.frontend.calendar-month",
+            "layout.frontend.calendar-week"
+        ],
+        "the view of the description first, then the frontends"
+    );
+    assert!(menus[2].entries[0].checked, "the description IS that view");
+    assert!(!menus[2].entries[0].disabled, "no `coming soon`");
+    // one frontend only: no choice of frontends, the description's own view line stays
+    let alone = menus_of(&texts, &view, &rows[..1], "calendar-month", (edit, None));
+    let view_menu = alone.last().expect("a menu");
+    assert_eq!(view_menu.label, "View");
+    assert_eq!(view_menu.entries.len(), 1);
 }

@@ -54,3 +54,28 @@ fn a_form_no_component_draws_is_yellow_not_red() {
         "{found:?}"
     );
 }
+
+/// `check-system --program people` said `red form-unknown form=me version=1.0`: the module `person` (0.0.3) offers its own form `me`,
+/// and the form catalog (fs-interfaces `schema/forms.txt`) has none of that name. The match is the one rule for every name: a form is
+/// red `form-unknown` exactly when the catalog lacks it (no special case by name). The remedy belongs to the catalog (a form `me`
+/// appended, card to C3), not to the host; this test flips to "no finding" by itself the day the catalog has `me`.
+#[test]
+fn a_form_is_unknown_exactly_when_the_catalog_lacks_its_name() {
+    let mut forms = groups();
+    forms[0].declared.form.name = "me".into();
+    forms[0].declared.form.major = 1;
+    forms[0].declared.form.minor = 0;
+    forms.truncate(1);
+    let found = form_report(&records(forms));
+    let in_catalog = fs_interfaces::forms::catalog()
+        .iter()
+        .any(|f| f.name == "me");
+    let unknown = found
+        .iter()
+        .find(|f| f.red && f.code.code == "form-unknown");
+    assert_eq!(unknown.is_some(), !in_catalog, "{found:?}");
+    if let Some(u) = unknown {
+        assert!(u.code.params.contains(&("form".into(), "me".into())));
+        assert!(u.code.params.contains(&("version".into(), "1.0".into())));
+    }
+}

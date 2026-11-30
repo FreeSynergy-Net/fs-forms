@@ -1,0 +1,185 @@
+//! The six tasks descriptions (board, board-plain, board-swimlanes, board-wip, day, list; copies byte for byte of `fs-tasks/forms`)
+//! read with the exchange reader and checked STRICTLY against the REAL block catalog of this build, as the people and calendar descriptions.
+//! Known gaps (the places `side`, `bar`, `rows`, `add` and the `f-*` of the edit page are not in the frames) are named here by code and
+//! element: a NEW problem turns the test red, and so does a gap that is closed (then this table shrinks). On top: the card menu has Edit
+//! before Delete and Delete asks first, `activate` is bound only where the block has that slot (a gesture on a block without the slot
+//! is `action-invalid`), and every description carries `[sample]` that the test data can be derived from.
+//!
+//! Pattern: Specification (the rules as small pure checks over the read description); the catalog is the real adapter `Blocks`.
+
+use std::path::Path;
+
+use fs_forms_exchange::{Format, read_layout};
+use fs_forms_layout::{ActionTarget, Confirm, ErrorCode, LayoutDoc, Limits, Trigger};
+use fs_forms_run::{Blocks, CatalogBlockForms};
+use fs_forms_testdata::SampleSpec;
+
+const FILES: [&str; 6] = [
+    "board-plain.toml",
+    "board-swimlanes.toml",
+    "board-wip.toml",
+    "board.toml",
+    "day.toml",
+    "list.toml",
+];
+
+fn text_of(name: &str) -> String {
+    let path = format!("{}/../../forms/tasks/{name}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("{path}: {e}"))
+        .replace("\r\n", "\n")
+}
+
+fn read(name: &str, text: &str) -> LayoutDoc {
+    read_layout(&mut text.as_bytes(), Path::new(name), Format::Toml)
+        .unwrap_or_else(|e| panic!("{name}: the exchange reader says {e:?}"))
+}
+
+/// The problems of the strict check as `code elem`, sorted; empty = the description passes.
+fn problems(doc: &LayoutDoc) -> Vec<String> {
+    let Err(list) = doc.clone().check(&Blocks::rules(), &Limits::declared()) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = list
+        .iter()
+        .map(|c| format!("{} {}", c.code.as_str(), c.param("elem").unwrap_or("")))
+        .collect();
+    out.sort();
+    out
+}
+
+/// The known gaps per file (none for the files that pass).
+fn known(name: &str) -> Vec<String> {
+    let mut v: Vec<String> = match name {
+        "board.toml" => vec!["place-takes block:board/side".into()],
+        "board-wip.toml" => vec!["place-takes block:board-wip/bar".into()],
+        "day.toml" => vec![
+            "place-count page:day".into(),
+            "place-takes block:day/side".into(),
+            "place-unknown block:day/add".into(),
+            "place-unknown block:day/rows".into(),
+        ],
+        "list.toml" => [
+            "f-description",
+            "f-due",
+            "f-labels",
+            "f-people",
+            "f-percent",
+            "f-priority",
+            "f-related",
+            "f-repeat",
+            "f-sensitive",
+            "f-status",
+            "f-status-ext",
+            "f-title",
+            "f-zone",
+        ]
+        .iter()
+        .map(|f| format!("place-unknown block:edit/{f}"))
+        .collect(),
+        _ => Vec::new(),
+    };
+    v.sort();
+    v
+}
+
+#[test]
+fn there_are_six_tasks_descriptions() {
+    let dir = format!("{}/../../forms/tasks", env!("CARGO_MANIFEST_DIR"));
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .expect("forms/tasks")
+        .filter_map(|e| e.ok()?.file_name().into_string().ok())
+        .filter(|n| Path::new(n).extension().is_some_and(|x| x == "toml"))
+        .collect();
+    names.sort();
+    assert_eq!(names, FILES, "the files of forms/tasks");
+}
+
+#[test]
+fn the_strict_check_finds_exactly_the_known_gaps() {
+    for name in FILES {
+        let doc = read(name, &text_of(name));
+        assert_eq!(problems(&doc), known(name), "{name}");
+    }
+}
+
+#[test]
+fn edit_comes_before_delete_in_the_menu_and_delete_asks_first() {
+    for name in FILES.iter().filter(|n| **n != "list.toml") {
+        let doc = read(name, &text_of(name));
+        let menu: Vec<_> = doc
+            .actions
+            .iter()
+            .filter(|a| a.v.trigger == Trigger::Menu)
+            .map(|a| {
+                let ActionTarget::Command { command, .. } = &a.v.target else {
+                    panic!("{name}: a menu action without a command");
+                };
+                (command.as_str(), a.v.confirm)
+            })
+            .collect();
+        assert_eq!(
+            menu,
+            [("task.edit", None), ("task.delete", Some(Confirm::Confirm))],
+            "{name}: menu order and confirm"
+        );
+    }
+}
+
+#[test]
+fn a_gesture_on_a_block_without_that_slot_is_refused() {
+    // The files that pass the strict check: the same text plus one `activate` at a block that has no such slot must NOT pass.
+    for (name, at, trigger) in [
+        ("board-plain.toml", "block:board/empty", "menu"),
+        (
+            "board-swimlanes.toml",
+            "block:board-swimlanes/partial",
+            "activate",
+        ),
+    ] {
+        let text = text_of(name);
+        assert!(problems(&read(name, &text)).is_empty(), "{name} passes");
+        let bad = format!(
+            "{text}\n[[action]]\nelem = \"action:x\"\nat = \"{at}\"\ntrigger = \"{trigger}\"\nsource = 1\ncommand = \"task.edit\"\n"
+        );
+        let got = problems(&read(name, &bad));
+        assert_eq!(
+            got,
+            ["action-invalid action:x"],
+            "{name}: {trigger} at {at}"
+        );
+    }
+    // `activate` on the edit page (frame `detail-page`): the blocks there are form fields, which have no such slot either.
+    let text = text_of("list.toml");
+    let bad = format!(
+        "{text}\n[[action]]\nelem = \"action:x\"\nat = \"block:edit/f-title\"\ntrigger = \"activate\"\nsource = 1\ncommand = \"task.edit\"\n"
+    );
+    let got = problems(&read("list.toml", &bad));
+    assert!(
+        got.iter().any(|p| p.starts_with("action-invalid ")),
+        "list.toml: activate at a form field slipped through: {got:?}"
+    );
+}
+
+#[test]
+fn every_description_carries_sample_and_the_test_data_follow() {
+    for name in FILES {
+        let doc = read(name, &text_of(name));
+        let sample = doc.sample.clone();
+        assert!(sample.is_some(), "{name}: no [sample]");
+        let layout = doc
+            .check(&fs_forms_layout::OpenCatalog, &Limits::declared())
+            .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+        let specs = SampleSpec::from_description(&layout, &CatalogBlockForms, sample.as_deref())
+            .unwrap_or_else(|e| panic!("{name}: {:?}", e.code()));
+        assert!(!specs.is_empty(), "{name}: no source");
+        for s in &specs {
+            let set = s.build().unwrap_or_else(|e| panic!("{name}: {e:?}"));
+            let slice = set.slices.first().expect("a slice");
+            let rows = set
+                .rows(&slice.form)
+                .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+            assert!(rows.len() >= 3, "{name}: {} rows", rows.len());
+        }
+    }
+}

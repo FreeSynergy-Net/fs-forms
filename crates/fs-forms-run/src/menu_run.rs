@@ -129,6 +129,8 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
 }
 
 #[cfg(test)]
+mod click_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod window_tests;

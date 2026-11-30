@@ -184,6 +184,8 @@ mod record_params_tests;
 #[cfg(test)]
 mod review_tests;
 #[cfg(test)]
+mod soll_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod unbound_tests;

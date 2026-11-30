@@ -15,6 +15,14 @@
 //! ([`Gesture::answered`]): before that it is refused `confirm-needed`, before any call; `may_fire` lets it through (the menu offers it,
 //! `ask_of` builds the question). An action `open` is refused `open-unsupported` (the owner of the windows carries it out).
 //!
+//! The call of the module is checked before it is made, by the declaration of the command (`commands.json`): a name the record supplies
+//! (`one_of` with `record`) is never sent as an argument, even when the command declares no parameters; with parameters declared, a name
+//! that is none of them is `form-write-unknown{field}` and a required one without a value is `form-write-missing{field}` (only when
+//! values are given or the reader answered). A slot with `args` and a gesture NOT answered goes through the channel even when the command
+//! declares parameters (the component fills the channels itself); the way changes to the command only with the answer of the dialog.
+//! A confirmation without fields (`confirm`, no parameters declared) answered at a slot with `args` has no declared names to carry, so it
+//! stays on the channel way with the values the slot gives.
+//!
 //! Pattern: Command (the action is the command object, the gate the invoker); the choice of way is a Strategy over the slot's `args`.
 
 use fs_components_core::form_write::{Gesture, WriteArg, WriteDone, WriteRefused, trigger};
@@ -34,11 +42,25 @@ fn unbound(trigger: &str, why: &str) -> WriteRefused {
 }
 
 /// How a gesture reaches the module.
+///
+/// Pattern: Strategy (the two ways of carrying a gesture out); [`Way::allowed`] is the ONE place that asks the records whether the
+/// person may use the way, so `may_fire`, the menu and the dialog can never read the two questions differently.
 enum Way {
     /// A channel of the form, with the arguments of the slot (named as the channels).
     Channel(String),
     /// A command key with the record only.
     Command(String),
+}
+
+impl Way {
+    /// Whether the records say the person may use this way for `record`: a channel by its own right (`can_channel`), a command by the
+    /// `may` of the record, or of the page when there is no record (a create is a command of the page).
+    fn allowed(&self, gate: &WriteGate, record: Option<&str>) -> bool {
+        match self {
+            Self::Channel(channel) => gate.records.can_channel(&gate.form, channel, record),
+            Self::Command(command) => gate.records.can_command(&gate.form, command, record),
+        }
+    }
 }
 
 impl WriteGate {
@@ -105,12 +127,7 @@ impl WriteGate {
         record: Option<&str>,
     ) -> Result<(), WriteRefused> {
         for way in self.ways(gesture)? {
-            let yes = match way {
-                Way::Channel(channel) => self.records.can_channel(&self.form, &channel, record),
-                // a command without a record is a command of the page (create): the records ask the `may` of the page
-                Way::Command(command) => self.records.can_command(&self.form, &command, record),
-            };
-            if !yes {
+            if !way.allowed(self, record) {
                 return Err(WriteRefused::new("locked"));
             }
         }
@@ -156,7 +173,7 @@ impl WriteGate {
 
 impl WriteGate {
     /// Every required parameter of `command` has a value among `args` (`form-write-missing{field}`), and every name among `args` is a
-    /// declared parameter (`form-write-unknown{field}`); the checks are off while the module declares no parameters.
+    /// declared parameter (`form-write-unknown{field}`); with no parameters declared only the names the record supplies are refused.
     fn require(
         &self,
         command: &str,
@@ -164,9 +181,6 @@ impl WriteGate {
         args: &[WriteArg],
     ) -> Result<(), WriteRefused> {
         let params = self.records.command_params(command);
-        if params.is_empty() {
-            return Ok(());
-        }
         let alternatives: Vec<String> = self
             .records
             .command_decl(command)
@@ -175,10 +189,11 @@ impl WriteGate {
         // with a record the record IS those parameters (`one_of`): a second, different id is refused, never sent
         let supplied =
             Self::supplied_by_record(self.records.command_decl(command).as_ref(), record);
-        if let Some(extra) = args
-            .iter()
-            .find(|a| supplied.contains(&a.name) || !params.iter().any(|p| p.name == a.name))
-        {
+        // a command that declares no parameters has nothing to check by name, but what the record supplies is still never sent
+        let declared = !params.is_empty();
+        if let Some(extra) = args.iter().find(|a| {
+            supplied.contains(&a.name) || (declared && !params.iter().any(|p| p.name == a.name))
+        }) {
             let mut why = WriteRefused::new("form-write-unknown");
             why.params.push(("field".to_owned(), extra.name.clone()));
             return Err(why);

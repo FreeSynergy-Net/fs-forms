@@ -60,7 +60,12 @@ impl WriteGate {
         let said = self
             .say
             .say_with(id, &Args::new().text("name", name.as_str()));
-        if said == id || said.contains("{$") {
+        // a raw placeholder is one the MESSAGE leaves open even with an empty title; a title that itself contains `{$` is only text
+        let open = self
+            .say
+            .say_with(id, &Args::new().text("name", ""))
+            .contains("{$");
+        if said == id || open {
             return None;
         }
         Some(if name.is_empty() {

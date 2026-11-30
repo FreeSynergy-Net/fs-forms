@@ -44,7 +44,15 @@ pub(super) fn commands() -> Vec<DeclaredCommand> {
 }
 
 pub(super) fn gate(w: &Arc<FakeWriter>, cmds: Vec<DeclaredCommand>) -> WriteGate {
-    let mut d = data();
+    gate_over(w, cmds, data())
+}
+
+/// The same over the data `d` (a test that needs a record with a title of its own).
+pub(super) fn gate_over(
+    w: &Arc<FakeWriter>,
+    cmds: Vec<DeclaredCommand>,
+    mut d: crate::form_data::FormData,
+) -> WriteGate {
     d.commands.extend([EDIT.to_owned(), REMOVE.to_owned()]);
     let key = first();
     d.rows

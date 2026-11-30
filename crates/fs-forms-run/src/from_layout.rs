@@ -4,12 +4,12 @@
 //!
 //! Pattern: Anti-corruption mirror (the model of the layout in, the narrow view out).
 
-use fs_forms_layout::{ActionTarget, Confirm, Item, Layout, MenuDoc, MenuKind, Words};
+use fs_forms_layout::{ActionTarget, Confirm, Item, Layout, MenuDoc, MenuKind, OnWhat, Words};
 
 use crate::view::{ActionView, Coded, MenuItem, MenuState, PageView, View};
 
-/// The text of an MF2 key in `lang`, else in English, else the key itself (a visible gap, not a blank).
-fn text(layout: &Layout, key: &str, lang: &str) -> String {
+/// The sentence of an MF2 key in `lang`, else in English; `None` when the description has none (never the key).
+fn said(layout: &Layout, key: &str, lang: &str) -> Option<String> {
     let find = |l: &str| {
         layout
             .doc()
@@ -18,45 +18,61 @@ fn text(layout: &Layout, key: &str, lang: &str) -> String {
             .find(|m| m.v.key == key && m.v.lang == l)
             .map(|m| m.v.message.clone())
     };
-    find(lang)
-        .or_else(|| find("en"))
-        .unwrap_or_else(|| key.to_owned())
+    find(lang).or_else(|| find("en"))
 }
 
-fn menu_items(layout: &Layout, entries: &[Item<MenuDoc>], lang: &str, out: &mut Vec<MenuItem>) {
+/// The text of an MF2 key in `lang`, else in English, else the key itself (a visible gap, not a blank).
+fn text(layout: &Layout, key: &str, lang: &str) -> String {
+    said(layout, key, lang).unwrap_or_else(|| key.to_owned())
+}
+
+/// The words of a menu line: its `label`, else the sentence under the key of what it calls (`event.create` is `event-create`, the key
+/// of the action's own words), and only when the description says neither the bare name: a gap that shows, never a made-up word.
+fn words_of(layout: &Layout, e: &MenuDoc, name: &str, lang: &str) -> String {
+    e.label_key
+        .as_deref()
+        .and_then(|k| said(layout, k, lang))
+        .or_else(|| said(layout, &name.replace('.', "-"), lang))
+        .or_else(|| e.label_key.clone())
+        .unwrap_or_else(|| name.to_owned())
+}
+
+fn menu_items(
+    layout: &Layout,
+    entries: &[Item<MenuDoc>],
+    (lang, group): (&str, &str),
+    out: &mut Vec<MenuItem>,
+) {
     for e in entries {
+        let line = |id: &str, command: Option<&str>| MenuItem {
+            id: id.to_owned(),
+            label: words_of(layout, &e.v, id, lang),
+            // the description only names the line; whether it works is known when the menu is made (`menu_run::resolved`)
+            state: MenuState::Coming,
+            group: group.to_owned(),
+            command: command.map(str::to_owned),
+            needs_record: matches!(e.v.on, Some(OnWhat::Selected)),
+        };
+        let mut inner = group.to_owned();
         match e.v.kind {
             MenuKind::Command => {
                 if let Some((_, name)) = &e.v.command {
-                    out.push(MenuItem {
-                        id: name.clone(),
-                        // the words of the description (`label`), else the command name as before
-                        label: e
-                            .v
-                            .label_key
-                            .as_deref()
-                            .map_or_else(|| name.clone(), |k| text(layout, k, lang)),
-                        // no provider is connected: the command is there but does not run yet
-                        state: MenuState::Coming,
-                    });
+                    out.push(line(name, Some(name)));
                 }
             }
             MenuKind::View => {
                 if let Some(view) = &e.v.view {
-                    let label =
-                        e.v.label_key
-                            .as_deref()
-                            .map_or_else(|| view.clone(), |k| text(layout, k, lang));
-                    out.push(MenuItem {
-                        id: view.clone(),
-                        label,
-                        state: MenuState::Coming,
-                    });
+                    out.push(line(view, None));
+                }
+            }
+            MenuKind::Menu => {
+                if let Some(title) = e.v.label_key.as_deref().and_then(|k| said(layout, k, lang)) {
+                    inner = title;
                 }
             }
             _ => {}
         }
-        menu_items(layout, &e.v.children, lang, out);
+        menu_items(layout, &e.v.children, (lang, &inner), out);
     }
 }
 
@@ -77,7 +93,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         })
         .collect();
     let mut menu = Vec::new();
-    menu_items(layout, &doc.menu, lang, &mut menu);
+    menu_items(layout, &doc.menu, (lang, ""), &mut menu);
     let mut notices = vec![Coded::new("host-notice-no-providers")];
     if let Some(name) = crate::style::unknown(doc.style.as_deref()) {
         // said, never silent: the window then uses the style set for the program

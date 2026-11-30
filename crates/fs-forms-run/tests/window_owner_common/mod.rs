@@ -47,11 +47,7 @@ pub fn view(title: &str, block: &str) -> View {
                 embed: None,
             }],
         }],
-        menu: vec![MenuItem {
-            id: "close".into(),
-            label: "Close".into(),
-            state: MenuState::Coming,
-        }],
+        menu: vec![MenuItem::new("close", "Close", MenuState::Coming)],
         notices: Vec::new(),
         actions: Vec::new(),
         sources: Vec::new(),

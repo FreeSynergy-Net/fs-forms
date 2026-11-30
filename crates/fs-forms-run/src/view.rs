@@ -114,8 +114,31 @@ pub struct MenuItem {
     pub id: String,
     /// The words of the entry (already in the reader's language, from the layout's MF2).
     pub label: String,
-    /// What it does now.
+    /// What it does now. The description only NAMES an entry; [`crate::menu_run::resolved`] sets `Enabled` from the facts at the time
+    /// the menu is made (a command the page may run and a click that does something), so a layout alone says `Coming`.
     pub state: MenuState,
+    /// The title of the menu the entry stands in (in the reader's language, from the `[[message]]` of its `label`); empty = the
+    /// description names none and the window shows the word of the host.
+    pub group: String,
+    /// The command key the entry calls; `None` = the entry is a view of the description, not a command.
+    pub command: Option<String>,
+    /// The entry works on a selection (`on = "selected"`): the menu of the program has no selection, so it cannot run from here.
+    pub needs_record: bool,
+}
+
+impl MenuItem {
+    /// An entry without a menu title, a command or a selection need (a menu that is only a list of lines).
+    #[must_use]
+    pub fn new(id: &str, label: &str, state: MenuState) -> Self {
+        Self {
+            id: id.to_owned(),
+            label: label.to_owned(),
+            state,
+            group: String::new(),
+            command: None,
+            needs_record: false,
+        }
+    }
 }
 
 /// One `[[action]]` of the description: what triggers it (`quick-add`, `drop`, `submit`, `button`, `menu`, `key`) and the command of the

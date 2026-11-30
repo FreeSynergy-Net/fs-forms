@@ -20,8 +20,10 @@ use super::entry::{Entry, Open, family, lock};
 use super::{Descriptions, Modules, OpenFrontend, WindowId};
 use crate::catalog::Catalog;
 use crate::compose::compose;
+use crate::frontend_cell::FrontendCell;
 use crate::frontend_cell::root_page;
 use crate::history::{Attached, Edit, edit_menu_for};
+use crate::menu_run::Click;
 use crate::menus::{line_prefix, menus_of};
 use crate::parts::line;
 use crate::record_hub::RecordHub;
@@ -126,7 +128,7 @@ impl Core {
                 rows,
                 frontend,
                 &records,
-                &e.attached,
+                (&e.attached, &e.cell),
             )
             .map_err(|_| refused(&Coded::new("menu-duplicate")))?;
             set_status_line(app, &texts, &comp, &*records);
@@ -164,19 +166,27 @@ impl Core {
         rows: Vec<FrontendRow>,
         chosen: &str,
         records: &Arc<dyn Records>,
-        attached: &Attached,
+        (attached, cell): (&Attached, &Arc<FrontendCell>),
     ) -> Result<(), AppError> {
         let (view, chosen, locale) = (view.clone(), chosen.to_owned(), core.locale.clone());
         let for_menus = Arc::clone(records);
+        let (cell, frontend_cell) = (Arc::clone(cell), Arc::clone(cell));
+        let items = view.menu.clone();
+        let frontend = Self::handler(core, token);
         let edit = Edit {
             records: Arc::clone(records),
             locale: core.locale.clone(),
             repaint: Arc::clone(&core.repaint),
             menus: Arc::new(move || {
                 let edit = edit_menu_for(&*for_menus, &locale);
-                menus_of(&words(&locale), &view, &rows, &chosen, edit)
+                let click = Click::of(&cell.page().ctx);
+                menus_of(&words(&locale), &view, &rows, &chosen, (edit, Some(&click)))
             }),
-            inner: Arc::new(Self::handler(core, token)),
+            inner: Arc::new(move |id: &str| {
+                if !crate::menu_run::run(&items, &Click::of(&frontend_cell.page().ctx), id) {
+                    frontend(id);
+                }
+            }),
             app: attached.cell(),
             after: attached.hook(),
         };

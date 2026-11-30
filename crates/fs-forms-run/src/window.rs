@@ -20,7 +20,8 @@ use crate::compose::{Composition, HostState, Node, ScreenTree};
 use crate::draw::Ctx;
 use crate::error::HostError;
 use crate::history::{Edit, edit_menu_for};
-use crate::menus::program_menu;
+use crate::menu_run::Click;
+use crate::menus::program_menus;
 use crate::records::{NoRecords, Records};
 use crate::repaint::BlincRepaint;
 use crate::style::{StyleCell, StyleSource, resolve};
@@ -226,17 +227,20 @@ pub(crate) fn window_parts(
     // the program's menu and the menu "Edit" (undo, redo); a click or a shortcut reaches the one handler of `history::Edit`
     let (menu_view, menu_locale, menu_records) =
         (view.clone(), locale.clone(), Arc::clone(&records));
+    let (menu_click, run_click, run_items) = (Click::of(&ctx), Click::of(&ctx), view.menu.clone());
     let edit = Edit {
         records,
         locale: locale.clone(),
         repaint: Arc::new(BlincRepaint),
         menus: Arc::new(move || {
-            program_menu(&words(&menu_locale), &menu_view)
+            program_menus(&words(&menu_locale), &menu_view, Some(&menu_click))
                 .into_iter()
                 .chain([edit_menu_for(&*menu_records, &menu_locale)])
                 .collect()
         }),
-        inner: Arc::new(|_| {}),
+        inner: Arc::new(move |id: &str| {
+            crate::menu_run::run(&run_items, &run_click, id);
+        }),
         app: Arc::default(),
         after,
     };

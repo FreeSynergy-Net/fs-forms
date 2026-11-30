@@ -19,6 +19,7 @@ host-status-window = das Fenster
 host-status-refused = Nichts kann gezeichnet werden
 host-status-sample = Beispieldaten (nicht Ihre Einträge)
 host-page-empty = Diese Seite ist leer
+host-menu-coming-why = Der Eintrag ist beschrieben, aber noch ist nichts daran angeschlossen.
 host-menu-coming = kommt noch
 host-screen-error = Problem
 host-error-layout-unreadable = Die Beschreibung dieses Frontends ist nicht lesbar oder besteht die Prüfung nicht

@@ -108,7 +108,7 @@ impl Core {
                 rows,
                 &req.key.frontend,
                 &grip.records(),
-                &attached,
+                (&attached, &cell),
             )
             .map_err(failed)?;
             Some(app)

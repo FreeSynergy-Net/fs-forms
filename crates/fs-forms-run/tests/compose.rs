@@ -59,16 +59,8 @@ fn tasks_board() -> View {
             page("list", 2, vec![place("table", 1, "table")]),
         ],
         menu: vec![
-            MenuItem {
-                id: "new".into(),
-                label: "New task".into(),
-                state: MenuState::Coming,
-            },
-            MenuItem {
-                id: "purge".into(),
-                label: "Purge".into(),
-                state: MenuState::Hidden,
-            },
+            MenuItem::new("new", "New task", MenuState::Coming),
+            MenuItem::new("purge", "Purge", MenuState::Hidden),
         ],
         notices: Vec::new(),
         actions: Vec::new(),

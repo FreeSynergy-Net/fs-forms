@@ -19,6 +19,7 @@ host-status-window = the window
 host-status-refused = Nothing can be drawn
 host-status-sample = Sample data (not your records)
 host-page-empty = This page is empty
+host-menu-coming-why = This line is described but nothing is connected to it yet.
 host-menu-coming = coming soon
 host-screen-error = Problem
 host-error-layout-unreadable = The description of this frontend cannot be read or does not pass the checks

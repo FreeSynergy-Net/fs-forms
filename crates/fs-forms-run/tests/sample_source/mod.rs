@@ -204,6 +204,27 @@ pub fn records_scoped(source: SourceSpec, scope: &str) -> Arc<dyn Records> {
     })
 }
 
+/// The records of `source` whose module says the page MAY run `commands` (the `may` of its forms): what a connected module with rights says.
+#[must_use]
+pub fn records_may(source: SourceSpec, commands: &[&str]) -> Arc<dyn Records> {
+    let (tx, rx) = channel();
+    std::thread::spawn(move || serve(&source, "", rx));
+    let writer = Arc::new(ModuleWriter(Mutex::new(tx)));
+    let mut forms = writer.ask(Ask::Read);
+    for form in &mut forms {
+        for c in commands {
+            form.commands.push((*c).to_owned());
+            form.may.push((*c).to_owned());
+        }
+    }
+    Arc::new(FormRecords {
+        provider: fs_forms_testdata::SAMPLE_PROVIDER.to_owned(),
+        forms,
+        writer: Some(writer),
+        ..FormRecords::default()
+    })
+}
+
 /// The records of a fresh board (the wish `board-parity.toml`).
 #[must_use]
 pub fn board() -> Arc<dyn Records> {

@@ -296,3 +296,43 @@ fn a_refusal_that_names_a_field_reaches_the_dialog_with_it_and_one_that_does_not
             .is_ok()
     );
 }
+
+#[test]
+fn a_cleared_field_is_an_empty_text_when_it_is_not_required_and_a_refusal_at_the_field_when_it_is()
+{
+    use fs_components_core::form_write::WriteValue;
+    let w = Arc::new(FakeWriter::default());
+    let title = field(&crate::write::fixture::data(), "title");
+    let clear = |name: &str| WriteArg {
+        name: name.to_owned(),
+        value: WriteValue::Clear,
+    };
+    // `note` is not required: the module gets an empty text and takes the field away
+    let g = gate(menu(), &[EDIT], &w);
+    g.fire(
+        Gesture::menu_entry(EDIT).answered(),
+        Some(&first()),
+        &[text(&title, "T"), clear("note")],
+    )
+    .expect("clear of an optional field");
+    assert_eq!(
+        w.calls.lock().unwrap()[0].args,
+        [
+            (title.clone(), "T".to_owned()),
+            ("note".to_owned(), String::new())
+        ]
+    );
+    // the title is required: clearing it is refused at the field, nothing is sent
+    w.calls.lock().unwrap().clear();
+    let g = gate(menu(), &[EDIT], &w);
+    let why = g
+        .fire(
+            Gesture::menu_entry(EDIT).answered(),
+            Some(&first()),
+            &[clear(&title)],
+        )
+        .unwrap_err();
+    assert_eq!(why.code, "form-write-missing");
+    assert!(why.params.contains(&("field".to_owned(), title)));
+    assert!(w.calls.lock().unwrap().is_empty());
+}

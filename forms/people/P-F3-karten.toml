@@ -173,3 +173,50 @@ elem = "message:person-profile-create-placeholder/en"
 key = "person-profile-create-placeholder"
 lang = "en"
 text = "Name"
+
+# The rows/tiles: menu "Edit"/"Delete" (the delete asks first) and `activate` = edit, only commands the module `person` declares.
+[[action]]
+elem = "action:menu-person-update"
+at = "block:cards/main"
+trigger = "menu"
+source = 1
+command = "person.update"
+
+[[action]]
+elem = "action:menu-person-delete"
+at = "block:cards/main"
+trigger = "menu"
+source = 1
+command = "person.delete"
+confirm = "confirm"
+
+[[action]]
+elem = "action:activate-person-update"
+at = "block:cards/main"
+trigger = "activate"
+source = 1
+command = "person.update"
+
+[[message]]
+elem = "message:person-update/de"
+key = "person-update"
+lang = "de"
+text = "Bearbeiten"
+
+[[message]]
+elem = "message:person-update/en"
+key = "person-update"
+lang = "en"
+text = "Edit"
+
+[[message]]
+elem = "message:person-delete/de"
+key = "person-delete"
+lang = "de"
+text = "Löschen"
+
+[[message]]
+elem = "message:person-delete/en"
+key = "person-delete"
+lang = "en"
+text = "Delete"

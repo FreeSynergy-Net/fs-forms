@@ -256,6 +256,9 @@ impl Records for Editable {
     fn command_decl(&self, command: &str) -> Option<fs_forms_run::DeclaredCommand> {
         self.declared.iter().find(|c| c.key == command).cloned()
     }
+    fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
+        self.inner.prefill(form, record, field)
+    }
     fn invoke_command(
         &self,
         _form: &str,

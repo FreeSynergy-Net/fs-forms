@@ -175,7 +175,7 @@ key = "person-profile-create-placeholder"
 lang = "en"
 text = "Name"
 
-# The rows: "Edit" and "Delete" in the menu of a row (`activate` on the row stays selection until the row asks first, card to C4). Only commands the module `person` declares
+# The rows: "Edit" and "Delete" in the menu of a row `activate` on a row = edit (the row asks through the overlays). Only commands the module `person` declares
 # (`person.update`, `person.delete`); the delete asks first (`confirm`). The words are the messages under the key of the command.
 [[action]]
 elem = "action:menu-update"
@@ -191,6 +191,13 @@ trigger = "menu"
 source = 1
 command = "person.delete"
 confirm = "confirm"
+
+[[action]]
+elem = "action:activate-person-update"
+at = "block:contact-sheet/list"
+trigger = "activate"
+source = 1
+command = "person.update"
 
 [[message]]
 elem = "message:person-update/de"

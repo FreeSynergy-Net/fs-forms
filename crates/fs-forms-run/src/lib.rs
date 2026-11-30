@@ -68,6 +68,8 @@ mod unfinished;
 mod view;
 mod window;
 mod window_owner;
+#[cfg(test)]
+mod window_style_tests;
 mod words;
 pub mod write;
 mod write_gate;

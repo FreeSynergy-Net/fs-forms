@@ -245,12 +245,12 @@ mod look_tests {
         let style: Arc<dyn Fn() -> StyleId + Send + Sync> = Arc::new(move || *c.lock().unwrap());
         DARK.store(false, Ordering::SeqCst);
         let l = look_now(&style, dark_now);
-        assert!(std::ptr::eq(l.style, Look::new(StyleId::Admin, false).style) && l.dark == false);
+        assert!(std::ptr::eq(l.style, Look::new(StyleId::Admin, false).style) && !l.dark);
         DARK.store(true, Ordering::SeqCst);
         let l = look_now(&style, dark_now);
-        assert!(std::ptr::eq(l.style, Look::new(StyleId::Admin, true).style) && l.dark == true);
+        assert!(std::ptr::eq(l.style, Look::new(StyleId::Admin, true).style) && l.dark);
         *cell.lock().unwrap() = StyleId::Craft;
         let l = look_now(&style, dark_now);
-        assert!(std::ptr::eq(l.style, Look::new(StyleId::Craft, true).style) && l.dark == true);
+        assert!(std::ptr::eq(l.style, Look::new(StyleId::Craft, true).style) && l.dark);
     }
 }

@@ -185,7 +185,7 @@ fn several_descriptions_need_the_frontend_to_choose() {
     assert_eq!(resolve(&d, "board").unwrap().frontend, "board");
     assert_eq!(
         resolve(&d, "").unwrap_err().code(),
-        "layout-missing",
+        "layout-ambiguous",
         "two files and no choice is not a guess"
     );
     // since `frontend-unknown` (ursache-frontend-wahl): an id nobody carries names the ids that exist
@@ -231,7 +231,7 @@ fn the_blueprint_decides_which_file_when_there_are_several() {
     assert_eq!(resolve(&d, "").unwrap().frontend, "other");
     // a scaffold without a layout line falls back to the folder, which is then ambiguous
     fs::write(d.join("scaffold.toml"), "[program]\nname = \"x\"\n").unwrap();
-    assert_eq!(resolve(&d, "").unwrap_err().code(), "layout-missing");
+    assert_eq!(resolve(&d, "").unwrap_err().code(), "layout-ambiguous");
     // a scaffold that is not TOML is said, not skipped
     fs::write(d.join("scaffold.toml"), "[frontend\n").unwrap();
     assert_eq!(resolve(&d, "").unwrap_err().code(), "layout-unreadable");

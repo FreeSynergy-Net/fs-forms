@@ -169,10 +169,11 @@ fn available_in(dir: &Path, limits: &Limits, extends: &str) -> Result<Vec<String
     let mut ids: Vec<String> = Vec::new();
     // a description that cannot be read names no frontend (it is said where it is read, never hides the others)
     for file in descriptions_in(dir)? {
-        if let Ok(layout) = read_file(&file, limits) {
-            if asked_for(&layout, extends, "") {
-                ids.push(layout.doc().key.frontend.clone());
-            }
+        if let Some(layout) = read_file(&file, limits)
+            .ok()
+            .filter(|l| asked_for(l, extends, ""))
+        {
+            ids.push(layout.doc().key.frontend.clone());
         }
     }
     ids.sort();

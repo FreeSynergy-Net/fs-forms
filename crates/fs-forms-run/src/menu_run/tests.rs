@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use fs_components_words::Locale;
 
-use super::{Click, resolved};
+use super::{Click, resolved, run};
 use crate::after_write::AfterWrite;
 use crate::clock::SystemClock;
 use crate::file::FileLink;
@@ -19,6 +19,8 @@ use crate::view::{MenuItem, MenuState, View};
 use crate::window::ctx_of;
 use crate::words::words;
 use crate::write::fixture::{FakeWriter, data, records};
+use fs_components_core::overlays::{AskRequest, MenuRequest, Overlays};
+use std::sync::Mutex;
 
 const MAKE: &str = "event.create";
 
@@ -168,4 +170,70 @@ fn a_line_without_a_title_goes_under_the_word_of_the_host() {
         program_menus(&words(&l), &view, None)[0].label,
         words(&l).plain("host-title")
     );
+}
+
+/// An overlays double that records the titles of the dialogs it was asked to open.
+#[derive(Default)]
+struct Rec(Mutex<Vec<String>>);
+
+impl Overlays for Rec {
+    fn open_menu(&self, _: MenuRequest) {}
+    fn ask(&self, req: AskRequest) {
+        self.0.lock().unwrap().push(req.ask.title);
+    }
+    fn toast(&self, _: &str, _: bool) {}
+}
+
+fn click_rec(records: Arc<dyn Records>) -> (Click, Arc<Rec>) {
+    let rec = Arc::new(Rec::default());
+    let mut c = click(records);
+    c.overlays = rec.clone();
+    (c, rec)
+}
+
+fn make_line(state: MenuState) -> MenuItem {
+    let mut i = MenuItem::new(MAKE, "New", state);
+    i.command = Some(MAKE.to_owned());
+    i
+}
+
+#[test]
+fn a_click_on_an_open_line_opens_the_dialog_of_its_command_once() {
+    let (c, rec) = click_rec(may(true));
+    let items = resolved(&[make_line(MenuState::Coming)], Some(&c));
+    assert!(run(&items, &c, MAKE));
+    assert_eq!(rec.0.lock().unwrap().len(), 1, "one dialog");
+}
+
+#[test]
+fn a_click_opens_nothing_without_the_may_of_the_page_or_on_a_line_of_a_selection() {
+    let (c, rec) = click_rec(may(false));
+    let items = resolved(&[make_line(MenuState::Coming)], Some(&c));
+    assert!(
+        run(&items, &c, MAKE),
+        "the line is known, so the click is taken"
+    );
+    assert!(rec.0.lock().unwrap().is_empty(), "no `may`: no dialog");
+    let (c, rec) = click_rec(may(true));
+    let mut sel = make_line(MenuState::Enabled);
+    sel.needs_record = true;
+    assert!(run(&[sel], &c, MAKE));
+    let hidden = make_line(MenuState::Hidden);
+    assert!(run(&[hidden], &c, MAKE));
+    assert!(
+        rec.0.lock().unwrap().is_empty(),
+        "selection and hidden: no dialog"
+    );
+}
+
+#[test]
+fn an_unknown_id_or_a_view_line_is_not_taken_so_the_frontend_handler_goes_on() {
+    let (c, rec) = click_rec(may(true));
+    let items = [
+        make_line(MenuState::Enabled),
+        MenuItem::new("month", "Month", MenuState::Coming),
+    ];
+    assert!(!run(&items, &c, "layout.frontend.x"));
+    assert!(!run(&items, &c, "month"));
+    assert!(rec.0.lock().unwrap().is_empty());
 }

@@ -22,7 +22,11 @@ fn menu_entry(texts: &Mf2Texts, item: &MenuItem) -> Option<MenuEntry> {
                 &item.id,
                 format!("{} ({})", item.label, texts.plain("host-menu-coming")),
             )
-            .disabled_because(texts.plain("host-menu-coming-why")),
+            .disabled_because(texts.plain(if item.needs_record {
+                "host-menu-needs-selection"
+            } else {
+                "host-menu-coming-why"
+            })),
         ),
     }
 }

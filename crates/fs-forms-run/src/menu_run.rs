@@ -11,6 +11,7 @@
 use std::sync::Arc;
 
 use fs_components_core::form_write::{FormWrite, Gesture};
+use fs_components_core::overlays::Overlays;
 
 use crate::create_ask::Question;
 use crate::draw::Ctx;
@@ -25,17 +26,21 @@ const PLACE: &str = "menu";
 #[derive(Clone)]
 pub(crate) struct Click {
     pub ctx: Arc<Ctx>,
+    /// Where the dialog opens: the overlays of the window (a double in tests).
+    pub overlays: Arc<dyn Overlays>,
 }
 
 impl Click {
     pub(crate) fn of(ctx: &Ctx) -> Self {
         Self {
             ctx: Arc::new(ctx.clone()),
+            overlays: ctx.overlays.clone(),
         }
     }
 }
 
-/// The form whose page may run `command` without a record (create), if any.
+/// The form whose page may run `command` without a record (create), if any: the FIRST such form of the program (a program with several
+/// forms and the same command is ambiguous until the line knows the page it stands on).
 fn form_for(records: &dyn Records, command: &str) -> Option<String> {
     records
         .forms()
@@ -67,11 +72,13 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         after: ctx.after_write.clone(),
         say: Arc::clone(&ctx.say),
     });
+    // the same question the button of the empty state asks (`create_ask`), so both ways follow the contract together
+    gate.may_fire(Gesture::new("activate"), None).ok()?;
     let declared =
         matches!(gate.ask_of(Gesture::new("activate"), None), Ok(Some(a)) if !a.items.is_empty());
     let field = ctx.records.naming_field(&form).unwrap_or_default();
     (declared || !field.is_empty()).then(|| Question {
-        overlays: ctx.overlays.clone(),
+        overlays: Arc::clone(&click.overlays),
         gate,
         action,
         field,
@@ -99,7 +106,10 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
     let Some(item) = items.iter().find(|i| i.id == id && i.command.is_some()) else {
         return false;
     };
-    if let Some(q) = question(click, item) {
+    // only a line that is open runs; Hidden, Coming and a line of a selection open nothing
+    if let Some(q) =
+        question(click, item).filter(|_| item.state != MenuState::Hidden && !item.needs_record)
+    {
         q.open();
     }
     true
@@ -107,3 +117,5 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod window_tests;

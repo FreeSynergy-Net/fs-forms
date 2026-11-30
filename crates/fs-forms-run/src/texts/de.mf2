@@ -19,6 +19,7 @@ host-status-window = das Fenster
 host-status-refused = Nichts kann gezeichnet werden
 host-status-sample = Beispieldaten (nicht Ihre Einträge)
 host-page-empty = Diese Seite ist leer
+host-menu-needs-selection = Der Eintrag wirkt auf einen gewählten Datensatz: erst einen wählen.
 host-menu-coming-why = Der Eintrag ist beschrieben, aber noch ist nichts daran angeschlossen.
 host-menu-coming = kommt noch
 host-screen-error = Problem

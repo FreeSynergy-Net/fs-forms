@@ -30,6 +30,30 @@ impl StyleSource for Spy {
 
 #[test]
 fn opening_a_dialog_asks_the_style_of_the_program_again() {
+    // in a child process of its own: an open dialog leaves global state of the toolkit behind (the overlay stack) that the drag test of
+    // `steps` would feel; the child runs this very test with the variable set
+    const FLAG: &str = "FS_FORMS_STYLE_CHILD";
+    if std::env::var_os(FLAG).is_some() {
+        return opening();
+    }
+    let me = std::env::current_exe().expect("the test binary");
+    let out = std::process::Command::new(me)
+        .args([
+            "--exact",
+            "window_style_tests::opening_a_dialog_asks_the_style_of_the_program_again",
+            "--nocapture",
+        ])
+        .env(FLAG, "1")
+        .output()
+        .expect("the child");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+fn opening() {
     let asked = Arc::new(AtomicUsize::new(0));
     let ctx = ctx_of(
         &words(&Locale::english()),
@@ -50,8 +74,10 @@ fn opening_a_dialog_asks_the_style_of_the_program_again() {
         on_submit: Arc::new(|_| Ok(())),
         on_cancel: Arc::new(|| {}),
     });
+    let took = asked.load(Ordering::SeqCst) > before;
+    ctx.overlays.close();
     assert!(
-        asked.load(Ordering::SeqCst) > before,
+        took,
         "the dialog took a style fixed at the making of the window"
     );
 }

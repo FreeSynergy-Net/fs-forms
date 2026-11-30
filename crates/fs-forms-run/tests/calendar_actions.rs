@@ -43,7 +43,10 @@ fn the_grid_descriptions_bind_menu_activate_and_quick_add_to_the_event_commands(
         };
         assert!(has("QuickAdd", "event.create", false), "{name}: {got:?}");
         assert!(has("Menu", "event.update", false), "{name}: {got:?}");
-        assert!(has("Menu", "event.delete", true), "{name}: delete asks first");
+        assert!(
+            has("Menu", "event.delete", true),
+            "{name}: delete asks first"
+        );
         assert!(has("Activate", "event.update", false), "{name}: {got:?}");
         assert!(
             got.iter().all(|(_, c, _)| matches!(

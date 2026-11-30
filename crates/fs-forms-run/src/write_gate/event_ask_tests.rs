@@ -100,7 +100,10 @@ fn event_update_asks_id_and_the_same_fields_and_none_of_them_is_required() {
     assert_eq!(fields(&ask)[0].name, "id");
     assert!(fields(&ask).iter().all(|f| !f.required));
     // the row's own values come in as the start of the dialog (edit, not a blank form)
-    let title = fields(&ask).into_iter().find(|f| f.name == "title").unwrap();
+    let title = fields(&ask)
+        .into_iter()
+        .find(|f| f.name == "title")
+        .unwrap();
     assert_eq!(title.values.len(), 1);
 }
 

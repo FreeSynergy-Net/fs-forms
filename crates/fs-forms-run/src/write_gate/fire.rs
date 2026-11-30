@@ -66,7 +66,8 @@ impl WriteGate {
     }
 
     /// The way of ONE action: from the action to the command, then by the `args` of the slot.
-    fn way(&self, trigger: &str, action: &ActionView) -> Result<Way, WriteRefused> {
+    fn way(&self, gesture: Gesture<'_>, action: &ActionView) -> Result<Way, WriteRefused> {
+        let trigger = gesture.trigger;
         // an action `open` is carried out by the owner of the windows, not by the records: refused with its own code, never silent
         if action.open.is_some() {
             return Err(WriteRefused::new("open-unsupported"));
@@ -75,6 +76,11 @@ impl WriteGate {
             .command_args(&self.block, trigger)
             .ok_or_else(|| unbound(trigger, "no-slot"))?;
         if args.is_empty() {
+            return Ok(Way::Command(action.command.clone()));
+        }
+        // the reader answered the dialog of the command: its values are named as the module DECLARES the parameters (`commands.json`),
+        // not as the channels of the slot (`label`): they go to the command as they are, never through the names of the channels
+        if gesture.answered && !self.records.command_params(&action.command).is_empty() {
             return Ok(Way::Command(action.command.clone()));
         }
         let channel = self
@@ -88,7 +94,7 @@ impl WriteGate {
     fn ways(&self, gesture: Gesture<'_>) -> Result<Vec<Way>, WriteRefused> {
         self.actions_of(gesture)?
             .into_iter()
-            .map(|a| self.way(gesture.trigger, a))
+            .map(|a| self.way(gesture, a))
             .collect()
     }
 

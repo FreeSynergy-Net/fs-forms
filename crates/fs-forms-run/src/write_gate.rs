@@ -149,6 +149,8 @@ impl FormWrite for WriteGate {
 }
 
 #[cfg(test)]
+mod answered_tests;
+#[cfg(test)]
 mod ask;
 #[cfg(test)]
 mod clear_tests;

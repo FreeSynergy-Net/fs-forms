@@ -161,6 +161,8 @@ mod contract_tests;
 #[cfg(test)]
 mod create_tests;
 #[cfg(test)]
+mod event_ask_tests;
+#[cfg(test)]
 mod field_refusal_tests;
 #[cfg(test)]
 mod fire_confirm_tests;

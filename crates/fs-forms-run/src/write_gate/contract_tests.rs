@@ -258,3 +258,35 @@ fn the_title_is_the_word_of_the_module_and_the_message_of_the_description_overri
     };
     assert_eq!(g.menu_lines(Some("k"))[0].label, "Bearbeiten");
 }
+
+#[test]
+fn a_create_without_a_required_value_is_refused_at_the_field_and_an_edit_may_leave_it_to_the_row() {
+    let decl = cmd(
+        "x.create",
+        vec![Param {
+            name: "name".into(),
+            required: true,
+            ..Param::default()
+        }],
+    );
+    // create: no record, nothing sent for the required `name`: refused, nothing called
+    let (g, records) = gate_of(
+        vec![decl.clone()],
+        &[("name", "from-row")],
+        "activate",
+        "x.create",
+    );
+    let why = g
+        .fire(Gesture::new("activate").answered(), None, &[])
+        .unwrap_err();
+    assert_eq!(why.code, "form-write-missing");
+    assert!(
+        why.params
+            .contains(&("field".to_owned(), "name".to_owned()))
+    );
+    assert!(records.calls.lock().unwrap().is_empty());
+    // an edit that sends nothing for it keeps what the row has
+    g.fire(Gesture::new("activate").answered(), Some("k"), &[])
+        .expect("the row has a name");
+    assert_eq!(records.calls.lock().unwrap().len(), 1);
+}

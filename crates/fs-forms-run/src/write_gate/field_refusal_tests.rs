@@ -60,3 +60,48 @@ fn a_refusal_that_names_a_field_reaches_the_dialog_with_it_and_one_that_does_not
             .is_ok()
     );
 }
+
+/// A writer whose module refuses every call and names the argument it refuses.
+#[derive(Debug)]
+struct Refuses;
+
+impl crate::write::Writer for Refuses {
+    fn invoke(&self, _call: &crate::write::Invocation) -> Result<(), crate::view::Coded> {
+        Err(crate::view::Coded::new("bad-arguments").with("field", "note"))
+    }
+    fn reload(&self) -> Result<Vec<crate::form_data::FormData>, crate::view::Coded> {
+        Ok(Vec::new())
+    }
+}
+
+#[test]
+fn a_module_that_names_the_argument_it_refuses_reaches_the_dialog_through_the_real_records() {
+    let mut d = crate::write::fixture::data();
+    d.commands.push("x.edit".to_owned());
+    d.rows[0].may.push("x.edit".to_owned());
+    let key = d.rows[0].key.clone();
+    let records = crate::form_data::FormRecords {
+        provider: "fake".into(),
+        forms: vec![d],
+        writer: Some(Arc::new(Refuses)),
+        ..crate::form_data::FormRecords::default()
+    };
+    let g = WriteGate {
+        records: Arc::new(records),
+        actions: Arc::new(vec![action(Some(PLACE), "menu", "x.edit")]),
+        form: "cards-in-columns".into(),
+        block: "task-row".into(),
+        place: PLACE.into(),
+        after: crate::after_write::AfterWrite::default(),
+        say: super::identity_say(),
+    };
+    let why = g
+        .fire(Gesture::menu_entry("x.edit"), Some(&key), &[])
+        .unwrap_err();
+    assert_eq!(why.code, "bad-arguments");
+    assert_eq!(
+        crate::ask_refused(&why).field.as_deref(),
+        Some("note"),
+        "{why:?}"
+    );
+}

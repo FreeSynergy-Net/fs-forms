@@ -124,6 +124,8 @@ impl FormWrite for WriteGate {
         self.lines(record)
     }
 
+    /// The names of ALL lines of the menu, the locked ones too (a locked line is drawn locked and says why, it is never left out): the
+    /// lock is in [`FormWrite::menu_lines`], which is what a menu opens with; this name list is the older port and carries no lock.
     fn menu_entries(&self, record: Option<&str>) -> Vec<String> {
         self.lines(record).into_iter().map(|l| l.entry).collect()
     }

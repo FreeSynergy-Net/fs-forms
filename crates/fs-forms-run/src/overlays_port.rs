@@ -9,6 +9,7 @@
 use std::sync::Arc;
 
 use fs_components_app::{AskEnv, AskWords, BlincOverlays};
+use fs_components_core::overlays::Overlays as _;
 use fs_components_fields::Look;
 use fs_components_mf2::Mf2Texts;
 use fs_components_styles::StyleId;
@@ -64,16 +65,44 @@ pub(crate) fn overlays(
     let (texts, actions) = (crate::words::words(locale), actions.to_vec());
     let say =
         Arc::new(move |key: &str| said(&texts, &actions, key).unwrap_or_else(|| key.to_owned()));
-    let undo = Arc::new(move || {
-        // the standard command `app.undo` through the records, like the menu "Edit" and its shortcut
-        let _ = crate::history::answer(&*records, fs_components_commands::standard::UNDO);
-        after.fire();
-    });
-    Arc::new(
+    let locale = locale.clone();
+    // the overlays say the result of an "Undo" through their own toast: the closure holds them weakly (no cycle overlays - undo - overlays)
+    Arc::new_cyclic(|me: &std::sync::Weak<BlincOverlays>| {
+        let me = me.clone();
+        let show: Arc<dyn Fn(String) + Send + Sync> = Arc::new(move |text: String| {
+            if let Some(overlays) = me.upgrade() {
+                overlays.toast(&text, false);
+            }
+        });
         BlincOverlays::new(say)
-            .with_dialogs(AskEnv::new(Look::new(style, dark)).words(AskWords::for_locale(locale)))
-            .with_undo(undo),
-    )
+            .with_dialogs(AskEnv::new(Look::new(style, dark)).words(AskWords::for_locale(&locale)))
+            .with_undo(undo_with(records, locale, after, show))
+    })
+}
+
+/// What the line "Undo" of the toast runs: the standard command `app.undo` through the records, like the menu "Edit" and its shortcut,
+/// and what came of it said through `show` (the status line of the history: undone, nothing to undo, or the refusal with its code),
+/// never dropped. `after` fires so the menus follow the new depth of the history.
+///
+/// Pattern: Command (the answer of `history::answer` is the result, `show` the sink).
+pub(crate) fn undo_with(
+    records: Arc<dyn Records>,
+    locale: Locale,
+    after: AfterWrite,
+    show: Arc<dyn Fn(String) + Send + Sync>,
+) -> Arc<dyn Fn() + Send + Sync> {
+    Arc::new(move || {
+        let said = crate::history::answer(&*records, fs_components_commands::standard::UNDO);
+        if let Some(status) = crate::history::status_of(&said, &locale) {
+            // `Status` is non-exhaustive: a kind this host does not know is shown as its text if it has one, never dropped
+            let text = match status {
+                fs_components_app::Status::Info(t) | fs_components_app::Status::Problem(t) => t,
+                other => format!("{other:?}"),
+            };
+            show(text);
+        }
+        after.fire();
+    })
 }
 
 #[cfg(test)]
@@ -122,6 +151,73 @@ mod tests {
         assert_eq!(
             said(&t, &[a], "menu.done.person.delete").as_deref(),
             Some("Delete: done")
+        );
+    }
+
+    /// Records with a history of `steps` that take the step back as `answer` says.
+    struct Steps {
+        steps: usize,
+        answer: fs_components_kanban::Answer,
+    }
+
+    impl Records for Steps {
+        fn side(&self) -> Vec<crate::records::SideItem> {
+            Vec::new()
+        }
+        fn history(&self) -> fs_objects::UndoState {
+            fs_objects::UndoState {
+                undoable: self.steps,
+                redoable: 0,
+            }
+        }
+        fn step_back(&self, _redo: bool) -> fs_components_kanban::Answer {
+            self.answer.clone()
+        }
+    }
+
+    /// What "Undo" said for these records, and whether the menus were told.
+    fn said_by(steps: usize, answer: fs_components_kanban::Answer) -> (Vec<String>, bool) {
+        let said = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let (sink, told) = (
+            said.clone(),
+            Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        );
+        let after = AfterWrite::default();
+        let flag = told.clone();
+        after.set(move || flag.store(true, std::sync::atomic::Ordering::SeqCst));
+        let undo = undo_with(
+            Arc::new(Steps { steps, answer }),
+            Locale::english(),
+            after,
+            Arc::new(move |t| sink.lock().unwrap().push(t)),
+        );
+        undo();
+        let said = said.lock().unwrap().clone();
+        (said, told.load(std::sync::atomic::Ordering::SeqCst))
+    }
+
+    #[test]
+    fn undo_says_what_came_of_it_done_nothing_to_undo_or_the_refusal_with_its_code_and_never_nothing()
+     {
+        let (done, told) = said_by(1, fs_components_kanban::Answer::Accepted);
+        assert_eq!(done.len(), 1, "{done:?}");
+        assert!(told, "the menus follow");
+        let (nothing, _) = said_by(0, fs_components_kanban::Answer::Accepted);
+        assert_eq!(
+            nothing.len(),
+            1,
+            "an undo with no step says so: {nothing:?}"
+        );
+        let (refused, _) = said_by(
+            1,
+            fs_components_kanban::Answer::Refused(fs_components_kanban::Reason::new(
+                "conflict", "",
+            )),
+        );
+        assert_eq!(refused.len(), 1);
+        assert!(
+            refused[0].contains("conflict"),
+            "the refusal shows its code: {refused:?}"
         );
     }
 }

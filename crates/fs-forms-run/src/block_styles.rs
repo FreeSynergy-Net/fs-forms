@@ -7,10 +7,10 @@
 
 use crate::parts::Part;
 
-/// The widgets (crates of `fs-components`) whose sheet is not part of the sheets every page loads, with the function that makes it.
 /// The function that makes the sheet of a widget.
 type Sheet = fn() -> String;
 
+/// The widgets (crates of `fs-components`) whose sheet is not part of the sheets every page loads, with the function that makes it.
 const SHEETS: [(&str, Sheet); 1] = [("fs-components-kanban", fs_components_kanban::styles)];
 
 /// The sheets of the widgets of `parts`, each once, in the order of the table.
@@ -42,6 +42,16 @@ mod tests {
             block: name.into(),
             title: None,
             info: PlaceInfo::default(),
+        }
+    }
+
+    #[test]
+    fn every_widget_of_the_table_is_named_by_a_block_of_the_contract() {
+        for (widget, _) in super::SHEETS {
+            assert!(
+                crate::blocks::names_widget(widget),
+                "{widget}: no block of the contract draws it (a renamed crate would silently load no sheet)"
+            );
         }
     }
 

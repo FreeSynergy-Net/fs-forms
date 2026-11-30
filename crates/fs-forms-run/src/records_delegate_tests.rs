@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crate::form_data::FormRecords;
 use crate::records::{Records, SideItem};
-use crate::write::fixture::{FakeWriter, MOVE, data, field, records};
+use crate::write::fixture::{FakeWriter, MOVE, data, field, first, other_column, records};
 
 const MAKE: &str = "x.make";
 
@@ -33,10 +33,13 @@ fn a_wrapper_with_the_macro_answers_the_gesture_side_like_the_records_inside() {
     let mut d = data();
     d.commands.push(MAKE.to_owned());
     d.may.push(MAKE.to_owned());
-    let inner = records(&w, d);
+    // a call reloads the forms, so each call gets its own wrapper over fresh records
+    let fresh = || Wrapper {
+        records: records(&w, d.clone()),
+    };
     let title = field(&data(), "title");
     let form = "cards-in-columns";
-    let wrapped = Wrapper { records: inner };
+    let wrapped = fresh();
 
     assert_eq!(
         wrapped.channel_of(form, MOVE).as_deref(),
@@ -46,11 +49,26 @@ fn a_wrapper_with_the_macro_answers_the_gesture_side_like_the_records_inside() {
     assert_eq!(wrapped.command_of(form, "move").as_deref(), Some(MOVE));
     assert!(wrapped.can_command(form, MAKE, None), "the page may create");
     assert_eq!(wrapped.naming_field(form), Some(title.clone()));
-    let answer = wrapped.invoke_command(form, MAKE, None, &[(title, "T".to_owned())]);
-    assert_eq!(answer, fs_components_kanban::Answer::Accepted);
+    // the drop way: the channel may be used on the card, and the call by channel reaches the module
+    let (card, to) = (first(), other_column(&data(), &first()));
+    assert!(
+        wrapped.can_channel(form, "move", Some(&card)),
+        "the card may be moved"
+    );
+    assert_eq!(
+        wrapped.invoke(form, "move", Some(&card), &[("column".to_owned(), to)]),
+        fs_components_kanban::Answer::Accepted
+    );
     assert_eq!(
         w.calls.lock().unwrap().len(),
         1,
+        "the drop reached the module"
+    );
+    let answer = fresh().invoke_command(form, MAKE, None, &[(title, "T".to_owned())]);
+    assert_eq!(answer, fs_components_kanban::Answer::Accepted);
+    assert_eq!(
+        w.calls.lock().unwrap().len(),
+        2,
         "the call reached the module"
     );
 }

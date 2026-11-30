@@ -45,6 +45,9 @@ fn unsupported() -> Answer {
 /// `command_of` and `can_channel` but not `channel_of`, `can_command`, `invoke_command`).
 ///
 /// `me` names the wrapper in the expression of the inner records.
+///
+/// Pattern: Delegation (Decorator without a change: the wrapper forwards, the inner records answer); one macro so that the list of
+/// forwarded methods stands once. Deviation: a method added to the trait must be added here by hand (the trait keeps its defaults).
 #[macro_export]
 macro_rules! delegate_gestures {
     ($me:ident => $inner:expr) => {

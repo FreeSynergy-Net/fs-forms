@@ -91,9 +91,40 @@ pub struct FormRecords {
     pub clock: Option<Arc<dyn Clock>>,
     /// The words of the module (`catalog/texts/`, read by the starter); `None` = none: the heads then stay the names of the fields.
     pub module_words: Option<Arc<dyn crate::module_words::ModuleWords>>,
+    /// The parameters of the commands of the module, by command key (`commands.json`); a command that is not here asks nothing.
+    pub command_params: Vec<(String, Vec<crate::command_params::CommandParam>)>,
 }
 
 impl Records for FormRecords {
+    fn command_params(&self, command: &str) -> Vec<crate::command_params::CommandParam> {
+        self.command_params
+            .iter()
+            .find(|(c, _)| c == command)
+            .map(|(_, p)| p.clone())
+            .unwrap_or_default()
+    }
+    fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
+        let forms = self.forms();
+        let Some(data) = forms.iter().find(|f| f.declared.form.name == form) else {
+            return Vec::new();
+        };
+        // the rows are by channel: the channel the module maps `field` to
+        let Some((channel, _)) = data
+            .declared
+            .map
+            .iter()
+            .find(|(_, fields)| fields.iter().any(|f| f == field))
+        else {
+            return Vec::new();
+        };
+        data.rows
+            .iter()
+            .find(|r| r.key == record)
+            .and_then(|r| r.get(channel))
+            .map(str::to_owned)
+            .into_iter()
+            .collect()
+    }
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }

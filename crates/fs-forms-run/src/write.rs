@@ -70,6 +70,11 @@ fn bound<'a>(data: &'a FormData, channel: &str) -> Option<&'a str> {
         .map(String::as_str)
 }
 
+/// The field of the module the channel `channel` is bound to, `None` = not bound.
+pub(crate) fn field_of<'a>(data: &'a FormData, channel: &str) -> Option<&'a str> {
+    bound(data, channel)
+}
+
 /// The key of the command a channel of the form is bound to (`move` -> `card.move`), only for a channel of art `command`.
 #[must_use]
 pub fn command_key<'a>(data: &'a FormData, channel: &str) -> Option<&'a str> {

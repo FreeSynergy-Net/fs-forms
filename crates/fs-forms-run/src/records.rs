@@ -152,6 +152,16 @@ pub trait Records: Send + Sync {
     ) -> Answer {
         unsupported()
     }
+    /// The parameters of the command `command` as the module declares them (`commands.json`), in order; empty = it declares none (or
+    /// the records know none): a command without parameters asks nothing.
+    fn command_params(&self, _command: &str) -> Vec<crate::command_params::CommandParam> {
+        Vec::new()
+    }
+    /// The values the record `record` of the form `form` has now in the module field `field` (the one a parameter of that name
+    /// writes), to fill a dialog that edits it; empty = none.
+    fn prefill(&self, _form: &str, _record: &str, _field: &str) -> Vec<String> {
+        Vec::new()
+    }
     /// The field of the module that names a record of the form `form`, as the one thing a person types to make a new one (the last
     /// required text channel of the form, mapped by the module): `None` = the form has none or the module maps none.
     fn naming_field(&self, _form: &str) -> Option<String> {

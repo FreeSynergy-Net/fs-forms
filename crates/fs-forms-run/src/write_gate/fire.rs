@@ -20,7 +20,7 @@ use fs_components_core::form_write::{Gesture, WriteArg, WriteDone, WriteRefused,
 use fs_components_kanban::Answer;
 use fs_forms_layout::CatalogRules;
 
-use super::{WriteGate, texts_of};
+use super::{WriteGate, text_of, texts_of};
 use crate::view::ActionView;
 
 /// `gesture-unbound{trigger, why}`: the same code the contract names, with WHICH of the three places refused (no action of the place
@@ -43,7 +43,10 @@ enum Way {
 impl WriteGate {
     /// The actions of this place for the gesture: none (or an entry no action carries, or an entry at a slot without entries) =
     /// `gesture-unbound`, several without an entry = `gesture-ambiguous`.
-    fn actions_of(&self, gesture: Gesture<'_>) -> Result<Vec<&ActionView>, WriteRefused> {
+    pub(super) fn actions_of(
+        &self,
+        gesture: Gesture<'_>,
+    ) -> Result<Vec<&ActionView>, WriteRefused> {
         let here = self.actions.iter().filter(|a| {
             a.at.as_deref() == Some(self.place.as_str()) && a.trigger == gesture.trigger
         });
@@ -66,11 +69,6 @@ impl WriteGate {
         // an action `open` is carried out by the owner of the windows, not by the records: refused with its own code, never silent
         if action.open.is_some() {
             return Err(WriteRefused::new("open-unsupported"));
-        }
-        // an action that asks first needs the confirmation dialog (G8): until it exists it is refused with its own code, never carried out
-        // without the question
-        if action.confirm {
-            return Err(WriteRefused::new("confirm-unsupported"));
         }
         let args = crate::blocks::Blocks::rules()
             .command_args(&self.block, trigger)
@@ -120,6 +118,10 @@ impl WriteGate {
         args: &[WriteArg],
     ) -> Result<WriteDone, WriteRefused> {
         self.may_gesture(gesture, record)?;
+        // an action that asks first is carried out only after the reader answered (`Gesture::answered`): never without the question
+        if !gesture.answered && self.actions_of(gesture)?.iter().any(|a| a.confirm) {
+            return Err(WriteRefused::new("confirm-needed"));
+        }
         for way in self.ways(gesture)? {
             let answer = match way {
                 Way::Channel(channel) => {
@@ -127,6 +129,10 @@ impl WriteGate {
                     self.records.invoke(&self.form, &channel, record, &values)
                 }
                 Way::Command(command) => {
+                    // the dialog sent an answer: a required parameter without a value is never sent
+                    if gesture.answered {
+                        self.require(&command, args)?;
+                    }
                     let values = texts_of(args)?;
                     self.records
                         .invoke_command(&self.form, &command, record, &values)
@@ -139,6 +145,26 @@ impl WriteGate {
 }
 
 impl WriteGate {
+    /// Every required parameter of `command` has a value among `args`, else `form-write-missing{field}`.
+    fn require(&self, command: &str, args: &[WriteArg]) -> Result<(), WriteRefused> {
+        for p in self
+            .records
+            .command_params(command)
+            .iter()
+            .filter(|p| p.required)
+        {
+            let given = args
+                .iter()
+                .any(|a| a.name == p.name && text_of(&a.value).is_some_and(|t| !t.is_empty()));
+            if !given {
+                let mut why = WriteRefused::new("form-write-missing");
+                why.params.push(("field".to_owned(), p.name.clone()));
+                return Err(why);
+            }
+        }
+        Ok(())
+    }
+
     /// The answer of the records as the port wants it: accepted fires the observer, a refusal is its code, a question is its own code.
     pub(super) fn answer(&self, answer: Answer) -> Result<WriteDone, WriteRefused> {
         match answer {

@@ -20,6 +20,9 @@ use crate::records::Records;
 use crate::view::ActionView;
 
 mod fire;
+mod menu;
+
+pub use menu::ask_refused;
 
 /// The gate of one place of a form over the records.
 pub(crate) struct WriteGate {
@@ -107,6 +110,22 @@ impl FormWrite for WriteGate {
         self.may_gesture(gesture, record)
     }
 
+    fn menu_lines(&self, record: Option<&str>) -> Vec<fs_components_core::menu::MenuLine> {
+        self.lines(record)
+    }
+
+    fn menu_entries(&self, record: Option<&str>) -> Vec<String> {
+        self.lines(record).into_iter().map(|l| l.entry).collect()
+    }
+
+    fn ask_of(
+        &self,
+        gesture: Gesture<'_>,
+        record: Option<&str>,
+    ) -> Result<Option<fs_components_core::ask::CommandAsk>, WriteRefused> {
+        self.question(gesture, record)
+    }
+
     fn fire(
         &self,
         gesture: Gesture<'_>,
@@ -129,6 +148,10 @@ mod fire_confirm_tests;
 mod fire_menu_tests;
 #[cfg(test)]
 mod fire_tests;
+#[cfg(test)]
+mod menu_tests;
+#[cfg(test)]
+mod params_check_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

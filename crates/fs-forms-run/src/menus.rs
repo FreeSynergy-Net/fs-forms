@@ -56,7 +56,7 @@ fn split_menus(
 ) -> (Vec<Menu>, Vec<MenuEntry>) {
     let mut groups: Vec<(String, Vec<MenuEntry>)> = Vec::new();
     let mut views = Vec::new();
-    for item in crate::menu_run::resolved(&view.menu, click) {
+    for item in crate::menu_run::resolved(view, click) {
         let Some(entry) = menu_entry(texts, &item) else {
             continue;
         };
@@ -93,12 +93,25 @@ pub(crate) fn frontend_menu(
     (lines, rows): (Vec<MenuEntry>, &[FrontendRow]),
     chosen: &str,
 ) -> Option<Menu> {
+    if rows.len() < 2 {
+        return (!lines.is_empty()).then(|| Menu::new(texts.plain("host-menu-view"), lines));
+    }
+    // with a choice, the chosen frontend is the one tick of the group: the view line of the description names what is drawn
+    // (shown, not to be chosen, not ticked), so the menu never ticks two lines
+    let named = lines.into_iter().map(|e| {
+        if e.checked {
+            MenuEntry::new(e.id, e.label).radio(false).disabled()
+        } else {
+            e
+        }
+    });
     let frontends = rows
         .iter()
-        .filter(|_| rows.len() > 1)
         .map(|r| MenuEntry::new(frontend_line_id(r).as_str(), &r.id).radio(r.id == chosen));
-    let entries: Vec<MenuEntry> = lines.into_iter().chain(frontends).collect();
-    (!entries.is_empty()).then(|| Menu::new(texts.plain("host-menu-view"), entries))
+    Some(Menu::new(
+        texts.plain("host-menu-view"),
+        named.chain(frontends).collect(),
+    ))
 }
 
 /// The menus of a window, in the order of the title bar: the program's (one or more), "Edit" (undo, redo), "View".

@@ -16,7 +16,7 @@ use fs_components_core::overlays::Overlays;
 use crate::create_ask::Question;
 use crate::draw::Ctx;
 use crate::records::Records;
-use crate::view::{ActionView, MenuItem, MenuState};
+use crate::view::{ActionView, MenuItem, MenuState, View};
 use crate::write_gate::WriteGate;
 
 /// The place the gate of a menu line stands at: the one action it carries is bound here (no place of a page).
@@ -88,13 +88,24 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
 
 /// The lines of the program menu as they are NOW: `Coming` becomes `Enabled` where a click has something to do. `click` = `None`
 /// when this window has nothing that could carry a click out (no lines are opened then).
-pub(crate) fn resolved(items: &[MenuItem], click: Option<&Click>) -> Vec<MenuItem> {
-    items
+pub(crate) fn resolved(view: &View, click: Option<&Click>) -> Vec<MenuItem> {
+    // the views this description really draws: the `view=` of its placements; a view line of any other name stays `Coming`
+    let drawn: Vec<&str> = view
+        .pages
+        .iter()
+        .flat_map(|p| &p.places)
+        .filter_map(|pl| pl.info.view.as_deref())
+        .collect();
+    view.menu
         .iter()
         .map(|i| {
             let mut i = i.clone();
-            // a view line needs no click: it is the view this description draws (`menus`: on, nothing to switch)
-            let opens = i.command.is_none() || click.is_some_and(|c| question(c, &i).is_some());
+            // a view line needs no click, but is on only when this description draws that view (`menus`: on, nothing to switch)
+            let opens = if i.command.is_none() {
+                drawn.contains(&i.id.as_str())
+            } else {
+                click.is_some_and(|c| question(c, &i).is_some())
+            };
             if i.state == MenuState::Coming && !i.needs_record && opens {
                 i.state = MenuState::Enabled;
             }

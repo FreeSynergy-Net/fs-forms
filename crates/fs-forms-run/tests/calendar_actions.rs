@@ -8,7 +8,7 @@
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
-use fs_forms_layout::{ActionTarget, Confirm, Limits};
+use fs_forms_layout::{ActionTarget, Confirm, ElemId, Limits};
 use fs_forms_run::Blocks;
 
 fn doc(name: &str) -> fs_forms_layout::LayoutDoc {
@@ -108,6 +108,12 @@ fn the_grid_of_each_description_gets_all_three_gestures_at_the_same_place() {
                 .actions
                 .iter()
                 .filter(|a| format!("{:?}", a.v.trigger).contains(trigger))
+                // the button of the empty state is a gesture of that state, not of the grid
+                .filter(|a| {
+                    !a.v.at
+                        .as_ref()
+                        .is_some_and(|at| at.as_str().ends_with("/empty"))
+                })
                 .map(|a| a.v.at.clone())
                 .collect();
             assert!(!ats.is_empty(), "{name}: no {trigger}");
@@ -119,4 +125,53 @@ fn the_grid_of_each_description_gets_all_three_gestures_at_the_same_place() {
             assert!(ats.windows(2).all(|w| w[0] == w[1]), "{name}: {ats:?}");
         }
     }
+}
+
+#[test]
+fn the_month_empty_state_has_the_create_button_and_its_words() {
+    let d = doc("C-F1-monat.toml");
+    let at_empty: Vec<_> = d
+        .actions
+        .iter()
+        .filter(|a| a.v.at.as_ref().map(ElemId::as_str) == Some("block:month/empty"))
+        .collect();
+    assert_eq!(at_empty.len(), 1, "one button at the empty state");
+    assert!(
+        matches!(&at_empty[0].v.target, ActionTarget::Command { command, .. } if command == "event.create")
+    );
+    assert!(format!("{:?}", at_empty[0].v.trigger).contains("Activate"));
+    for lang in ["de", "en"] {
+        assert!(
+            d.messages
+                .iter()
+                .any(|m| m.v.key == "event-create" && m.v.lang == lang && !m.v.message.is_empty()),
+            "no word `event-create` in {lang}"
+        );
+    }
+}
+
+#[test]
+fn the_side_month_is_compact_and_the_main_one_is_not() {
+    let d = doc("C-F1-monat.toml");
+    let page = &d.pages[0].v;
+    let variant = |place: &str| {
+        let b = page.leaves().find(|b| b.v.place == place).expect("place");
+        b.v.set
+            .iter()
+            .find(|a| a.v.name == "variant")
+            .map(|a| a.v.value.clone())
+    };
+    assert_eq!(variant("side").as_deref(), Some("compact"));
+    assert_eq!(variant("main"), None);
+}
+
+#[test]
+fn a_command_entry_of_the_menu_says_the_words_of_the_description_not_the_command_name() {
+    let dir = format!("{}/../../forms/calendar", env!("CARGO_MANIFEST_DIR"));
+    let loaded = fs_forms_run::FileLink::new(dir, "de")
+        .load("net.freesynergy.Calendar", "calendar-month")
+        .expect("the month description loads");
+    let labels: Vec<&str> = loaded.view.menu.iter().map(|m| m.label.as_str()).collect();
+    assert!(labels.contains(&"Neu"), "{labels:?}");
+    assert!(!labels.contains(&"event.create"), "{labels:?}");
 }

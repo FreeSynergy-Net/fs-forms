@@ -22,26 +22,37 @@ fn draws_records(part: &Part) -> bool {
     matches!(part, Part::Block { block, .. } if !crate::blocks::forms_of(block).is_empty())
 }
 
+/// Whether the part keeps standing without a record: a raster (month cells, hour rows) is the frame in which the first record will
+/// land, so the notice goes BESIDE it, as `partial-notice` does (transition rule, see `blocks::is_time_raster`).
+fn is_raster(part: &Part) -> bool {
+    matches!(part, Part::Block { block, .. } if crate::blocks::is_time_raster(block))
+}
+
 /// The parts of a region for the state of the data: `has_data` = some form has a row.
 ///
 /// - no part `empty-state` in the region: all parts, unchanged;
 /// - records are there: every part but the `empty-state`;
-/// - no record: the `empty-state` and the parts that do not draw records (a notice, a side strip), in order.
+/// - no record: the `empty-state` and the parts that do not draw records (a notice, a side strip) and the rasters (a month grid stays); the `empty-state` comes first (stable sort), the others keep their order.
 pub(crate) fn shown(parts: &[Part], has_data: bool) -> Vec<Part> {
     if !parts.iter().any(is_empty_state) {
         return parts.to_vec();
     }
-    parts
+    let mut out: Vec<Part> = parts
         .iter()
         .filter(|p| {
             if has_data {
                 !is_empty_state(p)
             } else {
-                !draws_records(p)
+                !draws_records(p) || is_raster(p)
             }
         })
         .cloned()
-        .collect()
+        .collect();
+    if !has_data {
+        // a raster fills the height of the window: the notice stands ABOVE it, or it would sit below the fold of the scroll area
+        out.sort_by_key(|p| !is_empty_state(p));
+    }
+    out
 }
 
 #[cfg(test)]
@@ -90,12 +101,35 @@ mod tests {
     }
 
     #[test]
+    fn a_time_raster_stays_below_the_state_without_a_record() {
+        let parts = [
+            block("side", "calendar-grid"),
+            block("main", "calendar-grid"),
+            block("empty", "empty-state"),
+        ];
+        assert_eq!(places(&shown(&parts, false)), vec!["empty", "side", "main"]);
+        assert_eq!(places(&shown(&parts, true)), vec!["side", "main"]);
+    }
+
+    #[test]
+    fn only_the_time_raster_is_kept_a_board_still_goes() {
+        let parts = [
+            block("a", "calendar-grid"),
+            block("b", "board"),
+            block("empty", "empty-state"),
+        ];
+        assert_eq!(places(&shown(&parts, false)), vec!["empty", "a"]);
+        assert!(crate::blocks::is_time_raster("calendar-grid"));
+        assert!(!crate::blocks::is_time_raster("board"));
+    }
+
+    #[test]
     fn a_part_that_draws_no_records_stays_when_the_state_shows() {
         let parts = [
             block("partial", "partial-notice"),
             block("main", "table"),
             block("empty", "empty-state"),
         ];
-        assert_eq!(places(&shown(&parts, false)), vec!["partial", "empty"]);
+        assert_eq!(places(&shown(&parts, false)), vec!["empty", "partial"]);
     }
 }

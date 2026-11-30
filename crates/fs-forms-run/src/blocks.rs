@@ -45,6 +45,19 @@ pub(crate) fn forms_of(block: &str) -> Vec<FormRef> {
         .map_or_else(Vec::new, |b| b.forms.clone())
 }
 
+/// Whether the block is a TIME RASTER: its contract takes a `start` and an `end` value, so its frame (month cells, hour rows) is
+/// there without a single record. TRANSITION: the contract has no key for "stays when the page is empty" yet; when the block
+/// contract declares `empty="keep"` (card to C4), this reads that key and the slot rule goes.
+pub(crate) fn is_time_raster(block: &str) -> bool {
+    let has = |name: &str| {
+        catalog().block(block).is_some_and(|b| {
+            b.slot(name)
+                .is_some_and(|s| s.kind == fs_components_catalog::SlotKind::Value)
+        })
+    };
+    has("start") && has("end")
+}
+
 /// The widget or crate the contract names for `block` (`widget` of its block file); none for a general block or an unknown one.
 pub(crate) fn widget_of(block: &str) -> Option<String> {
     catalog().block(block).and_then(|b| b.widget.clone())

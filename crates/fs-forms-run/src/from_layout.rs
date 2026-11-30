@@ -30,7 +30,12 @@ fn menu_items(layout: &Layout, entries: &[Item<MenuDoc>], lang: &str, out: &mut 
                 if let Some((_, name)) = &e.v.command {
                     out.push(MenuItem {
                         id: name.clone(),
-                        label: name.clone(),
+                        // the words of the description (`label`), else the command name as before
+                        label: e
+                            .v
+                            .label_key
+                            .as_deref()
+                            .map_or_else(|| name.clone(), |k| text(layout, k, lang)),
                         // no provider is connected: the command is there but does not run yet
                         state: MenuState::Coming,
                     });

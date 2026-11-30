@@ -1,8 +1,8 @@
-//! What the placement declares about HOW its block is shown: `view` and `variant` of the `set` table of the placement.
+//! What the placement declares about HOW its block is shown: `view`, `variant` and the further switches (`options`) of the `set` table of the placement.
 //!
 //! Pattern: Adapter (the host reads the declaration of the placement and hands it on in the type of fs-components-core; the
-//! type itself is defined there ONCE). The host only READS the two keys; whether a word is allowed is the catalog's job (check
-//! K20, the `sets` of the block), never repeated here. A placement that does not say: `None` (`PlaceInfo::default()`), the
+//! type itself is defined there ONCE). The host only READS the keys; which name and which word is allowed is the catalog's job (check
+//! K20, the `sets` of the block), never repeated here: every other name goes on as an option, no list of names in the host. A placement that does not say: `None` (`PlaceInfo::default()`), the
 //! component takes the standard of its contract.
 
 use fs_forms_layout::{AttrDoc, Item};
@@ -14,7 +14,7 @@ const VIEW: &str = "view";
 /// The key of the variant in the `set` table of a placement.
 const VARIANT: &str = "variant";
 
-/// Reads the two keys from the attributes of a placement (`set`); other keys are not the business of the host here.
+/// Reads `view` and `variant` from the attributes of a placement (`set`); every other name is handed on as an option (`view.day-start`, `view.week-numbers`, `view.week-start`: the block contract names them, the component ignores what it does not know).
 #[must_use]
 pub fn from_set<'a>(set: impl IntoIterator<Item = (&'a str, &'a str)>) -> PlaceInfo {
     let mut out = PlaceInfo::default();
@@ -22,7 +22,9 @@ pub fn from_set<'a>(set: impl IntoIterator<Item = (&'a str, &'a str)>) -> PlaceI
         match name {
             VIEW => out.view = Some(value.to_owned()),
             VARIANT => out.variant = Some(value.to_owned()),
-            _ => {}
+            _ => {
+                out.options.insert(name.to_owned(), value.to_owned());
+            }
         }
     }
     out
@@ -46,8 +48,25 @@ mod tests {
     }
 
     #[test]
+    fn other_names_go_on_as_options() {
+        let p = from_set([
+            ("view", "week"),
+            ("view.day-start", "07:30"),
+            ("view.week-numbers", "true"),
+        ]);
+        assert_eq!(p.option("view.day-start"), Some("07:30"));
+        assert_eq!(p.option("view.week-numbers"), Some("true"));
+        assert_eq!(
+            p.option("view"),
+            None,
+            "view and variant stay their own fields"
+        );
+        assert_eq!(from_set([("view", "month")]).options.len(), 0);
+    }
+
+    #[test]
     fn missing_is_none() {
-        assert_eq!(from_set([("other", "1")]), PlaceInfo::default());
+        assert_eq!(from_set([("view", "week")]).variant, None);
         assert_eq!(from_set([]), PlaceInfo::default());
     }
 

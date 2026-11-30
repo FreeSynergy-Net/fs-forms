@@ -11,8 +11,10 @@ use std::sync::{Arc, Mutex};
 use fs_components::blinc::layout::div::{Div, div};
 use fs_components::blinc::layout::widgets::scroll::{Scroll, ScrollPhysics};
 use fs_components_app::{Element, Surface};
-use fs_components_widgets::states::{self, EmptyState};
+use fs_components_widgets::dialogs::modal;
+use fs_components_widgets::states;
 
+use crate::create_ask;
 use crate::draw::{self, Ctx};
 use crate::empty_page;
 use crate::panel;
@@ -71,12 +73,15 @@ pub(crate) fn widths(width: f32, has_side: bool) -> (f32, f32) {
 }
 
 /// A page of the window.
+#[derive(Clone)]
 pub(crate) struct Page {
     pub ctx: Ctx,
     pub empty: String,
     pub frame: String,
     pub parts: Vec<Part>,
     pub labels: states::Labels,
+    /// The question of the empty state ("Create new"), when it is open.
+    pub ask: Arc<crate::create_ask::AskLine>,
 }
 
 impl Page {
@@ -91,15 +96,19 @@ impl Page {
                     column.child(notice(&self.labels, name, lines).build())
                 }
                 Part::Panel { head, child, .. } => column.child(panel::draw(head, child, inner)),
-                Part::Empty(sentence) => column.child(self.empty_slot("page", sentence)),
+                Part::Empty(sentence) => column.child(self.empty_slot("page", "", sentence, parts)),
                 Part::Block {
                     place,
+                    elem,
                     block,
                     title,
                     ..
-                } if block == "empty-state" => {
-                    column.child(self.empty_slot(place, title.as_deref().unwrap_or(&self.empty)))
-                }
+                } if block == "empty-state" => column.child(self.empty_slot(
+                    place,
+                    elem,
+                    title.as_deref().unwrap_or(&self.empty),
+                    parts,
+                )),
                 Part::Block {
                     place,
                     elem,
@@ -127,9 +136,11 @@ impl Page {
 
     /// An empty slot: the sentence only when nothing is there; with records present the slot is not bound yet and says so as a
     /// tooltip ("not finished yet"), never "empty".
-    fn empty_slot(&self, place: &str, sentence: &str) -> Div {
+    fn empty_slot(&self, place: &str, elem: &str, sentence: &str, parts: &[Part]) -> Div {
         match unfinished::slot(unfinished::has_data(&*self.ctx.records)) {
-            unfinished::Slot::Empty => div().child(EmptyState::new(sentence).build()),
+            unfinished::Slot::Empty => div().child(
+                create_ask::empty_state(&self.ctx, parts, &self.ask, elem, sentence).build(),
+            ),
             unfinished::Slot::Unfinished => unfinished::unfinished(&self.ctx.locale, place, place),
         }
     }
@@ -146,8 +157,9 @@ impl Page {
     }
 }
 
-impl Surface for Page {
-    fn build(&self, width: f32, height: f32) -> Box<dyn Element> {
+impl Page {
+    /// The page as it is drawn: the strip and the main area.
+    fn shell(&self, width: f32, height: f32) -> Div {
         let regions = split(&self.frame, &self.parts);
         let (side_w, main_w) = widths(width, !regions.side.is_empty());
         let mut row = div().flex_row().w(width).h(height);
@@ -157,16 +169,38 @@ impl Surface for Page {
                     .class("fs-forms-side"),
             );
         }
-        Box::new(row.child(self.region(&regions.main, main_w, height)))
+        row.child(self.region(&regions.main, main_w, height))
+    }
+}
+
+impl Surface for Page {
+    fn build(&self, width: f32, height: f32) -> Box<dyn Element> {
+        // a page whose empty state can ask for a line is drawn in an area that draws again when the question opens or closes
+        if !self
+            .parts
+            .iter()
+            .any(|p| matches!(p, Part::Block { block, .. } if block == "empty-state"))
+        {
+            return Box::new(self.shell(width, height));
+        }
+        let (me, ask) = (self.clone(), self.ask.clone());
+        Box::new(self.ask.live.region("ask", move || {
+            let page = me.shell(width, height);
+            match ask.current() {
+                Some(dialog) => modal(page, dialog.build()),
+                None => page,
+            }
+        }))
     }
 
     fn styles(&self) -> String {
         format!(
-            "{}{}{}{}.fs-forms-side {{ flex-shrink: 0; border-right-width: 1px; border-right-color: var(--border); background: var(--surface); }}\n",
+            "{}{}{}{}{}.fs-forms-side {{ flex-shrink: 0; border-right-width: 1px; border-right-color: var(--border); background: var(--surface); }}\n",
             fs_components_workbenches::people::styles(),
             states::STYLES,
             fs_components_widgets::disabled::STYLES,
             panel::STYLES,
+            fs_components_widgets::dialogs::STYLES,
         )
     }
 }

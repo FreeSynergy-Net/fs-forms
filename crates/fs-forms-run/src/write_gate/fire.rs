@@ -93,10 +93,8 @@ impl WriteGate {
         for way in self.ways(gesture)? {
             let yes = match way {
                 Way::Channel(channel) => self.records.can_channel(&self.form, &channel, record),
-                // a slot without arguments acts on a record: without one there is nothing to call
-                Way::Command(command) => {
-                    record.is_some() && self.records.can_command(&self.form, &command, record)
-                }
+                // a command without a record is a command of the page (create): the records ask the `may` of the page
+                Way::Command(command) => self.records.can_command(&self.form, &command, record),
             };
             if !yes {
                 return Err(WriteRefused::new("locked"));
@@ -122,7 +120,14 @@ impl WriteGate {
                         .collect();
                     self.records.invoke(&self.form, &channel, record, &values)
                 }
-                Way::Command(command) => self.records.invoke_command(&self.form, &command, record),
+                Way::Command(command) => {
+                    let values: Vec<(String, String)> = args
+                        .iter()
+                        .map(|a| (a.name.clone(), text_of(&a.value)))
+                        .collect();
+                    self.records
+                        .invoke_command(&self.form, &command, record, &values)
+                }
             };
             self.answer(answer)?;
         }

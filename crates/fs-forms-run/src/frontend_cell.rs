@@ -114,5 +114,6 @@ pub(crate) fn root_page(
         frame: first.map(|s| s.frame.clone()).unwrap_or_default(),
         parts: shown,
         labels: states::Labels::for_locale(locale),
+        ask: Arc::default(),
     }
 }

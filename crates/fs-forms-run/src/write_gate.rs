@@ -102,6 +102,8 @@ impl FormWrite for WriteGate {
 #[cfg(test)]
 mod ask;
 #[cfg(test)]
+mod create_tests;
+#[cfg(test)]
 mod fire_confirm_tests;
 #[cfg(test)]
 mod fire_tests;

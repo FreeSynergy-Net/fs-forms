@@ -124,6 +124,19 @@ fn takes_empty(data: &FormData, channel: &str) -> bool {
         .is_some_and(|c| c.arts == [Art::Text])
 }
 
+/// The field of the module that names a record of the form: the LAST required channel of art text (`label` of rows, tiles and the
+/// single record, `title` of the cards; the ones before it only place the record), by the `map` of the module. `None` = the form has
+/// none, or the module maps none.
+#[must_use]
+pub fn naming_field(data: &FormData) -> Option<String> {
+    let form = definition(data)?;
+    let channel = form
+        .channels
+        .iter()
+        .rfind(|c| c.required && c.arts == [Art::Text])?;
+    bound(data, &channel.name).map(str::to_owned)
+}
+
 /// Whether the call of `channel` on `record` may be tried now, by the conditions of the schnitt: (ii) the channel is a command of
 /// the form and bound to a key by the module, (iii) the key is in the command set of the module, (iv) the module says the person
 /// may (`may` of the record, or of the page for a call without a record). Condition (i), that the description has an `[[action]]`

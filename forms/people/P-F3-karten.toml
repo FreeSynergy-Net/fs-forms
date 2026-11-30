@@ -59,10 +59,12 @@ at = "main"
 block = "tile-grid"
 source = 1
 
-# OPEN (empty state): the place `empty` (block empty-state: "Noch keine Einträge" + button "Neu anlegen" = action `person.profile.create`, C3, not landed)
-# is NOT written yet: the frame `workbench` of the block contract has no place `empty` (layout check `place-unknown`, tests/people_descriptions.rs),
-# and empty-state has no command slot for the button. Cards to C4 in .scratch/woche-11-23/form/BERICHT-empty-create.md. The host already draws the place
-# (src/empty_page.rs) as soon as a description has it.
+[[page.place]]
+elem = "block:cards/empty"
+at = "empty"
+block = "empty-state"
+title = "people-empty-title"
+text = "people-empty-text"
 
 [[view]]
 elem = "view:cards"
@@ -114,3 +116,60 @@ elem = "message:view-cards/en"
 key = "view-cards"
 lang = "en"
 text = "Cards"
+
+# The empty state: "New profile" makes the first record (the module says `person.profile.create` through the `may` of the page; the button
+# shows only when it does). The line the person types names the profile; the words are the messages under the key of the command.
+[[action]]
+elem = "action:create"
+at = "block:cards/empty"
+trigger = "activate"
+source = 1
+command = "person.profile.create"
+
+[[message]]
+elem = "message:people-empty-title/de"
+key = "people-empty-title"
+lang = "de"
+text = "Noch keine Personen"
+
+[[message]]
+elem = "message:people-empty-title/en"
+key = "people-empty-title"
+lang = "en"
+text = "No people yet"
+
+[[message]]
+elem = "message:people-empty-text/de"
+key = "people-empty-text"
+lang = "de"
+text = "Lege das erste Profil an."
+
+[[message]]
+elem = "message:people-empty-text/en"
+key = "people-empty-text"
+lang = "en"
+text = "Create the first profile."
+
+[[message]]
+elem = "message:person-profile-create/de"
+key = "person-profile-create"
+lang = "de"
+text = "Neues Profil"
+
+[[message]]
+elem = "message:person-profile-create/en"
+key = "person-profile-create"
+lang = "en"
+text = "New profile"
+
+[[message]]
+elem = "message:person-profile-create-placeholder/de"
+key = "person-profile-create-placeholder"
+lang = "de"
+text = "Name"
+
+[[message]]
+elem = "message:person-profile-create-placeholder/en"
+key = "person-profile-create-placeholder"
+lang = "en"
+text = "Name"

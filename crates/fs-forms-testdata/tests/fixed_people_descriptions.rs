@@ -57,11 +57,17 @@ fn the_three_frontends_show_different_forms_of_the_same_module() {
     assert_eq!(names.len(), 3, "three different forms: {forms:?}");
 }
 
+/// The commands the module `person` serves (C3: `person.profile.create`, `person.update`, `person.delete`); a description names no other.
+const SERVED: [&str; 3] = ["person.profile.create", "person.update", "person.delete"];
+
 #[test]
 fn no_description_writes_a_command_no_service_serves() {
     for (file, _) in FILES {
         let text = text_of(file);
-        assert!(!text.contains("command = "), "{file}: an invented command");
+        for line in text.lines().filter(|l| l.starts_with("command = ")) {
+            let name = line.trim_start_matches("command = ").trim_matches('"');
+            assert!(SERVED.contains(&name), "{file}: an invented command {name}");
+        }
         assert!(
             !text.contains("person.create") && !text.contains("me.create"),
             "{file}"

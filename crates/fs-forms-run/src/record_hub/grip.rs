@@ -121,8 +121,14 @@ impl Records for Inner {
     fn can_command(&self, form: &str, command: &str, record: Option<&str>) -> bool {
         self.shared().can_command(form, command, record)
     }
-    fn invoke_command(&self, form: &str, command: &str, record: Option<&str>) -> Answer {
-        self.write(|w| w.invoke_command(form, command, record))
+    fn invoke_command(
+        &self,
+        form: &str,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+    ) -> Answer {
+        self.write(|w| w.invoke_command(form, command, record, args))
     }
     fn invoke(
         &self,

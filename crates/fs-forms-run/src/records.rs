@@ -85,9 +85,21 @@ pub trait Records: Send + Sync {
     fn can_command(&self, _form: &str, _command: &str, _record: Option<&str>) -> bool {
         false
     }
-    /// The call of the command `command` with the record only (no arguments); after an accepted call the form is read again.
-    fn invoke_command(&self, _form: &str, _command: &str, _record: Option<&str>) -> Answer {
+    /// The call of the command `command` with the record (none = a command of the page: create) and `args` as the module names them
+    /// (all text); after an accepted call the form is read again.
+    fn invoke_command(
+        &self,
+        _form: &str,
+        _command: &str,
+        _record: Option<&str>,
+        _args: &[(String, String)],
+    ) -> Answer {
         unsupported()
+    }
+    /// The field of the module that names a record of the form `form`, as the one thing a person types to make a new one (the last
+    /// required text channel of the form, mapped by the module): `None` = the form has none or the module maps none.
+    fn naming_field(&self, _form: &str) -> Option<String> {
+        None
     }
     /// How many undo and redo steps the person has on these records. Default: none (what is not said is locked, like
     /// [`Records::can`]); the window then keeps its undo and redo controls locked.

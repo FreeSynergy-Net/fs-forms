@@ -41,6 +41,7 @@ pub(crate) fn screens_of(
             frame: frame.to_owned(),
             parts,
             labels: labels.clone(),
+            ask: Arc::default(),
         })
     };
     let own_notices = !comp.notices.is_empty() && one_page;

@@ -179,9 +179,21 @@ impl Records for FormRecords {
                 .forms()
                 .iter()
                 .find(|f| f.declared.form.name == form)
-                .is_some_and(|d| allowed_command(d, command, record, false))
+                // a command without a record is a command of the page (create): only the `may` of the page lets it through
+                .is_some_and(|d| allowed_command(d, command, record, record.is_none()))
     }
-    fn invoke_command(&self, form: &str, command: &str, record: Option<&str>) -> Answer {
+    fn naming_field(&self, form: &str) -> Option<String> {
+        let forms = self.forms();
+        let data = forms.iter().find(|f| f.declared.form.name == form)?;
+        crate::write::naming_field(data)
+    }
+    fn invoke_command(
+        &self,
+        form: &str,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+    ) -> Answer {
         use crate::records::refused;
         let Some(writer) = &self.writer else {
             return refused("unsupported");
@@ -193,7 +205,7 @@ impl Records for FormRecords {
             form: form.to_owned(),
             command: command.to_owned(),
             record: record.map(str::to_owned),
-            args: Vec::new(),
+            args: args.to_vec(),
         };
         self.commit(writer, &call)
     }

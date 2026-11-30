@@ -65,6 +65,16 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
         for arg in args.iter().filter(|x| def.channel(x).is_none()) {
             out.push(finding("action-arg-unknown", a, true, ("arg", arg)));
         }
+        // an argument of the slot that is no parameter of the command could never be written: red (the parameters are the module's)
+        let params = records.command_params(&a.command);
+        if !params.is_empty() {
+            for arg in &args {
+                let field = crate::write::field_of(data, arg);
+                if field.is_some_and(|f| !params.iter().any(|p| p.name == f)) {
+                    out.push(finding("slot-args-not-params", a, true, ("arg", arg)));
+                }
+            }
+        }
         let writes = def.channel(&channel).and_then(|c| c.writes.as_ref());
         for w in writes.into_iter().flatten().filter(|w| w.required) {
             if !args.contains(&w.channel) {

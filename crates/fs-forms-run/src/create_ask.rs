@@ -113,7 +113,7 @@ impl Question {
         let args = [WriteArg::text(&self.field, line)];
         match self.gate.fire(Gesture::new("activate"), None, &args) {
             Ok(_) => self.ask.set(None),
-            Err(why) => self.open(line, Some(&why.code)),
+            Err(why) => self.open(line, Some(&crate::write_gate::ask_refused(&why).reason)),
         }
     }
 }

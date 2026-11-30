@@ -28,7 +28,7 @@ const QUICK_ADD: Gesture<'static> = Gesture::new(trigger::QUICK_ADD);
 /// The element id of the place the gate stands at.
 const PLACE: &str = "block:board/main";
 
-fn action(trigger: &str, command: &str) -> ActionView {
+pub(super) fn action(trigger: &str, command: &str) -> ActionView {
     ActionView {
         trigger: trigger.into(),
         at: Some(PLACE.into()),
@@ -209,7 +209,7 @@ fn an_action_that_calls_another_command_than_the_module_bound_to_the_gesture_is_
 }
 
 /// A view with one page whose place `PLACE` holds a board and the given actions.
-fn view_of(actions: Vec<ActionView>) -> crate::view::View {
+pub(super) fn view_of(actions: Vec<ActionView>) -> crate::view::View {
     crate::view::View {
         actions,
         pages: vec![crate::view::PageView {

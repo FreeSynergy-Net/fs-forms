@@ -1936,7 +1936,7 @@ dependencies = [
 [[package]]
 name = "fs-events"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=1eb7daae7a1edb9e3f70fba7267d91cf8955a34f#1eb7daae7a1edb9e3f70fba7267d91cf8955a34f"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=4d2e804faf125f67d2c6738c5c208971dab04556#4d2e804faf125f67d2c6738c5c208971dab04556"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2105,7 +2105,7 @@ dependencies = [
 [[package]]
 name = "fs-interfaces"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=1eb7daae7a1edb9e3f70fba7267d91cf8955a34f#1eb7daae7a1edb9e3f70fba7267d91cf8955a34f"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=4d2e804faf125f67d2c6738c5c208971dab04556#4d2e804faf125f67d2c6738c5c208971dab04556"
 dependencies = [
  "capnp",
  "fs-types",
@@ -2146,7 +2146,7 @@ dependencies = [
 [[package]]
 name = "fs-module"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=1eb7daae7a1edb9e3f70fba7267d91cf8955a34f#1eb7daae7a1edb9e3f70fba7267d91cf8955a34f"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=4d2e804faf125f67d2c6738c5c208971dab04556#4d2e804faf125f67d2c6738c5c208971dab04556"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2191,7 +2191,7 @@ dependencies = [
 [[package]]
 name = "fs-person-directory"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=1eb7daae7a1edb9e3f70fba7267d91cf8955a34f#1eb7daae7a1edb9e3f70fba7267d91cf8955a34f"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=4d2e804faf125f67d2c6738c5c208971dab04556#4d2e804faf125f67d2c6738c5c208971dab04556"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -2208,7 +2208,7 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=b07ef0ddfa9b3773fdf64795a52d70cc06349158#b07ef0ddfa9b3773fdf64795a52d70cc06349158"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=55f100f5e924afc61baec8dc1e1b9b8250bf48f5#55f100f5e924afc61baec8dc1e1b9b8250bf48f5"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2247,7 +2247,7 @@ dependencies = [
 [[package]]
 name = "fs-trusted-path"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=b07ef0ddfa9b3773fdf64795a52d70cc06349158#b07ef0ddfa9b3773fdf64795a52d70cc06349158"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=55f100f5e924afc61baec8dc1e1b9b8250bf48f5#55f100f5e924afc61baec8dc1e1b9b8250bf48f5"
 dependencies = [
  "windows-sys 0.61.2",
 ]

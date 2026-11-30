@@ -55,27 +55,69 @@ fn a_form_no_component_draws_is_yellow_not_red() {
     );
 }
 
-/// `check-system --program people` said `red form-unknown form=me version=1.0`: the module `person` (0.0.3) offers its own form `me`,
-/// and the form catalog (fs-interfaces `schema/forms.txt`) has none of that name. The match is the one rule for every name: a form is
-/// red `form-unknown` exactly when the catalog lacks it (no special case by name). The remedy belongs to the catalog (a form `me`
-/// appended, card to C3), not to the host; this test flips to "no finding" by itself the day the catalog has `me`.
+/// `check-system --program people` said `red form-unknown form=me version=1.0`: the module `person` offers its own form `me`, and the
+/// form catalog (fs-interfaces `schema/forms.txt`) had none of that name. The match is the one rule for every name: a form is red
+/// `form-unknown` exactly when the catalog lacks it (no special case by name). The catalog has `me` now (fs-interfaces 4d2e804): the
+/// form is known, no component draws it, so the finding is the yellow `form-no-component` (ADR 0098), never red.
 #[test]
-fn a_form_is_unknown_exactly_when_the_catalog_lacks_its_name() {
+fn a_form_the_catalog_has_but_no_component_draws_is_yellow_the_person_form_me_among_them() {
+    assert!(
+        fs_interfaces::forms::catalog()
+            .iter()
+            .any(|f| f.name == "me"),
+        "the catalog has the form `me`"
+    );
     let mut forms = groups();
     forms[0].declared.form.name = "me".into();
     forms[0].declared.form.major = 1;
     forms[0].declared.form.minor = 0;
+    // the channels of `me`@1.0 (records, id, type), mapped as the module `person` maps them
+    forms[0].declared.map = vec![
+        ("records".into(), vec!["Person".into()]),
+        ("id".into(), vec!["id".into()]),
+        ("type".into(), vec!["type".into()]),
+    ];
+    forms[0].declared.fields = vec![
+        ("id".into(), fs_forms_bind::Basic::Reference),
+        ("type".into(), fs_forms_bind::Basic::Text),
+    ];
     forms.truncate(1);
     let found = form_report(&records(forms));
-    let in_catalog = fs_interfaces::forms::catalog()
-        .iter()
-        .any(|f| f.name == "me");
+    assert!(
+        found
+            .iter()
+            .all(|f| !f.red && f.code.code != "form-unknown"),
+        "{found:?}"
+    );
+    assert!(
+        found.iter().any(|f| f.code.code == "form-no-component"),
+        "{found:?}"
+    );
+}
+
+/// The rule itself, for a name no catalog has: red `form-unknown` with the form and its version.
+#[test]
+fn a_form_the_catalog_lacks_is_red_unknown_with_its_name_and_version() {
+    let mut forms = groups();
+    forms[0].declared.form.name = "no-such-form".into();
+    forms[0].declared.form.major = 1;
+    forms[0].declared.form.minor = 0;
+    forms.truncate(1);
+    let found = form_report(&records(forms));
     let unknown = found
         .iter()
-        .find(|f| f.red && f.code.code == "form-unknown");
-    assert_eq!(unknown.is_some(), !in_catalog, "{found:?}");
-    if let Some(u) = unknown {
-        assert!(u.code.params.contains(&("form".into(), "me".into())));
-        assert!(u.code.params.contains(&("version".into(), "1.0".into())));
-    }
+        .find(|f| f.red && f.code.code == "form-unknown")
+        .unwrap_or_else(|| panic!("{found:?}"));
+    assert!(
+        unknown
+            .code
+            .params
+            .contains(&("form".into(), "no-such-form".into()))
+    );
+    assert!(
+        unknown
+            .code
+            .params
+            .contains(&("version".into(), "1.0".into()))
+    );
 }

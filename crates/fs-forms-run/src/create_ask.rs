@@ -25,6 +25,8 @@ use crate::write_gate::WriteGate;
 #[derive(Default)]
 pub(crate) struct AskLine {
     dialog: Mutex<Option<InputDialog>>,
+    /// The code the open dialog says (the last refusal), none when it is asked for the first time.
+    said: Mutex<Option<String>>,
     pub live: Live,
 }
 
@@ -32,6 +34,15 @@ impl AskLine {
     /// The dialog that is open now.
     pub fn current(&self) -> Option<InputDialog> {
         self.dialog
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// The code the open dialog says.
+    #[cfg(test)]
+    pub fn said(&self) -> Option<String> {
+        self.said
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
@@ -67,35 +78,44 @@ fn gate_of(ctx: &Ctx, form: String, elem: &str) -> WriteGate {
     }
 }
 
-/// The question: one line, the gesture on confirm; a refusal reopens the dialog with what was typed and the code.
-fn open(
-    ask: &Arc<AskLine>,
-    gate: &Arc<WriteGate>,
-    ctx: &Ctx,
-    action: &ActionView,
-    field: &str,
-    said: Option<&str>,
-) {
-    let labels = Labels::for_locale(&ctx.locale);
-    let (me, gate, field, action) = (ask.clone(), gate.clone(), field.to_owned(), action.clone());
-    let (done, left, ctx2) = (ask.clone(), ask.clone(), ctx.clone());
-    let mut dialog = InputDialog::new(&labels, &action.label, &action.hint).id("create");
-    if let Some(why) = said {
-        dialog = dialog.message(why);
+/// The question: one line for the gesture; what was typed is given to the gate, a refusal keeps the dialog open (with the line and
+/// the code), an acceptance closes it.
+#[derive(Clone)]
+pub(crate) struct Question {
+    pub ask: Arc<AskLine>,
+    pub gate: Arc<WriteGate>,
+    pub labels: Labels,
+    pub action: ActionView,
+    /// The field of the module the line is written to.
+    pub field: String,
+}
+
+impl Question {
+    /// Opens the dialog with `initial` in the field; `said` is the code of the last refusal.
+    pub fn open(&self, initial: &str, said: Option<&str>) {
+        let (me, left) = (self.clone(), self.ask.clone());
+        let a = &self.action;
+        let mut dialog = InputDialog::new(&self.labels, &a.label, &a.hint)
+            .id("create")
+            .initial(initial);
+        if let Some(why) = said {
+            dialog = dialog.message(why);
+        }
+        *self.ask.said.lock().unwrap_or_else(PoisonError::into_inner) = said.map(str::to_owned);
+        let dialog = dialog
+            .on_input(move |line| me.submit(line))
+            .on_cancel(move || left.set(None));
+        self.ask.set(Some(dialog));
     }
-    let dialog = dialog
-        .on_input(move |line| {
-            match gate.fire(
-                Gesture::new("activate"),
-                None,
-                &[WriteArg::text(&field, line)],
-            ) {
-                Ok(_) => done.set(None),
-                Err(why) => open(&me, &gate, &ctx2, &action, &field, Some(&why.code)),
-            }
-        })
-        .on_cancel(move || left.set(None));
-    ask.set(Some(dialog));
+
+    /// The reader confirmed `line`: the gesture goes through the gate once.
+    pub fn submit(&self, line: &str) {
+        let args = [WriteArg::text(&self.field, line)];
+        match self.gate.fire(Gesture::new("activate"), None, &args) {
+            Ok(_) => self.ask.set(None),
+            Err(why) => self.open(line, Some(&why.code)),
+        }
+    }
 }
 
 /// The empty state of `place`: with the button when the description binds `activate` here and the records allow it, else the sentence only.
@@ -119,15 +139,20 @@ pub(crate) fn empty_state(
     };
     let gate = Arc::new(gate_of(ctx, form.clone(), elem));
     // shown only when the module says the person may; what is not said is not offered
-    let (Ok(()), Some(field)) = (
-        gate.may_fire(Gesture::new("activate"), None),
-        ctx.records.naming_field(&form),
-    ) else {
+    if gate.may_fire(Gesture::new("activate"), None).is_err() {
         return plain;
+    }
+    // the person may, but the module maps no field that names a record: said on the page, never a button that silently is not there
+    let Some(field) = ctx.records.naming_field(&form) else {
+        return plain.text(&format!("host-notice-create-no-name-field form={form}"));
     };
-    let (ask, ctx, action) = (ask.clone(), ctx.clone(), action.clone());
     let label = action.label.clone();
-    plain.action(&label, move || {
-        open(&ask, &gate, &ctx, &action, &field, None);
-    })
+    let question = Question {
+        ask: ask.clone(),
+        gate,
+        labels: Labels::for_locale(&ctx.locale),
+        action: action.clone(),
+        field,
+    };
+    plain.action(&label, move || question.open("", None))
 }

@@ -106,6 +106,8 @@ mod create_tests;
 #[cfg(test)]
 mod fire_confirm_tests;
 #[cfg(test)]
+mod fire_menu_tests;
+#[cfg(test)]
 mod fire_tests;
 #[cfg(test)]
 mod tests;

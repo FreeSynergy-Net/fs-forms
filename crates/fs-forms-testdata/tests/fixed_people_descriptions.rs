@@ -64,9 +64,15 @@ const SERVED: [&str; 3] = ["person.profile.create", "person.update", "person.del
 fn no_description_writes_a_command_no_service_serves() {
     for (file, _) in FILES {
         let text = text_of(file);
-        for line in text.lines().filter(|l| l.starts_with("command = ")) {
-            let name = line.trim_start_matches("command = ").trim_matches('"');
-            assert!(SERVED.contains(&name), "{file}: an invented command {name}");
+        // the commands of the `[[action]]` tables, read as TOML (no search for a line)
+        let doc: toml::Table = text.parse().unwrap_or_else(|e| panic!("{file}: {e}"));
+        let actions = doc.get("action").and_then(toml::Value::as_array);
+        for action in actions.into_iter().flatten() {
+            let name = action.get("command").and_then(toml::Value::as_str);
+            assert!(
+                name.is_some_and(|n| SERVED.contains(&n)),
+                "{file}: an invented command {name:?}"
+            );
         }
         assert!(
             !text.contains("person.create") && !text.contains("me.create"),

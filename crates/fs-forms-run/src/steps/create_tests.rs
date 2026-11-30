@@ -18,6 +18,9 @@ use crate::write::fixture::{FakeWriter, data, records};
 const MAKE: &str = "x.make";
 const ELEMENT: &str = "element-6066-11e4-a52e-4f735466cecf";
 
+/// The number of the next description file.
+static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
 fn description(dir: &Path) -> std::path::PathBuf {
     let message = |lang: &str, word: &str| {
         format!(
@@ -30,14 +33,29 @@ fn description(dir: &Path) -> std::path::PathBuf {
         message("de", "Neu anlegen"),
         message("en", "New"),
     );
-    let file = dir.join("board.toml");
+    // one file per call: the tests run side by side and may share the picture folder
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let file = dir.join(format!("board-{n}.toml"));
     std::fs::write(&file, text).unwrap();
     file
 }
 
 /// The window on records without a row; `page_may` = the page offers the command.
 fn widget(writer: &Arc<FakeWriter>, dir: &Path, page_may: bool) -> fs_components_app::AppWidget {
+    widget_with(writer, dir, page_may, true)
+}
+
+/// `named` = the module maps the channel that names a record (`title`).
+fn widget_with(
+    writer: &Arc<FakeWriter>,
+    dir: &Path,
+    page_may: bool,
+    named: bool,
+) -> fs_components_app::AppWidget {
     let mut d = data();
+    if !named {
+        d.declared.map.retain(|(c, _)| c != "title");
+    }
     d.rows.clear();
     d.commands.push(MAKE.to_owned());
     if page_may {
@@ -83,7 +101,10 @@ fn out_dir() -> (Option<tempfile::TempDir>, std::path::PathBuf) {
 fn draw(w: &fs_components_app::AppWidget, actions: &str, out: &Path) -> Option<Vec<u8>> {
     match play(w, &plan(actions), (1000, 600), out, 2, 1) {
         Ok(()) => Some(std::fs::read(out).unwrap()),
-        Err((message, _)) if message.to_lowercase().contains("adapter") => None,
+        Err((message, _)) if message.to_lowercase().contains("adapter") => {
+            eprintln!("skipped: no graphics adapter ({message})");
+            None
+        }
         Err((message, code)) => panic!("{message} ({code})"),
     }
 }
@@ -129,4 +150,42 @@ fn the_empty_state_offers_new_only_when_the_page_may_and_a_click_asks_for_the_li
         1,
     );
     assert_eq!(refused.unwrap_err().1, 2);
+}
+
+#[test]
+#[cfg_attr(
+    windows,
+    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
+)]
+fn without_a_field_that_names_a_record_there_is_no_button_but_the_page_says_so() {
+    let (_keep, dir) = out_dir();
+    let writer = Arc::new(FakeWriter::default());
+    let click = format!(
+        r#"{{"type":"pointerMove","origin":{{"{ELEMENT}":"empty-state-action"}},"x":0,"y":0}},{{"type":"pointerDown","button":0}},{{"type":"pointerUp","button":0}}"#
+    );
+    let w = widget_with(&writer, &dir, true, false);
+    // the picture shows the code the page says instead of the button (looked at by hand: `empty-no-field.png`)
+    if draw(
+        &w,
+        r#"{"type":"pause","duration":50}"#,
+        &dir.join("empty-no-field.png"),
+    )
+    .is_none()
+    {
+        return;
+    }
+    let refused = play(
+        &w,
+        &plan(&click),
+        (1000, 600),
+        &dir.join("empty-no-field.png"),
+        2,
+        1,
+    );
+    match refused {
+        Err((message, _)) if message.to_lowercase().contains("adapter") => {
+            eprintln!("skipped: no graphics adapter ({message})");
+        }
+        other => assert_eq!(other.unwrap_err().1, 2, "no button to click"),
+    }
 }

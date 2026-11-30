@@ -86,3 +86,34 @@ fn the_line_a_person_types_is_the_field_the_module_maps_to_the_naming_channel() 
         Some(crate::write::fixture::field(&d, "title"))
     );
 }
+
+/// The question with the gate of `gate(..)` and a fresh `AskLine`.
+fn question(g: WriteGate) -> crate::create_ask::Question {
+    crate::create_ask::Question {
+        ask: Arc::default(),
+        gate: Arc::new(g),
+        labels: fs_components_widgets::dialogs::Labels::default(),
+        action: action(Some(PLACE), "activate", MAKE),
+        field: "name".to_owned(),
+    }
+}
+
+#[test]
+fn a_refusal_keeps_the_dialog_open_with_its_code_and_an_acceptance_closes_it_after_one_call() {
+    // refused: the page does not offer the command
+    let w = Arc::new(FakeWriter::default());
+    let q = question(gate(false, false, &w));
+    q.open("", None);
+    assert!(q.ask.current().is_some());
+    q.submit("Ann");
+    assert!(q.ask.current().is_some(), "the dialog stays open");
+    assert_eq!(q.ask.said().as_deref(), Some("locked"), "and says why");
+    assert!(w.calls.lock().unwrap().is_empty());
+    // accepted: one call, the dialog is closed
+    let w = Arc::new(FakeWriter::default());
+    let q = question(gate(true, false, &w));
+    q.open("", None);
+    q.submit("Ann");
+    assert!(q.ask.current().is_none(), "the dialog is closed");
+    assert_eq!(w.calls.lock().unwrap().len(), 1, "exactly one call");
+}

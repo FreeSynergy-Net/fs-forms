@@ -93,9 +93,15 @@ pub struct FormRecords {
     pub module_words: Option<Arc<dyn crate::module_words::ModuleWords>>,
     /// The parameters of the commands of the module, by command key (`commands.json`); a command that is not here asks nothing.
     pub command_params: Vec<(String, Vec<crate::command_params::CommandParam>)>,
+    /// The commands the module can take back (`revert` of its declaration, `commands.json`); the starter fills it when it reads the
+    /// declarations (card to C1; the declaration type of fs-interfaces 4d2e804f has no `revert` yet).
+    pub reversible: Vec<String>,
 }
 
 impl Records for FormRecords {
+    fn can_revert(&self, command: &str) -> bool {
+        self.reversible.iter().any(|c| c == command)
+    }
     fn command_params(&self, command: &str) -> Vec<crate::command_params::CommandParam> {
         self.command_params
             .iter()

@@ -23,7 +23,6 @@ impl WriteGate {
             .filter(|a| {
                 a.at.as_deref() == Some(self.place.as_str())
                     && a.trigger == trigger::MENU
-                    && a.open.is_none()
                     && !seen.contains(&a.command.as_str())
                     && {
                         seen.push(&a.command);
@@ -40,10 +39,13 @@ impl WriteGate {
             .map(|a| {
                 let asks = if a.confirm {
                     Asks::Confirm { danger: false }
-                } else if self.records.command_params(&a.command).is_empty() {
-                    Asks::None
-                } else {
+                } else if !self.records.command_params(&a.command).is_empty() {
                     Asks::Fields
+                } else if self.records.can_revert(&a.command) {
+                    // no question, no parameters, and the module can take it back: it runs at once and the window offers "Undo"
+                    Asks::Undoable
+                } else {
+                    Asks::None
                 };
                 let word = if a.label.is_empty() {
                     &a.command

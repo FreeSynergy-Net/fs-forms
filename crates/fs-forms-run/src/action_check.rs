@@ -38,6 +38,20 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
     let rules = crate::blocks::Blocks::rules();
     let offered = records.forms();
     let mut out = Vec::new();
+    // a question belongs to ONE action: the same command twice at one place and trigger, when it asks first or has parameters, is ambiguous
+    for (n, a) in view.actions.iter().enumerate() {
+        let twin = view.actions[..n]
+            .iter()
+            .any(|b| (&b.at, &b.trigger, &b.command) == (&a.at, &a.trigger, &a.command));
+        if twin && (a.confirm || !records.command_params(&a.command).is_empty()) {
+            out.push(finding(
+                "action-ask-ambiguous",
+                a,
+                true,
+                ("at", a.at.as_deref().unwrap_or("")),
+            ));
+        }
+    }
     for a in &view.actions {
         let Some(block) = a.at.as_deref().and_then(|e| block_at(view, e)) else {
             continue;
@@ -73,6 +87,20 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
                 if field.is_some_and(|f| !params.iter().any(|p| p.name == f)) {
                     out.push(finding("slot-args-not-params", a, true, ("arg", arg)));
                 }
+            }
+        }
+        // a required parameter of the command no argument of the slot carries needs the dialog (yellow: said, nothing is locked)
+        for p in params.iter().filter(|p| p.required) {
+            let carried = args
+                .iter()
+                .any(|arg| crate::write::field_of(data, arg) == Some(p.name.as_str()));
+            if !carried {
+                out.push(finding(
+                    "slot-params-not-args",
+                    a,
+                    false,
+                    ("param", &p.name),
+                ));
             }
         }
         let writes = def.channel(&channel).and_then(|c| c.writes.as_ref());

@@ -69,6 +69,9 @@ impl Records for Shared {
     fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
         self.cache.prefill(form, record, field)
     }
+    fn can_revert(&self, command: &str) -> bool {
+        self.cache.can_revert(command)
+    }
     fn naming_field(&self, form: &str) -> Option<String> {
         self.cache.naming_field(form)
     }

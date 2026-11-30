@@ -153,6 +153,8 @@ mod menu_tests;
 #[cfg(test)]
 mod params_check_tests;
 #[cfg(test)]
+mod review_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod unbound_tests;

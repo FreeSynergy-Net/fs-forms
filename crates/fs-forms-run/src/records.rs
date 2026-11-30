@@ -91,6 +91,10 @@ macro_rules! delegate_gestures {
             let $me = self;
             $inner.naming_field(form)
         }
+        fn can_revert(&self, command: &str) -> bool {
+            let $me = self;
+            $inner.can_revert(command)
+        }
     };
 }
 
@@ -156,6 +160,11 @@ pub trait Records: Send + Sync {
     /// the records know none): a command without parameters asks nothing.
     fn command_params(&self, _command: &str) -> Vec<crate::command_params::CommandParam> {
         Vec::new()
+    }
+    /// Whether the module can take the command `command` back (`revert` of its declaration): such a command runs at once and the window
+    /// offers "Undo" afterwards, instead of asking first. Default `false`: what is not said asks.
+    fn can_revert(&self, _command: &str) -> bool {
+        false
     }
     /// The values the record `record` of the form `form` has now in the module field `field` (the one a parameter of that name
     /// writes), to fill a dialog that edits it; empty = none.

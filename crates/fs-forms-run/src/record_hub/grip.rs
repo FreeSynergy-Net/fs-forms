@@ -124,6 +124,9 @@ impl Records for Inner {
     fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
         self.shared().prefill(form, record, field)
     }
+    fn can_revert(&self, command: &str) -> bool {
+        self.shared().can_revert(command)
+    }
     fn naming_field(&self, form: &str) -> Option<String> {
         self.shared().naming_field(form)
     }

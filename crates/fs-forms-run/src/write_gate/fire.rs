@@ -11,8 +11,9 @@
 //! action of the place and trigger is taken, several are `gesture-ambiguous`.
 //!
 //! Several actions of one name run one after the other; if the module refuses a later one, the earlier ones are NOT taken back (the
-//! contract of `FormWrite::fire` has no rollback). An action with `confirm` is refused `confirm-unsupported` (like `open-unsupported`)
-//! until the confirmation dialog (G8) exists; the refusal comes before any call, also in `may_fire`.
+//! contract of `FormWrite::fire` has no rollback). An action with `confirm` runs only after the reader answered
+//! ([`Gesture::answered`]): before that it is refused `confirm-needed`, before any call; `may_fire` lets it through (the menu offers it,
+//! `ask_of` builds the question). An action `open` is refused `open-unsupported` (the owner of the windows carries it out).
 //!
 //! Pattern: Command (the action is the command object, the gate the invoker); the choice of way is a Strategy over the slot's `args`.
 
@@ -129,8 +130,9 @@ impl WriteGate {
                     self.records.invoke(&self.form, &channel, record, &values)
                 }
                 Way::Command(command) => {
-                    // the dialog sent an answer: a required parameter without a value is never sent
-                    if gesture.answered {
+                    // values given (a dialog answered, or a caller that fills fields itself): a required parameter without a value and a
+                    // name that is no parameter are never sent. A call without values (a menu delete on a record) is not checked here.
+                    if gesture.answered || !args.is_empty() {
                         self.require(&command, args)?;
                     }
                     let values = texts_of(args)?;
@@ -145,14 +147,22 @@ impl WriteGate {
 }
 
 impl WriteGate {
-    /// Every required parameter of `command` has a value among `args`, else `form-write-missing{field}`.
+    /// Every required parameter of `command` has a value among `args` (`form-write-missing{field}`), and every name among `args` is a
+    /// declared parameter (`form-write-unknown{field}`); the checks are off while the module declares no parameters.
     fn require(&self, command: &str, args: &[WriteArg]) -> Result<(), WriteRefused> {
-        for p in self
-            .records
-            .command_params(command)
+        let params = self.records.command_params(command);
+        if params.is_empty() {
+            return Ok(());
+        }
+        if let Some(extra) = args
             .iter()
-            .filter(|p| p.required)
+            .find(|a| !params.iter().any(|p| p.name == a.name))
         {
+            let mut why = WriteRefused::new("form-write-unknown");
+            why.params.push(("field".to_owned(), extra.name.clone()));
+            return Err(why);
+        }
+        for p in params.iter().filter(|p| p.required) {
             let given = args
                 .iter()
                 .any(|a| a.name == p.name && text_of(&a.value).is_some_and(|t| !t.is_empty()));

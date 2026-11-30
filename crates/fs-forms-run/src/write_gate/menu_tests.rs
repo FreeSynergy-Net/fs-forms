@@ -16,11 +16,15 @@ use super::fire_tests::{PLACE, action, text};
 use crate::command_params::CommandParam;
 use crate::write::fixture::{FakeWriter, REMOVE, data, field, first, records};
 
-const EDIT: &str = "x.edit";
+pub(super) const EDIT: &str = "x.edit";
 
 /// A gate with the menu actions `actions`, the params of `EDIT` (`title` required, `note` optional), and the commands the module has;
 /// the first card may what `row_may` names.
-fn gate(actions: Vec<crate::view::ActionView>, row_may: &[&str], w: &Arc<FakeWriter>) -> WriteGate {
+pub(super) fn gate(
+    actions: Vec<crate::view::ActionView>,
+    row_may: &[&str],
+    w: &Arc<FakeWriter>,
+) -> WriteGate {
     let mut d = data();
     d.commands.extend([EDIT.to_owned(), REMOVE.to_owned()]);
     let key = first();
@@ -49,7 +53,7 @@ fn gate(actions: Vec<crate::view::ActionView>, row_may: &[&str], w: &Arc<FakeWri
     }
 }
 
-fn menu() -> Vec<crate::view::ActionView> {
+pub(super) fn menu() -> Vec<crate::view::ActionView> {
     let mut edit = action(Some(PLACE), "menu", EDIT);
     edit.label = "Edit".into();
     let mut delete = action(Some(PLACE), "menu", REMOVE);

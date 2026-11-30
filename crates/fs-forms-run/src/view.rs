@@ -130,8 +130,8 @@ pub struct ActionView {
     pub command: String,
     /// For the action `open`: the element id of the frontend node it opens; `None` for a command.
     pub open: Option<String>,
-    /// The action asks the reader first (`confirm` of the description is `confirm` or `choice`). The gate has no dialog yet (G8), so a
-    /// gesture on such an action is refused `confirm-unsupported`, never carried out without the question.
+    /// The action asks the reader first (`confirm` of the description is `confirm` or `choice`): the gate builds the question (`ask_of`)
+    /// and carries the gesture out only after the reader answered (`Gesture::answered`), else `confirm-needed`.
     pub confirm: bool,
     /// The words of the action in the language of the reader, from the messages of the description under the key of the command (dots as
     /// dashes: `person-profile-create`): the label of its button and the title of its question; empty = none was made (a test).

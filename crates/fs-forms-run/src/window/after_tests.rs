@@ -128,7 +128,10 @@ fn window(records: &Arc<Moving>) -> (AppWidget, AfterWrite) {
         &comp,
         records.clone(),
         Arc::new(StyleCell::default()),
-        Arc::new(crate::clock::SystemClock),
+        (
+            Arc::new(crate::clock::SystemClock),
+            Arc::new(fs_components_mf2::NoDates),
+        ),
     )
     .expect("a window")
 }

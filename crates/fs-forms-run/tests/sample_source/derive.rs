@@ -26,6 +26,14 @@ fn failed(code: &str, why: impl std::fmt::Debug) -> Coded {
 }
 
 impl Sources for Derived {
+    /// The date data of the picture host: the packages below `FS_SAMPLE_DATES` (the directory that holds `dates/`), else none (`NoDates`).
+    fn dates(&self) -> Arc<dyn fs_components_mf2::DateData> {
+        match std::env::var_os("FS_SAMPLE_DATES") {
+            Some(root) => Arc::new(fs_components_mf2::DateDir::new(root)),
+            None => Arc::new(fs_components_mf2::NoDates),
+        }
+    }
+
     fn connect(&self, range: &str, _: Option<&Path>, _: &Path) -> Result<Arc<dyn Records>, Coded> {
         Err(Coded::new("host-notice-source-unknown").with("contract", fs_forms_run::name_of(range)))
     }

@@ -92,7 +92,11 @@ fn now_of(words_text: &str) -> Moment {
         &view,
         opened.records,
         Arc::new(StyleCell::default()),
-        (AfterWrite::default(), opened.clock),
+        (
+            AfterWrite::default(),
+            opened.clock,
+            Arc::new(fs_components_mf2::NoDates),
+        ),
     );
     ctx.clock.now()
 }

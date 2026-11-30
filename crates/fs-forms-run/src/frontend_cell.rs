@@ -87,7 +87,7 @@ pub(crate) fn root_page(
         view,
         records,
         program_style,
-        (after_write, clock),
+        (after_write, clock, Arc::new(fs_components_mf2::NoDates)),
     );
     let first = comp.screens.first();
     let mut shown = first

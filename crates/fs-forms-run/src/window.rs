@@ -9,7 +9,7 @@ use std::sync::Arc;
 use crate::module_words::SayChain;
 use fs_components_app::{AppError, AppWidget};
 use fs_components_kanban::{WORD_KEYS, WORD_TEXTS, word_id};
-use fs_components_mf2::{Mf2Texts, NoDates, date_names};
+use fs_components_mf2::{DateData, Mf2Texts, NoDates, date_names};
 use fs_components_widgets::states;
 use fs_components_words::{Args, TextId, Words};
 use fs_components_words::{Locale, Localized};
@@ -76,7 +76,7 @@ pub(crate) fn ctx_of(
     view: &View,
     records: Arc<dyn Records>,
     program_style: Arc<dyn StyleSource>,
-    (after_write, clock): (AfterWrite, Arc<dyn Clock>),
+    (after_write, clock, dates): (AfterWrite, Arc<dyn Clock>, Arc<dyn DateData>),
 ) -> Ctx {
     // the words of the board are asked by key while drawing; they are read once, here, from the host's own MF2 files
     let said = SayChain::new(
@@ -104,8 +104,9 @@ pub(crate) fn ctx_of(
         after_write,
         feeds: Arc::new(view.feeds_now()),
         clock,
-        // no date package is installed in this host yet: the neutral names (ISO forms), the first day of the week from the locale
-        dates: date_names(&NoDates, locale),
+        // the date data are injected at the port (`Sources::dates`, default `NoDates`: the neutral names, ISO forms, the first day of
+        // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here
+        dates: date_names(&*dates, locale),
     }
 }
 
@@ -157,10 +158,19 @@ pub fn app_styled(
     program_style: Arc<dyn StyleSource>,
 ) -> Result<AppWidget, AppError> {
     let clock = records.clock();
-    app_clocked(texts, locale, view, comp, records, program_style, clock)
+    app_clocked(
+        texts,
+        locale,
+        view,
+        comp,
+        records,
+        program_style,
+        (clock, Arc::new(NoDates)),
+    )
 }
 
-/// [`app_styled`] with the clock of the view named: `Opened::clock` of `open` (`--sample-now` is decided there, once).
+/// [`app_styled`] with the clock of the view named (`Opened::clock` of `open`, `--sample-now` is decided there, once) and the date data
+/// of the host (`Sources::dates`; the standard ways of this crate hand out `NoDates`).
 ///
 /// # Errors
 /// As [`app_styled`].
@@ -171,9 +181,18 @@ pub fn app_clocked(
     comp: &Composition,
     records: Arc<dyn Records>,
     program_style: Arc<dyn StyleSource>,
-    clock: Arc<dyn Clock>,
+    (clock, dates): (Arc<dyn Clock>, Arc<dyn DateData>),
 ) -> Result<AppWidget, AppError> {
-    window_parts(texts, locale, view, comp, records, program_style, clock).map(|(widget, _)| widget)
+    window_parts(
+        texts,
+        locale,
+        view,
+        comp,
+        records,
+        program_style,
+        (clock, dates),
+    )
+    .map(|(widget, _)| widget)
 }
 
 /// [`app_styled`] and the hook its gates fire after an accepted write.
@@ -184,7 +203,7 @@ pub(crate) fn window_parts(
     comp: &Composition,
     records: Arc<dyn Records>,
     program_style: Arc<dyn StyleSource>,
-    clock: Arc<dyn Clock>,
+    (clock, dates): (Arc<dyn Clock>, Arc<dyn DateData>),
 ) -> Result<(AppWidget, AfterWrite), AppError> {
     let (sample, down) = (records.is_sample(), records.unavailable());
     let after = AfterWrite::default();
@@ -194,7 +213,7 @@ pub(crate) fn window_parts(
         view,
         Arc::clone(&records),
         program_style,
-        (after.clone(), clock),
+        (after.clone(), clock, dates),
     );
     let labels = states::Labels::for_locale(locale);
     let title = if view.title.is_empty() {
@@ -234,6 +253,8 @@ pub(crate) fn window_parts(
 
 #[cfg(test)]
 mod after_tests;
+#[cfg(test)]
+mod dates_tests;
 #[cfg(test)]
 mod tests {
     use super::*;

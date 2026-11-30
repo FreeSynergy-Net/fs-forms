@@ -181,7 +181,7 @@ fn window(c: &Config, sources: &dyn Sources) -> i32 {
         &comp,
         records,
         program_style,
-        clock,
+        (clock, sources.dates()),
     ) {
         Ok(w) => w,
         Err(e) => {

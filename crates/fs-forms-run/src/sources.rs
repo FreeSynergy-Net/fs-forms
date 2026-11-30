@@ -2,12 +2,12 @@
 //! host that runs `fs-forms-run` gives (the starter finds, checks and connects the module service). This crate holds no table of
 //! modules and links no module client; a contract nobody serves is said, never ignored.
 //!
-//! Pattern: Port (`Sources`) with a null object (`NoSources`); a failure is a code (`host-notice-data-*`), not a panic.
+//! Pattern: Port (`Sources`) with a null object (`NoSources`), Dependency Injection of the date data (`Sources::dates`); a failure is a code (`host-notice-data-*`), not a panic.
 
 use std::path::Path;
 use std::sync::Arc;
 
-use fs_components_mf2::Mf2Texts;
+use fs_components_mf2::{DateData, Mf2Texts, NoDates};
 
 use crate::args::Config;
 use crate::clock::{Clock, FixedClock, SystemClock};
@@ -32,6 +32,12 @@ pub struct Opened {
 
 /// The data sources a host can offer: it connects the module service that speaks a contract.
 pub trait Sources: Send + Sync {
+    /// The date data of the host (Dependency Injection, like the records): weekday and month names of the installed date packages,
+    /// e.g. `DateDir::new(<root>)`. Default: [`NoDates`] (neutral names, ISO forms).
+    fn dates(&self) -> Arc<dyn DateData> {
+        Arc::new(NoDates)
+    }
+
     /// The records of the module that serves `range` (the contract and its range as the description writes it: `tasks@>=0.2, <0.3`;
     /// the host compares the version of the module with it), or the code that says why there are none. `socket` is the one the
     /// command line gave (a host may ignore it), `running` the running program.

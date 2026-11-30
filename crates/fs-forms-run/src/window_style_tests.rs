@@ -61,7 +61,11 @@ fn opening() {
         &View::default(),
         Arc::new(NoRecords),
         Arc::new(Spy(Arc::clone(&asked))),
-        (AfterWrite::default(), Arc::new(SystemClock)),
+        (
+            AfterWrite::default(),
+            Arc::new(SystemClock),
+            Arc::new(fs_components_mf2::NoDates),
+        ),
     );
     let before = asked.load(Ordering::SeqCst);
     ctx.overlays.ask(AskRequest {

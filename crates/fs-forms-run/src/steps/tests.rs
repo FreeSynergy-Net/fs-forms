@@ -79,7 +79,9 @@ fn an_empty_input_is_valid_and_plays_nothing() {
 /// The board of the fixture folder with the actions that call the commands of the fake module by their keys (`drop` calls
 /// `card.move`, `quick-add` calls `task.create`), as a module that binds its commands is described.
 fn widget(writer: &Arc<FakeWriter>, dir: &std::path::Path) -> fs_components_app::AppWidget {
-    let text = include_str!("../../tests/fixtures/board.toml")
+    // the checkout may have CRLF line ends (Windows): the patterns below hold `\n`
+    let source = include_str!("../../tests/fixtures/board.toml").replace("\r\n", "\n");
+    let text = source
         .replace(
             "trigger = \"drop\"\nsource = 1\ncommand = \"move\"",
             &format!("trigger = \"drop\"\nsource = 1\ncommand = \"{MOVE}\""),
@@ -88,6 +90,12 @@ fn widget(writer: &Arc<FakeWriter>, dir: &std::path::Path) -> fs_components_app:
             "trigger = \"quick-add\"\nsource = 1\ncommand = \"create\"",
             &format!("trigger = \"quick-add\"\nsource = 1\ncommand = \"{CREATE}\""),
         );
+    // a replacement that finds nothing would leave the fixture as it is, silently: the keys of the fake module must be in
+    assert!(
+        text.contains(&format!("command = \"{MOVE}\""))
+            && text.contains(&format!("command = \"{CREATE}\"")),
+        "the fixture board.toml no longer has the actions the replacement patterns name"
+    );
     let board = dir.join("board.toml");
     std::fs::write(&board, text).unwrap();
     let locale = crate::words::session_locale();

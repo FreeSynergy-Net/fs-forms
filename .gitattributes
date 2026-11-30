@@ -2,3 +2,5 @@
 crates/fs-forms-testdata/tests/golden/* text eol=lf
 crates/fs-forms-run/tests/fixtures/probe/* text eol=lf
 crates/fs-forms-run/tests/fixtures/sample/* text eol=lf
+forms/** text eol=lf
+crates/fs-forms-run/tests/fixtures/*.toml text eol=lf

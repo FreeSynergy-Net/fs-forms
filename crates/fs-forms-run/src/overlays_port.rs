@@ -54,12 +54,16 @@ fn said(texts: &Mf2Texts, actions: &[ActionView], key: &str) -> Option<String> {
     Some(format!("{word}: {}", texts.plain("host-menu-done")))
 }
 
-/// The overlays of one window. `style` is the style of the window now; `after` fires after an "Undo" that was taken.
+/// The look of a dialog right now: the style of the window and its scheme, both asked again at each opening (never fixed at the making).
+pub(crate) fn look_now(style: &Arc<dyn Fn() -> StyleId + Send + Sync>, dark: fn() -> bool) -> Look {
+    Look::new(style(), dark())
+}
+
+/// The overlays of one window. `style` is asked at each opening; `after` fires after an "Undo" that was taken.
 pub(crate) fn overlays(
     locale: &Locale,
     actions: &[ActionView],
-    style: StyleId,
-    dark: bool,
+    style: Arc<dyn Fn() -> StyleId + Send + Sync>,
     (records, after): (Arc<dyn Records>, AfterWrite),
 ) -> Arc<BlincOverlays> {
     let (texts, actions) = (crate::words::words(locale), actions.to_vec());
@@ -74,8 +78,10 @@ pub(crate) fn overlays(
                 overlays.toast(&text, false);
             }
         });
+        let first = look_now(&style, crate::draw::dark);
         BlincOverlays::new(say)
-            .with_dialogs(AskEnv::new(Look::new(style, dark)).words(AskWords::for_locale(&locale)))
+            .with_dialogs(AskEnv::new(first).words(AskWords::for_locale(&locale)))
+            .with_style(Arc::new(move || look_now(&style, crate::draw::dark)))
             .with_undo(undo_with(records, locale, after, show))
     })
 }
@@ -219,5 +225,32 @@ mod tests {
             refused[0].contains("conflict"),
             "the refusal shows its code: {refused:?}"
         );
+    }
+}
+
+#[cfg(test)]
+mod look_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    static DARK: AtomicBool = AtomicBool::new(false);
+    fn dark_now() -> bool {
+        DARK.load(Ordering::SeqCst)
+    }
+
+    #[test]
+    fn the_look_of_a_dialog_follows_the_style_and_the_scheme_at_each_opening() {
+        let cell = Arc::new(std::sync::Mutex::new(StyleId::Admin));
+        let c = cell.clone();
+        let style: Arc<dyn Fn() -> StyleId + Send + Sync> = Arc::new(move || *c.lock().unwrap());
+        DARK.store(false, Ordering::SeqCst);
+        let l = look_now(&style, dark_now);
+        assert!(std::ptr::eq(l.style, Look::new(StyleId::Admin, false).style) && l.dark == false);
+        DARK.store(true, Ordering::SeqCst);
+        let l = look_now(&style, dark_now);
+        assert!(std::ptr::eq(l.style, Look::new(StyleId::Admin, true).style) && l.dark == true);
+        *cell.lock().unwrap() = StyleId::Craft;
+        let l = look_now(&style, dark_now);
+        assert!(std::ptr::eq(l.style, Look::new(StyleId::Craft, true).style) && l.dark == true);
     }
 }

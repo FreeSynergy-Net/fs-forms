@@ -84,12 +84,13 @@ pub(crate) fn ctx_of(
         records.module_words().map(|m| m.in_locale(locale)),
     );
     let named = view.style.clone();
-    let style_now = resolve(named.as_deref(), program_style.current());
     let overlays = crate::overlays_port::overlays(
         locale,
         &view.actions,
-        style_now,
-        false,
+        {
+            let (named, program_style) = (named.clone(), program_style.clone());
+            Arc::new(move || resolve(named.as_deref(), program_style.current()))
+        },
         (Arc::clone(&records), after_write.clone()),
     );
     Ctx {

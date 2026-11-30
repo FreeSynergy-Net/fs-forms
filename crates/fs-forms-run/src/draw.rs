@@ -74,7 +74,7 @@ pub(crate) struct Ctx {
 }
 
 /// Whether the reader of this window sees the dark scheme.
-fn dark() -> bool {
+pub(crate) fn dark() -> bool {
     ThemeState::try_get().is_some_and(|t| t.scheme() == ColorScheme::Dark)
 }
 

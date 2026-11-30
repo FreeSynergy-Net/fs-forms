@@ -11,7 +11,7 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-release/.github/workflows/release.yml@ccb018e91d8ee12e4b804225b8226b50a129ab6e
+    uses: FreeSynergy-Net/fs-release/.github/workflows/release.yml@7659dcc1074c81c8197af1d204b3425f0d78e6fe
     with:
       kind: library
       name: fs-forms

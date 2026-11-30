@@ -15,14 +15,14 @@ publish = false
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.1.0" }
 # The description (Layout) and its blocks: the port `BlockForms` is ours, the block catalog (fs-components) stays on the host side (Entscheid C1/C2 Q1).
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.1.0" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0" }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "360cbd94bf4ec4d768e63d555346e86b566bc41d", version = "0.3.0" }
 # The fixed sample of the contract `events` (same rev as fs-interfaces above: one fs-interfaces in the graph); the adapter `EventsSample` copies nothing from it.
-fs-events = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0" }
+fs-events = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "360cbd94bf4ec4d768e63d555346e86b566bc41d", version = "0.3.0" }
 # The fixed sample of the contract `person_directory_v1` (same rev: one fs-interfaces in the graph); the adapter `PersonDirectorySample` copies nothing from it.
-fs-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0" }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "722d3ce0156711d40cb278f2e835e865d9448290", version = "0.0.7" }
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "e38093f1ec61b7c9faaa6f6046f65addb11dcf46", version = "0.0.11" }
-fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", rev = "0a3add97339c92be0ab8b524a294ca44ee8dca25", version = "0.0.7" }
+fs-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "360cbd94bf4ec4d768e63d555346e86b566bc41d", version = "0.3.0" }
+fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb", version = "0.0.8" }
+fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "c566bf1d0376d8e10f59ca11cf8789dc46a07e03", version = "0.0.11" }
+fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", rev = "c29609b193ab268927d506bd12481589757f6472", version = "0.0.7" }
 # Text fillers (titles, words): no word lists of our own. Pinned EXACTLY: the lists change between versions, the golden test
 # then has to be renewed on purpose. 5.1.0 (MIT OR Apache-2.0) uses rand 0.10, the rand already in the graph.
 fake = { version = "=5.1.0", default-features = false }
@@ -40,8 +40,8 @@ uuid = "1"
 [dev-dependencies]
 # Tests read the real descriptions with the exchange reader.
 fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.1.0" }
-fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "e57e6071c5f7b7b7644e63c080f1a31c86ebaf92", version = "0.1.4" }
+fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "360cbd94bf4ec4d768e63d555346e86b566bc41d", version = "0.3.0" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "92168675fe3a945fe2e37a4ef6aeb3e3084f8f96", version = "0.1.4" }
 capnp = "0.27"
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0", features = ["fake"] }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "360cbd94bf4ec4d768e63d555346e86b566bc41d", version = "0.3.0", features = ["fake"] }
 tokio = { version = "1", features = ["rt", "macros"] }

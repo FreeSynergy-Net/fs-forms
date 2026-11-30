@@ -234,13 +234,10 @@ impl WriteGate {
                 self.after.fire();
                 Ok(WriteDone::default())
             }
-            Answer::Refused(reason) => {
-                let mut why = WriteRefused::new(&reason.code);
-                if let Some(field) = crate::records::field_of(&reason) {
-                    why.params.push(("field".to_owned(), field.to_owned()));
-                }
-                Err(why)
-            }
+            Answer::Refused(reason) => Err(match crate::records::field_of(&reason) {
+                Some(field) => WriteRefused::at_field(&reason.code, field),
+                None => WriteRefused::new(&reason.code),
+            }),
             // the gate asks no question of the reader: a question is a refusal with its own code, never a silent "unsupported"
             Answer::Ask(_) => Err(WriteRefused::new(
                 fs_components_core::form_write::ASK_UNSUPPORTED,

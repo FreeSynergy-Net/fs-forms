@@ -1,7 +1,6 @@
-//! Tests: the three commands of the module `event` as `commands.json` of fs-module-event declares them (branch e2-dienst, 30.11.2026, not
-//! on main yet) make the dialogs of the calendar: `event.create` asks title, start, end, all-day, location, note in the order and with the
-//! kinds of the declaration (a time = date and time, a flag, a note over several lines), `event.update` asks the same without a required
-//! field, `event.delete` asks with danger. What only the running module can say (the answer, the refusal of a skipped hour) is not tested here.
+//! Tests: the three commands of the module `event` as `commands.json` of fs-module-event main (2c1e9b02, 30.11.2026) declares them make the dialogs of the calendar: `event.create` asks title, start, end, all-day, location, note in the order and with the
+//! kinds of the declaration (a time = date and time, a flag, a note over several lines), `event.update` asks `id` (one of id/record) and then the same
+//! fields, none required, `event.delete` asks with danger (`one_of` id or record). What only the running module can say (the answer, the refusal of a skipped hour) is not tested here.
 //!
 //! Pattern: none (tests). Mutants (by hand, red): `time` mapped to a text; `all-day` not a flag; `note` a single line; order ignored;
 //! `required` dropped on title/start/end; delete asking without danger.
@@ -23,7 +22,7 @@ fn p(name: &str, word: &str, required: bool, order: f64) -> Param {
     }
 }
 
-/// The parameters of `event.create` (`update` = the same, none required).
+/// The parameters of `event.create`; `update` = `id` (order 1) + the same from order 2, none required.
 fn params(required: bool) -> Vec<Param> {
     vec![
         p("title", "text", required, 1.0),
@@ -76,9 +75,19 @@ fn event_create_asks_the_six_fields_in_the_declared_order_and_kinds() {
 }
 
 #[test]
-fn event_update_asks_the_same_fields_and_none_of_them_is_required() {
+fn event_update_asks_id_and_the_same_fields_and_none_of_them_is_required() {
+    let mut ps = vec![p("id", "text", false, 1.0)];
+    ps.extend(params(false).into_iter().map(|mut q| {
+        q.order = q.order.map(|o| o + 1.0);
+        q
+    }));
+    let update = DeclaredCommand {
+        one_of: vec![vec!["id".into(), "record".into()]],
+        access: Some(Access::Write),
+        ..cmd("event.update", ps)
+    };
     let (g, _) = gate_of(
-        vec![cmd("event.update", params(false))],
+        vec![update],
         &[("title", "Lunch"), ("note", "bring cake")],
         "menu",
         "event.update",
@@ -87,17 +96,20 @@ fn event_update_asks_the_same_fields_and_none_of_them_is_required() {
         .ask_of(Gesture::menu_entry("event.update"), Some("urn:uuid:1"))
         .unwrap()
         .unwrap();
-    assert_eq!(fields(&ask).len(), 6);
+    assert_eq!(fields(&ask).len(), 7);
+    assert_eq!(fields(&ask)[0].name, "id");
     assert!(fields(&ask).iter().all(|f| !f.required));
     // the row's own values come in as the start of the dialog (edit, not a blank form)
-    assert_eq!(fields(&ask)[0].values.len(), 1);
+    let title = fields(&ask).into_iter().find(|f| f.name == "title").unwrap();
+    assert_eq!(title.values.len(), 1);
 }
 
 #[test]
 fn event_delete_asks_with_danger() {
     let delete = DeclaredCommand {
         access: Some(Access::Delete),
-        ..cmd("event.delete", Vec::new())
+        one_of: vec![vec!["id".into(), "record".into()]],
+        ..cmd("event.delete", vec![p("id", "text", false, 1.0)])
     };
     let (g, _) = gate_of(vec![delete], &[], "menu", "event.delete");
     let ask = g

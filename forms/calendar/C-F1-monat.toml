@@ -100,7 +100,7 @@ command = "event.create"
 
 # Edit/Delete of an appointment: menu of a bar (the delete asks first) and `activate` = edit. Only commands the module `event` declares (event.update
 # takes title, start, end, all-day, location, note; all-day: the end is the LAST day, inclusive; event.delete asks every time). Read against the
-# catalog/commands.json of fs-module-event on branch e2-dienst (not on main yet, 30.11.2026; may still change).
+# catalog/commands.json of fs-module-event on main (2c1e9b02, 30.11.2026).
 [[action]]
 elem = "action:menu-event-update"
 at = "block:month/main"

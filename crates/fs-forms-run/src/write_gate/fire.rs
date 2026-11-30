@@ -172,9 +172,12 @@ impl WriteGate {
             .command_decl(command)
             .map(|d| d.one_of.concat())
             .unwrap_or_default();
+        // with a record the record IS those parameters (`one_of`): a second, different id is refused, never sent
+        let supplied =
+            Self::supplied_by_record(self.records.command_decl(command).as_ref(), record);
         if let Some(extra) = args
             .iter()
-            .find(|a| !params.iter().any(|p| p.name == a.name))
+            .find(|a| supplied.contains(&a.name) || !params.iter().any(|p| p.name == a.name))
         {
             let mut why = WriteRefused::new("form-write-unknown");
             why.params.push(("field".to_owned(), extra.name.clone()));

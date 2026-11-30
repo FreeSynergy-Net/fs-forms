@@ -129,6 +129,39 @@ fn a_question_that_cannot_be_filled_is_none_so_the_host_word_is_used_never_a_raw
 }
 
 #[test]
+fn a_question_without_the_variable_is_shown_as_the_module_says_it() {
+    let mut g = gate(&Arc::new(FakeWriter::default()), commands());
+    g.say = Arc::new(|k: &str| {
+        if k == ASK {
+            "Really delete?".to_owned()
+        } else {
+            k.to_owned()
+        }
+    });
+    let ask = g
+        .ask_of(Gesture::menu_entry(REMOVE), Some(&first()))
+        .unwrap()
+        .expect("asks");
+    assert_eq!(ask.confirm.expect("confirm").message, "Really delete?");
+}
+
+#[test]
+fn an_argument_the_record_supplies_is_refused_with_a_record() {
+    let w = Arc::new(FakeWriter::default());
+    let g = gate(&w, commands());
+    let id = fs_components_core::form_write::WriteArg::text("id", "urn:uuid:other");
+    let refused = g
+        .fire(
+            Gesture::menu_entry(REMOVE).answered(),
+            Some(&first()),
+            &[id],
+        )
+        .unwrap_err();
+    assert_eq!(refused.code, "form-write-unknown");
+    assert!(w.calls.lock().unwrap().is_empty());
+}
+
+#[test]
 fn the_answered_delete_reaches_the_module_with_the_record_and_no_id_argument() {
     let w = Arc::new(FakeWriter::default());
     let g = gate(&w, commands());

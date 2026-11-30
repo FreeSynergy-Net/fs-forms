@@ -36,14 +36,22 @@ impl WriteGate {
             .collect()
     }
 
-    /// The question of the module with the line that names the record filled in for `$name`; `None` = the module declares none or the
-    /// records cannot name the record (the caller then uses its own word, so no placeholder ever reaches the reader).
+    /// The question of the module: without the variable `$name` as it is, with it the line that names the record filled in; `None` = the
+    /// module declares none, its word is missing, or it needs the name and the records cannot give it (the caller then uses its own
+    /// word, so no placeholder ever reaches the reader).
     pub(super) fn question_text(
         &self,
         decl: Option<&DeclaredCommand>,
         record: Option<&str>,
     ) -> Option<String> {
         let id = decl?.question.as_deref()?;
+        let said = self.say.say(id);
+        if said == id {
+            return None;
+        }
+        if !said.contains("{$name}") {
+            return Some(said);
+        }
         let name = self
             .records
             .naming_field(&self.form)
@@ -55,8 +63,6 @@ impl WriteGate {
                     .next()
             })
             .filter(|n| !n.is_empty())?;
-        let said = self.say.say(id);
-        said.contains("{$name}")
-            .then(|| said.replace("{$name}", &name))
+        Some(said.replace("{$name}", &name))
     }
 }

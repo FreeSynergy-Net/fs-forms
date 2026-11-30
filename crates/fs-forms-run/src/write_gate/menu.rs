@@ -38,6 +38,14 @@ fn kind_of(p: &Param, say: &dyn Fn(&str) -> String) -> AskKind {
         Some(ParamKind::Art(Art::Number)) => AskKind::Number,
         Some(ParamKind::Art(Art::Flag)) => AskKind::Flag,
         Some(ParamKind::Art(Art::Time)) => AskKind::DateTime,
+        // Words outside the art list that a module may write in `"type"`; title, location and every unknown word stay a text.
+        Some(ParamKind::Other(word)) => match word.as_str() {
+            "date" => AskKind::Date,
+            "time-of-day" => AskKind::Time,
+            "multiline" => AskKind::Multiline,
+            "bool" => AskKind::Flag,
+            _ => AskKind::Text,
+        },
         _ => AskKind::Text,
     }
 }

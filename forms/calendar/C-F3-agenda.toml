@@ -1,5 +1,5 @@
 # forms description of the calendar frontend "calendar-agenda" (C5 draft 25.11.2026, checked and corrected by C2 25.11.2026, workflow frontend-round step check). IMPORT FORM ONLY (ADR 0096 point 6), Format 4.
-# Source: contract events, type Event (JSCalendar Event, ADR 0085): appointments are the area of the events module, tasks come as a second source later (C-F5, C-F6).
+# Source: module event (contract name = module name), type Event (JSCalendar Event, ADR 0085): appointments are the area of the events module, tasks come as a second source later (C-F5, C-F6).
 # The block `calendar-grid` binds the form `bars-in-time@^1.1.0` itself (contract `forms=`, slots `items`/`start`/`end`/`label`/`all-day`/`lane`/`color`): the place `source = 1` is all this file says, the rows come as records of the events provider (the host has no binding to write, as with `task-row`). The events module serves no form for it yet, so the data of the picture are the fixed events of `[sample]`.
 # Commands are the contract keys of events (fs-events): event.create, event.update, event.delete. A key that no module serves keeps its control locked ("coming").
 # Menus follow the model (GNOME Calendar 47, dossier kalender/vorbilder/DOSSIER-A): what has no contract command yet is NOT written here (cards in BERICHT-kalender-frontends-check.md).
@@ -14,13 +14,13 @@ style = "default"
 
 [[requires]]
 elem = "requires:1"
-contract = "events@>=0.0.1, <0.1.0"
+contract = "event@>=0.0.1, <0.1.0"
 
-# Source 1 = the events provider. "all" = every appointment; the time window is a scope parameter of the source (forms.txt "Range ... NOT a channel"; the module expands series).
+# Source 1 = the module `event` (JSCalendar events). "all" = every appointment; the time window is a scope parameter of the source (forms.txt "Range ... NOT a channel"; the module expands series).
 [[source]]
 elem = "source:1"
 n = 1
-contract = "events@>=0.0.1, <0.1.0"
+contract = "event@>=0.0.1, <0.1.0"
 type = "Event"
 scope = "all"
 

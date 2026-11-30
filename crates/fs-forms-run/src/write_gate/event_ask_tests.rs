@@ -1,4 +1,4 @@
-//! Tests: the three commands of the module `event` as `commands.json` of fs-module-event main (2c1e9b02, 30.11.2026) declares them make the dialogs of the calendar: `event.create` asks title, start, end, all-day, location, note in the order and with the
+//! Tests: the three commands of the module `event` as `commands.json` of fs-module-event main (ff814d68, 30.11.2026; the labels and the delete question added there are not read here) declares them make the dialogs of the calendar: `event.create` asks title, start, end, all-day, location, note in the order and with the
 //! kinds of the declaration (a time = date and time, a flag, a note over several lines), `event.update` asks `id` (one of id/record) and then the same
 //! fields, none required, `event.delete` asks with danger (`one_of` id or record). What only the running module can say (the answer, the refusal of a skipped hour) is not tested here.
 //!
@@ -96,8 +96,22 @@ fn event_update_asks_id_and_the_same_fields_and_none_of_them_is_required() {
         .ask_of(Gesture::menu_entry("event.update"), Some("urn:uuid:1"))
         .unwrap()
         .unwrap();
-    assert_eq!(fields(&ask).len(), 7);
-    assert_eq!(fields(&ask)[0].name, "id");
+    let got: Vec<_> = fields(&ask)
+        .iter()
+        .map(|f| (f.name.as_str(), f.kind.clone()))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("id", AskKind::Text),
+            ("title", AskKind::Text),
+            ("start", AskKind::DateTime),
+            ("end", AskKind::DateTime),
+            ("all-day", AskKind::Flag),
+            ("location", AskKind::Text),
+            ("note", AskKind::Multiline),
+        ]
+    );
     assert!(fields(&ask).iter().all(|f| !f.required));
     // the row's own values come in as the start of the dialog (edit, not a blank form)
     let title = fields(&ask)
@@ -120,4 +134,26 @@ fn event_delete_asks_with_danger() {
         .unwrap()
         .unwrap();
     assert_eq!(ask.confirm.as_ref().map(|c| c.danger), Some(true));
+}
+
+#[test]
+fn a_declared_label_is_the_word_of_the_field_and_without_one_it_is_the_name() {
+    let mut title = p("title", "text", true, 1.0);
+    title.label = Some("event.title".into());
+    let (g, _) = gate_of(
+        vec![cmd(
+            "event.create",
+            vec![title, p("end", "time", true, 2.0)],
+        )],
+        &[],
+        "menu",
+        "event.create",
+    );
+    let ask = g
+        .ask_of(Gesture::menu_entry("event.create"), None)
+        .unwrap()
+        .unwrap();
+    let labels: Vec<_> = fields(&ask).iter().map(|f| f.label.clone()).collect();
+    // the test host says every word id as itself (`identity_say`): the id of the label, the name where none is declared
+    assert_eq!(labels, ["event.title", "end"]);
 }

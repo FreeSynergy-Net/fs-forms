@@ -127,7 +127,9 @@ impl WriteGate {
     /// value there, else the default.
     fn field_of(&self, p: &Param, record: Option<&str>) -> AskField {
         let say = |id: &str| self.say_of(id);
-        let mut field = AskField::new(&p.name, kind_of(p, &say), &p.name);
+        // the word of the field: the label the module declares (`"label"`, a word id), else the name of the parameter
+        let label = p.label.as_deref().map_or_else(|| p.name.clone(), say);
+        let mut field = AskField::new(&p.name, kind_of(p, &say), &label);
         field.required = p.required;
         field.repeats = p.repeats;
         field.min = p.min;

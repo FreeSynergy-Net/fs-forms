@@ -79,3 +79,44 @@ fn the_new_actions_pass_the_layout_check_of_the_real_catalog() {
         }
     }
 }
+
+#[test]
+fn every_menu_entry_of_the_grid_descriptions_has_its_word_in_german_and_in_english() {
+    for name in ["C-F1-monat.toml", "C-F2-woche.toml", "C-F3-agenda.toml"] {
+        let d = doc(name);
+        let has = |key: &str, lang: &str| {
+            d.messages
+                .iter()
+                .any(|m| m.v.key == key && m.v.lang == lang && !m.v.message.trim().is_empty())
+        };
+        // the word of a menu action is its command with a dash (`event.update` -> `event-update`, from_layout.rs)
+        for command in ["event.update", "event.delete"] {
+            let key = command.replace('.', "-");
+            for lang in ["de", "en"] {
+                assert!(has(&key, lang), "{name}: no word `{key}` in {lang}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_grid_of_each_description_gets_all_three_gestures_at_the_same_place() {
+    for name in ["C-F1-monat.toml", "C-F2-woche.toml", "C-F3-agenda.toml"] {
+        let d = doc(name);
+        for trigger in ["QuickAdd", "Menu", "Activate"] {
+            let ats: Vec<_> = d
+                .actions
+                .iter()
+                .filter(|a| format!("{:?}", a.v.trigger).contains(trigger))
+                .map(|a| a.v.at.clone())
+                .collect();
+            assert!(!ats.is_empty(), "{name}: no {trigger}");
+            assert!(
+                ats.iter().all(Option::is_some),
+                "{name}: {trigger} without a place (`at`)"
+            );
+            // one grid place: every action of this trigger names the same place
+            assert!(ats.windows(2).all(|w| w[0] == w[1]), "{name}: {ats:?}");
+        }
+    }
+}

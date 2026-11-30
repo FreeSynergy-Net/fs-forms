@@ -5,6 +5,7 @@
 use fs_components_mf2::{Mf2Texts, Source};
 use fs_components_words::Locale;
 
+use super::SayWith;
 use super::*;
 
 const MODULE: &[Source] = &[Source {
@@ -20,17 +21,17 @@ fn chain() -> SayChain {
 
 #[test]
 fn the_host_answers_first() {
-    assert_eq!(chain().sentence("channel.label"), "Name");
+    assert_eq!(chain().say("channel.label"), "Name");
 }
 
 #[test]
 fn the_module_answers_what_the_host_has_not() {
-    assert_eq!(chain().sentence("person.emails"), "Email addresses");
+    assert_eq!(chain().say("person.emails"), "Email addresses");
 }
 
 #[test]
 fn nobody_having_a_sentence_the_key_stays() {
-    assert_eq!(chain().sentence("person.nothing"), "person.nothing");
+    assert_eq!(chain().say("person.nothing"), "person.nothing");
     let alone = SayChain::new(HashMap::new(), None);
-    assert_eq!(alone.sentence("person.emails"), "person.emails");
+    assert_eq!(alone.say("person.emails"), "person.emails");
 }

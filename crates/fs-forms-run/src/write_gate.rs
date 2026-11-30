@@ -38,13 +38,13 @@ pub(crate) struct WriteGate {
     pub after: AfterWrite,
     /// The words of the module and of the host by id (the title of a command, a group, a hint, a choice): the dialog shows sentences, the
     /// declaration gives word ids. An id nobody says comes back as itself.
-    pub say: Arc<dyn fs_components_fields::Say>,
+    pub say: Arc<dyn crate::module_words::SayWith>,
 }
 
 /// A `say` that answers every id with itself (a gate without words: tests, a host that has none).
 #[cfg(test)]
 #[must_use]
-pub(crate) fn identity_say() -> Arc<dyn fs_components_fields::Say> {
+pub(crate) fn identity_say() -> Arc<dyn crate::module_words::SayWith> {
     Arc::new(|id: &str| id.to_owned())
 }
 
@@ -153,6 +153,8 @@ impl FormWrite for WriteGate {
 mod answered_tests;
 #[cfg(test)]
 mod ask;
+#[cfg(test)]
+mod ask_word_tests;
 #[cfg(test)]
 mod clear_tests;
 #[cfg(test)]

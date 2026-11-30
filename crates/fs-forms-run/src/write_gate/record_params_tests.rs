@@ -16,9 +16,23 @@ use crate::command_params::{Access, DeclaredCommand, declared, param};
 use crate::write::fixture::{FakeWriter, REMOVE, data, first, records};
 
 const EDIT: &str = "x.edit";
-const ASK: &str = "x.ask.delete";
+pub(super) const ASK: &str = "x.ask.delete";
 
-fn commands() -> Vec<DeclaredCommand> {
+/// A module's message with a variable: it exists only WITH its value, like a real MF2 message (without it the id comes back).
+struct Named;
+
+impl crate::module_words::SayWith for Named {
+    fn say_with(&self, k: &str, args: &fs_components_words::Args) -> String {
+        match (k == ASK, args.get("name")) {
+            (true, Some(fs_components_words::Value::Text(n))) => {
+                format!("Delete the card \u{201c}{n}\u{201d}?")
+            }
+            _ => k.to_owned(),
+        }
+    }
+}
+
+pub(super) fn commands() -> Vec<DeclaredCommand> {
     let one_of = vec![vec!["id".to_owned(), "record".to_owned()]];
     let mut edit = declared(EDIT, vec![param("id", false), param("title", true)]);
     edit.one_of.clone_from(&one_of);
@@ -29,7 +43,7 @@ fn commands() -> Vec<DeclaredCommand> {
     vec![edit, delete]
 }
 
-fn gate(w: &Arc<FakeWriter>, cmds: Vec<DeclaredCommand>) -> WriteGate {
+pub(super) fn gate(w: &Arc<FakeWriter>, cmds: Vec<DeclaredCommand>) -> WriteGate {
     let mut d = data();
     d.commands.extend([EDIT.to_owned(), REMOVE.to_owned()]);
     let key = first();
@@ -41,13 +55,7 @@ fn gate(w: &Arc<FakeWriter>, cmds: Vec<DeclaredCommand>) -> WriteGate {
         .extend([EDIT.to_owned(), REMOVE.to_owned()]);
     let mut recs = records(w, d);
     recs.declared = cmds;
-    let say: Arc<dyn fs_components_fields::Say> = Arc::new(|k: &str| {
-        if k == ASK {
-            "Delete the card \u{201c}{$name}\u{201d}?".to_owned()
-        } else {
-            k.to_owned()
-        }
-    });
+    let say: Arc<dyn crate::module_words::SayWith> = Arc::new(Named);
     let actions = vec![
         action(Some(PLACE), "menu", EDIT),
         action(Some(PLACE), "menu", REMOVE),
@@ -118,14 +126,14 @@ fn the_delete_dialog_is_the_question_of_the_module_with_the_name_of_the_record_a
 }
 
 #[test]
-fn a_question_that_cannot_be_filled_is_none_so_the_host_word_is_used_never_a_raw_placeholder() {
+fn a_question_the_records_cannot_name_is_the_question_without_the_title_never_a_raw_placeholder() {
     let g = gate(&Arc::new(FakeWriter::default()), commands());
     let decl = g.records.command_decl(REMOVE);
-    assert!(
-        g.question_text(decl.as_ref(), Some("no-such-record"))
-            .is_none()
-    );
-    assert!(g.question_text(decl.as_ref(), None).is_none());
+    for record in [Some("no-such-record"), None] {
+        let said = g.question_text(decl.as_ref(), record).expect("a question");
+        assert!(!said.contains("{$"), "{said}");
+        assert!(said.starts_with("Delete the card"), "{said}");
+    }
 }
 
 #[test]

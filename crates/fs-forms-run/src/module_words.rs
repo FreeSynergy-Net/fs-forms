@@ -47,12 +47,33 @@ impl SayChain {
         Self(Fallback::new(HostWords(host), Brought(module)))
     }
 
-    /// The sentence of `key`; the key itself when nobody has one (`Said::missing` shows the identifier).
-    pub(crate) fn sentence(&self, key: &str) -> String {
-        self.0
-            .say(&TextId::new(key), &Args::new())
-            .text()
-            .to_owned()
+    /// The sentence of `key` filled with `args` (a message of the module with a variable only exists WITH its value).
+    pub(crate) fn sentence_with(&self, key: &str, args: &Args) -> String {
+        self.0.say(&TextId::new(key), args).text().to_owned()
+    }
+}
+
+impl SayWith for SayChain {
+    fn say_with(&self, key: &str, args: &Args) -> String {
+        self.sentence_with(key, args)
+    }
+}
+
+/// Pattern: Adapter (extends the `Say` of the components, which knows no variables) – a key turned into text, with or without the
+/// values the message names. A plain `Fn(&str) -> String` is one that ignores the values.
+pub trait SayWith: Send + Sync {
+    /// The text for `key` filled with `args`; a missing one comes back as the key.
+    fn say_with(&self, key: &str, args: &Args) -> String;
+
+    /// The text for `key` without values.
+    fn say(&self, key: &str) -> String {
+        self.say_with(key, &Args::new())
+    }
+}
+
+impl<F: Fn(&str) -> String + Send + Sync> SayWith for F {
+    fn say_with(&self, key: &str, _args: &Args) -> String {
+        self(key)
     }
 }
 

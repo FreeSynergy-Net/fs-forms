@@ -98,7 +98,7 @@ pub(crate) fn ctx_of(
         overlays,
         style: Arc::new(move || resolve(named.as_deref(), program_style.current())),
         records,
-        say: Arc::new(move |key: &str| said.sentence(key)),
+        say: Arc::new(said),
         actions: Arc::new(view.actions.clone()),
         locale: locale.clone(),
         mounts: Arc::default(),

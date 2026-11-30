@@ -8,6 +8,7 @@
 
 use super::WriteGate;
 use crate::command_params::{DeclaredCommand, Param};
+use fs_components_words::Args;
 
 impl WriteGate {
     /// The names of the parameters the record of the call supplies: empty without a record (a create has none, the dialog asks them).
@@ -36,22 +37,15 @@ impl WriteGate {
             .collect()
     }
 
-    /// The question of the module: without the variable `$name` as it is, with it the line that names the record filled in; `None` = the
-    /// module declares none, its word is missing, or it needs the name and the records cannot give it (the caller then uses its own
-    /// word, so no placeholder ever reaches the reader).
+    /// The question of the module, asked WITH the variable `$name` (a message of the module with a variable has no text without its value):
+    /// the title of the record when the records can name it, else the same question without the title (empty quotes taken away). `None` =
+    /// the module declares none or has no word for it (the caller then uses its own word); never a raw placeholder.
     pub(super) fn question_text(
         &self,
         decl: Option<&DeclaredCommand>,
         record: Option<&str>,
     ) -> Option<String> {
         let id = decl?.question.as_deref()?;
-        let said = self.say.say(id);
-        if said == id {
-            return None;
-        }
-        if !said.contains("{$name}") {
-            return Some(said);
-        }
         let name = self
             .records
             .naming_field(&self.form)
@@ -62,7 +56,33 @@ impl WriteGate {
                     .into_iter()
                     .next()
             })
-            .filter(|n| !n.is_empty())?;
-        Some(said.replace("{$name}", &name))
+            .unwrap_or_default();
+        let said = self
+            .say
+            .say_with(id, &Args::new().text("name", name.as_str()));
+        if said == id || said.contains("{$") {
+            return None;
+        }
+        Some(if name.is_empty() {
+            without_empty_quotes(&said)
+        } else {
+            said
+        })
     }
+}
+
+/// The question where the title was not there: the quotes around nothing go, the space they leave goes with them.
+fn without_empty_quotes(said: &str) -> String {
+    let mut out = said.to_owned();
+    for pair in [
+        "\u{201c}\u{201d}",
+        "\u{201e}\u{201c}",
+        "\u{201e}\u{201d}",
+        "\"\"",
+        "\u{ab}\u{bb}",
+        "\u{bb}\u{ab}",
+    ] {
+        out = out.replace(pair, "");
+    }
+    out.replace("  ", " ").replace(" ?", "?").replace(" .", ".")
 }

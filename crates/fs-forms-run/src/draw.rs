@@ -9,12 +9,12 @@
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
+use crate::module_words::SayWith;
 use fs_components::blinc::layout::div::Div;
 use fs_components::blinc::theme::{ColorScheme, ThemeState};
 use fs_components::views;
 use fs_components_core::form_read::FormInput;
 use fs_components_core::form_view::{BlincFormView, BlincMounted, DrawCtx};
-use fs_components_fields::Say;
 use fs_components_styles::StyleId;
 use fs_components_words::{DateNames, Locale};
 
@@ -54,7 +54,7 @@ pub(crate) struct Ctx {
     /// The style of the window NOW (asked at every drawing).
     pub style: Arc<dyn Fn() -> StyleId + Send + Sync>,
     pub records: Arc<dyn Records>,
-    pub say: Arc<dyn Say>,
+    pub say: Arc<dyn SayWith>,
     /// The `[[action]]`s of the description: only what they name is unlocked.
     pub actions: Arc<Vec<ActionView>>,
     /// The language of the reader.

@@ -21,6 +21,7 @@ use crate::view::ActionView;
 
 mod fire;
 mod menu;
+mod record_params;
 
 pub use menu::ask_refused;
 
@@ -176,6 +177,8 @@ mod fire_tests;
 mod menu_tests;
 #[cfg(test)]
 mod params_check_tests;
+#[cfg(test)]
+mod record_params_tests;
 #[cfg(test)]
 mod review_tests;
 #[cfg(test)]

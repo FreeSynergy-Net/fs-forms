@@ -101,7 +101,7 @@ impl WriteGate {
                 let danger = decl
                     .as_ref()
                     .is_some_and(|d| d.access == Some(Access::Delete));
-                let asks = if !self.records.command_params(&a.command).is_empty() {
+                let asks = if !self.asked_params(&a.command, record).is_empty() {
                     Asks::Fields
                 } else if self.asks_first(a) {
                     Asks::Confirm { danger }
@@ -195,10 +195,12 @@ impl WriteGate {
         };
         self.may_gesture(gesture, record)?;
         let decl = self.records.command_decl(&action.command);
-        let items = self.items_of(&self.records.command_params(&action.command), record);
+        let items = self.items_of(&self.asked_params(&action.command, record), record);
         let word = self.word_of(action, decl.as_ref());
         let confirm = self.asks_first(action).then(|| ConfirmAsk {
-            message: word.clone(),
+            message: self
+                .question_text(decl.as_ref(), record)
+                .unwrap_or_else(|| word.clone()),
             danger: decl
                 .as_ref()
                 .is_some_and(|d| d.access == Some(Access::Delete)),

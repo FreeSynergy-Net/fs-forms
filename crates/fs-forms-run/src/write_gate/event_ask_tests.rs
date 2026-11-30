@@ -75,7 +75,7 @@ fn event_create_asks_the_six_fields_in_the_declared_order_and_kinds() {
 }
 
 #[test]
-fn event_update_asks_id_and_the_same_fields_and_none_of_them_is_required() {
+fn event_update_of_a_record_asks_the_same_fields_without_the_id_and_none_of_them_is_required() {
     let mut ps = vec![p("id", "text", false, 1.0)];
     ps.extend(params(false).into_iter().map(|mut q| {
         q.order = q.order.map(|o| o + 1.0);
@@ -103,7 +103,6 @@ fn event_update_asks_id_and_the_same_fields_and_none_of_them_is_required() {
     assert_eq!(
         got,
         [
-            ("id", AskKind::Text),
             ("title", AskKind::Text),
             ("start", AskKind::DateTime),
             ("end", AskKind::DateTime),

@@ -152,7 +152,13 @@ fn a_gesture_no_action_binds_at_this_place_is_unbound_and_nothing_is_sent() {
         .fire(Gesture::new("drop"), Some(&a), &[text("column", "x")])
         .unwrap_err();
     assert_eq!(refused.code, "gesture-unbound");
-    assert_eq!(refused.params, [("trigger".to_owned(), "drop".to_owned())]);
+    assert_eq!(
+        refused.params,
+        [
+            ("trigger".to_owned(), "drop".to_owned()),
+            ("why".to_owned(), "no-action".to_owned())
+        ]
+    );
     assert_eq!(
         g.may_fire(Gesture::new("drop"), Some(&a)).unwrap_err().code,
         "gesture-unbound"

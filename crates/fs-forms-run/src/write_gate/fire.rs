@@ -23,6 +23,15 @@ use fs_forms_layout::CatalogRules;
 use super::{WriteGate, text_of};
 use crate::view::ActionView;
 
+/// `gesture-unbound{trigger, why}`: the same code the contract names, with WHICH of the three places refused (no action of the place
+/// for the trigger / the block has no such slot / the module binds the command to no channel of the form), so a status line that says
+/// "no action is bound" can be traced in a log and in a test.
+fn unbound(trigger: &str, why: &str) -> WriteRefused {
+    let mut refused = WriteRefused::unbound(trigger);
+    refused.params.push(("why".to_owned(), why.to_owned()));
+    refused
+}
+
 /// How a gesture reaches the module.
 enum Way {
     /// A channel of the form, with the arguments of the slot (named as the channels).
@@ -45,7 +54,7 @@ impl WriteGate {
             Some(entry) => here.filter(|a| a.command == entry).collect(),
         };
         match hits.len() {
-            0 => Err(WriteRefused::unbound(gesture.trigger)),
+            0 => Err(unbound(gesture.trigger, "no-action")),
             1 => Ok(hits),
             _ if gesture.entry.is_some() => Ok(hits),
             _ => Err(WriteRefused::ambiguous(gesture.trigger)),
@@ -65,14 +74,14 @@ impl WriteGate {
         }
         let args = crate::blocks::Blocks::rules()
             .command_args(&self.block, trigger)
-            .ok_or_else(|| WriteRefused::unbound(trigger))?;
+            .ok_or_else(|| unbound(trigger, "no-slot"))?;
         if args.is_empty() {
             return Ok(Way::Command(action.command.clone()));
         }
         let channel = self
             .records
             .channel_of(&self.form, &action.command)
-            .ok_or_else(|| WriteRefused::unbound(trigger))?;
+            .ok_or_else(|| unbound(trigger, "no-channel"))?;
         Ok(Way::Channel(channel))
     }
 

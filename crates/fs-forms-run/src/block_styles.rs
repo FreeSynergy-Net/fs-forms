@@ -1,0 +1,60 @@
+//! The style sheets of the blocks a page shows. A widget crate brings its own sheet (`fs_components_kanban::styles()` holds every rule of
+//! the board: the grid, the cells, the cards); the surface of a page must hand it to the window, or the board is drawn without its
+//! rules (no cell frames, the keyboard ring of the grid around the first column). The blocks name their widget in the contract
+//! (`widget` = the crate); this table says which crates bring a sheet. Sheets the page always needs stay in `Page::styles`.
+//!
+//! Pattern: Strategy table (widget of the contract -> sheet), looked up for the parts a page really has; a sheet comes once.
+
+use crate::parts::Part;
+
+/// The widgets (crates of `fs-components`) whose sheet is not part of the sheets every page loads, with the function that makes it.
+/// The function that makes the sheet of a widget.
+type Sheet = fn() -> String;
+
+const SHEETS: [(&str, Sheet); 1] = [("fs-components-kanban", fs_components_kanban::styles)];
+
+/// The sheets of the widgets of `parts`, each once, in the order of the table.
+pub(crate) fn of(parts: &[Part]) -> String {
+    let widgets: Vec<String> = parts
+        .iter()
+        .filter_map(|p| match p {
+            Part::Block { block, .. } => crate::blocks::widget_of(block),
+            _ => None,
+        })
+        .collect();
+    SHEETS
+        .iter()
+        .filter(|(widget, _)| widgets.iter().any(|w| w == widget))
+        .map(|(_, sheet)| sheet())
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::of;
+    use crate::parts::Part;
+    use crate::place_info::PlaceInfo;
+
+    fn block(name: &str) -> Part {
+        Part::Block {
+            place: "main".into(),
+            elem: "block:x/main".into(),
+            block: name.into(),
+            title: None,
+            info: PlaceInfo::default(),
+        }
+    }
+
+    #[test]
+    fn a_board_brings_the_rules_of_the_board_and_a_page_without_one_does_not() {
+        let with = of(&[block("board"), block("board")]);
+        assert!(with.contains(".fs-board-grid"), "the grid rules are there");
+        assert_eq!(
+            with,
+            fs_components_kanban::styles(),
+            "once, however many boards"
+        );
+        assert_eq!(of(&[block("empty-state")]), "");
+        assert_eq!(of(&[]), "");
+    }
+}

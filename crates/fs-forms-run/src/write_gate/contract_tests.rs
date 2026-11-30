@@ -112,34 +112,10 @@ pub(super) fn cmd(key: &str, params: Vec<Param>) -> DeclaredCommand {
     }
 }
 
-fn fields(ask: &fs_components_core::ask::CommandAsk) -> Vec<&fs_components_core::ask::AskField> {
+pub(super) fn fields(
+    ask: &fs_components_core::ask::CommandAsk,
+) -> Vec<&fs_components_core::ask::AskField> {
     ask.fields()
-}
-
-#[test]
-fn the_words_outside_the_art_list_are_drawn_by_their_own_kind_and_the_rest_stays_a_text() {
-    let words = [
-        ("date", AskKind::Date),
-        ("time-of-day", AskKind::Time),
-        ("multiline", AskKind::Multiline),
-        ("bool", AskKind::Flag),
-        ("title", AskKind::Text),
-        ("location", AskKind::Text),
-        ("colour", AskKind::Text),
-    ];
-    let params = words
-        .iter()
-        .map(|(w, _)| typed(w, Some(ParamKind::Other((*w).into()))))
-        .collect();
-    let (g, _) = gate_of(vec![cmd("x.edit", params)], &[], "menu", "x.edit");
-    let ask = g
-        .ask_of(Gesture::menu_entry("x.edit"), Some("k"))
-        .unwrap()
-        .unwrap();
-    for ((word, want), field) in words.iter().zip(fields(&ask)) {
-        assert_eq!(&field.kind, want, "the word `{word}`");
-    }
-    assert_eq!(fields(&ask).len(), words.len());
 }
 
 #[test]

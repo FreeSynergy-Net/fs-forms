@@ -155,6 +155,8 @@ mod clear_tests;
 #[cfg(test)]
 mod contract_access_tests;
 #[cfg(test)]
+mod contract_kind_tests;
+#[cfg(test)]
 mod contract_tests;
 #[cfg(test)]
 mod create_tests;

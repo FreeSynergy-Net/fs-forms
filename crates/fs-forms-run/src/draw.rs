@@ -13,7 +13,7 @@ use fs_components::blinc::layout::div::Div;
 use fs_components::blinc::theme::{ColorScheme, ThemeState};
 use fs_components::views;
 use fs_components_core::form_read::FormInput;
-use fs_components_core::form_view::{DrawCtx, FormView, Mounted};
+use fs_components_core::form_view::{BlincFormView, BlincMounted, DrawCtx};
 use fs_components_fields::Say;
 use fs_components_styles::StyleId;
 use fs_components_words::{DateNames, Locale};
@@ -42,7 +42,7 @@ pub(crate) struct Slot {
     /// The element id of the placement: two placements of one block are two components, each with the gate of its own place.
     elem: String,
     look: (StyleId, bool),
-    mounted: Arc<dyn Mounted>,
+    mounted: Arc<dyn BlincMounted>,
 }
 
 /// The components of a page, kept over a rebuild: their state (selection, search, an open question) lives in them.
@@ -77,13 +77,13 @@ fn dark() -> bool {
 }
 
 /// The views of `fs-components`, made once.
-fn all_views() -> &'static [Box<dyn FormView>] {
-    static VIEWS: OnceLock<Vec<Box<dyn FormView>>> = OnceLock::new();
+fn all_views() -> &'static [Box<dyn BlincFormView>] {
+    static VIEWS: OnceLock<Vec<Box<dyn BlincFormView>>> = OnceLock::new();
     VIEWS.get_or_init(views)
 }
 
 /// The view of the widget the catalog names for `block`.
-fn view_of(block: &str) -> Option<&'static dyn FormView> {
+fn view_of(block: &str) -> Option<&'static dyn BlincFormView> {
     let widget = crate::blocks::widget_of(block)?;
     all_views()
         .iter()
@@ -147,7 +147,7 @@ fn draw_ctx(
 }
 
 /// The component of the placement: the kept one for (block, look, info), else a new one.
-fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn Mounted>> {
+fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn BlincMounted>> {
     let view = view_of(name)?;
     let look = ((ctx.style)(), dark());
     let input = input_for(&*ctx.records, name, &ctx.feeds);
@@ -159,7 +159,7 @@ fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn 
         slot.mounted.refresh(input);
         return Some(slot.mounted.clone());
     }
-    let mounted: Arc<dyn Mounted> =
+    let mounted: Arc<dyn BlincMounted> =
         Arc::from(view.mount(input, draw_ctx(ctx, name, elem, look, info)));
     slots.retain(|s| !(s.block == name && s.info == *info && s.elem == elem));
     slots.push(Slot {

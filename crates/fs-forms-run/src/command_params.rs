@@ -1,26 +1,28 @@
-//! What the module says of the parameters of a command (`commands.json`, `fs_module::DeclaredCommand`): the names of the fields the
-//! command takes and which of them must be given. The module is the one source of the fields of a command dialog; the host reads
-//! them here and invents nothing: a field has no kind, no word and no group until the module says them (card to C3), so every field
-//! of a dialog is a text with its name as label.
+//! What the module says of its commands (`catalog/commands.json`): the parameters of a command (art, limits, choices, group, hint,
+//! default, repeats, order), its title, what it does to the data (`access`), the command that takes it back (`revert`) and the
+//! alternatives among the parameters (`one_of`). The ONE reader and the types are those of the contract (`fs_module`); the host holds no
+//! copy of them and invents nothing: what the module does not say stays unsaid (no art = a text, no group, no limit).
 //!
-//! Pattern: Value Object (one parameter of one command), read by the port `Records::command_params`.
+//! Pattern: Value Objects of the contract, read through the port `Records::command_decl`.
 
-/// One parameter of a command.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CommandParam {
-    /// The name of the parameter = the field of the module the value is written to; it goes back unchanged in the call.
-    pub name: String,
-    /// The command refuses a call without it.
-    pub required: bool,
+pub use fs_module::{Access, Choice, DeclaredCommand, Param, ParamKind};
+
+/// A parameter with a name and "required" and nothing else declared (what a test or a module that says only that declares).
+#[must_use]
+pub fn param(name: &str, required: bool) -> Param {
+    Param {
+        name: name.to_owned(),
+        required,
+        ..Param::default()
+    }
 }
 
-impl CommandParam {
-    /// A parameter.
-    #[must_use]
-    pub fn new(name: &str, required: bool) -> Self {
-        Self {
-            name: name.to_owned(),
-            required,
-        }
+/// A command with its parameters and nothing else declared.
+#[must_use]
+pub fn declared(key: &str, params: Vec<Param>) -> DeclaredCommand {
+    DeclaredCommand {
+        key: key.to_owned(),
+        params,
+        ..DeclaredCommand::default()
     }
 }

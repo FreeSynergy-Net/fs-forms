@@ -13,7 +13,7 @@ use fs_components_core::menu::Asks;
 
 use super::WriteGate;
 use super::fire_tests::{PLACE, action, text};
-use crate::command_params::CommandParam;
+use crate::command_params::{declared, param};
 use crate::write::fixture::{FakeWriter, REMOVE, data, field, first, records};
 
 pub(super) const EDIT: &str = "x.edit";
@@ -36,12 +36,9 @@ pub(super) fn gate(
         .extend(row_may.iter().map(|m| (*m).to_owned()));
     let mut recs = records(w, d);
     let title = field(&data(), "title");
-    recs.command_params = vec![(
-        EDIT.to_owned(),
-        vec![
-            CommandParam::new(&title, true),
-            CommandParam::new("note", false),
-        ],
+    recs.declared = vec![declared(
+        EDIT,
+        vec![param(&title, true), param("note", false)],
     )];
     WriteGate {
         records: Arc::new(recs),
@@ -50,6 +47,7 @@ pub(super) fn gate(
         block: "task-row".into(),
         place: PLACE.into(),
         after: crate::after_write::AfterWrite::default(),
+        say: crate::write_gate::identity_say(),
     }
 }
 

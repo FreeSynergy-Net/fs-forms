@@ -110,7 +110,11 @@ macro_rules! delegate_gestures {
             let $me = self;
             $inner.can_revert(command)
         }
-        fn command_params(&self, command: &str) -> Vec<$crate::CommandParam> {
+        fn command_decl(&self, command: &str) -> Option<$crate::DeclaredCommand> {
+            let $me = self;
+            $inner.command_decl(command)
+        }
+        fn command_params(&self, command: &str) -> Vec<$crate::Param> {
             let $me = self;
             $inner.command_params(command)
         }
@@ -179,15 +183,23 @@ pub trait Records: Send + Sync {
     ) -> Answer {
         unsupported()
     }
-    /// The parameters of the command `command` as the module declares them (`commands.json`), in order; empty = it declares none (or
-    /// the records know none): a command without parameters asks nothing.
-    fn command_params(&self, _command: &str) -> Vec<crate::command_params::CommandParam> {
-        Vec::new()
+    /// The declaration of the command `command` (`commands.json`: title, parameters, access, revert, `one_of`); `None` = the records know
+    /// none. Everything the host asks of a command below comes from here (one source).
+    fn command_decl(&self, _command: &str) -> Option<crate::command_params::DeclaredCommand> {
+        None
+    }
+    /// The parameters of the command `command` as the module declares them, in order; empty = it declares none: a command without
+    /// parameters asks nothing.
+    fn command_params(&self, command: &str) -> Vec<crate::command_params::Param> {
+        self.command_decl(command)
+            .map(|c| c.params)
+            .unwrap_or_default()
     }
     /// Whether the module can take the command `command` back (`revert` of its declaration): such a command runs at once and the window
     /// offers "Undo" afterwards, instead of asking first. Default `false`: what is not said asks.
-    fn can_revert(&self, _command: &str) -> bool {
-        false
+    fn can_revert(&self, command: &str) -> bool {
+        self.command_decl(command)
+            .is_some_and(|c| c.revert.is_some())
     }
     /// The values the record `record` of the form `form` has now in the module field `field` (the one a parameter of that name
     /// writes), to fill a dialog that edits it; empty = none.

@@ -91,23 +91,14 @@ pub struct FormRecords {
     pub clock: Option<Arc<dyn Clock>>,
     /// The words of the module (`catalog/texts/`, read by the starter); `None` = none: the heads then stay the names of the fields.
     pub module_words: Option<Arc<dyn crate::module_words::ModuleWords>>,
-    /// The parameters of the commands of the module, by command key (`commands.json`); a command that is not here asks nothing.
-    pub command_params: Vec<(String, Vec<crate::command_params::CommandParam>)>,
-    /// The commands the module can take back (`revert` of its declaration, `commands.json`); the starter fills it when it reads the
-    /// declarations (card to C1; the declaration type of fs-interfaces 4d2e804f has no `revert` yet).
-    pub reversible: Vec<String>,
+    /// The declarations of the commands of the module (`commands.json`, read by the starter with the reader of the contract); a command
+    /// that is not here asks nothing and cannot be taken back.
+    pub declared: Vec<crate::command_params::DeclaredCommand>,
 }
 
 impl Records for FormRecords {
-    fn can_revert(&self, command: &str) -> bool {
-        self.reversible.iter().any(|c| c == command)
-    }
-    fn command_params(&self, command: &str) -> Vec<crate::command_params::CommandParam> {
-        self.command_params
-            .iter()
-            .find(|(c, _)| c == command)
-            .map(|(_, p)| p.clone())
-            .unwrap_or_default()
+    fn command_decl(&self, command: &str) -> Option<crate::command_params::DeclaredCommand> {
+        self.declared.iter().find(|c| c.key == command).cloned()
     }
     fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
         let forms = self.forms();

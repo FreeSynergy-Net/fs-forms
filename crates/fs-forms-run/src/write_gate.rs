@@ -35,6 +35,16 @@ pub(crate) struct WriteGate {
     pub place: String,
     /// Fired after an accepted write (the menu "Edit" follows the new depth of the history).
     pub after: AfterWrite,
+    /// The words of the module and of the host by id (the title of a command, a group, a hint, a choice): the dialog shows sentences, the
+    /// declaration gives word ids. An id nobody says comes back as itself.
+    pub say: Arc<dyn fs_components_fields::Say>,
+}
+
+/// A `say` that answers every id with itself (a gate without words: tests, a host that has none).
+#[cfg(test)]
+#[must_use]
+pub(crate) fn identity_say() -> Arc<dyn fs_components_fields::Say> {
+    Arc::new(|id: &str| id.to_owned())
 }
 
 impl WriteGate {
@@ -141,7 +151,13 @@ mod ask;
 #[cfg(test)]
 mod clear_tests;
 #[cfg(test)]
+mod contract_access_tests;
+#[cfg(test)]
+mod contract_tests;
+#[cfg(test)]
 mod create_tests;
+#[cfg(test)]
+mod field_refusal_tests;
 #[cfg(test)]
 mod fire_confirm_tests;
 #[cfg(test)]

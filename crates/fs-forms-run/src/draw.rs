@@ -141,6 +141,7 @@ fn draw_ctx(
             block: block.clone(),
             place: elem.to_owned(),
             after: ctx.after_write.clone(),
+            say: ctx.say.clone(),
         }),
         Arc::new(move || input_for(&*records, &block, &feeds)),
     )

@@ -53,6 +53,7 @@ fn gate(actions: Vec<ActionView>, records: Arc<dyn Records>) -> WriteGate {
         block: "board".into(),
         place: PLACE.into(),
         after: crate::after_write::AfterWrite::default(),
+        say: crate::write_gate::identity_say(),
     }
 }
 

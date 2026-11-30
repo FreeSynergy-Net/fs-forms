@@ -2041,6 +2041,7 @@ dependencies = [
  "fs-forms-layout",
  "fs-forms-testdata",
  "fs-interfaces",
+ "fs-module",
  "fs-notification",
  "fs-objects",
  "fs-rpc",

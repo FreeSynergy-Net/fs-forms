@@ -91,4 +91,5 @@ host-reason-confirm-needed = This needs your answer first
 host-reason-open-unsupported = Opening this is not possible from here
 host-reason-form-write-missing = A required field is empty
 host-reason-form-write-unknown = The module does not know this field
+host-reason-form-write-unsupported-value = This kind of value cannot be sent to the module
 host-reason-conflict = Someone changed this meanwhile; look again

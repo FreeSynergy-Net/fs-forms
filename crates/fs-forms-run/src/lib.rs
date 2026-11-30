@@ -80,7 +80,7 @@ pub use blocks::Blocks;
 pub use catalog::{Catalog, TestCatalog};
 pub use changes::{ChangeCounter, ChangeWatch};
 pub use clock::{Clock, FixedClock, Moment, SystemClock};
-pub use command_params::CommandParam;
+pub use command_params::{Access, Choice, DeclaredCommand, Param, ParamKind, declared, param};
 pub use compose::{Composition, HostState, Node, ScreenTree, compose};
 pub use described::Described;
 pub use error::{EXIT_CONTRACT, HostError};
@@ -91,6 +91,7 @@ pub use form_data::{FormData, FormRecords, FormRow, input_of};
 pub use from_layout::view_of;
 /// The answer of a call to the module (the macro [`delegate_gestures`] names it).
 pub use fs_components_kanban::Answer;
+pub use fs_module::CommandKind;
 pub use fs_objects::UndoState;
 pub use lanes::{Placed, pick, placed};
 pub use link::{FixtureLink, LayoutLink, SocketLink};

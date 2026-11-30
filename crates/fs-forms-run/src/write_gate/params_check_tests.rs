@@ -6,13 +6,13 @@
 use std::sync::Arc;
 
 use super::tests::{action, view_of};
-use crate::command_params::CommandParam;
+use crate::command_params::{Param, declared, param};
 use crate::write::fixture::{CREATE, FakeWriter, data, field, records};
 
-fn said(params: Vec<CommandParam>) -> Vec<String> {
+fn said(params: Vec<Param>) -> Vec<String> {
     let w = Arc::new(FakeWriter::default());
     let mut r = records(&w, data());
-    r.command_params = vec![(CREATE.to_owned(), params)];
+    r.declared = vec![declared(CREATE, params)];
     let view = view_of(vec![action("quick-add", CREATE)]);
     crate::action_report(&view, &r)
         .into_iter()
@@ -33,7 +33,7 @@ fn said(params: Vec<CommandParam>) -> Vec<String> {
 fn an_argument_of_the_slot_that_is_no_parameter_is_red_and_named() {
     let d = data();
     // the module takes only the column: `title` (and `lane`, if the slot carries it) could never be written
-    let only_column = vec![CommandParam::new(&field(&d, "column"), true)];
+    let only_column = vec![param(&field(&d, "column"), true)];
     let found = said(only_column);
     assert!(found.contains(&"title".to_owned()), "{found:?}");
     assert!(!found.contains(&"column".to_owned()), "{found:?}");
@@ -42,9 +42,9 @@ fn an_argument_of_the_slot_that_is_no_parameter_is_red_and_named() {
 #[test]
 fn when_every_argument_is_a_parameter_or_none_are_declared_nothing_is_said() {
     let d = data();
-    let all: Vec<CommandParam> = ["title", "column", "lane"]
+    let all: Vec<Param> = ["title", "column", "lane"]
         .iter()
-        .map(|c| CommandParam::new(&field(&d, c), false))
+        .map(|c| param(&field(&d, c), false))
         .collect();
     assert_eq!(said(all), Vec::<String>::new());
     assert_eq!(

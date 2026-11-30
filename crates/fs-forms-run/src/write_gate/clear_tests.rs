@@ -81,6 +81,7 @@ fn a_cleared_field_on_the_command_way_reaches_the_module_as_an_empty_text() {
         block: "task-row".into(),
         place: PLACE.into(),
         after: crate::after_write::AfterWrite::default(),
+        say: crate::write_gate::identity_say(),
     };
     g.fire(
         Gesture::menu_entry("x.edit"),

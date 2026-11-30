@@ -63,14 +63,11 @@ impl Records for Shared {
     fn channel_of(&self, form: &str, command: &str) -> Option<String> {
         self.cache.channel_of(form, command)
     }
-    fn command_params(&self, command: &str) -> Vec<crate::command_params::CommandParam> {
-        self.cache.command_params(command)
+    fn command_decl(&self, command: &str) -> Option<crate::command_params::DeclaredCommand> {
+        self.cache.command_decl(command)
     }
     fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
         self.cache.prefill(form, record, field)
-    }
-    fn can_revert(&self, command: &str) -> bool {
-        self.cache.can_revert(command)
     }
     fn naming_field(&self, form: &str) -> Option<String> {
         self.cache.naming_field(form)

@@ -120,7 +120,7 @@ impl WriteGate {
     ) -> Result<WriteDone, WriteRefused> {
         self.may_gesture(gesture, record)?;
         // an action that asks first is carried out only after the reader answered (`Gesture::answered`): never without the question
-        if !gesture.answered && self.actions_of(gesture)?.iter().any(|a| a.confirm) {
+        if !gesture.answered && self.actions_of(gesture)?.iter().any(|a| self.asks_first(a)) {
             return Err(WriteRefused::new("confirm-needed"));
         }
         for way in self.ways(gesture)? {
@@ -132,6 +132,8 @@ impl WriteGate {
                 Way::Command(command) => {
                     // values given (a dialog answered, or a caller that fills fields itself): a required parameter without a value and a
                     // name that is no parameter are never sent. A call without values (a menu delete on a record) is not checked here.
+                    // the alternatives the module declares (`one_of`) are asked on every call: the record or its id
+                    self.one_of(&command, record, args)?;
                     if gesture.answered || !args.is_empty() {
                         self.require(&command, record, args)?;
                     }
@@ -159,6 +161,11 @@ impl WriteGate {
         if params.is_empty() {
             return Ok(());
         }
+        let alternatives: Vec<String> = self
+            .records
+            .command_decl(command)
+            .map(|d| d.one_of.concat())
+            .unwrap_or_default();
         if let Some(extra) = args
             .iter()
             .find(|a| !params.iter().any(|p| p.name == a.name))
@@ -167,7 +174,10 @@ impl WriteGate {
             why.params.push(("field".to_owned(), extra.name.clone()));
             return Err(why);
         }
-        for p in params.iter().filter(|p| p.required) {
+        for p in params
+            .iter()
+            .filter(|p| p.required && !alternatives.contains(&p.name))
+        {
             let sent = args.iter().find(|a| a.name == p.name);
             let given = match sent {
                 // sent and empty: the field was cleared, a required field cannot be
@@ -180,6 +190,37 @@ impl WriteGate {
             if !given {
                 let mut why = WriteRefused::new("form-write-missing");
                 why.params.push(("field".to_owned(), p.name.clone()));
+                return Err(why);
+            }
+        }
+        Ok(())
+    }
+
+    /// The alternatives the module declares (`one_of`, e.g. `[["record", "id"]]`): from each list at least one name must be given -- the
+    /// call's own record counts for the name `record`, an argument with a value for its name; none of them is required one by one.
+    /// Else `form-write-missing{field}` with the first name of the list.
+    fn one_of(
+        &self,
+        command: &str,
+        record: Option<&str>,
+        args: &[WriteArg],
+    ) -> Result<(), WriteRefused> {
+        let Some(decl) = self.records.command_decl(command) else {
+            return Ok(());
+        };
+        for list in &decl.one_of {
+            let given = list.iter().any(|name| {
+                (name == "record" && record.is_some())
+                    || args.iter().any(|a| {
+                        a.name == *name && text_of(&a.value).is_some_and(|t| !t.is_empty())
+                    })
+            });
+            if !given {
+                let mut why = WriteRefused::new("form-write-missing");
+                why.params.push((
+                    "field".to_owned(),
+                    list.first().cloned().unwrap_or_default(),
+                ));
                 return Err(why);
             }
         }

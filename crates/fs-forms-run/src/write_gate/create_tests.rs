@@ -36,6 +36,7 @@ fn gate(page_may: bool, row_may: bool, w: &Arc<FakeWriter>) -> WriteGate {
         block: "empty-state".into(),
         place: PLACE.into(),
         after: crate::after_write::AfterWrite::default(),
+        say: crate::write_gate::identity_say(),
     }
 }
 

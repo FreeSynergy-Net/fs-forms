@@ -84,6 +84,7 @@ fn en() -> Locale {
 
 fn gate(records: Arc<dyn Records>, after: AfterWrite) -> WriteGate {
     WriteGate {
+        say: crate::write_gate::identity_say(),
         records,
         actions: Arc::new(vec![ActionView {
             trigger: "drop".into(),

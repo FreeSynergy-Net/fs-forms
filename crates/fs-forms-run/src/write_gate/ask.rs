@@ -56,6 +56,7 @@ fn invoke_answers_with_ask_and_the_question_of_the_records_is_refused_with_its_o
         block: "board".into(),
         place: "block:board/main".into(),
         after: crate::after_write::AfterWrite::default(),
+        say: crate::write_gate::identity_say(),
     };
     let column = WriteArg {
         name: "column".into(),

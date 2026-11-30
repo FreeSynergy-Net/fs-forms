@@ -125,6 +125,7 @@ fn records_that_forward_only_part_of_the_gesture_side_show_the_symptom_of_the_st
         block: "board".into(),
         place: place.into(),
         after: crate::after_write::AfterWrite::default(),
+        say: crate::write_gate::identity_say(),
     };
     // the drop: the description is right, the records give no channel for the command
     let refused = gate

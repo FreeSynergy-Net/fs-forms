@@ -41,6 +41,7 @@ fn gate_of(ctx: &Ctx, form: String, elem: &str) -> WriteGate {
         block: "empty-state".to_owned(),
         place: elem.to_owned(),
         after: ctx.after_write.clone(),
+        say: ctx.say.clone(),
     }
 }
 
@@ -59,8 +60,14 @@ pub(crate) struct Question {
 }
 
 impl Question {
-    /// What the dialog asks: one required text field, named as the module names it, with the word and the hint of the action.
+    /// What the dialog asks: the dialog of the command as the module declares it (fields, groups, hints, limits: `ask_of`), or, when the
+    /// module declares no parameters, ONE required text field named as the module names the naming channel of the form.
     pub fn ask(&self) -> CommandAsk {
+        if let Ok(Some(declared)) = self.gate.ask_of(Gesture::new("activate"), None)
+            && !declared.items.is_empty()
+        {
+            return declared;
+        }
         let a = &self.action;
         let mut field = AskField::new(&self.field, AskKind::Text, &a.hint);
         field.required = true;
@@ -109,10 +116,14 @@ pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str)
     if gate.may_fire(Gesture::new("activate"), None).is_err() {
         return plain;
     }
-    // the person may, but the module maps no field that names a record: said on the page, never a button that silently is not there
-    let Some(field) = ctx.records.naming_field(&form) else {
+    // the module declares the fields of the command (a dialog with groups), or the form has a naming channel (one line); with neither,
+    // the person may but nothing can be asked: said on the page, never a button that silently is not there
+    let declared =
+        matches!(gate.ask_of(Gesture::new("activate"), None), Ok(Some(a)) if !a.items.is_empty());
+    let field = ctx.records.naming_field(&form).unwrap_or_default();
+    if !declared && field.is_empty() {
         return plain.text(&format!("host-notice-create-no-name-field form={form}"));
-    };
+    }
     let label = action.label.clone();
     let question = Question {
         overlays: ctx.overlays.clone(),

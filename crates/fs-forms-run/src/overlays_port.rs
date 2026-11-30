@@ -27,6 +27,7 @@ const REASONS: &[&str] = &[
     "open-unsupported",
     "form-write-missing",
     "form-write-unknown",
+    "form-write-unsupported-value",
     "conflict",
 ];
 

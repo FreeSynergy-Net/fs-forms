@@ -118,14 +118,11 @@ impl Records for Inner {
     fn channel_of(&self, form: &str, command: &str) -> Option<String> {
         self.shared().channel_of(form, command)
     }
-    fn command_params(&self, command: &str) -> Vec<crate::command_params::CommandParam> {
-        self.shared().command_params(command)
+    fn command_decl(&self, command: &str) -> Option<crate::command_params::DeclaredCommand> {
+        self.shared().command_decl(command)
     }
     fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
         self.shared().prefill(form, record, field)
-    }
-    fn can_revert(&self, command: &str) -> bool {
-        self.shared().can_revert(command)
     }
     fn naming_field(&self, form: &str) -> Option<String> {
         self.shared().naming_field(form)

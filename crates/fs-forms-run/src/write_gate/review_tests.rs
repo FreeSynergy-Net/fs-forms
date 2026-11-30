@@ -13,13 +13,13 @@ use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
 use super::WriteGate;
 use super::fire_tests::{PLACE, action, text};
 use super::menu_tests::{EDIT, gate, menu};
-use crate::command_params::CommandParam;
+use crate::command_params::{DeclaredCommand, declared, param};
 use crate::records::{Records, SideItem};
 use crate::view::ActionView;
 use crate::write::fixture::{FakeWriter, REMOVE, field, first};
 
 /// Records with no rule of their own: every command is allowed or not as `allow` says; the calls are counted.
-struct Fake {
+pub(super) struct Fake {
     allow: bool,
     calls: Mutex<u32>,
     /// The module can take the commands back.
@@ -35,15 +35,17 @@ impl Records for Fake {
     fn can_command(&self, _form: &str, _command: &str, _record: Option<&str>) -> bool {
         self.allow
     }
-    fn can_revert(&self, _command: &str) -> bool {
-        self.revert
-    }
-    fn command_params(&self, _command: &str) -> Vec<CommandParam> {
-        if self.params {
-            vec![CommandParam::new("note", false)]
-        } else {
-            Vec::new()
-        }
+    fn command_decl(&self, command: &str) -> Option<DeclaredCommand> {
+        let mut decl = declared(
+            command,
+            if self.params {
+                vec![param("note", false)]
+            } else {
+                Vec::new()
+            },
+        );
+        decl.revert = self.revert.then(|| "x.restore".to_owned());
+        Some(decl)
     }
     fn invoke_command(
         &self,
@@ -57,7 +59,7 @@ impl Records for Fake {
     }
 }
 
-fn over(allow: bool, actions: Vec<ActionView>) -> (WriteGate, Arc<Fake>) {
+pub(super) fn over(allow: bool, actions: Vec<ActionView>) -> (WriteGate, Arc<Fake>) {
     over_with(allow, false, false, actions)
 }
 
@@ -80,6 +82,7 @@ fn over_with(
         block: "task-row".into(),
         place: PLACE.into(),
         after: crate::after_write::AfterWrite::default(),
+        say: crate::write_gate::identity_say(),
     };
     (g, fake)
 }
@@ -134,7 +137,7 @@ fn a_command_twice_at_a_place_is_one_line_and_a_red_finding_when_it_asks() {
     assert_eq!(names, [EDIT, REMOVE], "one line per command");
     // the finding: EDIT declares parameters in `gate(..)`, so a question cannot belong to two actions
     let mut recs = crate::write::fixture::records(&w, crate::write::fixture::data());
-    recs.command_params = vec![(EDIT.to_owned(), vec![CommandParam::new("note", false)])];
+    recs.declared = vec![declared(EDIT, vec![param("note", false)])];
     let view = super::tests::view_of(twice);
     let said = crate::action_report(&view, &recs);
     assert!(
@@ -211,10 +214,7 @@ fn a_required_parameter_no_argument_of_the_slot_carries_is_said_yellow() {
     use crate::write::fixture::{CREATE, FakeWriter as W, data, records};
     let w = Arc::new(W::default());
     let mut r = records(&w, data());
-    r.command_params = vec![(
-        CREATE.to_owned(),
-        vec![CommandParam::new("not_a_channel_field", true)],
-    )];
+    r.declared = vec![declared(CREATE, vec![param("not_a_channel_field", true)])];
     let view = super::tests::view_of(vec![super::tests::action("quick-add", CREATE)]);
     let said = crate::action_report(&view, &r);
     let found: Vec<_> = said
@@ -246,54 +246,6 @@ fn a_command_the_module_can_take_back_runs_at_once_and_is_marked_undoable_unless
         asks(true, false, true),
         Asks::Confirm { danger: false },
         "the description asked"
-    );
-}
-
-/// Records whose module refuses the call and names the argument.
-struct Names;
-
-impl Records for Names {
-    fn side(&self) -> Vec<SideItem> {
-        Vec::new()
-    }
-    fn can_command(&self, _f: &str, _c: &str, _r: Option<&str>) -> bool {
-        true
-    }
-    fn invoke_command(
-        &self,
-        _f: &str,
-        _c: &str,
-        _r: Option<&str>,
-        _a: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
-        crate::records::refused_field("bad-arguments", "note")
-    }
-}
-
-#[test]
-fn a_refusal_that_names_a_field_reaches_the_dialog_with_it_and_one_that_does_not_has_none() {
-    let g = WriteGate {
-        records: Arc::new(Names),
-        actions: Arc::new(vec![action(Some(PLACE), "menu", EDIT)]),
-        form: "cards-in-columns".into(),
-        block: "task-row".into(),
-        place: PLACE.into(),
-        after: crate::after_write::AfterWrite::default(),
-    };
-    let why = g
-        .fire(Gesture::menu_entry(EDIT).answered(), Some("k"), &[])
-        .unwrap_err();
-    assert_eq!(why.code, "bad-arguments");
-    assert!(
-        why.params
-            .contains(&("field".to_owned(), "note".to_owned()))
-    );
-    assert_eq!(crate::ask_refused(&why).field.as_deref(), Some("note"));
-    let (plain, _) = over(true, vec![action(Some(PLACE), "menu", EDIT)]);
-    assert!(
-        plain
-            .fire(Gesture::menu_entry(EDIT), Some("k"), &[])
-            .is_ok()
     );
 }
 

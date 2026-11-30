@@ -49,7 +49,7 @@ impl Sources for Derived {
                 let side = Arc::new(WithSide::of(records_scoped(one, scope)));
                 // `FS_SAMPLE_EDIT=1`: the sample may be edited and deleted (the picture host of the row dialogs); nothing is written
                 Ok(if std::env::var_os("FS_SAMPLE_EDIT").is_some() {
-                    Arc::new(Editable { inner: side })
+                    Arc::new(Editable::of(side))
                 } else {
                     side
                 })
@@ -120,10 +120,122 @@ impl Records for WithSide {
     }
 }
 
-/// Records that offer `person.update` and `person.delete` on every record, with the parameters a person has, and take every call (the
-/// sample writes nothing). For the pictures of the row dialogs only.
+/// The commands of the module `person` as it declares them (`catalog/commands.json` of fs-modules-person 33d2a38a: word ids, groups,
+/// order, access) -- the example data of the picture host only; nothing is written.
+fn person_commands() -> Vec<fs_forms_run::DeclaredCommand> {
+    use fs_forms_run::{Access, DeclaredCommand, Param, ParamKind};
+    let p = |name: &str, required: bool, group: Option<&str>, order: f64| Param {
+        name: name.into(),
+        required,
+        kind: Some(ParamKind::from_word("text")),
+        group: group.map(str::to_owned),
+        hint: Some(format!("person.hint.{name}")),
+        order: Some(order),
+        ..Param::default()
+    };
+    let fields = |names: [&str; 6]| {
+        let groups = [
+            Some("person.group.contact"),
+            Some("person.group.contact"),
+            Some("person.group.contact"),
+            Some("person.group.work"),
+            Some("person.group.work"),
+            Some("person.group.address"),
+        ];
+        names
+            .iter()
+            .zip(groups)
+            .enumerate()
+            .map(|(n, (name, group))| {
+                p(
+                    name,
+                    *name == "name",
+                    group,
+                    f64::from(u8::try_from(n).unwrap_or(0)) + 1.0,
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let names = ["name", "email", "phone", "organization", "title", "address"];
+    vec![
+        DeclaredCommand {
+            key: "person.profile.create".into(),
+            label: Some("person.cmd.profile-create".into()),
+            kind: fs_forms_run::CommandKind::Set,
+            params: fields(names),
+            access: Some(Access::Write),
+            ..DeclaredCommand::default()
+        },
+        DeclaredCommand {
+            key: "person.update".into(),
+            label: Some("person.cmd.update".into()),
+            params: fields(names),
+            access: Some(Access::Write),
+            one_of: vec![vec!["record".into(), "id".into()]],
+            ..DeclaredCommand::default()
+        },
+        DeclaredCommand {
+            key: "person.delete".into(),
+            label: Some("person.cmd.delete".into()),
+            access: Some(Access::Delete),
+            one_of: vec![vec!["record".into(), "id".into()]],
+            ..DeclaredCommand::default()
+        },
+    ]
+}
+
+/// The words of that module for the picture host (the ids of its `texts/`), English and German.
+#[derive(Debug)]
+struct PersonWords;
+
+impl fs_forms_run::ModuleWords for PersonWords {
+    fn in_locale(
+        &self,
+        locale: &fs_components_words::Locale,
+    ) -> Arc<dyn fs_components_words::Words> {
+        struct Said(bool);
+        impl fs_components_words::Words for Said {
+            fn say(
+                &self,
+                id: &fs_components_words::TextId,
+                _args: &fs_components_words::Args,
+            ) -> fs_components_words::Said {
+                let (en, de) = match id.as_str() {
+                    "person.cmd.profile-create" => ("New profile", "Neues Profil"),
+                    "person.cmd.update" => ("Edit profile", "Profil bearbeiten"),
+                    "person.cmd.delete" => ("Delete profile", "Profil löschen"),
+                    "person.group.contact" => ("Contact", "Kontakt"),
+                    "person.group.work" => ("Work", "Arbeit"),
+                    "person.group.address" => ("Address", "Adresse"),
+                    "person.hint.name" => ("The name of the person", "Der Name der Person"),
+                    "person.hint.email" => ("E-mail address", "E-Mail-Adresse"),
+                    "person.hint.phone" => ("Phone number", "Telefonnummer"),
+                    "person.hint.organization" => ("Organization", "Organisation"),
+                    "person.hint.title" => ("Title", "Titel"),
+                    "person.hint.address" => ("Postal address", "Postanschrift"),
+                    _ => return fs_components_words::Said::missing(id),
+                };
+                fs_components_words::Said::found(id, if self.0 { de } else { en })
+            }
+        }
+        Arc::new(Said(locale.primary() == "de"))
+    }
+}
+
+/// Records that offer the commands of the module `person` (declared as above) and take every call (the sample writes nothing). For the
+/// pictures of the row dialogs only.
 struct Editable {
     inner: Arc<dyn Records>,
+    declared: Vec<fs_forms_run::DeclaredCommand>,
+}
+
+impl Editable {
+    fn of(inner: Arc<dyn Records>) -> Self {
+        Self {
+            inner,
+            declared: person_commands(),
+        }
+    }
 }
 
 impl Records for Editable {
@@ -134,18 +246,15 @@ impl Records for Editable {
         self.inner.forms()
     }
     fn can_command(&self, _form: &str, command: &str, record: Option<&str>) -> bool {
-        record.is_some() && ["person.update", "person.delete"].contains(&command)
-    }
-    fn command_params(&self, command: &str) -> Vec<fs_forms_run::CommandParam> {
-        if command == "person.update" {
-            vec![
-                fs_forms_run::CommandParam::new("name", true),
-                fs_forms_run::CommandParam::new("email", false),
-                fs_forms_run::CommandParam::new("phone", false),
-            ]
-        } else {
-            Vec::new()
+        // a set command (create) has no record, a record command (update, delete) has one
+        match command {
+            "person.profile.create" => record.is_none(),
+            "person.update" | "person.delete" => record.is_some(),
+            _ => false,
         }
+    }
+    fn command_decl(&self, command: &str) -> Option<fs_forms_run::DeclaredCommand> {
+        self.declared.iter().find(|c| c.key == command).cloned()
     }
     fn invoke_command(
         &self,
@@ -163,7 +272,7 @@ impl Records for Editable {
         self.inner.clock()
     }
     fn module_words(&self) -> Option<Arc<dyn fs_forms_run::ModuleWords>> {
-        self.inner.module_words()
+        Some(Arc::new(PersonWords))
     }
     fn channel_of(&self, form: &str, command: &str) -> Option<String> {
         self.inner.channel_of(form, command)

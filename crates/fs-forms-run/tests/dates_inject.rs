@@ -3,12 +3,16 @@
 //! neutral forms. The package here is the German test table of `fs-components` (`tests/fixtures/dates/de/names.blob`).
 //!
 //! Pattern: Characterization test of a Port (the default and the injected source), plus a picture of the real window.
-//! Mutants: a fixed `NoDates` in the window -> both tests red (names neutral; pictures equal). Set `FS_PICTURE_OUT=<dir>` to keep pictures.
+//! Mutant: a fixed `NoDates` in the window makes the PICTURE test red (pictures equal); the port test stays green (it does not
+//! reach the window), `window/dates_tests.rs` is red only for a fixed `NoDates` in `ctx_of`. Set `FS_PICTURE_OUT=<dir>` to keep pictures.
+//! NOTE: the picture test starts `examples/sample_host`; `cargo test --test dates_inject` alone does NOT rebuild it. Run
+//! `cargo build -p fs-forms-run --examples` first (a plain `cargo test -p fs-forms-run` builds it).
+//! The fixture `tests/fixtures/dates/de/names.blob` must equal the one of the pinned fs-components (see its README).
 
 mod sample_source;
 mod support;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use fs_components_mf2::{DateData, DateDir, date_names};
@@ -24,26 +28,28 @@ fn german() -> Locale {
     Locale::parse("de").expect("a locale")
 }
 
+/// A host that injects its date data and connects nothing else.
+struct Host(Arc<dyn DateData>);
+impl Sources for Host {
+    fn dates(&self) -> Arc<dyn DateData> {
+        Arc::clone(&self.0)
+    }
+    fn connect(
+        &self,
+        r: &str,
+        s: Option<&Path>,
+        p: &Path,
+    ) -> Result<Arc<dyn fs_forms_run::Records>, fs_forms_run::Coded> {
+        NoSources.connect(r, s, p)
+    }
+}
+
 #[test]
 fn the_port_gives_neutral_names_by_default_and_german_ones_when_a_host_injects_a_package() {
     let none = date_names(&*NoSources.dates(), &german());
     assert_ne!(none.weekday(Weekday::Monday, Width::Long), "Montag");
     assert_ne!(none.month(11, Width::Long), "November");
 
-    struct Host(Arc<dyn DateData>);
-    impl Sources for Host {
-        fn dates(&self) -> Arc<dyn DateData> {
-            Arc::clone(&self.0)
-        }
-        fn connect(
-            &self,
-            r: &str,
-            s: Option<&std::path::Path>,
-            p: &std::path::Path,
-        ) -> Result<Arc<dyn fs_forms_run::Records>, fs_forms_run::Coded> {
-            NoSources.connect(r, s, p)
-        }
-    }
     let host = Host(Arc::new(DateDir::new(root())));
     let names = date_names(&*host.dates(), &german());
     assert_eq!(names.weekday(Weekday::Monday, Width::Long), "Montag");

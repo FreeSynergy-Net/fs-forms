@@ -14,6 +14,7 @@ use fs_components_app::{Element, Surface};
 use fs_components_widgets::dialogs::modal;
 use fs_components_widgets::states;
 
+use crate::block_styles;
 use crate::create_ask;
 use crate::draw::{self, Ctx};
 use crate::empty_page;
@@ -200,12 +201,14 @@ impl Surface for Page {
 
     fn styles(&self) -> String {
         format!(
-            "{}{}{}{}{}.fs-forms-side {{ flex-shrink: 0; border-right-width: 1px; border-right-color: var(--border); background: var(--surface); }}\n",
+            "{}{}{}{}{}{}.fs-forms-side {{ flex-shrink: 0; border-right-width: 1px; border-right-color: var(--border); background: var(--surface); }}\n",
             fs_components_workbenches::people::styles(),
             states::STYLES,
             fs_components_widgets::disabled::STYLES,
             panel::STYLES,
             fs_components_widgets::dialogs::STYLES,
+            // the sheets of the widgets this page shows (the board has its own)
+            block_styles::of(&self.parts),
         )
     }
 }

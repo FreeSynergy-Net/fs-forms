@@ -38,6 +38,59 @@ fn unsupported() -> Answer {
     refused("unsupported")
 }
 
+/// The gesture side of [`Records`] forwarded to an inner `Records`: a host that WRAPS records (the starter holds them with a session)
+/// writes `delegate_gestures!(me => me.records);` inside its `impl Records for ..` and gets every method a gesture, a menu or a create
+/// needs. A method left to its default answers "locked" or "no channel" -- the board then says "No action is bound to this gesture
+/// here" and the empty state shows no "New" button, with nothing wrong in the description (found in the starter: `HeldRecords` forwarded
+/// `command_of` and `can_channel` but not `channel_of`, `can_command`, `invoke_command`).
+///
+/// `me` names the wrapper in the expression of the inner records.
+#[macro_export]
+macro_rules! delegate_gestures {
+    ($me:ident => $inner:expr) => {
+        fn command_of(&self, form: &str, channel: &str) -> Option<String> {
+            let $me = self;
+            $inner.command_of(form, channel)
+        }
+        fn channel_of(&self, form: &str, command: &str) -> Option<String> {
+            let $me = self;
+            $inner.channel_of(form, command)
+        }
+        fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
+            let $me = self;
+            $inner.can_channel(form, channel, record)
+        }
+        fn invoke(
+            &self,
+            form: &str,
+            channel: &str,
+            record: Option<&str>,
+            values: &[(String, String)],
+        ) -> $crate::Answer {
+            let $me = self;
+            $inner.invoke(form, channel, record, values)
+        }
+        fn can_command(&self, form: &str, command: &str, record: Option<&str>) -> bool {
+            let $me = self;
+            $inner.can_command(form, command, record)
+        }
+        fn invoke_command(
+            &self,
+            form: &str,
+            command: &str,
+            record: Option<&str>,
+            args: &[(String, String)],
+        ) -> $crate::Answer {
+            let $me = self;
+            $inner.invoke_command(form, command, record, args)
+        }
+        fn naming_field(&self, form: &str) -> Option<String> {
+            let $me = self;
+            $inner.naming_field(form)
+        }
+    };
+}
+
 /// What the blocks of the host draw their records from, and which changes they take.
 pub trait Records: Send + Sync {
     /// The entries of a side list.

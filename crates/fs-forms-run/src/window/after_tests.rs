@@ -91,6 +91,8 @@ fn gate(records: Arc<dyn Records>, after: AfterWrite) -> WriteGate {
             command: "card.move".into(),
             open: None,
             confirm: false,
+            label: String::new(),
+            hint: String::new(),
         }]),
         form: "cards-in-columns".into(),
         block: "board".into(),

@@ -2,9 +2,9 @@
 //! record (`[[action]] trigger = "activate"`, `at` = the place). The button shows only when the records say the person may (the `may`
 //! of the page); a click asks for the ONE line that names the record (the field the module maps to the naming channel of the form,
 //! [`crate::Records::naming_field`]) in an `input-dialog`, and the gesture goes through the gate with that line; a refusal keeps the
-//! dialog open and says its code. The words are the messages of the description under the key of the command with its dots as dashes
-//! (`person-profile-create` = the button and the title, `person-profile-create-placeholder` = the hint of the field: a message key is
-//! kebab case); nothing here knows a command or a program.
+//! dialog open and says its code. The words are the messages of the description under the key of the command with its dots as dashes, made into
+//! `ActionView::label` and `hint` when the view is built (`person-profile-create` = the button and the title, `person-profile-create-placeholder`
+//! = the hint of the field: a message key is kebab case); nothing here knows a command or a program.
 //!
 //! Pattern: Command over Observer (the dialog is the question, the gate carries it out; a refresh draws the question).
 
@@ -18,6 +18,7 @@ use fs_components_words::Localized;
 
 use crate::draw::Ctx;
 use crate::parts::Part;
+use crate::view::ActionView;
 use crate::write_gate::WriteGate;
 
 /// The open question to the reader and the area that draws it (one per page).
@@ -66,31 +67,19 @@ fn gate_of(ctx: &Ctx, form: String, elem: &str) -> WriteGate {
     }
 }
 
-/// The message key of a command: its dots are dashes (a key is kebab case).
-fn key_of(command: &str) -> String {
-    command.replace('.', "-")
-}
-
 /// The question: one line, the gesture on confirm; a refusal reopens the dialog with what was typed and the code.
 fn open(
     ask: &Arc<AskLine>,
     gate: &Arc<WriteGate>,
     ctx: &Ctx,
-    command: &str,
+    action: &ActionView,
     field: &str,
     said: Option<&str>,
 ) {
-    let (labels, say) = (Labels::for_locale(&ctx.locale), ctx.say.clone());
-    let key = key_of(command);
-    let (title, hint) = (say.say(&key), say.say(&format!("{key}-placeholder")));
-    let (me, gate, field, command) = (
-        ask.clone(),
-        gate.clone(),
-        field.to_owned(),
-        command.to_owned(),
-    );
+    let labels = Labels::for_locale(&ctx.locale);
+    let (me, gate, field, action) = (ask.clone(), gate.clone(), field.to_owned(), action.clone());
     let (done, left, ctx2) = (ask.clone(), ask.clone(), ctx.clone());
-    let mut dialog = InputDialog::new(&labels, &title, &hint).id("create");
+    let mut dialog = InputDialog::new(&labels, &action.label, &action.hint).id("create");
     if let Some(why) = said {
         dialog = dialog.message(why);
     }
@@ -102,7 +91,7 @@ fn open(
                 &[WriteArg::text(&field, line)],
             ) {
                 Ok(_) => done.set(None),
-                Err(why) => open(&me, &gate, &ctx2, &command, &field, Some(&why.code)),
+                Err(why) => open(&me, &gate, &ctx2, &action, &field, Some(&why.code)),
             }
         })
         .on_cancel(move || left.set(None));
@@ -136,9 +125,9 @@ pub(crate) fn empty_state(
     ) else {
         return plain;
     };
-    let (ask, ctx, command) = (ask.clone(), ctx.clone(), action.command.clone());
-    let label = ctx.say.say(&key_of(&command));
+    let (ask, ctx, action) = (ask.clone(), ctx.clone(), action.clone());
+    let label = action.label.clone();
     plain.action(&label, move || {
-        open(&ask, &gate, &ctx, &command, &field, None);
+        open(&ask, &gate, &ctx, &action, &field, None);
     })
 }

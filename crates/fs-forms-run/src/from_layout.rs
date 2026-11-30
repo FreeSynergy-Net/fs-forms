@@ -82,13 +82,19 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         .actions
         .iter()
         .filter_map(|a| match &a.v.target {
-            ActionTarget::Command { command, .. } => Some(ActionView {
-                trigger: a.v.trigger.word().to_owned(),
-                at: a.v.at.as_ref().map(|e| e.as_str().to_owned()),
-                command: command.clone(),
-                open: None,
-                confirm: confirms(a.v.confirm.as_ref()),
-            }),
+            ActionTarget::Command { command, .. } => {
+                // a message key is kebab case: the dots of the command are dashes
+                let key = command.replace('.', "-");
+                Some(ActionView {
+                    trigger: a.v.trigger.word().to_owned(),
+                    at: a.v.at.as_ref().map(|e| e.as_str().to_owned()),
+                    command: command.clone(),
+                    open: None,
+                    confirm: confirms(a.v.confirm.as_ref()),
+                    label: text(layout, &key, lang),
+                    hint: text(layout, &format!("{key}-placeholder"), lang),
+                })
+            }
             // `open` is carried out by the window owner (`HostWindows::open_embed`), no command of a module
             ActionTarget::Open { elem } => Some(ActionView {
                 trigger: a.v.trigger.word().to_owned(),
@@ -96,6 +102,8 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
                 command: "open".to_owned(),
                 open: Some(elem.as_str().to_owned()),
                 confirm: confirms(a.v.confirm.as_ref()),
+                label: String::new(),
+                hint: String::new(),
             }),
             // a workflow is no command; it is not offered
             ActionTarget::Workflow(_) => None,

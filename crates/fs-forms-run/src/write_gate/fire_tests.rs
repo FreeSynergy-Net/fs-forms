@@ -29,6 +29,8 @@ pub(super) fn action(at: Option<&str>, trigger: &str, command: &str) -> ActionVi
         command: command.into(),
         open: None,
         confirm: false,
+        label: String::new(),
+        hint: String::new(),
     }
 }
 

@@ -49,6 +49,8 @@ fn invoke_answers_with_ask_and_the_question_of_the_records_is_refused_with_its_o
             command: "card.move".into(),
             open: None,
             confirm: false,
+            label: String::new(),
+            hint: String::new(),
         }]),
         form: "cards-in-columns".into(),
         block: "board".into(),

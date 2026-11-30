@@ -185,10 +185,15 @@ impl Surface for Page {
         }
         let (me, ask) = (self.clone(), self.ask.clone());
         Box::new(self.ask.live.region("ask", move || {
-            let page = me.shell(width, height);
             match ask.current() {
-                Some(dialog) => modal(page, dialog.build()),
-                None => page,
+                // the layers of the modal fill their parent: it needs the size of the page (the area gives it only a width). The page
+                // behind is NOT drawn: its components (a button, a notice) are drawn above the scrim of the modal (measured, picture
+                // empty-new-asking.png of the report); a card to C4
+                Some(dialog) => div()
+                    .w(width)
+                    .h(height)
+                    .child(modal(div().w_full().h_full(), dialog.build())),
+                None => me.shell(width, height),
             }
         }))
     }

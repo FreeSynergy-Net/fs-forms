@@ -35,6 +35,8 @@ fn action(trigger: &str, command: &str) -> ActionView {
         command: command.into(),
         open: None,
         confirm: false,
+        label: String::new(),
+        hint: String::new(),
     }
 }
 

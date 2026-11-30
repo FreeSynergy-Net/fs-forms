@@ -83,7 +83,8 @@ fn the_titles_and_words_of_the_menu_are_the_descriptions_in_both_languages() {
 #[test]
 fn a_line_without_a_label_takes_the_words_of_its_command_never_the_bare_name() {
     // C-F1 with the `label` of its "New" line taken out: the words of the action `event-create` are there and are used
-    let text = include_str!("../../../../forms/calendar/C-F1-monat.toml");
+    // a checkout on Windows may turn the line ends into CRLF: the text is made LF first, the test does not depend on the checkout
+    let text = include_str!("../../../../forms/calendar/C-F1-monat.toml").replace("\r\n", "\n");
     let cut = text.replacen("label = \"menu-new\"\n", "", 1);
     assert_ne!(cut, text, "the line was there");
     let dir = std::env::temp_dir().join(format!("fs-menu-run-{}", std::process::id()));

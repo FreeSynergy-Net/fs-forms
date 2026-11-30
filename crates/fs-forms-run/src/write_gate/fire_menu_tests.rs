@@ -54,6 +54,7 @@ fn an_unknown_entry_is_unbound_and_an_entry_at_another_slot_too() {
     let at_drop = Gesture {
         trigger: "drop",
         entry: Some(MOVE_KEY),
+        answered: false,
     };
     assert_eq!(
         g.fire(at_drop, Some(&first()), &[]).unwrap_err().code,

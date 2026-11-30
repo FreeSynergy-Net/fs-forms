@@ -49,6 +49,7 @@ impl FormSourceFixture for Fx {
         let param = |name: &str, required| Param {
             name: name.into(),
             required,
+            ..Param::default()
         };
         let when = vec![param("start", true), param("end", true)];
         vec![
@@ -56,11 +57,13 @@ impl FormSourceFixture for Fx {
                 key: "move".into(),
                 kind: CommandKind::Record,
                 params: [when.clone(), vec![param(LANE, false)]].concat(),
+                ..DeclaredCommand::default()
             },
             DeclaredCommand {
                 key: "create".into(),
                 kind: CommandKind::Set,
                 params: [when, vec![param(TITLE, true), param(LANE, false)]].concat(),
+                ..DeclaredCommand::default()
             },
         ]
     }

@@ -20,7 +20,7 @@ use fs_components_core::form_write::{Gesture, WriteArg, WriteDone, WriteRefused,
 use fs_components_kanban::Answer;
 use fs_forms_layout::CatalogRules;
 
-use super::{WriteGate, text_of};
+use super::{WriteGate, texts_of};
 use crate::view::ActionView;
 
 /// `gesture-unbound{trigger, why}`: the same code the contract names, with WHICH of the three places refused (no action of the place
@@ -123,17 +123,11 @@ impl WriteGate {
         for way in self.ways(gesture)? {
             let answer = match way {
                 Way::Channel(channel) => {
-                    let values: Vec<(String, String)> = args
-                        .iter()
-                        .map(|a| (a.name.clone(), text_of(&a.value)))
-                        .collect();
+                    let values = texts_of(args)?;
                     self.records.invoke(&self.form, &channel, record, &values)
                 }
                 Way::Command(command) => {
-                    let values: Vec<(String, String)> = args
-                        .iter()
-                        .map(|a| (a.name.clone(), text_of(&a.value)))
-                        .collect();
+                    let values = texts_of(args)?;
                     self.records
                         .invoke_command(&self.form, &command, record, &values)
                 }

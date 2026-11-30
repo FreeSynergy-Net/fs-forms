@@ -50,13 +50,34 @@ impl WriteGate {
 }
 
 /// The text of a value as the module takes it (a whole number without a point).
-fn text_of(value: &WriteValue) -> String {
-    match value {
+///
+/// `Clear` (the field has no value any more) is an empty text here (the lane of a card taken away). `WriteValue` is non-exhaustive: a
+/// kind of value this host does not know is `None` and the caller refuses the call (`form-write-unsupported-value{field}`), a value is
+/// never dropped silently.
+fn text_of(value: &WriteValue) -> Option<String> {
+    Some(match value {
         WriteValue::Text(t) | WriteValue::Time(t) => t.clone(),
         WriteValue::Number(n) if n.fract() == 0.0 => format!("{n:.0}"),
         WriteValue::Number(n) => n.to_string(),
         WriteValue::Flag(f) => f.to_string(),
-    }
+        WriteValue::Clear => String::new(),
+        _ => return None,
+    })
+}
+
+/// The values of a gesture or a dialog as `(name, text)`; a value of an unknown kind refuses the whole call.
+fn texts_of(args: &[WriteArg]) -> Result<Vec<(String, String)>, WriteRefused> {
+    args.iter()
+        .map(|a| {
+            text_of(&a.value)
+                .map(|t| (a.name.clone(), t))
+                .ok_or_else(|| {
+                    let mut why = WriteRefused::new("form-write-unsupported-value");
+                    why.params.push(("field".to_owned(), a.name.clone()));
+                    why
+                })
+        })
+        .collect()
 }
 
 impl FormWrite for WriteGate {
@@ -78,10 +99,7 @@ impl FormWrite for WriteGate {
         if !self.can(channel, record) {
             return Err(WriteRefused::new("locked"));
         }
-        let values: Vec<(String, String)> = args
-            .iter()
-            .map(|a| (a.name.clone(), text_of(&a.value)))
-            .collect();
+        let values = texts_of(args)?;
         self.answer(self.records.invoke(&self.form, channel, record, &values))
     }
 

@@ -20,6 +20,10 @@ pub struct Want {
     pub data_type: String,
     /// The scope for `FormSource.page` and `watch`; `""` = all.
     pub scope: String,
+    /// The names of the forms the blocks fed by this source draw (`rows`, `single-record`: the catalog of the block says it). A module
+    /// offers several forms of one type with different scopes (a list takes `all`, one record takes an id): a source is read only in
+    /// these, never in every form of its type. Empty = no block names the source (heads, sample), no restriction.
+    pub forms: Vec<String>,
 }
 
 /// The heads of a grouping: the records of another source are the groups.
@@ -48,6 +52,22 @@ pub struct Feed {
     pub slot_locks: Vec<Coded>,
 }
 
+/// The names of the forms the blocks fed by source `n` draw, sorted, each once.
+fn forms_fed_by(layout: &Layout, n: u32) -> Vec<String> {
+    let doc = layout.doc();
+    let mut names: Vec<String> = doc
+        .pages
+        .iter()
+        .flat_map(|p| blocks_of(&p.v))
+        .filter(|b| doc.source_of(b) == n)
+        .flat_map(|b| crate::blocks::forms_of(&b.block))
+        .map(|f| f.name().to_owned())
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
 /// What to read for every source of `layout`, in order.
 #[must_use]
 pub fn wants_of(layout: &Layout) -> Vec<Want> {
@@ -61,6 +81,7 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
             range: s.v.range.clone(),
             data_type: s.v.data_type.clone(),
             scope: s.v.scope.as_ref().map_or_else(String::new, host_text),
+            forms: forms_fed_by(layout, n),
         })
         .collect()
 }

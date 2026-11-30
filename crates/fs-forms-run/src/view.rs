@@ -150,6 +150,7 @@ impl View {
                 range: r.clone(),
                 data_type: String::new(),
                 scope: String::new(),
+                forms: Vec::new(),
             })
             .collect()
     }

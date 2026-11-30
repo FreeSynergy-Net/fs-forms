@@ -44,6 +44,13 @@ pub enum HostError {
         /// The files that carry it.
         files: Vec<String>,
     },
+    /// The folder holds several frontends and none was asked for (`layout-ambiguous`; fatal): the ids to choose from.
+    LayoutAmbiguous {
+        /// The program.
+        extends: String,
+        /// The ids of the frontends of the folder.
+        candidates: Vec<String>,
+    },
     /// The description named by a path is not there (no file, no folder with one).
     DescriptionMissing {
         /// The path that was looked at.
@@ -74,6 +81,7 @@ impl HostError {
             Self::LayoutMissing { .. } | Self::DescriptionMissing { .. } => "layout-missing",
             Self::LayoutUnreadable { .. } => "layout-unreadable",
             Self::LayoutStore { .. } => "layout-store",
+            Self::LayoutAmbiguous { .. } => "layout-ambiguous",
             Self::FrontendUnknown { .. } => "frontend-unknown",
             Self::FrontendAmbiguous { .. } => "frontend-ambiguous",
         }
@@ -95,6 +103,13 @@ impl HostError {
                 vec![("file", file.clone()), ("problems", problems.join(" | "))]
             }
             Self::LayoutStore { code } => vec![("code", code.clone())],
+            Self::LayoutAmbiguous {
+                extends,
+                candidates,
+            } => vec![
+                ("extends", extends.clone()),
+                ("candidates", format!("[{}]", candidates.join(", "))),
+            ],
             Self::FrontendUnknown { id, available } => {
                 vec![
                     ("id", id.clone()),

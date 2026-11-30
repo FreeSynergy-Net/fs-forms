@@ -95,8 +95,8 @@ fn locate(
     let scaffold = root.join("scaffold.toml");
     link_inside(root, Path::new("scaffold.toml"))?;
     if let Some(text) = read_small(&scaffold)? {
-        let named =
-            scaffold_layout(&text).map_err(|c| unreadable(&scaffold, vec![describe(&c)]))?;
+        let named = scaffold_layout(&text, frontend)
+            .map_err(|c| unreadable(&scaffold, vec![describe(&c)]))?;
         if let Some(rel) = named {
             if !inside(&rel) {
                 return Err(unreadable(
@@ -121,18 +121,23 @@ fn locate(
         root.to_path_buf()
     };
     let mut found: Vec<(PathBuf, Layout)> = Vec::new();
+    // with a frontend asked for, only the chosen description counts: a neighbour that cannot be read does not lock it (its error is
+    // said only when nothing else was found, it may have been the one asked for); without one every description is read
+    let mut broken: Option<HostError> = None;
     for file in descriptions_in(&dir)? {
-        let layout = read_file(&file, limits)?;
-        if asked_for(&layout, extends, frontend) {
-            found.push((file, layout));
+        match read_file(&file, limits) {
+            Ok(layout) if asked_for(&layout, extends, frontend) => found.push((file, layout)),
+            Ok(_) => {}
+            Err(e) if frontend.is_empty() => return Err(e),
+            Err(e) => broken = broken.or(Some(e)),
         }
     }
     match found.len() {
         1 => Ok(found.remove(0)),
-        0 if !frontend.is_empty() => Err(HostError::FrontendUnknown {
+        0 if !frontend.is_empty() => Err(broken.unwrap_or(HostError::FrontendUnknown {
             id: frontend.to_owned(),
             available: available_in(&dir, limits, extends)?,
-        }),
+        })),
         _ if !frontend.is_empty() => Err(HostError::FrontendAmbiguous {
             id: frontend.to_owned(),
             files: found
@@ -143,17 +148,31 @@ fn locate(
                 })
                 .collect(),
         }),
-        _ => Err(missing(&dir)),
+        0 => Err(missing(&dir)),
+        _ => {
+            let mut candidates: Vec<String> = found
+                .iter()
+                .map(|(_, l)| l.doc().key.frontend.clone())
+                .collect();
+            candidates.sort();
+            candidates.dedup();
+            Err(HostError::LayoutAmbiguous {
+                extends: extends.to_owned(),
+                candidates,
+            })
+        }
     }
 }
 
 /// The ids of all frontends the folder describes, sorted (what `frontend-unknown` offers).
 fn available_in(dir: &Path, limits: &Limits, extends: &str) -> Result<Vec<String>, HostError> {
     let mut ids: Vec<String> = Vec::new();
+    // a description that cannot be read names no frontend (it is said where it is read, never hides the others)
     for file in descriptions_in(dir)? {
-        let layout = read_file(&file, limits)?;
-        if asked_for(&layout, extends, "") {
-            ids.push(layout.doc().key.frontend.clone());
+        if let Ok(layout) = read_file(&file, limits) {
+            if asked_for(&layout, extends, "") {
+                ids.push(layout.doc().key.frontend.clone());
+            }
         }
     }
     ids.sort();

@@ -12,7 +12,7 @@ use fs_forms_bind::ModuleForm;
 use fs_interfaces::forms::{Art, Channel, Form};
 use fs_types::Zone;
 
-use super::package_doc::{Fields, PackageDoc};
+use super::package_doc::{Fields, Map, PackageDoc};
 use super::{FixedRegistry, FixedSlice, FixedSource, Names};
 use crate::assemble::{label_of, module_form, stored};
 use crate::content::{self, ContentCtx, Order};
@@ -58,8 +58,11 @@ impl PackageRecords {
             return Err(unsupported(format!("type `{data_type}` is no file name")));
         }
         let file = dir.join(format!("{data_type}.toml"));
-        let Ok(meta) = fs::symlink_metadata(&file) else {
-            return Ok(None);
+        let meta = match fs::symlink_metadata(&file) {
+            Ok(meta) => meta,
+            // only "there is no file" lets the generator serve; any other failure (rights, a broken path) is said, never swallowed
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(unsupported(format!("{}: {e}", file.display()))),
         };
         if !meta.is_file() || meta.len() > LIMIT {
             return Err(unsupported(format!(
@@ -115,11 +118,7 @@ fn value(channel: &Channel, field: &str, written: &toml::Value) -> Result<Value,
 }
 
 /// One record as the channels of `form` read it through `map`; a required channel without a field is an error.
-fn record(
-    form: &Form,
-    map: &std::collections::BTreeMap<String, String>,
-    row: &Fields,
-) -> Result<Record, Failure> {
+fn record(form: &Form, map: &Map, row: &Fields) -> Result<Record, Failure> {
     if let Some(unknown) = map.keys().find(|c| form.channel(c).is_none()) {
         return Err(unsupported(format!(
             "{} has no channel `{unknown}`",
@@ -128,9 +127,18 @@ fn record(
     }
     let mut out = Record::new();
     for channel in &form.channels {
-        let written = map
-            .get(&channel.name)
-            .and_then(|f| row.get(f).map(|w| (f, w)));
+        let written = match map.get(&channel.name).map(Vec::as_slice) {
+            Some([field]) => row.get(field).map(|w| (field, w)),
+            // a stored record keeps ONE value per channel (`Record`); several fields are refused, not cut
+            Some(many) => {
+                return Err(unsupported(format!(
+                    "channel `{}` maps {} fields; a record holds one value per channel",
+                    channel.name,
+                    many.len()
+                )));
+            }
+            None => None,
+        };
         match written {
             Some((field, w)) => {
                 out.insert(channel.name.clone(), value(channel, field, w)?);
@@ -153,6 +161,23 @@ fn record(
     Ok(out)
 }
 
+impl PackageRecords {
+    /// A map to a field that NO record has is a slip (`nmae`), never a channel left empty by chance.
+    fn fields_exist(&self, map: &Map) -> Result<(), Failure> {
+        let missing = map
+            .values()
+            .flatten()
+            .find(|f| !self.doc.record.iter().any(|r| r.contains_key(*f)));
+        match missing {
+            Some(f) => Err(unsupported(format!(
+                "the map names the field `{f}`, no record of {} has it",
+                self.doc.r#type
+            ))),
+            None => Ok(()),
+        }
+    }
+}
+
 impl FixedSource for PackageRecords {
     fn name(&self) -> &str {
         &self.name
@@ -167,12 +192,18 @@ impl FixedSource for PackageRecords {
     }
 
     fn fill(&self, form: &Form, window: &Span, zone: &Zone) -> Result<FixedSlice, Failure> {
-        let map = self.doc.form.get(&form.name).ok_or_else(|| {
-            unsupported(format!(
-                "the file of {} has no [form.{}]",
-                self.doc.r#type, form.name
-            ))
-        })?;
+        let map = &self
+            .doc
+            .form
+            .get(&form.name)
+            .ok_or_else(|| {
+                unsupported(format!(
+                    "the file of {} has no [form.{}]",
+                    self.doc.r#type, form.name
+                ))
+            })?
+            .0;
+        self.fields_exist(map)?;
         let order = defaults::relations(form)?
             .into_iter()
             .find_map(|r| match r {
@@ -211,6 +242,23 @@ impl FixedSource for PackageRecords {
     }
 }
 
+/// A wish for deliberately broken records (`cases`, `invalid`) cannot be met by data the author wrote: refused, never dropped. The other
+/// wishes of the generator (`count`, `distinct`, `empty`, `fields`, `full`) say HOW to make words; the file has the words, so they have nothing to do
+/// (a description keeps its defaults for the day the file goes away).
+fn refuse_broken(wish: &SetWish) -> Result<(), Failure> {
+    if wish.cases.is_empty() && wish.invalid == 0 {
+        return Ok(());
+    }
+    Err(fail(
+        SampleCode::FixedConflict,
+        "what",
+        format!(
+            "{}: cases and invalid need the generator, the package has a file",
+            wish.data_type
+        ),
+    ))
+}
+
 /// The wishes with the types the package has a file for turned into wishes of that source (the file wins over the generator, whole);
 /// the sources are put into `registry`. A wish that already names a source, or a type without a file, stays as it is.
 ///
@@ -233,6 +281,7 @@ pub(crate) fn adopt(
         };
         match mother {
             Some(m) => {
+                refuse_broken(wish)?;
                 out.push(SetWish::new(&wish.form, &wish.data_type, 0).fixed(m.name()));
                 registry = registry.with(Box::new(m));
             }

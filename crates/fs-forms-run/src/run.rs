@@ -10,12 +10,11 @@ use fs_components_app::{WindowOptions, launch};
 use crate::args::{Command, Config, HELP, parse};
 use crate::blocks::Blocks;
 use crate::compose::compose;
-use crate::described::Described;
 use crate::error::{EXIT_CONTRACT, HostError};
 use crate::file::FileLink;
 use crate::form_check::lock_misfits;
 use crate::link::{LayoutLink, SocketLink};
-use crate::sources::{NoSources, Sources, open};
+use crate::sources::{NoSources, Sources};
 use crate::view::View;
 use crate::window::failure;
 use crate::words::{session_locale, words};
@@ -145,9 +144,8 @@ fn window(c: &Config, sources: &dyn Sources) -> i32 {
             mut view, layout, ..
         }) => {
             let running = std::env::current_exe().unwrap_or_default();
-            let package = c.description.as_deref().and_then(crate::package_dir);
-            let described = Described::of(layout.as_ref()).with_package(package.as_deref());
-            let opened = open(c, &view, &described, &texts, &running, sources);
+            let opened =
+                crate::open_described(c, &view, layout.as_ref(), &texts, &running, sources);
             // real or sample records (or a source that is not there) make "data sources are not connected in this version" untrue
             if opened.connected || opened.notice.is_some() || opened.records.is_sample() {
                 view.notices

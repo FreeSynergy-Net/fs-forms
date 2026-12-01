@@ -5,21 +5,46 @@
 //! fills which channel, as a module declares it (`ModuleForm::map`), so one record serves every form of its type.
 //!
 //! ```toml
-//! type = "Secret"
+//! type = "Item"
 //! [[record]]                        # one table of fields per record; text, whole numbers, true/false, dates ("2026-11-03", "2026-11-03T09:30")
-//! name = "Router-Zugang"
-//! [form.rows]                       # the NAME of the form (any version): channel = field
+//! name = "First item"
+//! [form.rows]                       # the NAME of the form (any version): channel = field, or channel = ["field"]
 //! label = "name"
 //! ```
 
 use std::collections::BTreeMap;
 
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 
 use crate::error::{Failure, SampleCode, fail};
 
 /// One record: field -> value as written.
 pub(super) type Fields = BTreeMap<String, toml::Value>;
+
+/// One form: channel -> the fields that fill it.
+pub(super) type Map = BTreeMap<String, Vec<String>>;
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum OneOrMany {
+    One(String),
+    Many(Vec<String>),
+}
+
+fn fields<'de, D: Deserializer<'de>>(d: D) -> Result<Map, D::Error> {
+    let raw = BTreeMap::<String, OneOrMany>::deserialize(d)?;
+    Ok(raw
+        .into_iter()
+        .map(|(k, v)| match v {
+            OneOrMany::One(f) => (k, vec![f]),
+            OneOrMany::Many(fs) => (k, fs),
+        })
+        .collect())
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(transparent)]
+pub(super) struct Wrapped(#[serde(deserialize_with = "fields")] pub Map);
 
 /// The parsed file.
 #[derive(Clone, Debug, Deserialize)]
@@ -30,9 +55,9 @@ pub(super) struct PackageDoc {
     /// The records, in the order of the file.
     #[serde(default)]
     pub record: Vec<Fields>,
-    /// Per form name: channel -> field.
+    /// Per form name: channel -> fields (one name or a list, as `ModuleForm::map`; only one field per channel can be read for now).
     #[serde(default)]
-    pub form: BTreeMap<String, BTreeMap<String, String>>,
+    pub form: BTreeMap<String, Wrapped>,
 }
 
 impl PackageDoc {

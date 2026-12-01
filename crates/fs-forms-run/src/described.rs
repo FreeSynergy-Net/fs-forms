@@ -78,3 +78,20 @@ pub fn package_dir(description: &Path) -> Option<std::path::PathBuf> {
     let dir = root.join("sample");
     dir.is_dir().then_some(dir)
 }
+
+/// [`crate::open`] for the description a view came from: the package folder of the records (`sample/`) is found beside the description
+/// (`package_dir`) and handed on. The ONE place that wires it, so the host and the tests cannot differ. The folder is taken as it is
+/// on disk: a `sample/` that is a link is followed (the files in it are not: a linked file is refused by the reader).
+#[must_use]
+pub fn open_described(
+    c: &crate::Config,
+    view: &crate::View,
+    layout: Option<&Layout>,
+    texts: &fs_components_mf2::Mf2Texts,
+    running: &Path,
+    sources: &dyn crate::Sources,
+) -> crate::Opened {
+    let package = c.description.as_deref().and_then(package_dir);
+    let described = Described::of(layout).with_package(package.as_deref());
+    crate::open(c, view, &described, texts, running, sources)
+}

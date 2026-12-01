@@ -1,0 +1,18 @@
+# The records this package brings (fixture of tests/package_host.rs): three, so the generator's six cannot be mistaken for them.
+type = "Item"
+
+[[record]]
+name = "Wardrobe"
+state = "open"
+
+[[record]]
+name = "Lamp"
+state = "done"
+
+[[record]]
+name = "Bookshelf"
+state = "open"
+
+[form.rows]
+label = "name"
+state = "state"

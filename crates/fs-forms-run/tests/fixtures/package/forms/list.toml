@@ -1,0 +1,98 @@
+# Fixture of tests/package_host.rs: a neutral list description; the records come from ../sample/Item.toml (the package), not from the generator.
+schema = 4
+kind = "frontend"
+id = "item-list"
+extends = "net.example.Items"
+exec = "fs-forms-run"
+title = "item-list-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "items@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "items@>=0.1, <0.2"
+type = "Item"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:item-list"
+page = "item-list"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:item-list/main"
+at = "main"
+block = "table"
+source = 1
+
+[[page.place]]
+elem = "block:item-list/empty"
+at = "empty"
+block = "empty-state"
+title = "item-list-empty-title"
+text = "item-list-empty-text"
+
+[[view]]
+elem = "view:item-list"
+view = "item-list"
+
+[sample]
+seed = 31
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Item"
+count = 6
+distinct = { columns = 3, state = 3 }
+empty = { state = 2 }
+
+[[message]]
+elem = "message:item-list-title/de"
+key = "item-list-title"
+lang = "de"
+text = "Items: Eintraege"
+
+[[message]]
+elem = "message:item-list-title/en"
+key = "item-list-title"
+lang = "en"
+text = "FreeSynergy vault: entries"
+
+[[message]]
+elem = "message:item-list-empty-title/de"
+key = "item-list-empty-title"
+lang = "de"
+text = "Noch keine Eintraege"
+
+[[message]]
+elem = "message:item-list-empty-title/en"
+key = "item-list-empty-title"
+lang = "en"
+text = "No entries yet"
+
+[[message]]
+elem = "message:item-list-empty-text/de"
+key = "item-list-empty-text"
+lang = "de"
+text = "Hier erscheinen Name, Ort und Datum der Geheimnisse, nie ihr Wert."
+
+[[message]]
+elem = "message:item-list-empty-text/en"
+key = "item-list-empty-text"
+lang = "en"
+text = "Name, place and date of the secrets appear here, never their value."

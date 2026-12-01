@@ -85,7 +85,7 @@ pub use changes::{ChangeCounter, ChangeWatch};
 pub use clock::{Clock, FixedClock, Moment, SystemClock};
 pub use command_params::{Access, Choice, DeclaredCommand, Param, ParamKind, declared, param};
 pub use compose::{Composition, HostState, Node, ScreenTree, compose};
-pub use described::{Described, package_dir};
+pub use described::{Described, open_described, package_dir};
 pub use error::{EXIT_CONTRACT, HostError};
 pub use feed::{Feed, HeadsRef, Want, feeds_of, wants_of};
 pub use file::{FileLink, Loaded};

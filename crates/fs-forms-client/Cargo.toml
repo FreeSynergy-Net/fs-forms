@@ -10,8 +10,8 @@ rust-version.workspace = true
 
 [dependencies]
 semver = "1.0.28"
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "f75c6e38ba0ae4e0877c20acded0c87c4d766c0b", version = "0.3.0" }
+fs-rpc = { version = "0.2", registry = "freesynergy" }
+fs-interfaces = { version = "0.4", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt"] }

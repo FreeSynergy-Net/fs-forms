@@ -119,6 +119,7 @@ pub(crate) fn ctx_of(
         // the date data are injected at the port (`Sources::dates`, default `NoDates`: the neutral names, ISO forms, the first day of
         // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here
         dates: date_names(&*dates, locale),
+        scope: crate::page_scope::HostScope::for_page(),
     }
 }
 

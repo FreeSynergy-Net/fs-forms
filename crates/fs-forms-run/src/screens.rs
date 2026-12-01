@@ -35,6 +35,8 @@ pub(crate) fn screens_of(
         Arc::new(Page {
             ctx: Ctx {
                 mounts: Arc::default(),
+                // every page chooses for itself
+                scope: crate::page_scope::HostScope::for_page(),
                 ..ctx.clone()
             },
             empty: texts.plain("host-page-empty"),

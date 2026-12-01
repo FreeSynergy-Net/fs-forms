@@ -58,10 +58,9 @@ async fn an_unencrypted_store_refuses_the_categories() {
 
 #[tokio::test]
 async fn opted_out_the_survey_and_the_box_carry_the_categories() {
-    let opts = OpenOptions {
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    };
+    // `OpenOptions` is non-exhaustive: set the field on a default
+    let mut opts = OpenOptions::default();
+    opts.allow_sensitive_unencrypted = true;
     let (main, path) = file_store(opts).await;
     let ballots = Arc::new(mem_store().await);
     let repo = SurveyRepo::new(main, ballots.clone(), ME)

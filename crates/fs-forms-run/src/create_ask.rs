@@ -13,6 +13,7 @@ use std::sync::Arc;
 use fs_components_core::ask::{AskField, AskItem, AskKind, AskRefused, CommandAsk};
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
 use fs_components_core::overlays::{AskRequest, Overlays};
+use fs_components_core::page_scope::PageScope;
 use fs_components_widgets::states::EmptyState;
 
 use crate::draw::Ctx;
@@ -57,15 +58,18 @@ pub(crate) struct Question {
     pub field: String,
     /// The id of the element that asks (the focus goes back there).
     pub origin: String,
+    /// What the reader chose on the page: fills the `context-bound` parameters of the dialog (and hides them).
+    pub scope: Arc<dyn PageScope>,
 }
 
 impl Question {
     /// What the dialog asks: the dialog of the command as the module declares it (fields, groups, hints, limits: `ask_of`), or, when the
     /// module declares no parameters, ONE required text field named as the module names the naming channel of the form.
     pub fn ask(&self) -> CommandAsk {
-        if let Ok(Some(declared)) = self.gate.ask_of(Gesture::new("activate"), None)
+        if let Ok(Some(mut declared)) = self.gate.ask_of(Gesture::new("activate"), None)
             && !declared.items.is_empty()
         {
+            declared.bind_scope(&*self.scope);
             return declared;
         }
         let a = &self.action;
@@ -131,6 +135,7 @@ pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str)
         action: action.clone(),
         field,
         origin: format!("{elem}-action"),
+        scope: ctx.scope.clone(),
     };
     plain.action(&label, move || question.open())
 }

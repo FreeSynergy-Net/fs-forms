@@ -16,12 +16,14 @@ use fs_components::views;
 use fs_components_core::form_read::FormInput;
 use fs_components_core::form_view::{BlincFormView, BlincMounted, DrawCtx};
 use fs_components_styles::StyleId;
+use fs_components_widgets::select;
 use fs_components_words::{DateNames, Locale};
 
 use crate::after_write::AfterWrite;
 use crate::clock::Clock;
 use crate::clock_port::ClockPort;
 use crate::feed::Feed;
+use crate::page_scope::{HostScope, ScopedWrite};
 use crate::place_info::PlaceInfo;
 use crate::records::Records;
 use crate::view::ActionView;
@@ -71,6 +73,8 @@ pub(crate) struct Ctx {
     pub dates: Arc<dyn DateNames>,
     /// The menus, dialogs and toasts of the window (one for all its places: at most one overlay is open).
     pub overlays: Arc<fs_components_app::BlincOverlays>,
+    /// What the reader chose on this page (one set per page): given to every `select`, read for `selected-list`, binds `context-bound`.
+    pub scope: Arc<HostScope>,
 }
 
 /// Whether the reader of this window sees the dark scheme.
@@ -134,14 +138,17 @@ fn draw_ctx(
         look,
         Arc::new(move |key: &str| say.say(key)),
         ctx.locale.clone(),
-        Arc::new(WriteGate {
-            records: ctx.records.clone(),
-            actions: ctx.actions.clone(),
-            form,
-            block: block.clone(),
-            place: elem.to_owned(),
-            after: ctx.after_write.clone(),
-            say: ctx.say.clone(),
+        Arc::new(ScopedWrite {
+            inner: Arc::new(WriteGate {
+                records: ctx.records.clone(),
+                actions: ctx.actions.clone(),
+                form,
+                block: block.clone(),
+                place: elem.to_owned(),
+                after: ctx.after_write.clone(),
+                say: ctx.say.clone(),
+            }),
+            scope: ctx.scope.clone(),
         }),
         Arc::new(move || input_for(&*records, &block, &feeds)),
     )
@@ -150,9 +157,36 @@ fn draw_ctx(
     .with_clock(Arc::new(ClockPort(ctx.clock.clone())))
 }
 
+/// The view of the block for THIS page: the `select` is given the scope of the page (the shared views hold none), every other block
+/// has the one shared view.
+fn view_for(ctx: &Ctx, name: &str) -> Option<ViewFor> {
+    let shared = view_of(name)?;
+    if shared.widget() == select::form_view::WIDGET {
+        return Some(ViewFor::Own(Box::new(select::form_view::View::with_scope(
+            ctx.scope.clone(),
+        ))));
+    }
+    Some(ViewFor::Shared(shared))
+}
+
+/// A view of this page or the shared one.
+enum ViewFor {
+    Own(Box<dyn BlincFormView>),
+    Shared(&'static dyn BlincFormView),
+}
+
+impl ViewFor {
+    fn mount(&self, input: FormInput, ctx: DrawCtx) -> Box<dyn BlincMounted> {
+        match self {
+            Self::Own(v) => v.mount(input, ctx),
+            Self::Shared(v) => v.mount(input, ctx),
+        }
+    }
+}
+
 /// The component of the placement: the kept one for (block, look, info), else a new one.
 fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn BlincMounted>> {
-    let view = view_of(name)?;
+    let view = view_for(ctx, name)?;
     let look = ((ctx.style)(), dark());
     let input = input_for(&*ctx.records, name, &ctx.feeds);
     let mut slots = ctx.mounts.lock().unwrap_or_else(PoisonError::into_inner);

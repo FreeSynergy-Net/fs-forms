@@ -83,6 +83,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         action,
         field,
         origin: PLACE.to_owned(),
+        scope: ctx.scope.clone(),
     })
 }
 

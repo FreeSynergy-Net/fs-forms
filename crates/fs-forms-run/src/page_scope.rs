@@ -1,0 +1,171 @@
+//! What the reader chose on a page, kept by the host: the port `PageScope` of `fs-components-form` (a `select` reports the choice,
+//! the host keeps and distributes it). One [`HostScope`] per page: two pages choose independently. The host does three things with it:
+//! it gives the choice to every `select` of the page (`draw::mount`), it is the supplier of the host word `selected-list` (a source
+//! with that scope reads the record chosen in the scope of the `select`: [`crate::feed::Want::scoped`]), and it wakes the window when
+//! a choice changed so the sources are read again ([`HostScope::wake_on_change`]; first count, then wake, as in `repaint`).
+//!
+//! It also binds the `context-bound` parameters of a command dialog: [`ScopedWrite`] fills them from the choice and hides the field.
+//!
+//! Subscriptions: what `PageScope::listen` returns is HELD in the scope (`subscriptions`) and dropped with it (or with
+//! [`HostScope::close`]). Today `listen` returns `()`; the card B2b gives it an unsubscribe guard, and then the guard is held here
+//! without a change of this file (it is boxed as `dyn Any`). Nothing here depends on how `MountedSelect::refresh` takes its locks
+//! (card B2b: refresh calls the scope under a held lock): the listener of this host only counts and wakes, it never calls back into
+//! a view, and the choice is read through `chosen` outside of any lock of this file.
+//!
+//! Pattern: Observer (Port `PageScope`) with a Decorator (`ScopedWrite` over `FormWrite`); the memory is the `MemoryScope` of the port.
+
+use std::any::Any;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use fs_components_core::ask::CommandAsk;
+use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteDone, WriteRefused};
+use fs_components_core::menu::MenuLine;
+use fs_components_core::page_scope::{MemoryScope, PageScope, ScopeListener};
+
+use crate::changes::ChangeCounter;
+use crate::repaint::Repaint;
+
+/// The choices of one page, and the subscriptions the host holds on them.
+#[derive(Default)]
+pub struct HostScope {
+    choices: MemoryScope,
+    subscriptions: Mutex<Vec<Box<dyn Any + Send>>>,
+}
+
+impl std::fmt::Debug for HostScope {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HostScope").finish_non_exhaustive()
+    }
+}
+
+impl HostScope {
+    /// A page without a choice.
+    #[must_use]
+    pub fn new() -> Arc<Self> {
+        Arc::default()
+    }
+
+    /// A page of a window: a choice wakes the window (it is built again, the `select` and the sources behind `selected-list` are
+    /// drawn with the new choice; reading them again from the module is [`crate::Want::scoped`] at the host that connected them).
+    #[must_use]
+    pub fn for_page() -> Arc<Self> {
+        let scope = Self::new();
+        scope.subscribe(Arc::new(|_scope, _iri| crate::repaint::BlincRepaint.wake()));
+        scope
+    }
+
+    /// Subscribe `listener` and HOLD what the port gives back (an unsubscribe guard once the port has one).
+    #[allow(clippy::unit_arg)] // `listen` returns `()` until card B2b gives it a guard; the boxed value is that guard then
+    pub fn subscribe(&self, listener: ScopeListener) {
+        let held: Box<dyn Any + Send> = Box::new(self.choices.listen(listener));
+        self.subscriptions
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(held);
+    }
+
+    /// Whenever a choice changes: count it (`counter`), then wake the window (`repaint`). Count first, wake second.
+    pub fn wake_on_change(&self, counter: ChangeCounter, repaint: Arc<dyn Repaint>) {
+        self.subscribe(Arc::new(move |_scope, _iri| {
+            counter.bump();
+            repaint.wake();
+        }));
+    }
+
+    /// Let go of every subscription (the page is torn down).
+    pub fn close(&self) {
+        self.subscriptions
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+    }
+
+    /// How many subscriptions the host holds now.
+    #[must_use]
+    pub fn subscriptions(&self) -> usize {
+        self.subscriptions
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .len()
+    }
+
+    /// The host word `selected-list`: the IRI chosen in `scope`, or `""` while nothing is chosen (the source then reads everything).
+    #[must_use]
+    pub fn selected_list(&self, scope: &str) -> String {
+        self.choices.chosen(scope).unwrap_or_default()
+    }
+}
+
+impl PageScope for HostScope {
+    fn chosen(&self, scope: &str) -> Option<String> {
+        self.choices.chosen(scope)
+    }
+
+    fn choose(&self, scope: &str, iri: Option<&str>) {
+        self.choices.choose(scope, iri);
+    }
+
+    fn listen(&self, listener: ScopeListener) {
+        self.choices.listen(listener);
+    }
+}
+
+/// The write port of a place with the `context-bound` parameters of its questions filled from the page scope: a decorator that
+/// changes nothing but `ask_of`.
+///
+/// Pattern: Decorator (`FormWrite` over `FormWrite`; the question is bound after the inner port built it).
+pub(crate) struct ScopedWrite {
+    pub inner: Arc<dyn FormWrite>,
+    pub scope: Arc<dyn PageScope>,
+}
+
+impl FormWrite for ScopedWrite {
+    fn can(&self, channel: &str, record: Option<&str>) -> bool {
+        self.inner.can(channel, record)
+    }
+
+    fn send(
+        &self,
+        channel: &str,
+        record: Option<&str>,
+        args: &[WriteArg],
+    ) -> Result<WriteDone, WriteRefused> {
+        self.inner.send(channel, record, args)
+    }
+
+    fn may_fire(&self, gesture: Gesture<'_>, record: Option<&str>) -> Result<(), WriteRefused> {
+        self.inner.may_fire(gesture, record)
+    }
+
+    fn menu_entries(&self, record: Option<&str>) -> Vec<String> {
+        self.inner.menu_entries(record)
+    }
+
+    fn menu_lines(&self, record: Option<&str>) -> Vec<MenuLine> {
+        self.inner.menu_lines(record)
+    }
+
+    fn ask_of(
+        &self,
+        gesture: Gesture<'_>,
+        record: Option<&str>,
+    ) -> Result<Option<CommandAsk>, WriteRefused> {
+        let mut ask = self.inner.ask_of(gesture, record)?;
+        if let Some(ask) = ask.as_mut() {
+            ask.bind_scope(&*self.scope);
+        }
+        Ok(ask)
+    }
+
+    fn fire(
+        &self,
+        gesture: Gesture<'_>,
+        record: Option<&str>,
+        args: &[WriteArg],
+    ) -> Result<WriteDone, WriteRefused> {
+        self.inner.fire(gesture, record, args)
+    }
+}
+
+#[cfg(test)]
+mod tests;

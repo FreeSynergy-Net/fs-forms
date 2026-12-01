@@ -179,6 +179,7 @@ impl View {
                 data_type: String::new(),
                 scope: String::new(),
                 forms: Vec::new(),
+                follows: None,
             })
             .collect()
     }

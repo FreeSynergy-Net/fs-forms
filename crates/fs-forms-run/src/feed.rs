@@ -24,6 +24,24 @@ pub struct Want {
     /// offers several forms of one type with different scopes (a list takes `all`, one record takes an id): a source is read only in
     /// these, never in every form of its type. Empty = no block names the source (heads, sample), no restriction.
     pub forms: Vec<String>,
+    /// `selected-list`: the name of the scope the `select` of the page chooses in (the scope of the source that feeds it: `boards`); the
+    /// host puts the IRI chosen there into `scope` ([`Want::scoped`]). `None` = the source does not follow a choice.
+    pub follows: Option<String>,
+}
+
+impl Want {
+    /// This want with the scope the reader chose NOW: a source that follows a choice (`selected-list`) reads the chosen record, and
+    /// nothing at all (`""`) while nothing is chosen; every other source stays as it is.
+    #[must_use]
+    pub fn scoped(&self, chosen: &dyn fs_components_core::page_scope::PageScope) -> Self {
+        match &self.follows {
+            Some(name) => Self {
+                scope: chosen.chosen(name).unwrap_or_default(),
+                ..self.clone()
+            },
+            None => self.clone(),
+        }
+    }
 }
 
 /// The heads of a grouping: the records of another source are the groups.
@@ -68,9 +86,29 @@ fn forms_fed_by(layout: &Layout, n: u32) -> Vec<String> {
     names
 }
 
+/// The scope the `select` of the page chooses in: the scope of the source that feeds it (`boards`); `None` = no select, or its source
+/// has no scope of its own.
+fn select_scope(layout: &Layout) -> Option<String> {
+    let doc = layout.doc();
+    doc.pages
+        .iter()
+        .flat_map(|p| blocks_of(&p.v))
+        .filter(|b| b.block == "select")
+        .find_map(|b| {
+            let s = doc
+                .sources
+                .get(usize::try_from(doc.source_of(b)).ok()?.checked_sub(1)?)?;
+            s.v.scope
+                .as_ref()
+                .map(|sc| sc.text().to_owned())
+                .filter(|t| !is_host_word(t))
+        })
+}
+
 /// What to read for every source of `layout`, in order.
 #[must_use]
 pub fn wants_of(layout: &Layout) -> Vec<Want> {
+    let chosen_in = select_scope(layout);
     layout
         .doc()
         .sources
@@ -82,15 +120,29 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
             data_type: s.v.data_type.clone(),
             scope: s.v.scope.as_ref().map_or_else(String::new, host_text),
             forms: forms_fed_by(layout, n),
+            follows: s
+                .v
+                .scope
+                .as_ref()
+                .filter(|sc| sc.text() == SELECTED_LIST)
+                .and(chosen_in.clone()),
         })
         .collect()
 }
 
+/// The host word for "the record the reader chose in the `select` of the page".
+pub const SELECTED_LIST: &str = "selected-list";
+
+fn is_host_word(text: &str) -> bool {
+    matches!(text, "all" | SELECTED_LIST)
+}
+
 /// The text the module is given: the host words mean "no scope".
 fn host_text(scope: &fs_forms_layout::SourceScope) -> String {
-    match scope.text() {
-        "all" | "selected-list" => String::new(),
-        other => other.to_owned(),
+    if is_host_word(scope.text()) {
+        String::new()
+    } else {
+        scope.text().to_owned()
     }
 }
 

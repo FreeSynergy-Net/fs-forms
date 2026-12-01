@@ -28,6 +28,7 @@ fn ctx() -> Ctx {
         overlays: Arc::new(fs_components_app::BlincOverlays::new(Arc::new(
             |k: &str| k.to_owned(),
         ))),
+        scope: crate::page_scope::HostScope::new(),
     }
 }
 

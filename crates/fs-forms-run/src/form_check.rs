@@ -16,12 +16,13 @@ use crate::view::{Coded, View};
 fn grundtyp(art: Art) -> Grundtyp {
     match art {
         Art::Records => Grundtyp::Records,
-        Art::Text => Grundtyp::Text,
         Art::Flag => Grundtyp::Flag,
         Art::Command => Grundtyp::Command,
         Art::Time => Grundtyp::Time,
         Art::Reference => Grundtyp::Reference,
         Art::Number => Grundtyp::Number,
+        // `Text` and, since `Art` is non-exhaustive, an art this host does not know: a text (the one rule for every unknown word)
+        _ => Grundtyp::Text,
     }
 }
 

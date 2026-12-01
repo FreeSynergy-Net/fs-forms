@@ -1,0 +1,97 @@
+# forms description of the vault frontend "vault-retention": the deletion periods (retention) of entries on a timeline (block timeline, bars-in-time@1.0, type Retention); plan ADR 0108 E1.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order forms-vault; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection to a module. Source = module `vault` (contract `vault@>=0.1, <0.2`, UNVERIFIED: names from the plan sheet bauplan/vault.md, see KARTEN.md). Blocks checked against the real catalog. SECURITY: no secret VALUE is ever a field of these descriptions or of the sample data (the vault gives nothing out); the sample data are the generator's placeholders only. No command is written (cards in forms/vault/KARTEN.md).
+schema = 4
+kind = "frontend"
+id = "vault-retention"
+extends = "net.freesynergy.Vault"
+exec = "fs-forms-run"
+title = "vault-retention-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "vault@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "vault@>=0.1, <0.2"
+type = "Retention"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:vault-retention"
+page = "vault-retention"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:vault-retention/main"
+at = "main"
+block = "timeline"
+source = 1
+
+[[page.place]]
+elem = "block:vault-retention/empty"
+at = "empty"
+block = "empty-state"
+title = "vault-retention-empty-title"
+text = "vault-retention-empty-text"
+
+[[view]]
+elem = "view:vault-retention"
+view = "vault-retention"
+
+[sample]
+seed = 33
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "bars-in-time@^1.0.0"
+type = "Retention"
+
+
+[[message]]
+elem = "message:vault-retention-title/de"
+key = "vault-retention-title"
+lang = "de"
+text = "FreeSynergy Tresor: Fristen"
+
+[[message]]
+elem = "message:vault-retention-title/en"
+key = "vault-retention-title"
+lang = "en"
+text = "FreeSynergy vault: retention periods"
+
+[[message]]
+elem = "message:vault-retention-empty-title/de"
+key = "vault-retention-empty-title"
+lang = "de"
+text = "Keine Fristen"
+
+[[message]]
+elem = "message:vault-retention-empty-title/en"
+key = "vault-retention-empty-title"
+lang = "en"
+text = "No retention periods"
+
+[[message]]
+elem = "message:vault-retention-empty-text/de"
+key = "vault-retention-empty-text"
+lang = "de"
+text = "Hier erscheinen die Loeschfristen auf einer Zeitachse."
+
+[[message]]
+elem = "message:vault-retention-empty-text/en"
+key = "vault-retention-empty-text"
+lang = "en"
+text = "The deletion periods appear here on a timeline."

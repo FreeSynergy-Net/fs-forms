@@ -1,0 +1,97 @@
+# forms description of the vault frontend "vault-detail": one entry as a detail page (block detail-page, single-record@1.2, type Secret). The value is masked; the show-once display is a card, not drawn.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order forms-vault; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection to a module. Source = module `vault` (contract `vault@>=0.1, <0.2`, UNVERIFIED: names from the plan sheet bauplan/vault.md, see KARTEN.md). Blocks checked against the real catalog. SECURITY: no secret VALUE is ever a field of these descriptions or of the sample data (the vault gives nothing out); the sample data are the generator's placeholders only. No command is written (cards in forms/vault/KARTEN.md).
+schema = 4
+kind = "frontend"
+id = "vault-detail"
+extends = "net.freesynergy.Vault"
+exec = "fs-forms-run"
+title = "vault-detail-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "vault@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "vault@>=0.1, <0.2"
+type = "Secret"
+scope = "urn:fs-sample:single-record@1.2.0:1"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:vault-detail"
+page = "vault-detail"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:vault-detail/main"
+at = "main"
+block = "detail-page"
+source = 1
+
+[[page.place]]
+elem = "block:vault-detail/empty"
+at = "empty"
+block = "empty-state"
+title = "vault-detail-empty-title"
+text = "vault-detail-empty-text"
+
+[[view]]
+elem = "view:vault-detail"
+view = "vault-detail"
+
+[sample]
+seed = 32
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "single-record@^1.2.0"
+type = "Secret"
+
+
+[[message]]
+elem = "message:vault-detail-title/de"
+key = "vault-detail-title"
+lang = "de"
+text = "FreeSynergy Tresor: ein Eintrag"
+
+[[message]]
+elem = "message:vault-detail-title/en"
+key = "vault-detail-title"
+lang = "en"
+text = "FreeSynergy vault: one entry"
+
+[[message]]
+elem = "message:vault-detail-empty-title/de"
+key = "vault-detail-empty-title"
+lang = "de"
+text = "Kein Eintrag gewaehlt"
+
+[[message]]
+elem = "message:vault-detail-empty-title/en"
+key = "vault-detail-empty-title"
+lang = "en"
+text = "No entry chosen"
+
+[[message]]
+elem = "message:vault-detail-empty-text/de"
+key = "vault-detail-empty-text"
+lang = "de"
+text = "Waehle einen Eintrag. Der Wert bleibt maskiert."
+
+[[message]]
+elem = "message:vault-detail-empty-text/en"
+key = "vault-detail-empty-text"
+lang = "en"
+text = "Choose an entry. The value stays masked."

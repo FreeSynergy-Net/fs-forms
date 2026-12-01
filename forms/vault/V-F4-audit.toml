@@ -1,0 +1,99 @@
+# forms description of the vault frontend "vault-audit": the audit log as a table (block table, rows@1.0, type AuditEntry: when, who, what).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order forms-vault; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection to a module. Source = module `vault` (contract `vault@>=0.1, <0.2`, UNVERIFIED: names from the plan sheet bauplan/vault.md, see KARTEN.md). Blocks checked against the real catalog. SECURITY: no secret VALUE is ever a field of these descriptions or of the sample data (the vault gives nothing out); the sample data are the generator's placeholders only. No command is written (cards in forms/vault/KARTEN.md).
+schema = 4
+kind = "frontend"
+id = "vault-audit"
+extends = "net.freesynergy.Vault"
+exec = "fs-forms-run"
+title = "vault-audit-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "vault@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "vault@>=0.1, <0.2"
+type = "AuditEntry"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:vault-audit"
+page = "vault-audit"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:vault-audit/main"
+at = "main"
+block = "table"
+source = 1
+
+[[page.place]]
+elem = "block:vault-audit/empty"
+at = "empty"
+block = "empty-state"
+title = "vault-audit-empty-title"
+text = "vault-audit-empty-text"
+
+[[view]]
+elem = "view:vault-audit"
+view = "vault-audit"
+
+[sample]
+seed = 34
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "AuditEntry"
+count = 8
+distinct = { columns = 3, state = 3 }
+empty = { state = 2 }
+
+[[message]]
+elem = "message:vault-audit-title/de"
+key = "vault-audit-title"
+lang = "de"
+text = "FreeSynergy Tresor: Protokoll"
+
+[[message]]
+elem = "message:vault-audit-title/en"
+key = "vault-audit-title"
+lang = "en"
+text = "FreeSynergy vault: audit log"
+
+[[message]]
+elem = "message:vault-audit-empty-title/de"
+key = "vault-audit-empty-title"
+lang = "de"
+text = "Noch kein Protokoll"
+
+[[message]]
+elem = "message:vault-audit-empty-title/en"
+key = "vault-audit-empty-title"
+lang = "en"
+text = "No log yet"
+
+[[message]]
+elem = "message:vault-audit-empty-text/de"
+key = "vault-audit-empty-text"
+lang = "de"
+text = "Hier erscheint, wer wann was am Tresor getan hat."
+
+[[message]]
+elem = "message:vault-audit-empty-text/en"
+key = "vault-audit-empty-text"
+lang = "en"
+text = "Who did what to the vault, and when, appears here."

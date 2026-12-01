@@ -1,0 +1,99 @@
+# forms description of the vault frontend "vault-list": the entries of the vault as a table (block table, rows@1.0, type Secret: name, place, date; NEVER the value).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order forms-vault; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection to a module. Source = module `vault` (contract `vault@>=0.1, <0.2`, UNVERIFIED: names from the plan sheet bauplan/vault.md, see KARTEN.md). Blocks checked against the real catalog. SECURITY: no secret VALUE is ever a field of these descriptions or of the sample data (the vault gives nothing out); the sample data are the generator's placeholders only. No command is written (cards in forms/vault/KARTEN.md).
+schema = 4
+kind = "frontend"
+id = "vault-list"
+extends = "net.freesynergy.Vault"
+exec = "fs-forms-run"
+title = "vault-list-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "vault@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "vault@>=0.1, <0.2"
+type = "Secret"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:vault-list"
+page = "vault-list"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:vault-list/main"
+at = "main"
+block = "table"
+source = 1
+
+[[page.place]]
+elem = "block:vault-list/empty"
+at = "empty"
+block = "empty-state"
+title = "vault-list-empty-title"
+text = "vault-list-empty-text"
+
+[[view]]
+elem = "view:vault-list"
+view = "vault-list"
+
+[sample]
+seed = 31
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Secret"
+count = 6
+distinct = { columns = 3, state = 3 }
+empty = { state = 2 }
+
+[[message]]
+elem = "message:vault-list-title/de"
+key = "vault-list-title"
+lang = "de"
+text = "FreeSynergy Tresor: Eintraege"
+
+[[message]]
+elem = "message:vault-list-title/en"
+key = "vault-list-title"
+lang = "en"
+text = "FreeSynergy vault: entries"
+
+[[message]]
+elem = "message:vault-list-empty-title/de"
+key = "vault-list-empty-title"
+lang = "de"
+text = "Noch keine Eintraege"
+
+[[message]]
+elem = "message:vault-list-empty-title/en"
+key = "vault-list-empty-title"
+lang = "en"
+text = "No entries yet"
+
+[[message]]
+elem = "message:vault-list-empty-text/de"
+key = "vault-list-empty-text"
+lang = "de"
+text = "Hier erscheinen Name, Ort und Datum der Geheimnisse, nie ihr Wert."
+
+[[message]]
+elem = "message:vault-list-empty-text/en"
+key = "vault-list-empty-text"
+lang = "en"
+text = "Name, place and date of the secrets appear here, never their value."

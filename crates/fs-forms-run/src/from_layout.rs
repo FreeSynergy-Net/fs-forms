@@ -99,7 +99,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         // said, never silent: the window then uses the style set for the program
         notices.push(Coded::new("host-notice-style-unknown").with("style", name));
     }
-    let actions = doc
+    let mut actions: Vec<ActionView> = doc
         .actions
         .iter()
         .filter_map(|a| match &a.v.target {
@@ -130,6 +130,9 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
             ActionTarget::Workflow(_) => None,
         })
         .collect();
+    // a command bound to a slot (`create` of a select) is the action of that place when no `[[action]]` says it
+    let from_binds = crate::bind_actions::from_binds(layout, &actions, &|k| text(layout, k, lang));
+    actions.extend(from_binds);
     View {
         actions,
         wants: crate::feed::wants_of(layout),

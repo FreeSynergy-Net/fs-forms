@@ -15,6 +15,7 @@
 mod action_check;
 mod after_write;
 mod args;
+mod bind_actions;
 mod bind_spec;
 mod block_forms;
 mod block_styles;
@@ -51,6 +52,7 @@ mod page_scope;
 mod panel;
 mod parts;
 mod place_info;
+mod place_words;
 mod record_hub;
 mod records;
 #[cfg(test)]

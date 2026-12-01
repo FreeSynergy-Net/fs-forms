@@ -136,7 +136,7 @@ fn draw_ctx(
     DrawCtx::new(
         info.clone(),
         look,
-        Arc::new(move |key: &str| say.say(key)),
+        crate::place_words::says(say, info),
         ctx.locale.clone(),
         Arc::new(ScopedWrite {
             inner: Arc::new(WriteGate {

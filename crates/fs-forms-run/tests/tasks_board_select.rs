@@ -1,0 +1,75 @@
+//! The board description of fs-tasks 0.0.15 (`fixtures/b7/tasks-board-4ad14bd.toml`, byte copy of `forms/board.toml` at 4ad14bd) against this
+//! host: the strict check of the real catalog passes with NO problem (`select` known, drawn and placed at `side`), the command bound to
+//! the slot `create` of the select is a gesture of that place with its words, nothing that has an `[[action]]` is doubled, and the test
+//! data are derived for the type `Board` too (rows for the select).
+//!
+//! Pattern: Specification (small pure checks over the read description).
+
+use std::path::Path;
+
+use fs_forms_exchange::{Format, read_layout};
+use fs_forms_layout::{Limits, OpenCatalog};
+use fs_forms_run::{Blocks, Catalog, CatalogBlockForms, view_of};
+use fs_forms_testdata::SampleSpec;
+
+const TEXT: &str = include_str!("fixtures/b7/tasks-board-4ad14bd.toml");
+
+fn doc() -> fs_forms_layout::LayoutDoc {
+    read_layout(&mut TEXT.as_bytes(), Path::new("board.toml"), Format::Toml).expect("reads")
+}
+
+#[test]
+fn the_strict_check_finds_no_problem_and_the_host_draws_the_select() {
+    let found = doc().check(&Blocks::rules(), &Limits::declared());
+    assert!(found.is_ok(), "{:?}", found.err());
+    assert!(Blocks.built("select"), "the host draws the select");
+}
+
+#[test]
+fn the_command_bound_to_the_slot_create_is_a_gesture_of_the_select_with_its_words() {
+    let layout = doc()
+        .check(&OpenCatalog, &Limits::declared())
+        .expect("checks");
+    let actions = view_of(&layout, "en").actions;
+    let create: Vec<_> = actions.iter().filter(|a| a.trigger == "create").collect();
+    assert_eq!(create.len(), 1, "{actions:?}");
+    assert_eq!(create[0].at.as_deref(), Some("block:board/boards"));
+    assert_eq!(create[0].command, "board.create");
+    assert_eq!(create[0].label, "New board");
+    // German words too
+    let de = view_of(&layout, "de").actions;
+    assert!(
+        de.iter()
+            .any(|a| a.trigger == "create" && a.label == "Neues Board")
+    );
+}
+
+#[test]
+fn slots_that_have_an_action_are_not_doubled() {
+    let layout = doc()
+        .check(&OpenCatalog, &Limits::declared())
+        .expect("checks");
+    let written = TEXT.matches("[[action]]").count();
+    let actions = view_of(&layout, "en").actions;
+    assert_eq!(actions.len(), written + 1, "only `create` is new");
+}
+
+#[test]
+fn the_test_data_have_rows_for_the_boards_of_the_select() {
+    let d = doc();
+    let sample = d.sample.clone();
+    let layout = d.check(&OpenCatalog, &Limits::declared()).expect("checks");
+    let specs = SampleSpec::from_description(&layout, &CatalogBlockForms, sample.as_deref())
+        .expect("specs");
+    let mut boards = Vec::new();
+    for s in &specs {
+        let set = s.build().expect("builds");
+        for slice in set.slices.iter().filter(|l| l.data_type == "Board") {
+            boards.push(set.rows(&slice.form).expect("rows").len());
+        }
+    }
+    assert!(
+        !boards.is_empty() && boards.iter().all(|n| *n >= 3),
+        "rows per Board slice: {boards:?}"
+    );
+}

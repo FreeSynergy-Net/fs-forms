@@ -26,3 +26,23 @@ pub fn declared(key: &str, params: Vec<Param>) -> DeclaredCommand {
         ..DeclaredCommand::default()
     }
 }
+
+/// The scope a parameter is bound to (`"context": "boards"` of `commands.json`, taken 1:1 into `AskField.context`; the dialog then fills
+/// the field from the page scope and hides it, `CommandAsk::bind_scope`). `fs_module::Param` 0.4.x does not carry the key yet
+/// (fs-interfaces 0.5.0, decision C3 02.12.2026), so nothing is bound until that version is pinned: then this reads `p.context.clone()`,
+/// and it is the ONLY line to change. No second key beside `context`.
+#[must_use]
+pub(crate) fn context_of(_param: &Param) -> Option<String> {
+    None
+}
+
+#[cfg(test)]
+mod context_tests {
+    use super::{context_of, param};
+
+    #[test]
+    fn a_parameter_without_the_key_is_bound_to_nothing() {
+        // waits for fs-interfaces 0.5.0: with `Param.context` this test gets its twin with `Some("boards")`
+        assert_eq!(context_of(&param("board", false)), None);
+    }
+}

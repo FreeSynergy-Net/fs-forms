@@ -132,6 +132,7 @@ impl WriteGate {
         let mut field = AskField::new(&p.name, kind_of(p, &say), &label);
         field.required = p.required;
         field.repeats = p.repeats;
+        field.context = crate::command_params::context_of(p);
         field.min = p.min;
         field.max = p.max;
         field.hint = p.hint.as_deref().map(say);

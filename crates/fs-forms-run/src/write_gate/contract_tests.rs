@@ -76,6 +76,17 @@ pub(super) fn gate_of(
     trigger: &str,
     command: &str,
 ) -> (WriteGate, Arc<Declares>) {
+    gate_in("task-row", decl, row, trigger, command)
+}
+
+/// The same for the block `block` (its slot `trigger` is what the action binds).
+pub(super) fn gate_in(
+    block: &str,
+    decl: Vec<DeclaredCommand>,
+    row: &[(&str, &str)],
+    trigger: &str,
+    command: &str,
+) -> (WriteGate, Arc<Declares>) {
     let records = Arc::new(Declares {
         decl,
         row: row
@@ -88,7 +99,7 @@ pub(super) fn gate_of(
         records: records.clone(),
         actions: Arc::new(vec![action(Some(PLACE), trigger, command)]),
         form: "f".into(),
-        block: "task-row".into(),
+        block: block.into(),
         place: PLACE.into(),
         after: crate::after_write::AfterWrite::default(),
         say: Arc::new(|id: &str| words(id)),

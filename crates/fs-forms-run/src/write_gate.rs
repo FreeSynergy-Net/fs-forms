@@ -156,6 +156,8 @@ mod ask;
 #[cfg(test)]
 mod ask_word_tests;
 #[cfg(test)]
+mod board_ask_tests;
+#[cfg(test)]
 mod clear_tests;
 #[cfg(test)]
 mod contract_access_tests;

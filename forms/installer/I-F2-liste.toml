@@ -7,6 +7,102 @@ extends = "net.freesynergy.Installer"
 exec = "fs-forms-run"
 title = "installer-list-title"
 style = "default"
+message = [
+  { elem = "message:installer-list-title/de", key = "installer-list-title", lang = "de", text = "FreeSynergy Installer: Liste" },
+  { elem = "message:installer-list-title/en", key = "installer-list-title", lang = "en", text = "FreeSynergy Installer: list" },
+  { elem = "message:installer-list-empty-title/de", key = "installer-list-empty-title", lang = "de", text = "Keine Pakete" },
+  { elem = "message:installer-list-empty-title/en", key = "installer-list-empty-title", lang = "en", text = "No packages" },
+  { elem = "message:installer-list-empty-text/de", key = "installer-list-empty-text", lang = "de", text = "Hier erscheinen die Pakete der aktiven Quellen." },
+  { elem = "message:installer-list-empty-text/en", key = "installer-list-empty-text", lang = "en", text = "The packages of the active sources appear here." },
+  { elem = "message:menu-package/de", key = "menu-package", lang = "de", text = "Paket" },
+  { elem = "message:menu-package/en", key = "menu-package", lang = "en", text = "Package" },
+  { elem = "message:m-install/de", key = "m-install", lang = "de", text = "Installieren" },
+  { elem = "message:m-install/en", key = "m-install", lang = "en", text = "Install" },
+  { elem = "message:m-install-options/de", key = "m-install-options", lang = "de", text = "Mit Optionen installieren…" },
+  { elem = "message:m-install-options/en", key = "m-install-options", lang = "en", text = "Install with options…" },
+  { elem = "message:m-reinstall/de", key = "m-reinstall", lang = "de", text = "Neu installieren" },
+  { elem = "message:m-reinstall/en", key = "m-reinstall", lang = "en", text = "Reinstall" },
+  { elem = "message:m-update/de", key = "m-update", lang = "de", text = "Aktualisieren" },
+  { elem = "message:m-update/en", key = "m-update", lang = "en", text = "Update" },
+  { elem = "message:m-remove/de", key = "m-remove", lang = "de", text = "Entfernen" },
+  { elem = "message:m-remove/en", key = "m-remove", lang = "en", text = "Remove" },
+  { elem = "message:m-remove-all/de", key = "m-remove-all", lang = "de", text = "Vollständig entfernen" },
+  { elem = "message:m-remove-all/en", key = "m-remove-all", lang = "en", text = "Remove completely" },
+  { elem = "message:m-hold/de", key = "m-hold", lang = "de", text = "Version festhalten" },
+  { elem = "message:m-hold/en", key = "m-hold", lang = "en", text = "Hold version" },
+  { elem = "message:m-force-version/de", key = "m-force-version", lang = "de", text = "Version wählen…" },
+  { elem = "message:m-force-version/en", key = "m-force-version", lang = "en", text = "Choose version…" },
+  { elem = "message:m-ignore-update/de", key = "m-ignore-update", lang = "de", text = "Dieses Update ignorieren" },
+  { elem = "message:m-ignore-update/en", key = "m-ignore-update", lang = "en", text = "Ignore this update" },
+  { elem = "message:m-info/de", key = "m-info", lang = "de", text = "Mehr Informationen" },
+  { elem = "message:m-info/en", key = "m-info", lang = "en", text = "More information" },
+  { elem = "message:m-website/de", key = "m-website", lang = "de", text = "Webseite" },
+  { elem = "message:m-website/en", key = "m-website", lang = "en", text = "Website" },
+  { elem = "message:m-changelog/de", key = "m-changelog", lang = "de", text = "Änderungen" },
+  { elem = "message:m-changelog/en", key = "m-changelog", lang = "en", text = "Changelog" },
+  { elem = "message:m-license/de", key = "m-license", lang = "de", text = "Lizenz" },
+  { elem = "message:m-license/en", key = "m-license", lang = "en", text = "License" },
+  { elem = "message:m-dependents/de", key = "m-dependents", lang = "de", text = "Abhängige auflisten" },
+  { elem = "message:m-dependents/en", key = "m-dependents", lang = "en", text = "List dependents" },
+  { elem = "message:menu-edit/de", key = "menu-edit", lang = "de", text = "Bearbeiten" },
+  { elem = "message:menu-edit/en", key = "menu-edit", lang = "en", text = "Edit" },
+  { elem = "message:m-undo/de", key = "m-undo", lang = "de", text = "Rückgängig" },
+  { elem = "message:m-undo/en", key = "m-undo", lang = "en", text = "Undo" },
+  { elem = "message:m-redo/de", key = "m-redo", lang = "de", text = "Wiederholen" },
+  { elem = "message:m-redo/en", key = "m-redo", lang = "en", text = "Redo" },
+  { elem = "message:m-search/de", key = "m-search", lang = "de", text = "Suchen…" },
+  { elem = "message:m-search/en", key = "m-search", lang = "en", text = "Search…" },
+  { elem = "message:m-reload/de", key = "m-reload", lang = "de", text = "Paketinformationen neu laden" },
+  { elem = "message:m-reload/en", key = "m-reload", lang = "en", text = "Reload package information" },
+  { elem = "message:m-upgrade-all/de", key = "m-upgrade-all", lang = "de", text = "Alle aktualisieren" },
+  { elem = "message:m-upgrade-all/en", key = "m-upgrade-all", lang = "en", text = "Upgrade all" },
+  { elem = "message:m-upgrade-selected/de", key = "m-upgrade-selected", lang = "de", text = "Ausgewählte aktualisieren" },
+  { elem = "message:m-upgrade-selected/en", key = "m-upgrade-selected", lang = "en", text = "Upgrade selected" },
+  { elem = "message:m-fix-broken/de", key = "m-fix-broken", lang = "de", text = "Defekte Pakete reparieren" },
+  { elem = "message:m-fix-broken/en", key = "m-fix-broken", lang = "en", text = "Fix broken packages" },
+  { elem = "message:m-apply/de", key = "m-apply", lang = "de", text = "Änderungen anwenden" },
+  { elem = "message:m-apply/en", key = "m-apply", lang = "en", text = "Apply changes" },
+  { elem = "message:menu-view/de", key = "menu-view", lang = "de", text = "Ansicht" },
+  { elem = "message:menu-view/en", key = "menu-view", lang = "en", text = "View" },
+  { elem = "message:m-here/de", key = "m-here", lang = "de", text = "Diese Ansicht" },
+  { elem = "message:m-here/en", key = "m-here", lang = "en", text = "This view" },
+  { elem = "message:m-explore/de", key = "m-explore", lang = "de", text = "Entdecken" },
+  { elem = "message:m-explore/en", key = "m-explore", lang = "en", text = "Explore" },
+  { elem = "message:m-installed/de", key = "m-installed", lang = "de", text = "Installiert" },
+  { elem = "message:m-installed/en", key = "m-installed", lang = "en", text = "Installed" },
+  { elem = "message:m-updates/de", key = "m-updates", lang = "de", text = "Updates" },
+  { elem = "message:m-updates/en", key = "m-updates", lang = "en", text = "Updates" },
+  { elem = "message:m-sources/de", key = "m-sources", lang = "de", text = "Quellen" },
+  { elem = "message:m-sources/en", key = "m-sources", lang = "en", text = "Sources" },
+  { elem = "message:m-history/de", key = "m-history", lang = "de", text = "Verlauf" },
+  { elem = "message:m-history/en", key = "m-history", lang = "en", text = "History" },
+  { elem = "message:m-jobs/de", key = "m-jobs", lang = "de", text = "Aufträge" },
+  { elem = "message:m-jobs/en", key = "m-jobs", lang = "en", text = "Jobs" },
+  { elem = "message:menu-operations/de", key = "menu-operations", lang = "de", text = "Aufträge verwalten" },
+  { elem = "message:menu-operations/en", key = "menu-operations", lang = "en", text = "Operations" },
+  { elem = "message:m-retry-failed/de", key = "m-retry-failed", lang = "de", text = "Fehlgeschlagene wiederholen" },
+  { elem = "message:m-retry-failed/en", key = "m-retry-failed", lang = "en", text = "Retry failed" },
+  { elem = "message:m-clear-successful/de", key = "m-clear-successful", lang = "de", text = "Erfolgreiche entfernen" },
+  { elem = "message:m-clear-successful/en", key = "m-clear-successful", lang = "en", text = "Clear successful" },
+  { elem = "message:m-clear-finished/de", key = "m-clear-finished", lang = "de", text = "Beendete entfernen" },
+  { elem = "message:m-clear-finished/en", key = "m-clear-finished", lang = "en", text = "Clear finished" },
+  { elem = "message:m-cancel-all/de", key = "m-cancel-all", lang = "de", text = "Alle abbrechen" },
+  { elem = "message:m-cancel-all/en", key = "m-cancel-all", lang = "en", text = "Cancel all" },
+  { elem = "message:m-shutdown/de", key = "m-shutdown", lang = "de", text = "Danach herunterfahren" },
+  { elem = "message:m-shutdown/en", key = "m-shutdown", lang = "en", text = "Shut down when finished" },
+  { elem = "message:menu-settings/de", key = "menu-settings", lang = "de", text = "Einstellungen" },
+  { elem = "message:menu-settings/en", key = "menu-settings", lang = "en", text = "Settings" },
+  { elem = "message:m-preferences/de", key = "m-preferences", lang = "de", text = "Einstellungen…" },
+  { elem = "message:m-preferences/en", key = "m-preferences", lang = "en", text = "Preferences…" },
+  { elem = "message:m-repositories/de", key = "m-repositories", lang = "de", text = "Paketquellen…" },
+  { elem = "message:m-repositories/en", key = "m-repositories", lang = "en", text = "Software repositories…" },
+  { elem = "message:m-filters/de", key = "m-filters", lang = "de", text = "Filter…" },
+  { elem = "message:m-filters/en", key = "m-filters", lang = "en", text = "Filters…" },
+  { elem = "message:m-beta/de", key = "m-beta", lang = "de", text = "Beta-Updates erlauben" },
+  { elem = "message:m-beta/en", key = "m-beta", lang = "en", text = "Allow beta updates" },
+  { elem = "message:m-shortcuts/de", key = "m-shortcuts", lang = "de", text = "Tastenkürzel" },
+  { elem = "message:m-shortcuts/en", key = "m-shortcuts", lang = "en", text = "Keyboard shortcuts" },
+]
 
 [[requires]]
 elem = "requires:1"
@@ -22,6 +118,84 @@ scope = "all"
 [[menu]]
 elem = "menu:0"
 kind = "standard-program"
+
+[[menu]]
+elem = "menu:1"
+kind = "menu"
+label = "menu-package"
+entries = [
+  { elem = "menu:1.0", kind = "menu", label = "m-install" },
+  { elem = "menu:1.1", kind = "menu", label = "m-install-options" },
+  { elem = "menu:1.2", kind = "menu", label = "m-reinstall" },
+  { elem = "menu:1.3", kind = "menu", label = "m-update", key = "ctrl+r" },
+  { elem = "menu:1.4", kind = "menu", label = "m-remove" },
+  { elem = "menu:1.5", kind = "menu", label = "m-remove-all" },
+  { elem = "menu:1.6", kind = "separator" },
+  { elem = "menu:1.7", kind = "menu", label = "m-hold" },
+  { elem = "menu:1.8", kind = "menu", label = "m-force-version" },
+  { elem = "menu:1.9", kind = "menu", label = "m-ignore-update" },
+  { elem = "menu:1.10", kind = "separator" },
+  { elem = "menu:1.11", kind = "menu", label = "m-info", key = "ctrl+i" },
+  { elem = "menu:1.12", kind = "menu", label = "m-website", key = "ctrl+w" },
+  { elem = "menu:1.13", kind = "menu", label = "m-changelog" },
+  { elem = "menu:1.14", kind = "menu", label = "m-license" },
+  { elem = "menu:1.15", kind = "menu", label = "m-dependents" },
+]
+
+[[menu]]
+elem = "menu:2"
+kind = "menu"
+label = "menu-edit"
+entries = [
+  { elem = "menu:2.0", kind = "menu", label = "m-undo", key = "ctrl+z" },
+  { elem = "menu:2.1", kind = "menu", label = "m-redo", key = "ctrl+y" },
+  { elem = "menu:2.2", kind = "separator" },
+  { elem = "menu:2.3", kind = "menu", label = "m-search", key = "ctrl+f" },
+  { elem = "menu:2.4", kind = "menu", label = "m-reload", key = "f5" },
+  { elem = "menu:2.5", kind = "menu", label = "m-upgrade-all", key = "ctrl+u" },
+  { elem = "menu:2.6", kind = "menu", label = "m-upgrade-selected", key = "ctrl+alt+u" },
+  { elem = "menu:2.7", kind = "menu", label = "m-fix-broken" },
+  { elem = "menu:2.8", kind = "menu", label = "m-apply", key = "ctrl+p" },
+]
+
+[[menu]]
+elem = "menu:3"
+kind = "menu"
+label = "menu-view"
+entries = [
+  { elem = "menu:3.0", kind = "view", label = "m-here", view = "installer-list" },
+  { elem = "menu:3.1", kind = "separator" },
+  { elem = "menu:3.2", kind = "menu", label = "m-explore", key = "alt+1" },
+  { elem = "menu:3.3", kind = "menu", label = "m-installed", key = "alt+2" },
+  { elem = "menu:3.4", kind = "menu", label = "m-updates", key = "alt+3" },
+  { elem = "menu:3.5", kind = "menu", label = "m-sources" },
+  { elem = "menu:3.6", kind = "menu", label = "m-history" },
+  { elem = "menu:3.7", kind = "menu", label = "m-jobs" },
+]
+
+[[menu]]
+elem = "menu:4"
+kind = "menu"
+label = "menu-operations"
+entries = [
+  { elem = "menu:4.0", kind = "menu", label = "m-retry-failed" },
+  { elem = "menu:4.1", kind = "menu", label = "m-clear-successful" },
+  { elem = "menu:4.2", kind = "menu", label = "m-clear-finished" },
+  { elem = "menu:4.3", kind = "menu", label = "m-cancel-all" },
+  { elem = "menu:4.4", kind = "menu", label = "m-shutdown" },
+]
+
+[[menu]]
+elem = "menu:5"
+kind = "menu"
+label = "menu-settings"
+entries = [
+  { elem = "menu:5.0", kind = "menu", label = "m-preferences", key = "ctrl+," },
+  { elem = "menu:5.1", kind = "menu", label = "m-repositories", key = "ctrl+." },
+  { elem = "menu:5.2", kind = "menu", label = "m-filters" },
+  { elem = "menu:5.3", kind = "menu", label = "m-beta" },
+  { elem = "menu:5.4", kind = "menu", label = "m-shortcuts", key = "ctrl+?" },
+]
 
 [[menu]]
 elem = "menu:9"
@@ -60,40 +234,3 @@ form = "rows@^1.0.0"
 type = "Package"
 count = 8
 distinct = { columns = 3, state = 3 }
-
-[[message]]
-elem = "message:installer-list-title/de"
-key = "installer-list-title"
-lang = "de"
-text = "FreeSynergy Installer: Liste"
-
-[[message]]
-elem = "message:installer-list-title/en"
-key = "installer-list-title"
-lang = "en"
-text = "FreeSynergy Installer: list"
-
-[[message]]
-elem = "message:installer-list-empty-title/de"
-key = "installer-list-empty-title"
-lang = "de"
-text = "Keine Pakete"
-
-[[message]]
-elem = "message:installer-list-empty-title/en"
-key = "installer-list-empty-title"
-lang = "en"
-text = "No packages"
-
-[[message]]
-elem = "message:installer-list-empty-text/de"
-key = "installer-list-empty-text"
-lang = "de"
-text = "Hier erscheinen die Pakete der aktiven Quellen."
-
-[[message]]
-elem = "message:installer-list-empty-text/en"
-key = "installer-list-empty-text"
-lang = "en"
-text = "The packages of the active sources appear here."
-

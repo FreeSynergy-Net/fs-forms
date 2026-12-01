@@ -1,0 +1,98 @@
+# forms description of the decisions frontend "decisions-slots": the proposed time slots of a date poll as a WEEK GRID (block `calendar-grid`, bars-in-time@^1.1.0, view=week). Same remark on the type as D-F3. Answering Yes / If needed / No per participant is NOT drawn (the grid has no selectable cells): card.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; source = module `decisions` (contract `decisions@>=0.1, <0.2`: the name is an ASSUMPTION, there is no decisions contract yet, see KARTEN.md). Sample data generic (generator of fs-forms-testdata), never real people.
+schema = 4
+kind = "frontend"
+id = "decisions-slots"
+extends = "net.freesynergy.Decisions"
+exec = "fs-forms-run"
+title = "decisions-slots-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "decisions@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "decisions@>=0.1, <0.2"
+type = "Event"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:slots"
+page = "slots"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:slots/main"
+at = "main"
+block = "calendar-grid"
+source = 1
+set = { view = "week" }
+
+[[page.place]]
+elem = "block:slots/empty"
+at = "empty"
+block = "empty-state"
+title = "decisions-slots-empty-title"
+text = "decisions-slots-empty-text"
+
+[[view]]
+elem = "view:slots"
+view = "slots"
+
+[sample]
+seed = 21
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "bars-in-time@^1.1.0"
+type = "Event"
+fixed = "events.sample"
+
+[[message]]
+elem = "message:decisions-slots-title/de"
+key = "decisions-slots-title"
+lang = "de"
+text = "FreeSynergy Entscheidungen: Terminfindung (Kalender)"
+
+[[message]]
+elem = "message:decisions-slots-title/en"
+key = "decisions-slots-title"
+lang = "en"
+text = "FreeSynergy Decisions: date poll (calendar)"
+
+[[message]]
+elem = "message:decisions-slots-empty-title/de"
+key = "decisions-slots-empty-title"
+lang = "de"
+text = "Noch keine Terminvorschläge"
+
+[[message]]
+elem = "message:decisions-slots-empty-title/en"
+key = "decisions-slots-empty-title"
+lang = "en"
+text = "No proposed dates yet"
+
+[[message]]
+elem = "message:decisions-slots-empty-text/de"
+key = "decisions-slots-empty-text"
+lang = "de"
+text = "Schlage das erste Zeitfenster vor."
+
+[[message]]
+elem = "message:decisions-slots-empty-text/en"
+key = "decisions-slots-empty-text"
+lang = "en"
+text = "Propose the first time slot."

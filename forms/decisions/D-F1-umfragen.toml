@@ -1,0 +1,100 @@
+# forms description of the decisions frontend "decisions-polls": the LIST of polls with state (draft/open/closed) as a column (block `grid`, rows@^1.0.0, type Poll).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; source = module `decisions` (contract `decisions@>=0.1, <0.2`: the name is an ASSUMPTION, there is no decisions contract yet, see KARTEN.md). Sample data generic (generator of fs-forms-testdata), never real people.
+schema = 4
+kind = "frontend"
+id = "decisions-polls"
+extends = "net.freesynergy.Decisions"
+exec = "fs-forms-run"
+title = "decisions-polls-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "decisions@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "decisions@>=0.1, <0.2"
+type = "Poll"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:polls"
+page = "polls"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:polls/main"
+at = "main"
+block = "grid"
+source = 1
+
+
+[[page.place]]
+elem = "block:polls/empty"
+at = "empty"
+block = "empty-state"
+title = "decisions-polls-empty-title"
+text = "decisions-polls-empty-text"
+
+[[view]]
+elem = "view:polls"
+view = "polls"
+
+[sample]
+seed = 21
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Poll"
+count = 6
+distinct = { columns = 3, state = 3 }
+empty = { state = 2 }
+
+[[message]]
+elem = "message:decisions-polls-title/de"
+key = "decisions-polls-title"
+lang = "de"
+text = "FreeSynergy Entscheidungen: Umfragen"
+
+[[message]]
+elem = "message:decisions-polls-title/en"
+key = "decisions-polls-title"
+lang = "en"
+text = "FreeSynergy Decisions: polls"
+
+[[message]]
+elem = "message:decisions-polls-empty-title/de"
+key = "decisions-polls-empty-title"
+lang = "de"
+text = "Noch keine Umfragen"
+
+[[message]]
+elem = "message:decisions-polls-empty-title/en"
+key = "decisions-polls-empty-title"
+lang = "en"
+text = "No polls yet"
+
+[[message]]
+elem = "message:decisions-polls-empty-text/de"
+key = "decisions-polls-empty-text"
+lang = "de"
+text = "Lege die erste Umfrage oder Terminfrage an."
+
+[[message]]
+elem = "message:decisions-polls-empty-text/en"
+key = "decisions-polls-empty-text"
+lang = "en"
+text = "Create the first poll or date poll."

@@ -1,0 +1,98 @@
+# forms description of the decisions frontend "decisions-timeline": the proposed time slots of a date poll on a TIME AXIS (block `timeline`, bars-in-time@^1.0.0). The type is Event of the fixed source events.sample (the sample of the calendar), because the generator has no slot type: the module `decisions` serving slots as bars-in-time is an assumption.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; source = module `decisions` (contract `decisions@>=0.1, <0.2`: the name is an ASSUMPTION, there is no decisions contract yet, see KARTEN.md). Sample data generic (generator of fs-forms-testdata), never real people.
+schema = 4
+kind = "frontend"
+id = "decisions-timeline"
+extends = "net.freesynergy.Decisions"
+exec = "fs-forms-run"
+title = "decisions-timeline-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "decisions@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "decisions@>=0.1, <0.2"
+type = "Event"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:slots"
+page = "slots"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:slots/main"
+at = "main"
+block = "timeline"
+source = 1
+
+
+[[page.place]]
+elem = "block:slots/empty"
+at = "empty"
+block = "empty-state"
+title = "decisions-timeline-empty-title"
+text = "decisions-timeline-empty-text"
+
+[[view]]
+elem = "view:slots"
+view = "slots"
+
+[sample]
+seed = 21
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "bars-in-time@^1.0.0"
+type = "Event"
+fixed = "events.sample"
+
+[[message]]
+elem = "message:decisions-timeline-title/de"
+key = "decisions-timeline-title"
+lang = "de"
+text = "FreeSynergy Entscheidungen: Terminfindung (Zeitachse)"
+
+[[message]]
+elem = "message:decisions-timeline-title/en"
+key = "decisions-timeline-title"
+lang = "en"
+text = "FreeSynergy Decisions: date poll (timeline)"
+
+[[message]]
+elem = "message:decisions-timeline-empty-title/de"
+key = "decisions-timeline-empty-title"
+lang = "de"
+text = "Noch keine Terminvorschläge"
+
+[[message]]
+elem = "message:decisions-timeline-empty-title/en"
+key = "decisions-timeline-empty-title"
+lang = "en"
+text = "No proposed dates yet"
+
+[[message]]
+elem = "message:decisions-timeline-empty-text/de"
+key = "decisions-timeline-empty-text"
+lang = "de"
+text = "Schlage das erste Zeitfenster vor."
+
+[[message]]
+elem = "message:decisions-timeline-empty-text/en"
+key = "decisions-timeline-empty-text"
+lang = "en"
+text = "Propose the first time slot."

@@ -1,0 +1,100 @@
+# forms description of the decisions frontend "decisions-options": the options of ONE poll with their votes as columns (block `table`, rows@^1.0.0, type Option). The result BARS per option are a card (no block draws a bar from a value, see KARTEN.md).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; source = module `decisions` (contract `decisions@>=0.1, <0.2`: the name is an ASSUMPTION, there is no decisions contract yet, see KARTEN.md). Sample data generic (generator of fs-forms-testdata), never real people.
+schema = 4
+kind = "frontend"
+id = "decisions-options"
+extends = "net.freesynergy.Decisions"
+exec = "fs-forms-run"
+title = "decisions-options-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "decisions@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "decisions@>=0.1, <0.2"
+type = "Option"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:options"
+page = "options"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:options/main"
+at = "main"
+block = "table"
+source = 1
+
+
+[[page.place]]
+elem = "block:options/empty"
+at = "empty"
+block = "empty-state"
+title = "decisions-options-empty-title"
+text = "decisions-options-empty-text"
+
+[[view]]
+elem = "view:options"
+view = "options"
+
+[sample]
+seed = 21
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Option"
+count = 7
+distinct = { columns = 3, state = 3 }
+empty = { state = 2 }
+
+[[message]]
+elem = "message:decisions-options-title/de"
+key = "decisions-options-title"
+lang = "de"
+text = "FreeSynergy Entscheidungen: Optionen"
+
+[[message]]
+elem = "message:decisions-options-title/en"
+key = "decisions-options-title"
+lang = "en"
+text = "FreeSynergy Decisions: options"
+
+[[message]]
+elem = "message:decisions-options-empty-title/de"
+key = "decisions-options-empty-title"
+lang = "de"
+text = "Noch keine Optionen"
+
+[[message]]
+elem = "message:decisions-options-empty-title/en"
+key = "decisions-options-empty-title"
+lang = "en"
+text = "No options yet"
+
+[[message]]
+elem = "message:decisions-options-empty-text/de"
+key = "decisions-options-empty-text"
+lang = "de"
+text = "Füge die erste Option hinzu."
+
+[[message]]
+elem = "message:decisions-options-empty-text/en"
+key = "decisions-options-empty-text"
+lang = "en"
+text = "Add the first option."

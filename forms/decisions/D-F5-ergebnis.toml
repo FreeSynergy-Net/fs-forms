@@ -1,0 +1,97 @@
+# forms description of the decisions frontend "decisions-result": ONE poll (method, state, result, "a person fixes the date") as the page of one object (block `detail-page`, single-record@^1.2.0). The scope is the key of the first sample record (sample only: a real run gets the id of the chosen poll).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; source = module `decisions` (contract `decisions@>=0.1, <0.2`: the name is an ASSUMPTION, there is no decisions contract yet, see KARTEN.md). Sample data generic (generator of fs-forms-testdata), never real people.
+schema = 4
+kind = "frontend"
+id = "decisions-result"
+extends = "net.freesynergy.Decisions"
+exec = "fs-forms-run"
+title = "decisions-result-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "decisions@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "decisions@>=0.1, <0.2"
+type = "Poll"
+scope = "urn:fs-sample:single-record@1.2.0:1"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:poll"
+page = "poll"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:poll/main"
+at = "main"
+block = "detail-page"
+source = 1
+
+
+[[page.place]]
+elem = "block:poll/empty"
+at = "empty"
+block = "empty-state"
+title = "decisions-result-empty-title"
+text = "decisions-result-empty-text"
+
+[[view]]
+elem = "view:poll"
+view = "poll"
+
+[sample]
+seed = 21
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "single-record@^1.2.0"
+type = "Poll"
+
+[[message]]
+elem = "message:decisions-result-title/de"
+key = "decisions-result-title"
+lang = "de"
+text = "FreeSynergy Entscheidungen: Ergebnis"
+
+[[message]]
+elem = "message:decisions-result-title/en"
+key = "decisions-result-title"
+lang = "en"
+text = "FreeSynergy Decisions: result"
+
+[[message]]
+elem = "message:decisions-result-empty-title/de"
+key = "decisions-result-empty-title"
+lang = "de"
+text = "Keine Umfrage gewählt"
+
+[[message]]
+elem = "message:decisions-result-empty-title/en"
+key = "decisions-result-empty-title"
+lang = "en"
+text = "No poll chosen"
+
+[[message]]
+elem = "message:decisions-result-empty-text/de"
+key = "decisions-result-empty-text"
+lang = "de"
+text = "Wähle eine Umfrage."
+
+[[message]]
+elem = "message:decisions-result-empty-text/en"
+key = "decisions-result-empty-text"
+lang = "en"
+text = "Choose a poll."

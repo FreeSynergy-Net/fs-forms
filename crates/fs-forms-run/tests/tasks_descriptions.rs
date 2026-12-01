@@ -51,11 +51,9 @@ fn problems(doc: &LayoutDoc) -> Vec<String> {
 /// The known gaps per file (none for the files that pass).
 fn known(name: &str) -> Vec<String> {
     let mut v: Vec<String> = match name {
-        "board.toml" => vec!["place-takes block:board/side".into()],
         "board-wip.toml" => vec!["place-takes block:board-wip/bar".into()],
         "day.toml" => vec![
             "place-count page:day".into(),
-            "place-takes block:day/side".into(),
             "place-unknown block:day/add".into(),
             "place-unknown block:day/rows".into(),
         ],

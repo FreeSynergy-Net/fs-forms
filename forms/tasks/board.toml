@@ -14,15 +14,23 @@ style = "default"
 
 [[requires]]
 elem = "requires:1"
-contract = "planning@>=0.0.1, <0.1.0"
+contract = "planning@>=0.1.0, <0.2.0"
 
 # Source 1 = the tasks provider; "selected-list" = the list chosen in the sidebar (F-010).
 [[source]]
 elem = "source:1"
 n = 1
-contract = "planning@>=0.0.1, <0.1.0"
+contract = "planning@>=0.1.0, <0.2.0"
 type = "Task"
 scope = "selected-list"
+
+# Source 2 = the boards of the module planning (rows@1.0.0, type Board, scope `boards`, planning 0.1.0): the options of the board select and the record of the board menu.
+[[source]]
+elem = "source:2"
+n = 2
+contract = "planning@>=0.1.0, <0.2.0"
+type = "Board"
+scope = "boards"
 
 # ---- menu tree (M-001, M-002/M-003 as views, M-004..M-006 see PLATZHALTER.md: the frontend switch is a host function)
 [[menu]]
@@ -78,6 +86,32 @@ kind = "view"
 label = "view-order-due"
 view = "order-due"
 
+# ---- board menu (planning 0.1.0: board.create, board.rename, board.delete; rename and delete act on the board chosen in the select; the host asks before delete: `question` planning.ask.board-delete)
+[[menu]]
+elem = "menu:board"
+kind = "menu"
+label = "menu-board"
+
+[[menu.entries]]
+elem = "menu:board.0"
+kind = "command"
+source = 2
+command = "board.create"
+
+[[menu.entries]]
+elem = "menu:board.1"
+kind = "command"
+source = 2
+command = "board.rename"
+on = "selected"
+
+[[menu.entries]]
+elem = "menu:board.2"
+kind = "command"
+source = 2
+command = "board.delete"
+on = "selected"
+
 [[menu]]
 elem = "menu:3"
 kind = "standard-help"
@@ -89,12 +123,19 @@ page = "board"
 frame = "workbench"
 navigation = "list-detail"
 
+# Board choice: the select shows the chosen board and lists all boards of source 2 (typing narrows the list, a name written in is taken when it names one board; `filter`, `suggest`); the choice is the scope `boards` of the page, task.create takes the active board from it (the parameter `board` is hidden). No board yet: the select offers "New board" (trigger `create`).
 [[page.place]]
-elem = "block:board/side"
+elem = "block:board/boards"
 at = "side"
-block = "sidebar"
-source = 1
-title = "tasks-side-title"
+block = "select"
+source = 2
+set = { scope = "boards", filter = "true", suggest = "true", what = "board-what" }
+
+[[page.place.bind]]
+elem = "binding:board/boards/create/0"
+slot = "create"
+nth = 0
+command = "board.create"
 
 # card-facts nth 1 = priority: since cards-in-columns@1.3.0 its own channel (no longer a fact; the field name stays). Shown as a number until the P0-P3 mapping (Bündel 1b).
 # Form 1.4.0 (fs-interfaces 83b96e30, module planning 908f1c1f): new channels state, assignee (repeats), time-zone. The four card-facts
@@ -304,25 +345,25 @@ text = "View"
 elem = "message:tasks-board-empty-text/de"
 key = "tasks-board-empty-text"
 lang = "de"
-text = "Was ist zu tun?"
+text = "Lege ein Board an, dann die erste Aufgabe."
 
 [[message]]
 elem = "message:tasks-board-empty-text/en"
 key = "tasks-board-empty-text"
 lang = "en"
-text = "What needs to be done?"
+text = "Create a board, then the first task."
 
 [[message]]
 elem = "message:tasks-board-empty-title/de"
 key = "tasks-board-empty-title"
 lang = "de"
-text = "Hier ist noch keine Aufgabe"
+text = "Hier ist noch nichts"
 
 [[message]]
 elem = "message:tasks-board-empty-title/en"
 key = "tasks-board-empty-title"
 lang = "en"
-text = "No tasks here yet"
+text = "Nothing here yet"
 
 [[message]]
 elem = "message:tasks-board-title/de"
@@ -335,18 +376,6 @@ elem = "message:tasks-board-title/en"
 key = "tasks-board-title"
 lang = "en"
 text = "Tasks"
-
-[[message]]
-elem = "message:tasks-side-title/de"
-key = "tasks-side-title"
-lang = "de"
-text = "Projekte und Labels"
-
-[[message]]
-elem = "message:tasks-side-title/en"
-key = "tasks-side-title"
-lang = "en"
-text = "Projects and labels"
 
 [[message]]
 elem = "message:view-lanes/de"
@@ -396,13 +425,13 @@ key = "view-order-rank"
 lang = "en"
 text = "By hand"
 
-# The empty state: "New task" makes the first task (the button shows only when the module's `may` of the page names `task.create`).
+# The empty state offers "New board" (task.create without a board is refused by the module). "New task" does not stand beside it: the block `empty-state` has ONE slot `activate`, a second action there is `action-invalid` (strict check of fs-forms); card to C2: `repeat = 2` at `activate`, then "New task" returns as the second button, shown only when a board exists (`may` of the module without task.create while there is none: card to C3). Until then a task is made by the menu (Ctrl+N, where the file has it) and by the quick-add row of the board.
 [[action]]
-elem = "action:create-first"
+elem = "action:create-first-board"
 at = "block:board/empty"
 trigger = "activate"
-source = 1
-command = "task.create"
+source = 2
+command = "board.create"
 
 [[message]]
 elem = "message:task-create/de"
@@ -460,9 +489,69 @@ key = "task-delete"
 lang = "en"
 text = "Delete"
 
+[[message]]
+elem = "message:menu-board/de"
+key = "menu-board"
+lang = "de"
+text = "Board"
+
+[[message]]
+elem = "message:menu-board/en"
+key = "menu-board"
+lang = "en"
+text = "Board"
+
+[[message]]
+elem = "message:board-create/de"
+key = "board-create"
+lang = "de"
+text = "Neues Board"
+
+[[message]]
+elem = "message:board-create/en"
+key = "board-create"
+lang = "en"
+text = "New board"
+
+[[message]]
+elem = "message:board-rename/de"
+key = "board-rename"
+lang = "de"
+text = "Board umbenennen"
+
+[[message]]
+elem = "message:board-rename/en"
+key = "board-rename"
+lang = "en"
+text = "Rename board"
+
+[[message]]
+elem = "message:board-delete/de"
+key = "board-delete"
+lang = "de"
+text = "Board löschen"
+
+[[message]]
+elem = "message:board-delete/en"
+key = "board-delete"
+lang = "en"
+text = "Delete board"
+
 # Test data for the pictures and the tests (`--sample-data`): the generator of fs-forms-testdata, the same on every run (seed), the
 # month fixed (anchor), so due dates do not move with the clock. The forms and the Task/Lane sets are the ones the blocks of this
 # description draw (nothing named here: the blocks say it).
 [sample]
 seed = 5
 anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[message]]
+elem = "message:board-what/de"
+key = "board-what"
+lang = "de"
+text = "Board"
+
+[[message]]
+elem = "message:board-what/en"
+key = "board-what"
+lang = "en"
+text = "Board"

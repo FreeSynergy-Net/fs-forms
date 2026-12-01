@@ -289,27 +289,4 @@ mod heads_tests;
 #[cfg(test)]
 mod menu_scope_tests;
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::words::words;
-
-    #[test]
-    fn every_key_of_the_board_has_a_sentence_in_both_languages_never_its_raw_key() {
-        for lang in ["en", "de"] {
-            let locale = Locale::from_posix(lang).expect("a locale");
-            let said = kanban_words(&words(&locale), &locale, &[]);
-            assert_eq!(said.len(), WORD_KEYS.len() + CHANNEL_KEYS.len());
-            for key in WORD_KEYS.iter().chain(CHANNEL_KEYS) {
-                let text = &said[*key];
-                assert!(
-                    !text.is_empty()
-                        && text != key
-                        && text != &key.replace('.', "-")
-                        && !text.contains("kanban")
-                        && !text.contains("channel"),
-                    "{lang}: `{key}` shows raw as `{text}`"
-                );
-            }
-        }
-    }
-}
+mod words_tests;

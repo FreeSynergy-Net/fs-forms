@@ -166,6 +166,8 @@ mod contract_kind_tests;
 #[cfg(test)]
 mod contract_tests;
 #[cfg(test)]
+mod contract_title_tests;
+#[cfg(test)]
 mod create_tests;
 #[cfg(test)]
 mod event_ask_tests;

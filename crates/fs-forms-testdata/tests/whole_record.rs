@@ -44,8 +44,8 @@ fn every_record_has_every_optional_channel_and_the_declared_fields() {
             assert!(paths.contains(&want), "{want} in {paths:?} of {}", row.key);
         }
         assert!(
-            !paths.contains(&"media-type") && !paths.contains(&"fields"),
-            "a media type needs a real value; the channel `fields` has its fields instead: {paths:?}"
+            !paths.contains(&"fields"),
+            "the channel `fields` has its fields instead: {paths:?}"
         );
     }
     // the module declares the names as the fields of the channel (a value is read by FIELD)
@@ -91,17 +91,76 @@ fn a_list_form_stays_sparse() {
     );
 }
 
+const SET: &str =
+    "[sample]\n[[sample.set]]\nsource = 1\nform = \"single-record@^1.2.0\"\ntype = \"Group\"\n";
+
 #[test]
-fn the_section_reads_fields_and_fields_exclude_fixed() {
-    let text = "[sample]\n[[sample.set]]\nsource = 1\nform = \"single-record@^1.2.0\"\ntype = \"Group\"\nfields = [\"a\", \"b\"]\nfull = true\n";
-    let read = read_sample(text).expect("reads").expect("section");
+fn the_section_reads_fields_and_full() {
+    let text = format!("{SET}fields = [\"a\", \"b\"]\nfull = true\n");
+    let read = read_sample(&text).expect("reads").expect("section");
     assert_eq!(read.sets[0].wish.fields, ["a", "b"]);
-    let both = format!("{text}fixed = \"events.sample\"\n");
-    assert_eq!(
-        read_sample(&both).expect_err("conflict").code(),
-        SampleCode::FixedConflict
-    );
-    let spec = SourceSpec::from_wish_text(text).expect("wish");
+    let spec = SourceSpec::from_wish_text(&text).expect("wish");
     assert_eq!(spec.spec.sets[0].fields, ["a", "b"]);
     assert!(spec.spec.sets[0].full);
+}
+
+#[test]
+fn each_key_alone_conflicts_with_fixed_in_the_section() {
+    // one case per key: dropping one key from the check lets exactly its case through
+    for key in ["fields = [\"a\"]\n", "full = true\n", "count = 2\n"] {
+        let text = format!("{SET}{key}fixed = \"events.sample\"\n");
+        assert_eq!(
+            read_sample(&text).expect_err(key).code(),
+            SampleCode::FixedConflict,
+            "{key}"
+        );
+    }
+}
+
+#[test]
+fn each_key_alone_conflicts_with_fixed_in_the_rust_api() {
+    let base = || SetWish::new("bars-in-time@^1.1.0", "Event", 0).fixed("events.sample");
+    for wish in [base().full(), base().fields(&["a"])] {
+        let err = SampleBuilder::new(spec(vec![wish]))
+            .build()
+            .expect_err("conflict");
+        assert_eq!(err.code(), SampleCode::FixedConflict);
+    }
+}
+
+#[test]
+fn bad_field_names_are_refused_once_even_for_a_single_even_record() {
+    // count 1, no `full`: record 0 is even, the channel is never filled, the wish is still checked
+    for names in [&["state"][..], &["a", "a"], &[" "], &["a", ""]] {
+        let wish = SetWish::new("single-record@^1.2.0", "Group", 1).fields(names);
+        let err = SampleBuilder::new(spec(vec![wish]))
+            .build()
+            .expect_err("refused");
+        assert_eq!(err.code(), SampleCode::CaseImpossible, "{names:?}");
+    }
+}
+
+#[test]
+fn fields_on_a_form_without_a_many_valued_channel_are_refused() {
+    let wish = SetWish::new("bars-in-time@^1.1.0", "Event", 2).fields(&["a"]);
+    let err = SampleBuilder::new(spec(vec![wish]))
+        .build()
+        .expect_err("no channel takes them");
+    assert_eq!(err.code(), SampleCode::CaseImpossible);
+}
+
+#[test]
+fn the_media_type_is_a_media_type() {
+    let set = SampleBuilder::new(spec(vec![
+        SetWish::new("single-record@^1.2.0", "Group", 3).full(),
+    ]))
+    .build()
+    .expect("builds");
+    for row in set.rows(KEY).expect("rows") {
+        let media = row.values.iter().find(|(p, _)| p == "media-type");
+        assert_eq!(
+            media.map(|(_, v)| v.as_slice()),
+            Some(&["text/markdown".to_owned()][..])
+        );
+    }
 }

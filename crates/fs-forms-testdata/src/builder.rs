@@ -120,6 +120,7 @@ impl SampleBuilder {
             let window = (&span, &self.spec.anchor.zone);
             return place(&self.fixed, name, wish, window, set);
         }
+        fill::check(wish, form)?;
         let key = form.key();
         let mut rng = ChaCha8Rng::seed_from_u64(self.spec.seed ^ fnv(&key));
         let (order, parent) = self.relations_of(form, used);

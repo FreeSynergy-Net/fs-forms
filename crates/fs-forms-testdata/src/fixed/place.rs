@@ -19,6 +19,8 @@ fn alone(wish: &SetWish) -> Result<(), Failure> {
         ("empty", !wish.empty.is_empty()),
         ("cases", !wish.cases.is_empty()),
         ("invalid", wish.invalid != 0),
+        ("fields", !wish.fields.is_empty()),
+        ("full", wish.full),
     ];
     match written.iter().find(|(_, w)| *w) {
         Some((what, _)) => Err(fail(SampleCode::FixedConflict, "what", *what)),

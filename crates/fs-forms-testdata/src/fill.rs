@@ -8,17 +8,45 @@ use rand::rngs::ChaCha8Rng;
 
 use crate::content::ContentCtx;
 use crate::error::{Failure, SampleCode, fail};
-use crate::spec::Span;
-use crate::value::{Flavor, MakeCx, Record, ValueMaker};
+use crate::spec::{SetWish, Span};
+use crate::value::{Flavor, MakeCx, Record, Value, ValueMaker};
 
 /// A channel that takes many fields (`fields` 0..n): the fields come with their own names, see `SetWish::fields`.
 pub(crate) fn many(channel: &Channel) -> bool {
     channel.count.max.is_none_or(|m| m > 1) && channel.arts.contains(&Art::Text)
 }
 
-/// Whether a made-up word cannot stand in for the value: the media type of the content must be a media type, so it stays empty.
-fn no_word_fits(channel: &Channel) -> bool {
-    channel.name == "media-type"
+/// The channel `media-type` is the media type of `content` (AS2 `mediaType`, RFC 6838): a made-up word is no media type, so it gets a real
+/// one. Departure: the channel NAME of the catalog is known here (the art `text` says nothing about it); card: let the catalog carry it.
+fn media_type(channel: &Channel) -> Option<Value> {
+    (channel.name == "media-type").then(|| Value::Text("text/markdown".to_owned()))
+}
+
+/// The wish `fields` against the form, once per set: it needs exactly ONE many-valued channel, names that are not empty, not twice and
+/// not a channel of the form.
+///
+/// # Errors
+/// `case-impossible` for each of those.
+pub(crate) fn check(wish: &SetWish, form: &Form) -> Result<(), Failure> {
+    if wish.fields.is_empty() {
+        return Ok(());
+    }
+    let bad = |what: String| Err(fail(SampleCode::CaseImpossible, "what", what));
+    if form.channels.iter().filter(|c| many(c)).count() != 1 {
+        return bad(format!(
+            "fields need exactly one many-valued channel in {}",
+            form.key()
+        ));
+    }
+    for (at, name) in wish.fields.iter().enumerate() {
+        if name.trim().is_empty() || wish.fields[..at].contains(name) {
+            return bad(format!("field name empty or twice: {name:?}"));
+        }
+        if form.channel(name).is_some() {
+            return bad(format!("the field name {name} is a channel of the form"));
+        }
+    }
+    Ok(())
 }
 
 /// What one record is made against.
@@ -57,7 +85,7 @@ pub(crate) fn channels(
         let Some(&art) = channel.arts.first() else {
             continue;
         };
-        if matches!(art, Art::Records | Art::Command) || (whole && no_word_fits(channel)) {
+        if matches!(art, Art::Records | Art::Command) {
             continue;
         }
         let pool = make
@@ -69,16 +97,7 @@ pub(crate) fn channels(
             continue;
         }
         let names: &[String] = if many(channel) { &ctx.fields } else { &[] };
-        // A many-valued channel with declared fields: one value per field, on the path of the field name.
-        for name in names {
-            if form.channel(name).is_some() {
-                return Err(fail(
-                    SampleCode::CaseImpossible,
-                    "what",
-                    format!("the field name {name} is a channel of the form"),
-                ));
-            }
-        }
+        // A many-valued channel with declared fields (`check`): one value per field, on the path of the field name.
         let keys: Vec<&str> = if names.is_empty() {
             vec![channel.name.as_str()]
         } else {
@@ -100,7 +119,7 @@ pub(crate) fn channels(
                 earlier: &make.earlier[..n.min(make.earlier.len())],
                 flavor: make.flavor,
             };
-            if let Some(value) = maker.make(&mut cx, channel) {
+            if let Some(value) = media_type(channel).or_else(|| maker.make(&mut cx, channel)) {
                 record.insert(key.to_owned(), value);
             }
         }

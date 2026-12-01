@@ -141,6 +141,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         pages,
         menu,
         notices,
+        heads: crate::head_words::of(layout, lang),
     }
 }
 

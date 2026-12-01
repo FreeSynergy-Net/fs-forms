@@ -63,6 +63,7 @@ fn tasks_board() -> View {
             MenuItem::new("purge", "Purge", MenuState::Hidden),
         ],
         notices: Vec::new(),
+        heads: Vec::new(),
         actions: Vec::new(),
         sources: Vec::new(),
     }

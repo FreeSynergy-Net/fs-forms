@@ -49,6 +49,7 @@ pub fn view(title: &str, block: &str) -> View {
         }],
         menu: vec![MenuItem::new("close", "Close", MenuState::Coming)],
         notices: Vec::new(),
+        heads: Vec::new(),
         actions: Vec::new(),
         sources: Vec::new(),
     }

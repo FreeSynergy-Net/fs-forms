@@ -61,7 +61,7 @@ pub fn input_of(data: &FormData) -> FormInput {
                             .find(|(n, _)| n == name)
                             .map_or(Basic::Text, |(_, b)| *b),
                     ),
-                    label: label_of(data, name),
+                    label: asked_label(data, name),
                 })
                 .collect(),
             choices: if channel == "column" {
@@ -101,4 +101,12 @@ fn label_of(data: &FormData, name: &str) -> String {
         .as_ref()
         .and_then(|t| t.fields.iter().find(|f| f.name == name))
         .map_or_else(String::new, |f| f.label.clone())
+}
+
+/// What a field is asked as: the word id of the module, else `field.<name>` (the description may give the head; a head nobody says stays
+/// the name, `FieldInfo::shown`).
+fn asked_label(data: &FormData, name: &str) -> String {
+    Some(label_of(data, name))
+        .filter(|l| !l.is_empty())
+        .unwrap_or_else(|| format!("field.{name}"))
 }

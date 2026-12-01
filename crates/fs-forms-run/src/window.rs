@@ -55,7 +55,11 @@ const CHANNEL_KEYS: &[&str] = &["channel.label", "channel.role", "channel.level"
 
 /// The sentence of each key the board asks for: the words of the board come from its own port (`WORD_KEYS`, `WORD_TEXTS`), the
 /// heads of the member list from the host's files (MF2 ids carry a hyphen where the key has a dot).
-fn kanban_words(texts: &Mf2Texts, locale: &Locale) -> std::collections::HashMap<String, String> {
+fn kanban_words(
+    texts: &Mf2Texts,
+    locale: &Locale,
+    heads: &[(String, String)],
+) -> std::collections::HashMap<String, String> {
     let board = Mf2Texts::new(WORD_TEXTS, locale);
     // only the sentences the host HAS: a key it lacks is left to the words of the module (`SayChain`)
     let from = |t: &Mf2Texts, k: &str| {
@@ -67,6 +71,8 @@ fn kanban_words(texts: &Mf2Texts, locale: &Locale) -> std::collections::HashMap<
         .iter()
         .filter_map(|k| from(&board, k))
         .chain(CHANNEL_KEYS.iter().filter_map(|k| from(texts, k)))
+        // the words of the description come last: they win over the host defaults (`collect` keeps the later one)
+        .chain(heads.iter().cloned())
         .collect()
 }
 
@@ -81,7 +87,7 @@ pub(crate) fn ctx_of(
 ) -> Ctx {
     // the words of the board are asked by key while drawing; they are read once, here, from the host's own MF2 files
     let said = SayChain::new(
-        kanban_words(texts, locale),
+        kanban_words(texts, locale, &view.heads),
         records.module_words().map(|m| m.in_locale(locale)),
     );
     let named = view.style.clone();
@@ -260,6 +266,8 @@ mod after_tests;
 #[cfg(test)]
 mod dates_tests;
 #[cfg(test)]
+mod heads_tests;
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::words::words;
@@ -268,7 +276,7 @@ mod tests {
     fn every_key_of_the_board_has_a_sentence_in_both_languages_never_its_raw_key() {
         for lang in ["en", "de"] {
             let locale = Locale::from_posix(lang).expect("a locale");
-            let said = kanban_words(&words(&locale), &locale);
+            let said = kanban_words(&words(&locale), &locale, &[]);
             assert_eq!(said.len(), WORD_KEYS.len() + CHANNEL_KEYS.len());
             for key in WORD_KEYS.iter().chain(CHANNEL_KEYS) {
                 let text = &said[*key];

@@ -69,7 +69,8 @@ fn without_the_description_the_head_stays_the_name_of_the_field() {
     let mut data = list();
     data.type_description = None;
     for f in columns(&data) {
-        assert!(f.label.is_empty(), "{}", f.name);
+        // asked as `field.<name>` (the description may word it); nobody does here, so the head is the name
+        assert_eq!(f.label, format!("field.{}", f.name));
         assert_eq!(f.shown(&said("en")), f.name);
     }
 }
@@ -81,7 +82,7 @@ fn a_field_the_description_does_not_name_keeps_its_name() {
     description.fields.retain(|f| f.name != "titles");
     let fields = columns(&data);
     let titles = fields.iter().find(|f| f.name == "titles").expect("titles");
-    assert_eq!(titles.label, "");
+    assert_eq!(titles.label, "field.titles");
     assert_eq!(titles.shown(&said("en")), "titles");
     assert_eq!(person_type().fields.len(), 6, "the fixture is untouched");
 }

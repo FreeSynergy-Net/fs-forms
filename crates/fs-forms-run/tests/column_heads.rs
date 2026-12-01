@@ -44,7 +44,10 @@ fn the_messages_of_the_description_become_the_heads_in_the_language_asked() {
 
 #[test]
 fn a_description_without_head_words_gives_none() {
-    assert!(heads("en", fixture("tests/fixtures/package/forms/list.toml")).is_empty());
+    assert_eq!(
+        heads("en", fixture("tests/fixtures/package/forms/list.toml")),
+        Vec::<(String, String)>::new()
+    );
 }
 
 #[test]
@@ -77,7 +80,7 @@ fn every_field_of_the_list_is_asked_as_field_name() {
         .iter()
         .flat_map(|c| c.fields.iter().map(|f| f.label.clone()))
         .collect();
-    assert!(!labels.is_empty());
+    assert_ne!(labels, Vec::<String>::new());
     for (channel, f) in input
         .channels
         .iter()

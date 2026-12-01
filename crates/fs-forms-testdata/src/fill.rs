@@ -1,6 +1,6 @@
-//! The value channels of one generated record, and what a form of ONE whole record (a detail page) adds to them.
+//! The value channels of one generated record, and what a wish for a detail page (`full`, `fields`) adds to them.
 //!
-//! Pattern: Builder step (pure; the strategies are the `ValueMaker`s of the builder) + Specification (`whole`, `many`: what the
+//! Pattern: Builder step (pure; the strategies are the `ValueMaker`s of the builder) + Specification (`many`: what the
 //! declaration of the form says, no form or program is named).
 
 use fs_interfaces::forms::{Art, Channel, Form};
@@ -10,14 +10,6 @@ use crate::content::ContentCtx;
 use crate::error::{Failure, SampleCode, fail};
 use crate::spec::Span;
 use crate::value::{Flavor, MakeCx, Record, ValueMaker};
-
-/// A form that shows ONE record as a whole: its channel of art `records` takes exactly one record (`single-record`: `item | records | 1`).
-/// Such a page shows every field it has, so the generator fills every optional channel, not every second record.
-pub(crate) fn whole(form: &Form) -> bool {
-    form.channels
-        .iter()
-        .any(|c| c.arts.contains(&Art::Records) && c.count.min == 1 && c.count.max == Some(1))
-}
 
 /// A channel that takes many fields (`fields` 0..n): the fields come with their own names, see `SetWish::fields`.
 pub(crate) fn many(channel: &Channel) -> bool {
@@ -40,6 +32,8 @@ pub(crate) struct Make<'a> {
     pub(crate) flavor: Flavor,
     pub(crate) pools: &'a [(String, Vec<String>)],
     pub(crate) earlier: &'a [String],
+    /// `SetWish::full`.
+    pub(crate) full: bool,
 }
 
 /// The values of every value channel of the form (the channels of the `Order` relation and the parent are made by the caller).
@@ -52,7 +46,7 @@ pub(crate) fn channels(
     record: &mut Record,
 ) -> Result<(), Failure> {
     let Make { form, ctx, n, .. } = *make;
-    let whole = whole(form);
+    let whole = make.full;
     let skip = |name: &str| {
         ctx.order
             .as_ref()
@@ -74,11 +68,7 @@ pub(crate) fn channels(
         if !(channel.required || whole || !pool.is_empty() || n % 2 == 1) {
             continue;
         }
-        let names: &[String] = if whole && many(channel) {
-            &ctx.fields
-        } else {
-            &[]
-        };
+        let names: &[String] = if many(channel) { &ctx.fields } else { &[] };
         // A many-valued channel with declared fields: one value per field, on the path of the field name.
         for name in names {
             if form.channel(name).is_some() {

@@ -59,6 +59,7 @@ anchor = { month = "2026-11", zone = "Europe/Berlin" }
 source = 1
 form = "single-record@^1.2.0"
 type = "Poll"
+full = true
 fields = ["method", "result", "fixed-by"]
 
 [[message]]

@@ -1,5 +1,5 @@
-//! A form that shows ONE whole record (`single-record`) gets every optional channel filled in every record, and the many-valued channel
-//! `fields` one value per declared field name, on the path of that name. A list form keeps its optional channels sparse; a field name that
+//! A wish with `full` (a detail page) gets every optional channel filled in every record, and the many-valued channel
+//! `fields` one value per declared field name, on the path of that name. A wish without `full` keeps its optional channels sparse; a field name that
 //! is a channel of the form is `case-impossible`; `fields` and `fixed` exclude each other. No form, type or program is named by the code.
 //!
 //! Pattern: Characterization test of the Test Data Builder (the rule of `fill::whole`, stated once).
@@ -24,7 +24,9 @@ fn spec(sets: Vec<SetWish>) -> SampleSpec {
 }
 
 fn detail(fields: &[&str]) -> SetWish {
-    SetWish::new("single-record@^1.2.0", "Group", 3).fields(fields)
+    SetWish::new("single-record@^1.2.0", "Group", 3)
+        .full()
+        .fields(fields)
 }
 
 #[test]
@@ -91,7 +93,7 @@ fn a_list_form_stays_sparse() {
 
 #[test]
 fn the_section_reads_fields_and_fields_exclude_fixed() {
-    let text = "[sample]\n[[sample.set]]\nsource = 1\nform = \"single-record@^1.2.0\"\ntype = \"Group\"\nfields = [\"a\", \"b\"]\n";
+    let text = "[sample]\n[[sample.set]]\nsource = 1\nform = \"single-record@^1.2.0\"\ntype = \"Group\"\nfields = [\"a\", \"b\"]\nfull = true\n";
     let read = read_sample(text).expect("reads").expect("section");
     assert_eq!(read.sets[0].wish.fields, ["a", "b"]);
     let both = format!("{text}fixed = \"events.sample\"\n");
@@ -101,4 +103,5 @@ fn the_section_reads_fields_and_fields_exclude_fixed() {
     );
     let spec = SourceSpec::from_wish_text(text).expect("wish");
     assert_eq!(spec.spec.sets[0].fields, ["a", "b"]);
+    assert!(spec.spec.sets[0].full);
 }

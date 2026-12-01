@@ -56,9 +56,9 @@ impl Content for Plain {
                 )
             })
             .collect();
-        // A many-valued channel of a whole-record form with declared fields takes those fields (one path each), else its own name.
+        // A many-valued channel of a detail page with declared fields takes those fields (one path each), else its own name.
         let named = |c: &fs_interfaces::forms::Channel| {
-            if crate::fill::whole(form) && crate::fill::many(c) && !ctx.fields.is_empty() {
+            if crate::fill::many(c) && !ctx.fields.is_empty() {
                 ctx.fields.clone()
             } else {
                 vec![c.name.clone()]

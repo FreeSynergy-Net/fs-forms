@@ -34,6 +34,7 @@ struct Draft<'a> {
     plan: &'a Plan,
     ids: &'a [String],
     pools: &'a [Pool],
+    full: bool,
 }
 
 /// The highest version of the form that the requirement (`name@^1.0.0`, or just `name`) allows, found with `forms::find`.
@@ -151,6 +152,7 @@ impl SampleBuilder {
                     plan: one,
                     ids: &ids,
                     pools: &pools,
+                    full: wish.full,
                 },
             )?;
             ids.push(id);
@@ -228,6 +230,7 @@ impl SampleBuilder {
             plan: one,
             ids,
             pools,
+            full,
         } = *draft;
         let mut record = Record::new();
         if let Some(order) = &ctx.order {
@@ -267,6 +270,7 @@ impl SampleBuilder {
                 flavor: one.flavor,
                 pools,
                 earlier: ids,
+                full,
             },
             rng,
             &mut record,

@@ -131,6 +131,8 @@ pub struct SetWish {
     /// one value per name, on the path of that name. The names are the author's (a description knows its own type); empty = the channel
     /// gets one value on the path of its own name.
     pub fields: Vec<String>,
+    /// `full`: every optional channel is filled in EVERY record (a detail page shows every field it has), not in every second one.
+    pub full: bool,
 }
 
 impl SetWish {
@@ -147,6 +149,7 @@ impl SetWish {
             invalid: 0,
             fixed: None,
             fields: Vec::new(),
+            full: false,
         }
     }
 
@@ -175,6 +178,13 @@ impl SetWish {
     #[must_use]
     pub fn case(mut self, case: Case) -> Self {
         self.cases.push(case);
+        self
+    }
+
+    /// Every optional channel in every record (for a detail page).
+    #[must_use]
+    pub fn full(mut self) -> Self {
+        self.full = true;
         self
     }
 

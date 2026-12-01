@@ -14,6 +14,7 @@
 //! empty = { lane = 1 }
 //! cases = [ { case = "all-day", times = 2 }, { case = "multi-day", days = 3, times = 1 } ]
 //! invalid = 1
+//! full = true                                            # every optional channel in every record (a detail page)
 //! fields = ["type", "mirror"]                              # only for a form of ONE whole record (`single-record`): the names of its fields
 //!
 //! [[sample.set]]                                           # fixed data instead of the generator (a named source, see `fixed`)
@@ -103,6 +104,8 @@ struct RawSet {
     fixed: Option<String>,
     #[serde(default)]
     fields: Vec<String>,
+    #[serde(default)]
+    full: bool,
 }
 
 #[derive(Deserialize)]
@@ -223,6 +226,7 @@ fn set(raw: RawSet) -> Result<SourceWish, Failure> {
             ("cases", !raw.cases.is_empty()),
             ("invalid", raw.invalid.is_some()),
             ("fields", !raw.fields.is_empty()),
+            ("full", raw.full),
         ];
         if let Some((what, _)) = written.iter().find(|(_, w)| *w) {
             return Err(fail(SampleCode::FixedConflict, "what", *what));
@@ -241,6 +245,7 @@ fn set(raw: RawSet) -> Result<SourceWish, Failure> {
     wish.cases = raw.cases.iter().map(case).collect();
     wish.fixed = raw.fixed;
     wish.fields = raw.fields;
+    wish.full = raw.full;
     Ok(SourceWish {
         source: raw.source,
         data_type: raw.data_type,

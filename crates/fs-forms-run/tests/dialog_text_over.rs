@@ -5,7 +5,7 @@
 //! Tests: pixel test. Closed picture C (no input) and open picture D (dialog). Inside the dialog's box the dialog is opaque, so no
 //! pixel of the page text of C (a pixel that is not the ground of C there) may come back unchanged in D (a handful by chance is allowed: the limit is 20). Without
 //! `BLINC_MOTION_PROMOTION` the count is in the thousands, with it 0 (the host sets it as the first line of `main`:
-//! `fs_components_app::enable_motion_promotion`). `FS_PICTURE_OUT=<dir>` keeps the pictures. Skipped without a graphics adapter.
+//! the former `enable_motion_promotion` call). `FS_PICTURE_OUT=<dir>` keeps the pictures. Skipped without a graphics adapter.
 //!
 //! Mutant (red): the first line of `examples/sample_host.rs` `main` removed.
 //!

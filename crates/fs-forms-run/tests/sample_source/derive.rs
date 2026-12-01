@@ -135,15 +135,15 @@ impl Records for WithSide {
 /// The commands of the module `person` as it declares them (`catalog/commands.json` of fs-modules-person 33d2a38a: word ids, groups,
 /// order, access) -- the example data of the picture host only; nothing is written.
 fn person_commands() -> Vec<fs_forms_run::DeclaredCommand> {
-    use fs_forms_run::{Access, DeclaredCommand, Param, ParamKind};
-    let p = |name: &str, required: bool, group: Option<&str>, order: f64| Param {
-        name: name.into(),
-        required,
-        kind: Some(ParamKind::from_word("text")),
-        group: group.map(str::to_owned),
-        hint: Some(format!("person.hint.{name}")),
-        order: Some(order),
-        ..Param::default()
+    use fs_forms_run::{Access, CommandKind, DeclaredCommand, Param, ParamKind};
+    let p = |name: &str, required: bool, group: Option<&str>, order: f64| {
+        let mut p = Param::new(name);
+        p.required = required;
+        p.kind = Some(ParamKind::from_word("text"));
+        p.group = group.map(str::to_owned);
+        p.hint = Some(format!("person.hint.{name}"));
+        p.order = Some(order);
+        p
     };
     let fields = |names: [&str; 6]| {
         let groups = [
@@ -169,31 +169,25 @@ fn person_commands() -> Vec<fs_forms_run::DeclaredCommand> {
             .collect::<Vec<_>>()
     };
     let names = ["name", "email", "phone", "organization", "title", "address"];
-    vec![
-        DeclaredCommand {
-            key: "person.profile.create".into(),
-            label: Some("person.cmd.profile-create".into()),
-            kind: fs_forms_run::CommandKind::Set,
-            params: fields(names),
-            access: Some(Access::Write),
-            ..DeclaredCommand::default()
-        },
-        DeclaredCommand {
-            key: "person.update".into(),
-            label: Some("person.cmd.update".into()),
-            params: fields(names),
-            access: Some(Access::Write),
-            one_of: vec![vec!["record".into(), "id".into()]],
-            ..DeclaredCommand::default()
-        },
-        DeclaredCommand {
-            key: "person.delete".into(),
-            label: Some("person.cmd.delete".into()),
-            access: Some(Access::Delete),
-            one_of: vec![vec!["record".into(), "id".into()]],
-            ..DeclaredCommand::default()
-        },
-    ]
+    let command = |key: &str, label: &str, access: Access| {
+        let mut c = DeclaredCommand::new(key, CommandKind::Record);
+        c.label = Some(label.into());
+        c.access = Some(access);
+        c
+    };
+    let mut create = command(
+        "person.profile.create",
+        "person.cmd.profile-create",
+        Access::Write,
+    );
+    create.kind = CommandKind::Set;
+    create.params = fields(names);
+    let mut update = command("person.update", "person.cmd.update", Access::Write);
+    update.params = fields(names);
+    update.one_of = vec![vec!["record".into(), "id".into()]];
+    let mut delete = command("person.delete", "person.cmd.delete", Access::Delete);
+    delete.one_of = vec![vec!["record".into(), "id".into()]];
+    vec![create, update, delete]
 }
 
 /// The words of that module for the picture host (the ids of its `texts/`), English and German.

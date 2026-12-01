@@ -10,16 +10,14 @@ use fs_components_core::form_write::{FormWrite, Gesture};
 use fs_interfaces::forms::Art;
 
 use super::contract_tests::{cmd, fields, gate_of};
-use crate::command_params::{Access, DeclaredCommand, Param, ParamKind};
+use crate::command_params::{Access, Param, ParamKind};
 
 fn p(name: &str, word: &str, required: bool, order: f64) -> Param {
-    Param {
-        name: name.into(),
-        required,
-        kind: Some(ParamKind::from_word(word)),
-        order: Some(order),
-        ..Param::default()
-    }
+    let mut p = Param::new(name);
+    p.required = required;
+    p.kind = Some(ParamKind::from_word(word));
+    p.order = Some(order);
+    p
 }
 
 /// The parameters of `event.create`; `update` = `id` (order 1) + the same from order 2, none required.
@@ -81,11 +79,9 @@ fn event_update_of_a_record_asks_the_same_fields_without_the_id_and_none_of_them
         q.order = q.order.map(|o| o + 1.0);
         q
     }));
-    let update = DeclaredCommand {
-        one_of: vec![vec!["id".into(), "record".into()]],
-        access: Some(Access::Write),
-        ..cmd("event.update", ps)
-    };
+    let mut update = cmd("event.update", ps);
+    update.one_of = vec![vec!["id".into(), "record".into()]];
+    update.access = Some(Access::Write);
     let (g, _) = gate_of(
         vec![update],
         &[("title", "Lunch"), ("note", "bring cake")],
@@ -122,11 +118,9 @@ fn event_update_of_a_record_asks_the_same_fields_without_the_id_and_none_of_them
 
 #[test]
 fn event_delete_asks_with_danger() {
-    let delete = DeclaredCommand {
-        access: Some(Access::Delete),
-        one_of: vec![vec!["id".into(), "record".into()]],
-        ..cmd("event.delete", vec![p("id", "text", false, 1.0)])
-    };
+    let mut delete = cmd("event.delete", vec![p("id", "text", false, 1.0)]);
+    delete.access = Some(Access::Delete);
+    delete.one_of = vec![vec!["id".into(), "record".into()]];
     let (g, _) = gate_of(vec![delete], &[], "menu", "event.delete");
     let ask = g
         .ask_of(Gesture::menu_entry("event.delete"), Some("urn:uuid:1"))

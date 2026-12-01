@@ -6,7 +6,7 @@
 
 use fs_forms_run::{FormData, FormRow};
 use fs_forms_testdata::{Relation, SourceSpec};
-use fs_interfaces::module::{ModuleCore, PageQuery};
+use fs_interfaces_v04::module::{ModuleCore, PageQuery};
 
 use super::{context, data_of};
 

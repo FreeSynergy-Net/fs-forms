@@ -108,19 +108,13 @@ pub(super) fn gate_in(
 }
 
 pub(super) fn typed(name: &str, kind: Option<ParamKind>) -> Param {
-    Param {
-        name: name.into(),
-        kind,
-        ..Param::default()
-    }
+    let mut p = Param::new(name);
+    p.kind = kind;
+    p
 }
 
 pub(super) fn cmd(key: &str, params: Vec<Param>) -> DeclaredCommand {
-    DeclaredCommand {
-        key: key.into(),
-        params,
-        ..DeclaredCommand::default()
-    }
+    crate::command_params::declared(key, params)
 }
 
 pub(super) fn fields(
@@ -139,12 +133,13 @@ fn the_art_of_a_parameter_is_the_kind_of_its_field_and_what_is_not_known_is_a_te
         typed("e", Some(ParamKind::Art(Art::Reference))),
         typed("f", Some(ParamKind::Other("colour".into()))),
         typed("g", None),
-        Param {
-            choices: vec![Choice {
+        {
+            let mut h = typed("h", Some(ParamKind::Art(Art::Text)));
+            h.choices = vec![Choice {
                 value: "r".into(),
                 label: "m.choice.red".into(),
-            }],
-            ..typed("h", Some(ParamKind::Art(Art::Text)))
+            }];
+            h
         },
     ];
     let (g, _) = gate_of(vec![cmd("x.edit", params)], &[], "menu", "x.edit");
@@ -173,14 +168,14 @@ fn the_art_of_a_parameter_is_the_kind_of_its_field_and_what_is_not_known_is_a_te
 #[test]
 fn limits_hint_default_and_repeats_are_the_declared_ones_and_the_row_has_precedence_over_the_default()
  {
-    let p = |name: &str| Param {
-        name: name.into(),
-        min: Some(1.0),
-        max: Some(9.0),
-        hint: Some("m.hint.size".into()),
-        default: vec!["d1".into(), "d2".into()],
-        repeats: true,
-        ..Param::default()
+    let p = |name: &str| {
+        let mut p = Param::new(name);
+        p.min = Some(1.0);
+        p.max = Some(9.0);
+        p.hint = Some("m.hint.size".into());
+        p.default = vec!["d1".into(), "d2".into()];
+        p.repeats = true;
+        p
     };
     let (g, _) = gate_of(
         vec![cmd("x.edit", vec![p("size"), p("other")])],
@@ -217,11 +212,11 @@ fn limits_hint_default_and_repeats_are_the_declared_ones_and_the_row_has_precede
 
 #[test]
 fn parameters_with_one_group_word_are_one_titled_group_in_the_order_of_order() {
-    let g_of = |name: &str, group: Option<&str>, order: f64| Param {
-        name: name.into(),
-        group: group.map(str::to_owned),
-        order: Some(order),
-        ..Param::default()
+    let g_of = |name: &str, group: Option<&str>, order: f64| {
+        let mut p = Param::new(name);
+        p.group = group.map(str::to_owned);
+        p.order = Some(order);
+        p
     };
     // declared out of order: order decides; `p` has no group, `a1`/`a2` are group A (with `b1` between them), `b1` is group B
     let params = vec![

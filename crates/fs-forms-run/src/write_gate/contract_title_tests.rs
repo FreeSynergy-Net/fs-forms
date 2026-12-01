@@ -38,10 +38,10 @@ fn the_title_is_the_word_of_the_module_and_the_message_of_the_description_overri
 fn a_create_without_a_required_value_is_refused_at_the_field_and_an_edit_may_leave_it_to_the_row() {
     let decl = cmd(
         "x.create",
-        vec![Param {
-            name: "name".into(),
-            required: true,
-            ..Param::default()
+        vec![{
+            let mut p = Param::new("name");
+            p.required = true;
+            p
         }],
     );
     // create: no record, nothing sent for the required `name`: refused, nothing called

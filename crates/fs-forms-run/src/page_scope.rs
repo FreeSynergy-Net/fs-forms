@@ -6,22 +6,21 @@
 //!
 //! It also binds the `context-bound` parameters of a command dialog: [`ScopedWrite`] fills them from the choice and hides the field.
 //!
-//! Subscriptions: what `PageScope::listen` returns is HELD in the scope (`subscriptions`) and dropped with it (or with
-//! [`HostScope::close`]). Today `listen` returns `()`; the card B2b gives it an unsubscribe guard, and then the guard is held here
-//! without a change of this file (it is boxed as `dyn Any`). Nothing here depends on how `MountedSelect::refresh` takes its locks
+//! Subscriptions: `PageScope::listen` returns a `Subscription` (RAII guard, drop signs the listener off). The host's own guards are
+//! HELD in the scope (`subscriptions`) and dropped with it or with [`HostScope::close`]; a view keeps the guard of its own listener.
+//! After `close` no listener fires any more (flag), whoever still holds a guard. Nothing here depends on how `MountedSelect::refresh` takes its locks
 //! (card B2b: refresh calls the scope under a held lock): the listener of this host only counts and wakes, it never calls back into
 //! a view, and the choice is read through `chosen` outside of any lock of this file.
 //!
 //! Pattern: Observer (Port `PageScope`) with a Decorator (`ScopedWrite` over `FormWrite`); the memory is the `MemoryScope` of the port.
 
-use std::any::Any;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_core::ask::CommandAsk;
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteDone, WriteRefused};
 use fs_components_core::menu::MenuLine;
-use fs_components_core::page_scope::{MemoryScope, PageScope, ScopeListener};
+use fs_components_core::page_scope::{MemoryScope, PageScope, ScopeListener, Subscription};
 
 use crate::changes::ChangeCounter;
 use crate::repaint::Repaint;
@@ -30,10 +29,11 @@ use crate::repaint::Repaint;
 #[derive(Default)]
 pub struct HostScope {
     choices: MemoryScope,
-    /// Set by [`HostScope::close`]: the listeners the host put in stay in the memory of the port (`listen` gives no guard yet), so each
-    /// one looks here first and says nothing once the page is torn down.
+    /// Set by [`HostScope::close`]: every listener (the host's and the ones a view put in through `listen`) looks here first and says
+    /// nothing once the page is torn down, even while a view still holds its guard.
     closed: Arc<AtomicBool>,
-    subscriptions: Mutex<Vec<Box<dyn Any + Send>>>,
+    /// The guards of the listeners the HOST put in (`subscribe`): dropped with the scope or by [`HostScope::close`] (drop signs off).
+    subscriptions: Mutex<Vec<Subscription>>,
 }
 
 impl std::fmt::Debug for HostScope {
@@ -58,16 +58,9 @@ impl HostScope {
         scope
     }
 
-    /// Subscribe `listener` and HOLD what the port gives back (an unsubscribe guard once the port has one).
-    #[allow(clippy::unit_arg)] // `listen` returns `()` until card B2b gives it a guard; the boxed value is that guard then
+    /// Subscribe `listener` and HOLD the guard the port gives back (dropped by [`HostScope::close`] or with the scope).
     pub fn subscribe(&self, listener: ScopeListener) {
-        let closed = Arc::clone(&self.closed);
-        let guarded: ScopeListener = Arc::new(move |scope, iri| {
-            if !closed.load(Ordering::SeqCst) {
-                listener(scope, iri);
-            }
-        });
-        let held: Box<dyn Any + Send> = Box::new(self.choices.listen(guarded));
+        let held = self.listen(listener);
         self.subscriptions
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -116,8 +109,13 @@ impl PageScope for HostScope {
         self.choices.choose(scope, iri);
     }
 
-    fn listen(&self, listener: ScopeListener) {
-        self.choices.listen(listener);
+    fn listen(&self, listener: ScopeListener) -> Subscription {
+        let closed = Arc::clone(&self.closed);
+        self.choices.listen(Arc::new(move |scope, iri| {
+            if !closed.load(Ordering::SeqCst) {
+                listener(scope, iri);
+            }
+        }))
     }
 }
 
@@ -169,8 +167,8 @@ impl PageScope for ActiveScope {
         self.now().choose(scope, iri);
     }
 
-    fn listen(&self, listener: ScopeListener) {
-        self.now().listen(listener);
+    fn listen(&self, listener: ScopeListener) -> Subscription {
+        self.now().listen(listener)
     }
 }
 

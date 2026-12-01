@@ -87,8 +87,18 @@ fn a_file_one_byte_over_the_limit_is_refused() {
 }
 
 #[test]
+fn a_directory_where_the_file_should_be_is_an_error_not_the_generator() {
+    // the same on every platform: metadata is read, it is no file
+    let d = dir("dir-as-file");
+    fs::create_dir_all(d.join("Item.toml")).unwrap();
+    assert_eq!(code(build(&d, rows())), SampleCode::Unsupported);
+}
+
+// Unix only: looking for `Item.toml` inside a FILE fails with `NotADirectory`, which is not `NotFound`, so it is said. Windows answers the same
+// path with `NotFound` (ERROR_PATH_NOT_FOUND): there the generator serves, which is right: there is no such file.
+#[cfg(unix)]
+#[test]
 fn a_package_folder_that_cannot_be_looked_into_is_an_error_not_the_generator() {
-    // the "folder" is a file: looking for `Item.toml` in it fails with something other than "not found"
     let not_a_dir = with_file("not-a-dir", FILE).join("Item.toml");
     assert_eq!(code(build(&not_a_dir, rows())), SampleCode::Unsupported);
 }

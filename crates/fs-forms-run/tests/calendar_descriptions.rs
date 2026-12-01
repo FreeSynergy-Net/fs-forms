@@ -62,7 +62,7 @@ fn every_description_reads_and_passes_the_layout_check_of_the_real_catalog() {
     }
 }
 
-/// The commands the module `event` declares in its `catalog/commands.json` (fs-module-event 0.1.0, head fd43e3c).
+/// The commands the module `event` declares in its `catalog/commands.json` (fs-module-event 0.1.0, head fd43e3c; as of 02.12.2026 only on the branch unreviewed/event-registry-0-1-0, main is still 0.0.1 with 3 commands and there is no tag v0.1.0 yet).
 const EVENT_COMMANDS: [&str; 8] = [
     "event.create",
     "event.update",
@@ -78,8 +78,10 @@ const EVENT_COMMANDS: [&str; 8] = [
 fn every_bound_command_is_a_command_of_the_module_event() {
     for name in files() {
         let text = std::fs::read_to_string(format!("{}/{name}", dir())).unwrap();
-        for line in text.lines().filter(|l| l.starts_with("command = ")) {
-            let cmd = line.trim_start_matches("command = ").trim_matches('"');
+        let lines: Vec<&str> = text.lines().filter(|l| l.trim_start().starts_with("command")).collect();
+        assert!(!lines.is_empty(), "{name}: no bound command found (the check would pass on nothing)");
+        for line in lines {
+            let cmd = line.split('=').nth(1).unwrap_or("").trim().trim_matches('"');
             assert!(EVENT_COMMANDS.contains(&cmd), "{name}: `{cmd}` is not served by the module event");
         }
     }

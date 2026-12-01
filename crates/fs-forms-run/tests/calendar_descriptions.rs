@@ -78,11 +78,25 @@ const EVENT_COMMANDS: [&str; 8] = [
 fn every_bound_command_is_a_command_of_the_module_event() {
     for name in files() {
         let text = std::fs::read_to_string(format!("{}/{name}", dir())).unwrap();
-        let lines: Vec<&str> = text.lines().filter(|l| l.trim_start().starts_with("command")).collect();
-        assert!(!lines.is_empty(), "{name}: no bound command found (the check would pass on nothing)");
+        let lines: Vec<&str> = text
+            .lines()
+            .filter(|l| l.trim_start().starts_with("command"))
+            .collect();
+        assert!(
+            !lines.is_empty(),
+            "{name}: no bound command found (the check would pass on nothing)"
+        );
         for line in lines {
-            let cmd = line.split('=').nth(1).unwrap_or("").trim().trim_matches('"');
-            assert!(EVENT_COMMANDS.contains(&cmd), "{name}: `{cmd}` is not served by the module event");
+            let cmd = line
+                .split('=')
+                .nth(1)
+                .unwrap_or("")
+                .trim()
+                .trim_matches('"');
+            assert!(
+                EVENT_COMMANDS.contains(&cmd),
+                "{name}: `{cmd}` is not served by the module event"
+            );
         }
     }
 }

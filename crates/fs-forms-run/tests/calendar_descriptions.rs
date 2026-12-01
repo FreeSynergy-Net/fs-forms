@@ -62,8 +62,17 @@ fn every_description_reads_and_passes_the_layout_check_of_the_real_catalog() {
     }
 }
 
-/// The commands the module `event` declares in its `catalog/commands.json` (fs-module-event 0.0.1, the 0.1.0 line only adds get/list/search).
-const EVENT_COMMANDS: [&str; 3] = ["event.create", "event.update", "event.delete"];
+/// The commands the module `event` declares in its `catalog/commands.json` (fs-module-event 0.1.0, head fd43e3c).
+const EVENT_COMMANDS: [&str; 8] = [
+    "event.create",
+    "event.update",
+    "event.delete",
+    "event.get",
+    "event.list",
+    "event.search",
+    "calendar.create",
+    "calendar.list",
+];
 
 #[test]
 fn every_bound_command_is_a_command_of_the_module_event() {

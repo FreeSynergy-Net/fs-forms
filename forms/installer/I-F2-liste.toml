@@ -1,0 +1,99 @@
+# forms description of the installer frontend "installer-list": the packages as a LIST (block grid, rows@1.0, type Package: name, version, state, source). Filter row and detail panel are cards in KARTEN.md. Model: package managers.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8f; AI help: Claude Sonnet 5.5). Layout as data only: no code, no command, no right, no connection to a module. Source = module fs-packages (visible name Installer), contract `store@>=0.0.1, <0.1.0` (drafts of 26.11.2026, UNVERIFIED, see KARTEN.md). Blocks checked against the real catalog (contract/blocks of fs-components 1e20720). The four installer frontends show DIFFERENT data of the same module (package, source, job). Sample data generic (generator of fs-forms-testdata), never real packages. Drafts: .scratch/woche-11-23/installer/frontends/I-F1..I-F4.
+schema = 4
+kind = "frontend"
+id = "installer-list"
+extends = "net.freesynergy.Installer"
+exec = "fs-forms-run"
+title = "installer-list-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "store@>=0.0.1, <0.1.0"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "store@>=0.0.1, <0.1.0"
+type = "Package"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:installer-list"
+page = "installer-list"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:installer-list/rows"
+at = "main"
+block = "grid"
+source = 1
+
+[[page.place]]
+elem = "block:installer-list/empty"
+at = "empty"
+block = "empty-state"
+title = "installer-list-empty-title"
+text = "installer-list-empty-text"
+
+[[view]]
+elem = "view:installer-list"
+view = "installer-list"
+
+[sample]
+seed = 32
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Package"
+count = 8
+distinct = { columns = 3, state = 3 }
+
+[[message]]
+elem = "message:installer-list-title/de"
+key = "installer-list-title"
+lang = "de"
+text = "FreeSynergy Installer: Liste"
+
+[[message]]
+elem = "message:installer-list-title/en"
+key = "installer-list-title"
+lang = "en"
+text = "FreeSynergy Installer: list"
+
+[[message]]
+elem = "message:installer-list-empty-title/de"
+key = "installer-list-empty-title"
+lang = "de"
+text = "Keine Pakete"
+
+[[message]]
+elem = "message:installer-list-empty-title/en"
+key = "installer-list-empty-title"
+lang = "en"
+text = "No packages"
+
+[[message]]
+elem = "message:installer-list-empty-text/de"
+key = "installer-list-empty-text"
+lang = "de"
+text = "Hier erscheinen die Pakete der aktiven Quellen."
+
+[[message]]
+elem = "message:installer-list-empty-text/en"
+key = "installer-list-empty-text"
+lang = "en"
+text = "The packages of the active sources appear here."
+

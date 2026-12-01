@@ -1,0 +1,99 @@
+# forms description of the installer frontend "installer-sources": the sources (repositories) as a table (block grid, rows@1.0, type Source: name, address, active, state). The history of the jobs (second source) is a card in KARTEN.md. Model: repository settings.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8f; AI help: Claude Sonnet 5.5). Layout as data only: no code, no command, no right, no connection to a module. Source = module fs-packages (visible name Installer), contract `store@>=0.0.1, <0.1.0` (drafts of 26.11.2026, UNVERIFIED, see KARTEN.md). Blocks checked against the real catalog (contract/blocks of fs-components 1e20720). The four installer frontends show DIFFERENT data of the same module (package, source, job). Sample data generic (generator of fs-forms-testdata), never real packages. Drafts: .scratch/woche-11-23/installer/frontends/I-F1..I-F4.
+schema = 4
+kind = "frontend"
+id = "installer-sources"
+extends = "net.freesynergy.Installer"
+exec = "fs-forms-run"
+title = "installer-sources-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "store@>=0.0.1, <0.1.0"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "store@>=0.0.1, <0.1.0"
+type = "Source"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:installer-sources"
+page = "installer-sources"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:installer-sources/repos"
+at = "main"
+block = "grid"
+source = 1
+
+[[page.place]]
+elem = "block:installer-sources/empty"
+at = "empty"
+block = "empty-state"
+title = "installer-sources-empty-title"
+text = "installer-sources-empty-text"
+
+[[view]]
+elem = "view:installer-sources"
+view = "installer-sources"
+
+[sample]
+seed = 34
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Source"
+count = 8
+distinct = { columns = 3, state = 3 }
+
+[[message]]
+elem = "message:installer-sources-title/de"
+key = "installer-sources-title"
+lang = "de"
+text = "FreeSynergy Installer: Quellen"
+
+[[message]]
+elem = "message:installer-sources-title/en"
+key = "installer-sources-title"
+lang = "en"
+text = "FreeSynergy Installer: sources"
+
+[[message]]
+elem = "message:installer-sources-empty-title/de"
+key = "installer-sources-empty-title"
+lang = "de"
+text = "Keine Quellen"
+
+[[message]]
+elem = "message:installer-sources-empty-title/en"
+key = "installer-sources-empty-title"
+lang = "en"
+text = "No sources"
+
+[[message]]
+elem = "message:installer-sources-empty-text/de"
+key = "installer-sources-empty-text"
+lang = "de"
+text = "Eine Quelle hinzufügen, dann erscheint der Katalog."
+
+[[message]]
+elem = "message:installer-sources-empty-text/en"
+key = "installer-sources-empty-text"
+lang = "en"
+text = "Add a source and the catalog appears."
+

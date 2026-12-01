@@ -1,0 +1,97 @@
+# forms description of the installer frontend "installer-catalog": the catalog of packages as TILES (block tile-grid, tiles@1.1.0, type Package). Category strip and search field are NOT placed (sidebar and searchbox are not placeable in the workbench of this catalog, card in KARTEN.md). Model: software centres (explore, discover, browse).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8f; AI help: Claude Sonnet 5.5). Layout as data only: no code, no command, no right, no connection to a module. Source = module fs-packages (visible name Installer), contract `store@>=0.0.1, <0.1.0` (drafts of 26.11.2026, UNVERIFIED, see KARTEN.md). Blocks checked against the real catalog (contract/blocks of fs-components 1e20720). The four installer frontends show DIFFERENT data of the same module (package, source, job). Sample data generic (generator of fs-forms-testdata), never real packages. Drafts: .scratch/woche-11-23/installer/frontends/I-F1..I-F4.
+schema = 4
+kind = "frontend"
+id = "installer-catalog"
+extends = "net.freesynergy.Installer"
+exec = "fs-forms-run"
+title = "installer-catalog-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "store@>=0.0.1, <0.1.0"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "store@>=0.0.1, <0.1.0"
+type = "Package"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:installer-catalog"
+page = "installer-catalog"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:installer-catalog/cards"
+at = "main"
+block = "tile-grid"
+source = 1
+
+[[page.place]]
+elem = "block:installer-catalog/empty"
+at = "empty"
+block = "empty-state"
+title = "installer-catalog-empty-title"
+text = "installer-catalog-empty-text"
+
+[[view]]
+elem = "view:installer-catalog"
+view = "installer-catalog"
+
+[sample]
+seed = 31
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "tiles@^1.1.0"
+type = "Package"
+
+[[message]]
+elem = "message:installer-catalog-title/de"
+key = "installer-catalog-title"
+lang = "de"
+text = "FreeSynergy Installer: Katalog"
+
+[[message]]
+elem = "message:installer-catalog-title/en"
+key = "installer-catalog-title"
+lang = "en"
+text = "FreeSynergy Installer: catalog"
+
+[[message]]
+elem = "message:installer-catalog-empty-title/de"
+key = "installer-catalog-empty-title"
+lang = "de"
+text = "Nichts gefunden"
+
+[[message]]
+elem = "message:installer-catalog-empty-title/en"
+key = "installer-catalog-empty-title"
+lang = "en"
+text = "Nothing found"
+
+[[message]]
+elem = "message:installer-catalog-empty-text/de"
+key = "installer-catalog-empty-text"
+lang = "de"
+text = "Eine Quelle hinzufügen oder anders suchen."
+
+[[message]]
+elem = "message:installer-catalog-empty-text/en"
+key = "installer-catalog-empty-text"
+lang = "en"
+text = "Add a source or search differently."
+

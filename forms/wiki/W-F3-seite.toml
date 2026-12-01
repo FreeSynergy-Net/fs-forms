@@ -1,0 +1,96 @@
+# forms description of the wiki frontend "wiki-page": ONE page as the page of one object (block detail-page, single-record@1.2). The reader (text-view) has no form in the catalog: card.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection to a module. Source = module `wiki` (contract `wiki@>=0.1, <0.2`, UNVERIFIED: the wiki lives in the repo fs-texts, contract texts.capnp is a draft, see KARTEN.md). Blocks checked against the real catalog (contract/blocks of fs-components c066b33d). The four wiki frontends show DIFFERENT data of the same module. No command is written (cards in forms/wiki/KARTEN.md). Sample data generic (generator of fs-forms-testdata), never real entries.
+schema = 4
+kind = "frontend"
+id = "wiki-page"
+extends = "net.freesynergy.Wiki"
+exec = "fs-forms-run"
+title = "wiki-page-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "wiki@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "wiki@>=0.1, <0.2"
+type = "Page"
+scope = "urn:fs-sample:single-record@1.2.0:1"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:wiki-page"
+page = "wiki-page"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:wiki-page/main"
+at = "main"
+block = "detail-page"
+source = 1
+
+[[page.place]]
+elem = "block:wiki-page/empty"
+at = "empty"
+block = "empty-state"
+title = "wiki-page-empty-title"
+text = "wiki-page-empty-text"
+
+[[view]]
+elem = "view:wiki-page"
+view = "wiki-page"
+
+[sample]
+seed = 23
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "single-record@^1.2.0"
+type = "Page"
+
+[[message]]
+elem = "message:wiki-page-title/de"
+key = "wiki-page-title"
+lang = "de"
+text = "FreeSynergy Wiki: eine Seite"
+
+[[message]]
+elem = "message:wiki-page-title/en"
+key = "wiki-page-title"
+lang = "en"
+text = "FreeSynergy Wiki: one page"
+
+[[message]]
+elem = "message:wiki-page-empty-title/de"
+key = "wiki-page-empty-title"
+lang = "de"
+text = "Keine Seite gewählt"
+
+[[message]]
+elem = "message:wiki-page-empty-title/en"
+key = "wiki-page-empty-title"
+lang = "en"
+text = "No page chosen"
+
+[[message]]
+elem = "message:wiki-page-empty-text/de"
+key = "wiki-page-empty-text"
+lang = "de"
+text = "Wähle eine Seite im Baum."
+
+[[message]]
+elem = "message:wiki-page-empty-text/en"
+key = "wiki-page-empty-text"
+lang = "en"
+text = "Choose a page in the tree."

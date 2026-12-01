@@ -1,0 +1,99 @@
+# forms description of the wiki frontend "wiki-history": the history of a page as a table (block table, rows@1.0, type Revision: when, who, summary). Restoring is a command of the page, not of the row (card).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection to a module. Source = module `wiki` (contract `wiki@>=0.1, <0.2`, UNVERIFIED: the wiki lives in the repo fs-texts, contract texts.capnp is a draft, see KARTEN.md). Blocks checked against the real catalog (contract/blocks of fs-components c066b33d). The four wiki frontends show DIFFERENT data of the same module. No command is written (cards in forms/wiki/KARTEN.md). Sample data generic (generator of fs-forms-testdata), never real entries.
+schema = 4
+kind = "frontend"
+id = "wiki-history"
+extends = "net.freesynergy.Wiki"
+exec = "fs-forms-run"
+title = "wiki-history-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "wiki@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "wiki@>=0.1, <0.2"
+type = "Revision"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:wiki-history"
+page = "wiki-history"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:wiki-history/main"
+at = "main"
+block = "table"
+source = 1
+
+[[page.place]]
+elem = "block:wiki-history/empty"
+at = "empty"
+block = "empty-state"
+title = "wiki-history-empty-title"
+text = "wiki-history-empty-text"
+
+[[view]]
+elem = "view:wiki-history"
+view = "wiki-history"
+
+[sample]
+seed = 24
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Revision"
+count = 6
+distinct = { columns = 3, state = 3 }
+empty = { state = 2 }
+
+[[message]]
+elem = "message:wiki-history-title/de"
+key = "wiki-history-title"
+lang = "de"
+text = "FreeSynergy Wiki: Verlauf"
+
+[[message]]
+elem = "message:wiki-history-title/en"
+key = "wiki-history-title"
+lang = "en"
+text = "FreeSynergy Wiki: history"
+
+[[message]]
+elem = "message:wiki-history-empty-title/de"
+key = "wiki-history-empty-title"
+lang = "de"
+text = "Noch kein Verlauf"
+
+[[message]]
+elem = "message:wiki-history-empty-title/en"
+key = "wiki-history-empty-title"
+lang = "en"
+text = "No history yet"
+
+[[message]]
+elem = "message:wiki-history-empty-text/de"
+key = "wiki-history-empty-text"
+lang = "de"
+text = "Hier erscheinen die Fassungen einer Seite, neueste zuerst."
+
+[[message]]
+elem = "message:wiki-history-empty-text/en"
+key = "wiki-history-empty-text"
+lang = "en"
+text = "The versions of a page appear here, newest first."

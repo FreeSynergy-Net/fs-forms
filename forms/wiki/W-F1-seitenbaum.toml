@@ -1,0 +1,99 @@
+# forms description of the wiki frontend "wiki-tree": the pages and folders of the wiki as a TREE (block tree, tree@1.0).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection to a module. Source = module `wiki` (contract `wiki@>=0.1, <0.2`, UNVERIFIED: the wiki lives in the repo fs-texts, contract texts.capnp is a draft, see KARTEN.md). Blocks checked against the real catalog (contract/blocks of fs-components c066b33d). The four wiki frontends show DIFFERENT data of the same module. No command is written (cards in forms/wiki/KARTEN.md). Sample data generic (generator of fs-forms-testdata), never real entries.
+schema = 4
+kind = "frontend"
+id = "wiki-tree"
+extends = "net.freesynergy.Wiki"
+exec = "fs-forms-run"
+title = "wiki-tree-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "wiki@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "wiki@>=0.1, <0.2"
+type = "Page"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:wiki-tree"
+page = "wiki-tree"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:wiki-tree/main"
+at = "main"
+block = "tree"
+source = 1
+
+[[page.place]]
+elem = "block:wiki-tree/empty"
+at = "empty"
+block = "empty-state"
+title = "wiki-tree-empty-title"
+text = "wiki-tree-empty-text"
+
+[[view]]
+elem = "view:wiki-tree"
+view = "wiki-tree"
+
+[sample]
+seed = 21
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "tree@^1.0.0"
+type = "Page"
+count = 6
+distinct = { edge-kind = 3 }
+empty = { edge-kind = 2 }
+
+[[message]]
+elem = "message:wiki-tree-title/de"
+key = "wiki-tree-title"
+lang = "de"
+text = "FreeSynergy Wiki: Seitenbaum"
+
+[[message]]
+elem = "message:wiki-tree-title/en"
+key = "wiki-tree-title"
+lang = "en"
+text = "FreeSynergy Wiki: page tree"
+
+[[message]]
+elem = "message:wiki-tree-empty-title/de"
+key = "wiki-tree-empty-title"
+lang = "de"
+text = "Noch keine Seiten"
+
+[[message]]
+elem = "message:wiki-tree-empty-title/en"
+key = "wiki-tree-empty-title"
+lang = "en"
+text = "No pages yet"
+
+[[message]]
+elem = "message:wiki-tree-empty-text/de"
+key = "wiki-tree-empty-text"
+lang = "de"
+text = "Lege die erste Seite an."
+
+[[message]]
+elem = "message:wiki-tree-empty-text/en"
+key = "wiki-tree-empty-text"
+lang = "en"
+text = "Create the first page."

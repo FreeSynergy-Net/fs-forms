@@ -8,6 +8,8 @@
 mod events;
 mod events_record;
 mod names;
+mod package;
+mod package_doc;
 mod person_card;
 mod person_directory;
 mod place;
@@ -16,6 +18,8 @@ mod source;
 
 pub use events::EventsSample;
 pub(crate) use names::resolve_names;
+pub use package::PackageRecords;
+pub(crate) use package::adopt;
 pub use person_directory::PersonDirectorySample;
 pub(crate) use place::place;
 pub use registry::{FixedRegistry, standard_fixed};

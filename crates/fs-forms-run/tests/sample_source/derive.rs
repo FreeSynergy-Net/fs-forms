@@ -51,6 +51,10 @@ impl Sources for Derived {
         let mut specs =
             SampleSpec::from_description(layout, &CatalogBlockForms, described.sample())
                 .map_err(|e| failed("sample-spec", e))?;
+        // the records the package brings (`sample/<Type>.toml`) take the place of the generator for their type
+        if let Some(dir) = described.package() {
+            specs = specs.into_iter().map(|s| s.with_package(dir)).collect();
+        }
         match (specs.pop(), specs.is_empty()) {
             (Some(one), true) => {
                 let scope = wants.first().map_or("", |w| w.scope.as_str());

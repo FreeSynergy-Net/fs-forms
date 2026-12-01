@@ -24,6 +24,7 @@ impl SourceSpec {
             sets.push(wish);
         }
         Ok(Self {
+            package: None,
             source: 1,
             relations: relations(&sets)?,
             spec: SampleSpec {

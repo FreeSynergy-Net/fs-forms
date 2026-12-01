@@ -145,7 +145,8 @@ fn window(c: &Config, sources: &dyn Sources) -> i32 {
             mut view, layout, ..
         }) => {
             let running = std::env::current_exe().unwrap_or_default();
-            let described = Described::of(layout.as_ref());
+            let package = c.description.as_deref().and_then(crate::package_dir);
+            let described = Described::of(layout.as_ref()).with_package(package.as_deref());
             let opened = open(c, &view, &described, &texts, &running, sources);
             // real or sample records (or a source that is not there) make "data sources are not connected in this version" untrue
             if opened.connected || opened.notice.is_some() || opened.records.is_sample() {

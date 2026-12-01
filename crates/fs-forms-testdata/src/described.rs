@@ -24,6 +24,8 @@ pub const DEFAULT_SEED: u64 = 0x0F5_5A3D;
 /// What one `[[source]]` of a description is asked to serve.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SourceSpec {
+    /// The folder of the records the package brings (`sample/`), if the host knows it: a type with a file there is served from it.
+    pub package: Option<std::path::PathBuf>,
     /// The number of the source (counts from 1).
     pub source: u32,
     /// The wishes, one per form.
@@ -33,13 +35,24 @@ pub struct SourceSpec {
 }
 
 impl SourceSpec {
+    /// The same wishes with the folder of the records of the package (see [`SourceSpec::package`]).
+    #[must_use]
+    pub fn with_package(mut self, dir: impl Into<std::path::PathBuf>) -> Self {
+        self.package = Some(dir.into());
+        self
+    }
+
     /// The builder of this source: spec and relations.
     #[must_use]
     pub fn builder(&self) -> SampleBuilder {
-        self.relations.iter().cloned().fold(
+        let builder = self.relations.iter().cloned().fold(
             SampleBuilder::new(self.spec.clone()),
             SampleBuilder::relation,
-        )
+        );
+        match &self.package {
+            Some(dir) => builder.package_dir(dir),
+            None => builder,
+        }
     }
 
     /// Builds the set.
@@ -169,6 +182,7 @@ impl SampleSpec {
                 read.sets.iter().filter(|w| w.source == source).collect();
             let sets = wishes(source, &s.v.data_type, &mine, &written)?;
             out.push(SourceSpec {
+                package: None,
                 source,
                 relations: relations(&sets)?,
                 spec: SampleSpec {

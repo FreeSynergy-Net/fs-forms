@@ -2,6 +2,8 @@
 //!
 //! Pattern: Parameter object.
 
+use std::path::Path;
+
 use fs_forms_layout::Layout;
 
 /// What the description says that a source may need besides the contracts: the checked description itself, and in it the section
@@ -12,18 +14,25 @@ use fs_forms_layout::Layout;
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Described<'a> {
     layout: Option<&'a Layout>,
+    package: Option<&'a Path>,
 }
 
 impl<'a> Described<'a> {
     /// The description a view was made from, if there is one.
     #[must_use]
     pub fn of(layout: Option<&'a Layout>) -> Self {
-        Self { layout }
+        Self {
+            layout,
+            package: None,
+        }
     }
     /// No description (a view from memory).
     #[must_use]
     pub fn none() -> Self {
-        Self { layout: None }
+        Self {
+            layout: None,
+            package: None,
+        }
     }
     /// The checked description.
     #[must_use]
@@ -36,4 +45,36 @@ impl<'a> Described<'a> {
     pub fn sample(&self) -> Option<&'a str> {
         self.layout.and_then(|l| l.doc().sample.as_deref())
     }
+}
+
+impl<'a> Described<'a> {
+    /// The folder of the records the package brings (`sample/` next to the description), where the host found one.
+    #[must_use]
+    pub fn with_package(mut self, dir: Option<&'a Path>) -> Self {
+        self.package = dir;
+        self
+    }
+    /// The folder of the records the package brings, if there is one (a type with a file `<Type>.toml` there is served from it).
+    #[must_use]
+    pub fn package(&self) -> Option<&'a Path> {
+        self.package
+    }
+}
+
+/// The folder `sample/` of the package of the description at `description` (a folder with `scaffold.toml`, a folder with `forms/`, or one
+/// description file inside `forms/`); `None` when there is none. One place for the rule, so no host guesses it twice.
+#[must_use]
+pub fn package_dir(description: &Path) -> Option<std::path::PathBuf> {
+    let root = if description.is_dir() {
+        description
+    } else {
+        let parent = description.parent()?;
+        if parent.file_name().is_some_and(|n| n == "forms") {
+            parent.parent()?
+        } else {
+            parent
+        }
+    };
+    let dir = root.join("sample");
+    dir.is_dir().then_some(dir)
 }

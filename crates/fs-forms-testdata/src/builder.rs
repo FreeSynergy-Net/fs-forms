@@ -12,7 +12,7 @@ use crate::assemble::{
 use crate::content::{self, ContentCtx, Order};
 use crate::error::{Failure, SampleCode, fail};
 use crate::fill;
-use crate::fixed::{FixedRegistry, place, standard_fixed};
+use crate::fixed::{FixedRegistry, adopt, place, standard_fixed};
 use crate::interval::{self, Pair};
 use crate::makers;
 use crate::plan::{Plan, plan};
@@ -26,6 +26,7 @@ pub struct SampleBuilder {
     makers: Vec<Box<dyn ValueMaker>>,
     relations: Vec<Relation>,
     fixed: FixedRegistry,
+    package: Option<std::path::PathBuf>,
 }
 
 /// One record on its way: its place in the set, its plan, the ids before it and the pools of the set.
@@ -60,7 +61,15 @@ impl SampleBuilder {
             makers: makers::standard(),
             relations: Vec::new(),
             fixed: standard_fixed(),
+            package: None,
         }
+    }
+
+    /// The folder of the records a package brings (`<Type>.toml`, see [`crate::PackageRecords`]): a wish whose type has a file there is served from it, not generated.
+    #[must_use]
+    pub fn package_dir(mut self, dir: impl Into<std::path::PathBuf>) -> Self {
+        self.package = Some(dir.into());
+        self
     }
 
     /// Replaces the fixed sources a wish may name with `fixed`.
@@ -89,11 +98,17 @@ impl SampleBuilder {
     ///
     /// # Errors
     /// A [`Failure`] for the first wish that cannot be met; nothing is dropped silently.
-    pub fn build(self) -> Result<SampleSet, Failure> {
+    pub fn build(mut self) -> Result<SampleSet, Failure> {
+        let (sets, fixed) = adopt(
+            self.package.as_deref(),
+            &self.spec.sets,
+            std::mem::take(&mut self.fixed),
+        )?;
+        self.fixed = fixed;
         let span = self.spec.anchor.period.span()?;
         let mut used = vec![false; self.relations.len()];
         let mut set = SampleSet::empty(self.spec.forbid.clone());
-        for wish in &self.spec.sets {
+        for wish in &sets {
             self.build_set(wish, span, &mut used, &mut set)?;
         }
         if let Some(at) = used.iter().position(|u| !u) {

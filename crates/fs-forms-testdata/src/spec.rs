@@ -127,6 +127,10 @@ pub struct SetWish {
     pub invalid: u32,
     /// The name of a fixed source (`events.sample`) that gives the records instead of the generator; then every other wish is empty.
     pub fixed: Option<String>,
+    /// The names of the fields a many-valued channel of a form that shows ONE whole record (`single-record`, channel `fields`) takes:
+    /// one value per name, on the path of that name. The names are the author's (a description knows its own type); empty = the channel
+    /// gets one value on the path of its own name.
+    pub fields: Vec<String>,
 }
 
 impl SetWish {
@@ -142,6 +146,7 @@ impl SetWish {
             cases: Vec::new(),
             invalid: 0,
             fixed: None,
+            fields: Vec::new(),
         }
     }
 
@@ -170,6 +175,13 @@ impl SetWish {
     #[must_use]
     pub fn case(mut self, case: Case) -> Self {
         self.cases.push(case);
+        self
+    }
+
+    /// The names of the fields of the many-valued channel (`single-record`: `fields`).
+    #[must_use]
+    pub fn fields(mut self, names: &[&str]) -> Self {
+        self.fields = names.iter().map(|n| (*n).to_owned()).collect();
         self
     }
 

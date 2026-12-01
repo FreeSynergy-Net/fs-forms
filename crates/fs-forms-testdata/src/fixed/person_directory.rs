@@ -125,6 +125,7 @@ impl FixedSource for PersonDirectorySample {
             zone: zone.id().to_owned(),
             label: label_of(form).map(|c| c.name.clone()),
             order: None,
+            fields: Vec::new(),
         };
         let declared: ModuleForm =
             module_form(form, &*content::for_type("Profile"), &ctx, "Profile");

@@ -11,13 +11,14 @@ use crate::assemble::{
 };
 use crate::content::{self, ContentCtx, Order};
 use crate::error::{Failure, SampleCode, fail};
+use crate::fill;
 use crate::fixed::{FixedRegistry, place, standard_fixed};
 use crate::interval::{self, Pair};
 use crate::makers;
 use crate::plan::{Plan, plan};
 use crate::set::{SampleSet, Slice};
 use crate::spec::{Relation, SampleSpec, SetWish, Span};
-use crate::value::{MakeCx, Record, Value, ValueMaker};
+use crate::value::{Record, Value, ValueMaker};
 
 /// Collects the spec, the relations and the strategies, then builds.
 pub struct SampleBuilder {
@@ -125,6 +126,7 @@ impl SampleBuilder {
             zone: self.spec.anchor.zone.id().to_owned(),
             label: label_of(form).map(|c| c.name.clone()),
             order: order.clone(),
+            fields: wish.fields.clone(),
         };
         let plans = plan(
             wish,
@@ -254,44 +256,21 @@ impl SampleBuilder {
                 "invalid rows need an Order relation",
             ));
         }
-        let skip = |name: &str| {
-            ctx.order.as_ref().is_some_and(|o| {
-                o.from == name || o.to == name || o.all_day.as_deref() == Some(name)
-            }) || parent == Some(name)
-        };
-        for channel in form.channels.iter().filter(|c| !skip(&c.name)) {
-            let Some(&art) = channel.arts.first() else {
-                continue;
-            };
-            if matches!(art, Art::Records | Art::Command) {
-                continue;
-            }
-            let pool = pools
-                .iter()
-                .find(|(c, _)| *c == channel.name)
-                .map_or(&[][..], |(_, p)| p.as_slice());
-            if !(channel.required || !pool.is_empty() || n % 2 == 1) {
-                continue;
-            }
-            let maker = self.makers.iter().find(|m| m.art() == art).ok_or_else(|| {
-                fail(
-                    SampleCode::Unsupported,
-                    "what",
-                    format!("no strategy for the art {}", art.name()),
-                )
-            })?;
-            let mut cx = MakeCx {
-                rng: &mut *rng,
-                index: u32::try_from(n).unwrap_or(u32::MAX),
+        fill::channels(
+            &fill::Make {
+                makers: &self.makers,
+                form,
+                ctx,
+                parent,
                 span,
-                pool,
-                earlier: &ids[..n.min(ids.len())],
+                n,
                 flavor: one.flavor,
-            };
-            if let Some(value) = maker.make(&mut cx, channel) {
-                record.insert(channel.name.clone(), value);
-            }
-        }
+                pools,
+                earlier: ids,
+            },
+            rng,
+            &mut record,
+        )?;
         if let (Some(child), Some(at)) = (parent, one.parent) {
             record.insert(child.to_owned(), Value::Reference(ids[at].clone()));
         }

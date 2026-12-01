@@ -18,6 +18,8 @@ pub struct ContentCtx {
     pub label: Option<String>,
     /// The channels of the `Order` relation, if the form has one.
     pub order: Option<Order>,
+    /// The names of the fields the many-valued channel of a whole-record form takes (`SetWish::fields`); empty = none declared.
+    pub fields: Vec<String>,
 }
 
 /// The channels of an `Order` relation.

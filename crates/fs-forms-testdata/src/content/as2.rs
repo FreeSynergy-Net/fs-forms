@@ -43,7 +43,7 @@ impl Content for Plain {
             .unwrap_or_default()
     }
 
-    fn map(&self, _ctx: &ContentCtx, form: &Form) -> FieldMap {
+    fn map(&self, ctx: &ContentCtx, form: &Form) -> FieldMap {
         let valued = form
             .channels
             .iter()
@@ -56,13 +56,21 @@ impl Content for Plain {
                 )
             })
             .collect();
+        // A many-valued channel of a whole-record form with declared fields takes those fields (one path each), else its own name.
+        let named = |c: &fs_interfaces::forms::Channel| {
+            if crate::fill::whole(form) && crate::fill::many(c) && !ctx.fields.is_empty() {
+                ctx.fields.clone()
+            } else {
+                vec![c.name.clone()]
+            }
+        };
         let map = valued
             .iter()
-            .map(|(c, _)| (c.name.clone(), vec![c.name.clone()]))
+            .map(|(c, _)| (c.name.clone(), named(c)))
             .collect();
         let fields = valued
             .iter()
-            .map(|(c, a)| (c.name.clone(), basic_of(*a)))
+            .flat_map(|(c, a)| named(c).into_iter().map(move |f| (f, basic_of(*a))))
             .collect();
         (map, fields)
     }

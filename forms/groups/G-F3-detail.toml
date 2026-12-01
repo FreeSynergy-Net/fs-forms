@@ -58,6 +58,7 @@ anchor = { month = "2026-11", zone = "Europe/Berlin" }
 source = 1
 form = "single-record@^1.2.0"
 type = "Group"
+fields = ["type", "settings", "mirror-state"]
 
 
 [[message]]

@@ -9,6 +9,7 @@
 
 #![allow(dead_code)] // each test file uses a part
 
+mod clock;
 mod derive;
 mod person_types;
 #[allow(unused_imports)] // each test file uses a part
@@ -25,6 +26,7 @@ pub use groups::{groups, rows_of};
 #[allow(unused_imports)] // each test file uses a part
 pub use scope::{records_of_text, scope_of};
 
+use clock::set_clock;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -187,6 +189,7 @@ pub fn records_of(source: SourceSpec) -> Arc<dyn Records> {
 #[must_use]
 pub fn records_scoped(source: SourceSpec, scope: &str) -> Arc<dyn Records> {
     let scope = scope.to_owned();
+    let clock = set_clock(&source);
     let (tx, rx) = channel();
     std::thread::spawn(move || serve(&source, &scope, rx));
     let writer = Arc::new(ModuleWriter(Mutex::new(tx)));
@@ -200,6 +203,7 @@ pub fn records_scoped(source: SourceSpec, scope: &str) -> Arc<dyn Records> {
         forms,
         writer: Some(writer),
         module_words: Some(Arc::new(PersonWords)),
+        clock,
         ..FormRecords::default()
     })
 }
@@ -207,6 +211,7 @@ pub fn records_scoped(source: SourceSpec, scope: &str) -> Arc<dyn Records> {
 /// The records of `source` whose module says the page MAY run `commands` (the `may` of its forms): what a connected module with rights says.
 #[must_use]
 pub fn records_may(source: SourceSpec, commands: &[&str]) -> Arc<dyn Records> {
+    let clock = set_clock(&source);
     let (tx, rx) = channel();
     std::thread::spawn(move || serve(&source, "", rx));
     let writer = Arc::new(ModuleWriter(Mutex::new(tx)));
@@ -221,6 +226,7 @@ pub fn records_may(source: SourceSpec, commands: &[&str]) -> Arc<dyn Records> {
         provider: fs_forms_testdata::SAMPLE_PROVIDER.to_owned(),
         forms,
         writer: Some(writer),
+        clock,
         ..FormRecords::default()
     })
 }

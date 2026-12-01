@@ -72,6 +72,7 @@ impl FixedSource for EventsSample {
             zone: zone.id().to_owned(),
             label: label_of(form).map(|c| c.name.clone()),
             order: Some(order_of(form)?),
+            fields: Vec::new(),
         };
         let rule = content::zone_of(zone.id())?;
         let (from, to) = window_utc(window, &rule);

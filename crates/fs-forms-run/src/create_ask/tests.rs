@@ -18,13 +18,18 @@ use super::offers;
 use crate::after_write::AfterWrite;
 use crate::command_params::DeclaredCommand;
 use crate::draw::Ctx;
+use crate::form_data::FormData;
 use crate::records::{Records, SideItem};
 use crate::view::ActionView;
 
-const AT: &str = "block:board/empty";
+pub(super) const AT: &str = "block:board/empty";
 
 /// Records of a module that declares the commands of planning and allows all of them; a record is named by `name`.
-struct Planning(Vec<DeclaredCommand>);
+pub(super) struct Planning(
+    pub Vec<DeclaredCommand>,
+    pub Option<String>,
+    pub Arc<Vec<FormData>>,
+);
 
 impl Records for Planning {
     fn side(&self) -> Vec<SideItem> {
@@ -37,11 +42,14 @@ impl Records for Planning {
         self.0.iter().find(|c| c.key == command).cloned()
     }
     fn naming_field(&self, _form: &str) -> Option<String> {
-        Some("name".to_owned())
+        self.1.clone()
+    }
+    fn forms(&self) -> Arc<Vec<FormData>> {
+        self.2.clone()
     }
 }
 
-fn action(command: &str, label: &str) -> ActionView {
+pub(super) fn action(command: &str, label: &str) -> ActionView {
     ActionView {
         trigger: "activate".into(),
         at: Some(AT.into()),
@@ -53,12 +61,22 @@ fn action(command: &str, label: &str) -> ActionView {
     }
 }
 
-fn ctx() -> Ctx {
+pub(super) fn ctx() -> Ctx {
+    ctx_with(None)
+}
+
+/// The context with the records of `Planning`; `declared` = the commands (all of planning when `None`), a form the page draws is offered.
+pub(super) fn ctx_with(skip: Option<&str>) -> Ctx {
     let text = include_str!("../../tests/fixtures/b8/planning-0.1.1-commands.json");
-    let decl = fs_module::read_commands(text, |_| CommandKind::Set).expect("planning commands");
+    let mut decl = fs_module::read_commands(text, |_| CommandKind::Set).expect("planning commands");
+    decl.retain(|c| Some(c.key.as_str()) != skip);
+    let naming = skip.is_none().then(|| "name".to_owned());
+    let (_, forms) = crate::blocks::forms_of_blocks().remove(0);
+    let mut data = crate::write::fixture::data();
+    forms[0].name().clone_into(&mut data.declared.form.name);
     Ctx {
         style: Arc::new(|| StyleId::Craft),
-        records: Arc::new(Planning(decl)),
+        records: Arc::new(Planning(decl, naming, Arc::new(vec![data]))),
         say: Arc::new(|key: &str| key.to_owned()),
         actions: Arc::new(vec![
             action("board.create", "New board"),

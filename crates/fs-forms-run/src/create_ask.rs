@@ -174,12 +174,10 @@ pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str)
         return plain;
     };
     let mut state = plain;
-    for (n, offer) in offers(ctx, &form, elem).into_iter().enumerate() {
+    for offer in offers(ctx, &form, elem) {
         if offer.unaskable {
-            if n == 0 {
-                // said on the page, never a button that silently is not there
-                return state.text(&format!("host-notice-create-no-name-field form={form}"));
-            }
+            // said on the page, never a button that silently is not there; the other actions still stand beside the notice
+            state = state.text(&format!("host-notice-create-no-name-field form={form}"));
             continue;
         }
         let (needs, question) = (offer.needs, offer.question);
@@ -192,3 +190,5 @@ pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str)
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod wired_tests;

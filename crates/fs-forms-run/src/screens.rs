@@ -13,6 +13,7 @@ use fs_components_widgets::states;
 use crate::compose::Composition;
 use crate::draw::Ctx;
 use crate::page::Page;
+use crate::page_scope::HostScope;
 use crate::parts::{Part, line, parts};
 
 /// The screens for `comp`, in the order of its pages.
@@ -22,10 +23,13 @@ pub(crate) fn screens_of(
     ctx: &Ctx,
     labels: &states::Labels,
     title: &str,
-) -> Vec<Screen> {
+) -> (Vec<Screen>, Vec<(String, Arc<HostScope>)>) {
     let one_page = comp.screens.len() == 1;
     let notice_lines: Vec<String> = comp.notices.iter().map(|c| line(texts, c)).collect();
-    let page_of = |frame: &str, mut parts: Vec<Part>, with_notices: bool| {
+    let scopes = std::cell::RefCell::new(Vec::new());
+    let page_of = |id: &str, frame: &str, mut parts: Vec<Part>, with_notices: bool| {
+        let scope = HostScope::for_page();
+        scopes.borrow_mut().push((id.to_owned(), scope.clone()));
         if with_notices {
             parts.push(Part::Locked {
                 name: String::new(),
@@ -36,7 +40,7 @@ pub(crate) fn screens_of(
             ctx: Ctx {
                 mounts: Arc::default(),
                 // every page chooses for itself
-                scope: crate::page_scope::HostScope::for_page(),
+                scope,
                 ..ctx.clone()
             },
             empty: texts.plain("host-page-empty"),
@@ -50,7 +54,7 @@ pub(crate) fn screens_of(
         .screens
         .iter()
         .map(|s| {
-            let page = page_of(&s.frame, parts(texts, &s.nodes), own_notices);
+            let page = page_of(&s.page, &s.frame, parts(texts, &s.nodes), own_notices);
             // a lone page carries the NAME of the window, never the raw page id
             let label = if one_page { title } else { &s.page };
             Screen::new(s.page.clone(), label.to_owned(), page)
@@ -64,8 +68,8 @@ pub(crate) fn screens_of(
         screens.push(Screen::new(
             "notices",
             texts.plain("host-screen-error"),
-            page_of("", vec![part], false),
+            page_of("notices", "", vec![part], false),
         ));
     }
-    screens
+    (screens, scopes.into_inner())
 }

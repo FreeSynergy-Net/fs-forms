@@ -73,3 +73,18 @@ fn the_test_data_have_rows_for_the_boards_of_the_select() {
         "rows per Board slice: {boards:?}"
     );
 }
+
+#[test]
+fn the_source_of_selected_list_follows_the_select_of_the_boards() {
+    let layout = doc()
+        .check(&OpenCatalog, &Limits::declared())
+        .expect("checks");
+    let wants = fs_forms_run::wants_of(&layout);
+    assert!(wants.len() >= 2, "{wants:?}");
+    assert_eq!(
+        wants[0].follows.as_deref(),
+        Some("boards"),
+        "source 1 reads `selected-list`"
+    );
+    assert_eq!(wants[1].follows, None, "source 2 feeds the select itself");
+}

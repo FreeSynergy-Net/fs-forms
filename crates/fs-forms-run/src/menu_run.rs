@@ -12,6 +12,7 @@ use std::sync::Arc;
 
 use fs_components_core::form_write::{FormWrite, Gesture};
 use fs_components_core::overlays::Overlays;
+use fs_components_core::page_scope::PageScope;
 
 use crate::create_ask::Question;
 use crate::draw::Ctx;
@@ -28,13 +29,22 @@ pub(crate) struct Click {
     pub ctx: Arc<Ctx>,
     /// Where the dialog opens: the overlays of the window (a double in tests).
     pub overlays: Arc<dyn Overlays>,
+    /// What the reader chose, asked by the dialogs of the lines: the scope of the page the click stands on (a page: its own; the menu
+    /// bar of the window: the scope of the page that is shown NOW, [`crate::page_scope::ActiveScope`]).
+    pub scope: Arc<dyn PageScope>,
 }
 
 impl Click {
     pub(crate) fn of(ctx: &Ctx) -> Self {
+        Self::over(ctx, ctx.scope.clone())
+    }
+
+    /// A click that asks `scope` (the menu bar of a window, whose pages each have their own).
+    pub(crate) fn over(ctx: &Ctx, scope: Arc<dyn PageScope>) -> Self {
         Self {
             ctx: Arc::new(ctx.clone()),
             overlays: ctx.overlays.clone(),
+            scope,
         }
     }
 }
@@ -83,7 +93,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         action,
         field,
         origin: PLACE.to_owned(),
-        scope: ctx.scope.clone(),
+        scope: Arc::clone(&click.scope),
     })
 }
 

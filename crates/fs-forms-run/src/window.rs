@@ -123,6 +123,17 @@ pub(crate) fn ctx_of(
     }
 }
 
+/// The click of the menu bar: its dialogs ask the scope of the page that is shown now.
+pub(crate) fn menu_click(
+    ctx: &Ctx,
+    widget: &AppWidget,
+    scopes: Vec<(String, Arc<crate::page_scope::HostScope>)>,
+) -> Click {
+    let shown = widget.clone();
+    let active = Arc::new(move || shown.with_shell(|s| s.current().map(|c| c.id.clone())));
+    Click::over(ctx, crate::page_scope::ActiveScope::new(scopes, active))
+}
+
 /// The window for `comp`.
 ///
 /// # Errors
@@ -234,12 +245,14 @@ pub(crate) fn window_parts(
     } else {
         view.title.clone()
     };
-    let screens = crate::screens::screens_of(texts, comp, &ctx, &labels, &title);
+    let (screens, scopes) = crate::screens::screens_of(texts, comp, &ctx, &labels, &title);
     let widget = AppWidget::new(title, screens)?;
     // the program's menu and the menu "Edit" (undo, redo); a click or a shortcut reaches the one handler of `history::Edit`
     let (menu_view, menu_locale, menu_records) =
         (view.clone(), locale.clone(), Arc::clone(&records));
-    let (menu_click, run_click, run_items) = (Click::of(&ctx), Click::of(&ctx), view.menu.clone());
+    // the menu bar asks the scope of the page in front, never one of its own (every page chooses for itself)
+    let bar = menu_click(&ctx, &widget, scopes);
+    let (menu_click, run_click, run_items) = (bar.clone(), bar, view.menu.clone());
     let edit = Edit {
         records,
         locale: locale.clone(),
@@ -273,6 +286,8 @@ mod after_tests;
 mod dates_tests;
 #[cfg(test)]
 mod heads_tests;
+#[cfg(test)]
+mod menu_scope_tests;
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -2341,7 +2341,7 @@ dependencies = [
  "async-trait",
  "chrono",
  "chrono-tz",
- "fs-jscalendar 0.1.0 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
+ "fs-jscalendar",
  "fs-person-directory",
  "fs-types",
  "tokio",
@@ -2488,7 +2488,7 @@ dependencies = [
  "fs-forms-exchange",
  "fs-forms-layout",
  "fs-interfaces",
- "fs-jscalendar 0.1.0 (git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=a0a5f5d9413d75827d6b4fd27adf5908fe55b0e1)",
+ "fs-jscalendar",
  "fs-module",
  "fs-objects",
  "fs-person-directory",
@@ -2532,22 +2532,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-jscalendar"
-version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=a0a5f5d9413d75827d6b4fd27adf5908fe55b0e1#a0a5f5d9413d75827d6b4fd27adf5908fe55b0e1"
-dependencies = [
- "calcard-next",
- "chrono",
- "fs-types",
- "jiff",
- "jiff-tzdb",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "uuid",
-]
-
-[[package]]
 name = "fs-layouts-rpc"
 version = "0.1.0"
 dependencies = [
@@ -2571,7 +2555,7 @@ dependencies = [
  "capnp",
  "capnp-rpc",
  "fs-interfaces",
- "fs-jscalendar 0.1.0 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
+ "fs-jscalendar",
  "fs-types",
  "serde_json",
  "tokio",

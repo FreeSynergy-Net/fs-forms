@@ -15,6 +15,7 @@
 //! Pattern: Observer (Port `PageScope`) with a Decorator (`ScopedWrite` over `FormWrite`); the memory is the `MemoryScope` of the port.
 
 use std::any::Any;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_core::ask::CommandAsk;
@@ -29,6 +30,9 @@ use crate::repaint::Repaint;
 #[derive(Default)]
 pub struct HostScope {
     choices: MemoryScope,
+    /// Set by [`HostScope::close`]: the listeners the host put in stay in the memory of the port (`listen` gives no guard yet), so each
+    /// one looks here first and says nothing once the page is torn down.
+    closed: Arc<AtomicBool>,
     subscriptions: Mutex<Vec<Box<dyn Any + Send>>>,
 }
 
@@ -57,7 +61,13 @@ impl HostScope {
     /// Subscribe `listener` and HOLD what the port gives back (an unsubscribe guard once the port has one).
     #[allow(clippy::unit_arg)] // `listen` returns `()` until card B2b gives it a guard; the boxed value is that guard then
     pub fn subscribe(&self, listener: ScopeListener) {
-        let held: Box<dyn Any + Send> = Box::new(self.choices.listen(listener));
+        let closed = Arc::clone(&self.closed);
+        let guarded: ScopeListener = Arc::new(move |scope, iri| {
+            if !closed.load(Ordering::SeqCst) {
+                listener(scope, iri);
+            }
+        });
+        let held: Box<dyn Any + Send> = Box::new(self.choices.listen(guarded));
         self.subscriptions
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -74,6 +84,7 @@ impl HostScope {
 
     /// Let go of every subscription (the page is torn down).
     pub fn close(&self) {
+        self.closed.store(true, Ordering::SeqCst);
         self.subscriptions
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -107,6 +118,59 @@ impl PageScope for HostScope {
 
     fn listen(&self, listener: ScopeListener) {
         self.choices.listen(listener);
+    }
+}
+
+/// The scope the MENU BAR of a window asks: the scope of the page that is shown now (every page has its own, so the bar must not keep
+/// a scope of its own that nobody chooses in). `Ctrl+N` with `task.create` binds the `board` the reader chose on the page in front.
+///
+/// Pattern: Proxy (a `PageScope` that stands for the scope of the active page) – deviation: the target is chosen at every call.
+pub(crate) struct ActiveScope {
+    pages: Vec<(String, Arc<HostScope>)>,
+    active: Arc<dyn Fn() -> Option<String> + Send + Sync>,
+    fallback: Arc<HostScope>,
+}
+
+impl ActiveScope {
+    /// `pages` = (screen id, scope of that page); `active` = the id of the screen shown now.
+    pub(crate) fn new(
+        pages: Vec<(String, Arc<HostScope>)>,
+        active: Arc<dyn Fn() -> Option<String> + Send + Sync>,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            pages,
+            active,
+            fallback: HostScope::new(),
+        })
+    }
+
+    fn now(&self) -> &Arc<HostScope> {
+        let id = (self.active)();
+        self.pages
+            .iter()
+            .find(|(p, _)| Some(p) == id.as_ref())
+            .or_else(|| self.pages.first())
+            .map_or(&self.fallback, |(_, s)| s)
+    }
+}
+
+impl std::fmt::Debug for ActiveScope {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ActiveScope").finish_non_exhaustive()
+    }
+}
+
+impl PageScope for ActiveScope {
+    fn chosen(&self, scope: &str) -> Option<String> {
+        self.now().chosen(scope)
+    }
+
+    fn choose(&self, scope: &str, iri: Option<&str>) {
+        self.now().choose(scope, iri);
+    }
+
+    fn listen(&self, listener: ScopeListener) {
+        self.now().listen(listener);
     }
 }
 

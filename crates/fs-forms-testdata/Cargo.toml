@@ -9,8 +9,8 @@ repository.workspace = true
 rust-version.workspace = true
 publish = false
 
-# Same pins as the rest of the workspace (fs-interfaces f75c6e38, fs-types cf1b18d7, fs-objects c566bf1d, fs-components 1e20720c);
-# fs-jscalendar c29609b1 is the rev fs-tasks-testdata pins together with fs-types cf1b18d7 (one fs-types in the graph).
+# One source per library: fs-interfaces, fs-events, fs-person-directory, fs-types, fs-objects and fs-jscalendar come from the registry
+# `freesynergy` (the same fs-jscalendar 0.1.0 that fs-events and fs-module bring), so each appears once in the graph.
 [dependencies]
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.1.0" }
 # The description (Layout) and its blocks: the port `BlockForms` is ours, the block catalog (fs-components) stays on the host side (Entscheid C1/C2 Q1).
@@ -22,7 +22,7 @@ fs-events = { version = "0.4", registry = "freesynergy" }
 fs-person-directory = { version = "0.4", registry = "freesynergy" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-objects = { version = "0.1", registry = "freesynergy" }
-fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", rev = "a0a5f5d9413d75827d6b4fd27adf5908fe55b0e1" }
+fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 # Text fillers (titles, words): no word lists of our own. Pinned EXACTLY: the lists change between versions, the golden test
 # then has to be renewed on purpose. 5.1.0 (MIT OR Apache-2.0) uses rand 0.10, the rand already in the graph.
 fake = { version = "=5.1.0", default-features = false }

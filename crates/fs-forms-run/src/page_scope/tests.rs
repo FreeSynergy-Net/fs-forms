@@ -2,8 +2,9 @@
 //! subscriptions are held and let go, the choice wakes the window (count first, then wake), `context-bound` parameters of a question
 //! are filled from the page scope and hidden, an unbound scope leaves the field to the reader.
 //!
-//! Pattern: none (tests). Mutants (by hand, red): `selected_list` always empty; one scope for all pages; `bind_scope` left out of
-//! `ask_of`; the guard dropped at once.
+//! Pattern: none (tests). Mutants (by hand, red): `selected_list` always empty; `bind_scope` left out of
+//! `ask_of`; the guard dropped at once; `close` without the `closed` flag (the listener still counts after it).
+//! The window's own wiring (a scope per page, the menu bar reading the page in front) is tested in `window/menu_scope_tests.rs`.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -92,6 +93,32 @@ fn a_choice_counts_then_wakes_once_and_the_subscription_is_held_until_closed() {
     );
     s.close();
     assert_eq!(s.subscriptions(), 0);
+    s.choose(
+        "boards",
+        Some("urn:uuid:22222222-2222-2222-2222-222222222222"),
+    );
+    assert_eq!(
+        (counter.get(), woken.0.load(Ordering::SeqCst)),
+        (1, 1),
+        "a closed page tells nobody any more"
+    );
+}
+
+#[test]
+fn the_active_scope_stands_for_the_page_that_is_shown() {
+    let (a, b) = (HostScope::new(), HostScope::new());
+    let shown = Arc::new(std::sync::Mutex::new(Some("a".to_owned())));
+    let now = Arc::clone(&shown);
+    let bar = super::ActiveScope::new(
+        vec![("a".into(), a.clone()), ("b".into(), b.clone())],
+        Arc::new(move || now.lock().expect("lock").clone()),
+    );
+    a.choose("boards", Some(BOARD));
+    assert_eq!(bar.chosen("boards").as_deref(), Some(BOARD));
+    *shown.lock().expect("lock") = Some("b".to_owned());
+    assert_eq!(bar.chosen("boards"), None, "page b chose nothing");
+    bar.choose("boards", Some(BOARD));
+    assert_eq!(b.chosen("boards").as_deref(), Some(BOARD));
 }
 
 /// A write port whose question has one `context-bound` parameter (`board`) and one ordinary one.

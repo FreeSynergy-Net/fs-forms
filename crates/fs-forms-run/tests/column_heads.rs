@@ -86,3 +86,9 @@ fn every_field_of_the_list_is_asked_as_field_name() {
         assert_eq!(f.label, format!("field.{}", f.name), "{channel}");
     }
 }
+
+#[test]
+fn an_empty_sentence_is_no_head_the_name_stays() {
+    let en = heads("en", fixture("tests/fixtures/heads/list.toml"));
+    assert_eq!(get(&en, "field.blank"), None);
+}

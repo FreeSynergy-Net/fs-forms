@@ -12,3 +12,8 @@ Workflow frontend-beschreiben, order forms-vault. Nothing here is built; each li
 8. Quick lock (lock all) display and notification (`notification.ask`, ADR 0106): no component, plan only. Card.
 9. Entries + detail side by side (list-detail) need two sources in the sample host (`sample-many-sources`): card, as with groups and wiki.
 10. Menus: only the standard program and help menus; the vault-specific menu tree (no model program studied here, no model pictures) is not written. Card to `menue-baum` once a model (KeePassXC, Bitwarden) is chosen.
+
+## Head words (column-heads, 01.12.2026)
+- V-F1 and V-F4 carry `channel-label`, `field-columns`, `field-state` as `[[message]]` (en + de): the heads of the table. Convention in CHANGELOG (Unreleased, "Head words of a table").
+- `field-columns` / `field-state` are the names the generator gives the fields of the sample data; with a real module they are never asked (its fields have names and word ids): dead text then, to delete (card C1).
+- CHECK CARD: `fs-forms-layout` does not know the keys `channel-*` / `field-*`; a slip is only said by the host at run time.

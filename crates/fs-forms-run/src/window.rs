@@ -85,6 +85,11 @@ pub(crate) fn ctx_of(
     program_style: Arc<dyn StyleSource>,
     (after_write, clock, dates): (AfterWrite, Arc<dyn Clock>, Arc<dyn DateData>),
 ) -> Ctx {
+    for key in crate::head_words::unknown(&view.heads, &records.forms()) {
+        eprintln!(
+            "fs-forms-run: the description has a head word `{key}` that names no channel or field of the forms offered"
+        );
+    }
     // the words of the board are asked by key while drawing; they are read once, here, from the host's own MF2 files
     let said = SayChain::new(
         kanban_words(texts, locale, &view.heads),

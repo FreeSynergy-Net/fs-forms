@@ -44,3 +44,40 @@ fn a_word_of_the_description_beats_the_host_default_and_adds_the_columns() {
     // the host's other defaults stay
     assert_eq!(said.get("channel.role").map(String::as_str), Some("Role"));
 }
+
+#[test]
+fn the_window_answers_the_heads_of_its_view_through_the_context() {
+    use std::sync::Arc;
+
+    use crate::after_write::AfterWrite;
+    use crate::clock::SystemClock;
+    use crate::records::NoRecords;
+    use crate::view::View;
+
+    let locale = Locale::english();
+    let ctx = |view: &View| {
+        super::ctx_of(
+            &words(&locale),
+            &locale,
+            view,
+            Arc::new(NoRecords),
+            Arc::new(crate::style::StyleCell::default()),
+            (
+                AfterWrite::default(),
+                Arc::new(SystemClock),
+                Arc::new(fs_components_mf2::NoDates),
+            ),
+        )
+    };
+    let view = View {
+        heads: heads(&[("channel.label", "Name"), ("field.columns", "Created")]),
+        ..View::default()
+    };
+    let said = ctx(&view).say;
+    assert_eq!(said.say("channel.label"), "Name");
+    assert_eq!(said.say("field.columns"), "Created");
+    // without the words of the view the host default and the bare key
+    let bare = ctx(&View::default()).say;
+    assert_eq!(bare.say("channel.label"), "Person");
+    assert_eq!(bare.say("field.columns"), "field.columns");
+}

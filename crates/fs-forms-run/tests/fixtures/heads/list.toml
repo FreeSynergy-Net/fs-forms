@@ -71,7 +71,7 @@ text = "Items: Eintraege"
 elem = "message:item-list-title/en"
 key = "item-list-title"
 lang = "en"
-text = "FreeSynergy vault: entries"
+text = "Items: entries"
 
 [[message]]
 elem = "message:item-list-empty-title/de"
@@ -121,3 +121,9 @@ elem = "message:field-state/en"
 key = "field-state"
 lang = "en"
 text = "State"
+
+[[message]]
+elem = "message:field-blank/en"
+key = "field-blank"
+lang = "en"
+text = ""

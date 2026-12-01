@@ -38,11 +38,11 @@ fn every_description_names_the_module_event_as_its_source() {
         let doc = read_layout(&mut text.as_bytes(), Path::new(&name), Format::Toml)
             .unwrap_or_else(|e| panic!("{name}: {e:?}"));
         let ranges: Vec<&str> = doc.sources.iter().map(|s| s.v.range.as_str()).collect();
-        assert_eq!(ranges, ["event@>=0.0.1, <0.1.0"], "{name}");
+        assert_eq!(ranges, ["event@>=0.0.1, <0.2.0"], "{name}");
         // the requirement line is the same range (a file that still says `events@` anywhere is the old name)
         assert!(!text.contains("events@"), "{name}: the old contract name");
         assert_eq!(
-            text.matches("contract = \"event@>=0.0.1, <0.1.0\"").count(),
+            text.matches("contract = \"event@>=0.0.1, <0.2.0\"").count(),
             2,
             "{name}"
         );
@@ -58,6 +58,20 @@ fn every_description_reads_and_passes_the_layout_check_of_the_real_catalog() {
             .unwrap_or_else(|e| panic!("{name}: the exchange reader says {e:?}"));
         if let Err(problems) = doc.check(&Blocks::rules(), &Limits::declared()) {
             panic!("{name}: the layout check says {problems:?}");
+        }
+    }
+}
+
+/// The commands the module `event` declares in its `catalog/commands.json` (fs-module-event 0.0.1, the 0.1.0 line only adds get/list/search).
+const EVENT_COMMANDS: [&str; 3] = ["event.create", "event.update", "event.delete"];
+
+#[test]
+fn every_bound_command_is_a_command_of_the_module_event() {
+    for name in files() {
+        let text = std::fs::read_to_string(format!("{}/{name}", dir())).unwrap();
+        for line in text.lines().filter(|l| l.starts_with("command = ")) {
+            let cmd = line.trim_start_matches("command = ").trim_matches('"');
+            assert!(EVENT_COMMANDS.contains(&cmd), "{name}: `{cmd}` is not served by the module event");
         }
     }
 }

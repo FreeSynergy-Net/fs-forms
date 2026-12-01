@@ -33,11 +33,11 @@ fn form_of(ctx: &Ctx, parts: &[Part]) -> Option<String> {
     })
 }
 
-/// The gate of the place `elem` of the empty state.
-fn gate_of(ctx: &Ctx, form: String, elem: &str) -> WriteGate {
+/// The gate of the place `elem` of the empty state for ONE of its actions (a gate asks for exactly one action per gesture).
+fn gate_of(ctx: &Ctx, form: String, elem: &str, action: &ActionView) -> WriteGate {
     WriteGate {
         records: ctx.records.clone(),
-        actions: ctx.actions.clone(),
+        actions: Arc::new(vec![action.clone()]),
         form,
         block: "empty-state".to_owned(),
         place: elem.to_owned(),
@@ -102,40 +102,93 @@ impl Question {
     }
 }
 
-/// The empty state of `place`: with the button when the description binds `activate` here and the records allow it, else the sentence only.
-pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str) -> EmptyState {
-    let plain = EmptyState::new(sentence);
-    let Some(action) = ctx
+/// The scope an action needs before it is offered: the `context` its command declares at a parameter (`task.create` names the board it
+/// belongs to: `"context": "boards"`), so "New task" stands beside "New board" only while a board is chosen. A command without a
+/// `context` parameter is always offered. Nothing here knows a command; the module says it.
+fn needs_of(ctx: &Ctx, command: &str) -> Option<String> {
+    ctx.records
+        .command_decl(command)?
+        .params
+        .iter()
+        .find_map(crate::command_params::context_of)
+}
+
+/// One button of the empty state: what the host decided for one action bound to `activate` here.
+pub(crate) struct Offer {
+    /// The kebab-case name of the command (the part of the id of its button).
+    pub name: String,
+    pub label: String,
+    /// The scope that must have a choice before the button is offered (see [`needs_of`]); `None` = always.
+    pub needs: Option<String>,
+    pub question: Question,
+    /// The module allows the person to make a record, but the form has no way to ask for it: the notice instead of a silent absence.
+    pub unaskable: bool,
+}
+
+/// The actions bound to `activate` at `elem` that the records allow, in the order of the description.
+pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
+    let field = ctx.records.naming_field(form).unwrap_or_default();
+    let mut out: Vec<Offer> = Vec::new();
+    for action in ctx
         .actions
         .iter()
-        .find(|a| a.trigger == "activate" && a.at.as_deref() == Some(elem))
-    else {
-        return plain;
-    };
+        .filter(|a| a.trigger == "activate" && a.at.as_deref() == Some(elem))
+    {
+        let gate = Arc::new(gate_of(ctx, form.to_owned(), elem, action));
+        // shown only when the module says the person may; what is not said is not offered
+        if gate.may_fire(Gesture::new("activate"), None).is_err() {
+            continue;
+        }
+        // the module declares the fields of the command (a dialog with groups), or the form has a naming channel (one line); with
+        // neither, the person may but nothing can be asked
+        let declared = matches!(gate.ask_of(Gesture::new("activate"), None), Ok(Some(a)) if !a.items.is_empty());
+        let name = action.command.replace('.', "-");
+        let origin = if out.is_empty() {
+            format!("{elem}-action")
+        } else {
+            format!("{elem}-action-{name}")
+        };
+        out.push(Offer {
+            needs: needs_of(ctx, &action.command),
+            label: action.label.clone(),
+            unaskable: !declared && field.is_empty(),
+            question: Question {
+                overlays: ctx.overlays.clone(),
+                gate,
+                action: action.clone(),
+                field: field.clone(),
+                origin,
+                scope: ctx.scope.clone(),
+            },
+            name,
+        });
+    }
+    out
+}
+
+/// The empty state of `place`: one button per offer (the first is the main one), each only while the page scope has a choice for what it
+/// `needs`; else the sentence only.
+pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str) -> EmptyState {
+    let plain = EmptyState::new(sentence).scope(ctx.scope.clone());
     let Some(form) = form_of(ctx, parts) else {
         return plain;
     };
-    let gate = Arc::new(gate_of(ctx, form.clone(), elem));
-    // shown only when the module says the person may; what is not said is not offered
-    if gate.may_fire(Gesture::new("activate"), None).is_err() {
-        return plain;
+    let mut state = plain;
+    for (n, offer) in offers(ctx, &form, elem).into_iter().enumerate() {
+        if offer.unaskable {
+            if n == 0 {
+                // said on the page, never a button that silently is not there
+                return state.text(&format!("host-notice-create-no-name-field form={form}"));
+            }
+            continue;
+        }
+        let (needs, question) = (offer.needs, offer.question);
+        state = state.named_action(&offer.name, &offer.label, needs.as_deref(), move || {
+            question.open();
+        });
     }
-    // the module declares the fields of the command (a dialog with groups), or the form has a naming channel (one line); with neither,
-    // the person may but nothing can be asked: said on the page, never a button that silently is not there
-    let declared =
-        matches!(gate.ask_of(Gesture::new("activate"), None), Ok(Some(a)) if !a.items.is_empty());
-    let field = ctx.records.naming_field(&form).unwrap_or_default();
-    if !declared && field.is_empty() {
-        return plain.text(&format!("host-notice-create-no-name-field form={form}"));
-    }
-    let label = action.label.clone();
-    let question = Question {
-        overlays: ctx.overlays.clone(),
-        gate,
-        action: action.clone(),
-        field,
-        origin: format!("{elem}-action"),
-        scope: ctx.scope.clone(),
-    };
-    plain.action(&label, move || question.open())
+    state
 }
+
+#[cfg(test)]
+mod tests;

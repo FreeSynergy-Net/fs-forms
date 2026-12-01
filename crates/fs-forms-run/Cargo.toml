@@ -24,30 +24,30 @@ path = "src/main.rs"
 fs-forms-client = { path = "../fs-forms-client", version = "0.1.0" }
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.1.0" }
 fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.1.0" }
-fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", features = ["views"], version = "0.1.0" }
-fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", features = ["play"], version = "0.1.0" }
-fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
-fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
-fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
+fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", features = ["views"], version = "0.1.0" }
+fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", features = ["play"], version = "0.1.0" }
+fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
+fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
+fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
+fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
 # What the blocks of the contract are (and what they accept and render): the host asks it, it has no table of its own.
-fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
+fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
 # The command `layout.frontend` and the lines of the frontends as data (C0): the menu `View` is made of its rows, no list of our own.
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
-fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
+fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
 # The people workbench (widget of the block `contact-row`; `fs-components-widgets` does not hold it): one dependency, nothing copied.
-fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
+fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
 
 # The question the host asks when a place is open with another record (`Notification::ask`, ADR 0106): the one existing facade, no own dialog.
-fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
+fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547", version = "0.1.0" }
 
 # The form catalog (`fs_interfaces::forms`, forms.txt) and the one form match (`fs-forms-bind`): the host holds no table of forms.
-fs-interfaces = { version = "0.4", registry = "freesynergy" }
+fs-interfaces = { version = "0.5", registry = "freesynergy" }
 # What a module declares of its commands (`catalog/commands.json`: parameters with art, limits, choices, groups; access, revert, one_of): the ONE reader
 # is the one of the contract, the host holds no copy of these types.
-fs-module = { version = "0.4", registry = "freesynergy" }
+fs-module = { version = "0.5", registry = "freesynergy" }
 # `InterfaceVersion` (V-1, fs-types rev cf1b18d7 = v0.0.8, the same rev as fs-components): the one reader of "name@x.y.z"; the block catalog answers `draws(&InterfaceVersion)`.
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.1.0" }
@@ -68,5 +68,8 @@ proptest = "1"
 # The probe of the consumer path (`src/sample_probe.rs`): the test data of a description, derived with the real catalog adapter. No cycle:
 # testdata depends on bind and layout only.
 fs-forms-testdata = { path = "../fs-forms-testdata", version = "0.1.0" }
-# The test data of the board tests (`tests/sample_source`): `SampleModule` answers in process; its rights come from the `fake` owner.
-fs-interfaces = { version = "0.4", registry = "freesynergy", features = ["fake"] }
+# The test data of the board tests (`tests/sample_source`): `SampleModule` answers in process; its rights come from the `fake` owner. It is
+# built on fs-rpc 0.2.1, which needs fs-interfaces 0.4 (fs-rpc 0.3.0, on fs-interfaces 0.5, is not in the registry yet): so the module traits
+# of these tests are the 0.4 ones, under their own name. When fs-rpc 0.3 is published: fs-rpc 0.3 everywhere, this line goes, the two `use`
+# lines in `tests/sample_source` say `fs_interfaces` again.
+fs-interfaces-v04 = { package = "fs-interfaces", version = "0.4", registry = "freesynergy", features = ["fake"] }

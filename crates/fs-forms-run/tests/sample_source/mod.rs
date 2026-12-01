@@ -32,10 +32,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_forms_run::{Coded, FormData, FormRecords, FormRow, Invocation, Records, Writer};
 use fs_forms_testdata::{SampleModule, SourceSpec};
-use fs_interfaces::module::{
+use fs_interfaces_v04::module::{
     Actor, Caller, Claimed, Context, Invocation as Call, ModuleCore, Page, PageQuery, Value,
 };
-use fs_interfaces::owner::fake::person;
+use fs_interfaces_v04::owner::fake::person;
 
 /// The form of the board (the name the gestures are on).
 pub const FORM: &str = "cards-in-columns";

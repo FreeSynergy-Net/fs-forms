@@ -8,14 +8,15 @@ use fs_components_core::menu::Asks;
 
 use super::contract_tests::{cmd, gate_of};
 use super::fire_tests::text;
-use crate::command_params::{Access, DeclaredCommand, Param};
+use crate::command_params::{Access, Param};
 
 #[test]
 fn what_deletes_asks_with_danger_unless_the_module_can_take_it_back() {
-    let delete = |revert: Option<&str>| DeclaredCommand {
-        access: Some(Access::Delete),
-        revert: revert.map(str::to_owned),
-        ..cmd("x.delete", Vec::new())
+    let delete = |revert: Option<&str>| {
+        let mut c = cmd("x.delete", Vec::new());
+        c.access = Some(Access::Delete);
+        c.revert = revert.map(str::to_owned);
+        c
     };
     // no revert: a line that asks, marked danger; the gesture waits for the answer
     let (g, records) = gate_of(vec![delete(None)], &[], "menu", "x.delete");
@@ -53,21 +54,10 @@ fn what_deletes_asks_with_danger_unless_the_module_can_take_it_back() {
 
 #[test]
 fn one_of_wants_at_least_one_of_each_list_and_counts_none_as_required_one_by_one() {
-    let decl = DeclaredCommand {
-        one_of: vec![vec!["record".into(), "id".into()]],
-        params: vec![
-            Param {
-                name: "id".into(),
-                required: true,
-                ..Param::default()
-            },
-            Param {
-                name: "name".into(),
-                ..Param::default()
-            },
-        ],
-        ..cmd("x.update", Vec::new())
-    };
+    let mut id = Param::new("id");
+    id.required = true;
+    let mut decl = cmd("x.update", vec![id, Param::new("name")]);
+    decl.one_of = vec![vec!["record".into(), "id".into()]];
     let (g, records) = gate_of(vec![decl], &[], "activate", "x.update");
     let act = Gesture::new("activate");
     // neither the record nor the id: refused at the first name

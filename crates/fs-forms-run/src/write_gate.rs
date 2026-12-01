@@ -160,6 +160,8 @@ mod board_ask_tests;
 #[cfg(test)]
 mod clear_tests;
 #[cfg(test)]
+mod context_color_tests;
+#[cfg(test)]
 mod contract_access_tests;
 #[cfg(test)]
 mod contract_kind_tests;

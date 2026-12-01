@@ -187,3 +187,46 @@ fn the_other_page_does_not_fill_it() {
     a.choose("boards", Some(BOARD));
     assert!(!ask_through(&b).fields()[0].hidden);
 }
+
+/// A listener a VIEW puts in with `listen` (like `Select::scope`), counting the calls.
+fn counting(
+    scope: &HostScope,
+) -> (
+    Arc<AtomicUsize>,
+    fs_components_core::page_scope::Subscription,
+) {
+    let seen = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&seen);
+    let guard = scope.listen(Arc::new(move |_scope, _iri| {
+        count.fetch_add(1, Ordering::SeqCst);
+    }));
+    (seen, guard)
+}
+
+#[test]
+fn dropping_the_guard_of_a_listener_signs_it_off() {
+    let s = HostScope::new();
+    let (seen, guard) = counting(&s);
+    s.choose("boards", Some(BOARD));
+    assert_eq!(seen.load(Ordering::SeqCst), 1, "told while the guard lives");
+    drop(guard);
+    s.choose("boards", None);
+    assert_eq!(
+        seen.load(Ordering::SeqCst),
+        1,
+        "the guard is gone: not told"
+    );
+}
+
+#[test]
+fn after_close_no_listener_fires_even_while_a_view_still_holds_its_guard() {
+    let s = HostScope::new();
+    let (seen, _guard) = counting(&s);
+    s.close();
+    s.choose("boards", Some(BOARD));
+    assert_eq!(
+        seen.load(Ordering::SeqCst),
+        0,
+        "the page is torn down: nothing fires"
+    );
+}

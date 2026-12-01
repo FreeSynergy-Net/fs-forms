@@ -25,14 +25,17 @@ use crate::view::ActionView;
 /// The kind of field a parameter is drawn as: the declared art (a time is a day and a time; a reference, whose kind of record is not
 /// declared, and every word the host does not know are a text), or a choice when the module lists answers.
 fn kind_of(p: &Param, say: &dyn Fn(&str) -> String) -> AskKind {
+    let options = || -> Vec<(String, String)> {
+        p.choices
+            .iter()
+            .map(|c| (c.value.clone(), say(&c.label)))
+            .collect()
+    };
+    if is_colour(p) {
+        return AskKind::Color { palette: options() };
+    }
     if !p.choices.is_empty() {
-        return AskKind::Choice {
-            options: p
-                .choices
-                .iter()
-                .map(|c| (c.value.clone(), say(&c.label)))
-                .collect(),
-        };
+        return AskKind::Choice { options: options() };
     }
     match &p.kind {
         Some(ParamKind::Art(Art::Number)) => AskKind::Number,
@@ -48,6 +51,19 @@ fn kind_of(p: &Param, say: &dyn Fn(&str) -> String) -> AskKind {
         },
         _ => AskKind::Text,
     }
+}
+
+/// A colour parameter: it is named `color` (RFC 8984 `color`; no choices = the default palette of the dialog), or its art is the word
+/// `color`, or every choice it lists is a colour (a palette name `color-0`..`color-6` of the theme, or a CSS hex colour).
+fn is_colour(p: &Param) -> bool {
+    let colourish = |v: &str| {
+        v.starts_with('#')
+            || v.strip_prefix("color-")
+                .is_some_and(|n| n.parse::<u8>().is_ok())
+    };
+    p.name == "color"
+        || matches!(&p.kind, Some(ParamKind::Other(w)) if w == "color")
+        || (!p.choices.is_empty() && p.choices.iter().all(|c| colourish(&c.value)))
 }
 
 impl WriteGate {

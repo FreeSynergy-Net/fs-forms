@@ -1,0 +1,130 @@
+# forms description of the groups frontend "groups-tree": the groups as a TREE (group in group).
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5).
+# Layout as data only: no code, no connection to a module. The source is the module `groups` (contract `groups@>=0.1, <0.2`, as in the
+# fixture tests/fixtures/groups.toml), type `Group`: ONE group = ONE record, a group in a group is the `parent` reference of the same
+# form (tree@1.0). Blocks checked against the real catalog (contract/blocks of fs-components c066b33d): `tree` (form tree@^1.0.0) in `main`. The member list beside it (second source, type Member) is a card: the host answers only ONE source with --sample-data (`sample-many-sources`), see KARTEN.md. The four groups frontends show DIFFERENT data of the same module: G-F1 tree + members,
+# G-F2 members with role, G-F3 one group (detail), G-F4 invitations. No command is written: what the module `groups` offers is not
+# verified here (cards in forms/groups/KARTEN.md).
+schema = 4
+kind = "frontend"
+id = "groups-tree"
+extends = "net.freesynergy.Groups"
+exec = "fs-forms-run"
+title = "groups-tree-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "groups@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "groups@>=0.1, <0.2"
+type = "Group"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:tree"
+page = "tree"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:tree/main"
+at = "main"
+block = "tree"
+source = 1
+title = "groups-side-title"
+
+[[page.place]]
+elem = "block:tree/empty"
+at = "empty"
+block = "empty-state"
+title = "groups-tree-empty-title"
+text = "groups-tree-empty-text"
+
+[[view]]
+elem = "view:tree"
+view = "tree"
+
+# Sample data (--sample-data), never real entries, same on every run: six groups; the host draws them as a tree (relation `edge-kind`). NOTE: the wish `cases = [ { case = "tree", depth = 4, roots = 1 } ]` (as in tests/fixtures/sample/groups-parity.toml) is `case-impossible` when derived from a description ("a tree needs a Parent relation"): the catalog of the pinned fs-interfaces does not carry the `parent` relation yet, so no depth is wished here (card in KARTEN.md).
+[sample]
+seed = 9
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "tree@^1.0.0"
+type = "Group"
+count = 6
+distinct = { edge-kind = 3 }
+empty = { edge-kind = 2 }
+
+[[message]]
+elem = "message:groups-tree-title/de"
+key = "groups-tree-title"
+lang = "de"
+text = "FreeSynergy Gruppen: Baum"
+
+[[message]]
+elem = "message:groups-tree-title/en"
+key = "groups-tree-title"
+lang = "en"
+text = "FreeSynergy Groups: tree"
+
+[[message]]
+elem = "message:groups-tree-empty-title/de"
+key = "groups-tree-empty-title"
+lang = "de"
+text = "Noch keine Gruppen"
+
+[[message]]
+elem = "message:groups-tree-empty-title/en"
+key = "groups-tree-empty-title"
+lang = "en"
+text = "No groups yet"
+
+[[message]]
+elem = "message:groups-tree-empty-text/de"
+key = "groups-tree-empty-text"
+lang = "de"
+text = "Lege die erste Gruppe an."
+
+[[message]]
+elem = "message:groups-tree-empty-text/en"
+key = "groups-tree-empty-text"
+lang = "en"
+text = "Create the first group."
+
+[[message]]
+elem = "message:groups-members-title/de"
+key = "groups-members-title"
+lang = "de"
+text = "Mitglieder"
+
+[[message]]
+elem = "message:groups-members-title/en"
+key = "groups-members-title"
+lang = "en"
+text = "Members"
+
+[[message]]
+elem = "message:groups-side-title/de"
+key = "groups-side-title"
+lang = "de"
+text = "Gruppen"
+
+[[message]]
+elem = "message:groups-side-title/en"
+key = "groups-side-title"
+lang = "en"
+text = "Groups"

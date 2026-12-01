@@ -1,0 +1,97 @@
+# forms description of the groups frontend "groups-detail": ONE group (type, settings, mirror state = the fields of single-record@^1.2.0) as the page of one object (block `detail-page`). The scope is the id of ONE group (the module refuses single-record without it); here the key of the first sample record (`urn:fs-sample:...`, sample only: a real run gets the id of the chosen group). No command: card, see KARTEN.md.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; source = module `groups` (contract `groups@>=0.1, <0.2`, as tests/fixtures/groups.toml). Sample data generic (generator of fs-forms-testdata), never real people.
+schema = 4
+kind = "frontend"
+id = "groups-detail"
+extends = "net.freesynergy.Groups"
+exec = "fs-forms-run"
+title = "groups-detail-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "groups@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "groups@>=0.1, <0.2"
+type = "Group"
+scope = "urn:fs-sample:single-record@1.2.0:1"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:group"
+page = "group"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:group/main"
+at = "main"
+block = "detail-page"
+source = 1
+
+[[page.place]]
+elem = "block:group/empty"
+at = "empty"
+block = "empty-state"
+title = "groups-detail-empty-title"
+text = "groups-detail-empty-text"
+
+[[view]]
+elem = "view:group"
+view = "group"
+
+[sample]
+seed = 13
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "single-record@^1.2.0"
+type = "Group"
+
+
+[[message]]
+elem = "message:groups-detail-title/de"
+key = "groups-detail-title"
+lang = "de"
+text = "FreeSynergy Gruppen: Einzelansicht"
+
+[[message]]
+elem = "message:groups-detail-title/en"
+key = "groups-detail-title"
+lang = "en"
+text = "FreeSynergy Groups: one group"
+
+[[message]]
+elem = "message:groups-detail-empty-title/de"
+key = "groups-detail-empty-title"
+lang = "de"
+text = "Keine Gruppe gewählt"
+
+[[message]]
+elem = "message:groups-detail-empty-title/en"
+key = "groups-detail-empty-title"
+lang = "en"
+text = "No group chosen"
+
+[[message]]
+elem = "message:groups-detail-empty-text/de"
+key = "groups-detail-empty-text"
+lang = "de"
+text = "Wähle eine Gruppe."
+
+[[message]]
+elem = "message:groups-detail-empty-text/en"
+key = "groups-detail-empty-text"
+lang = "en"
+text = "Choose a group."

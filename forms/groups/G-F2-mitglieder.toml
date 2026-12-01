@@ -1,0 +1,99 @@
+# forms description of the groups frontend "groups-members": the members of ONE group as a list with the ROLE as a column (block `grid`, rows@^1.0.0, type Member). Adding a member (block `person-picker`) is a dialog, not a place of the workbench: card, see KARTEN.md.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 01.12.2026 (workflow frontend-beschreiben, order 8e; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; source = module `groups` (contract `groups@>=0.1, <0.2`, as tests/fixtures/groups.toml). Sample data generic (generator of fs-forms-testdata), never real people.
+schema = 4
+kind = "frontend"
+id = "groups-members"
+extends = "net.freesynergy.Groups"
+exec = "fs-forms-run"
+title = "groups-members-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "groups@>=0.1, <0.2"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "groups@>=0.1, <0.2"
+type = "Member"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:members"
+page = "members"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:members/main"
+at = "main"
+block = "grid"
+source = 1
+
+[[page.place]]
+elem = "block:members/empty"
+at = "empty"
+block = "empty-state"
+title = "groups-members-empty-title"
+text = "groups-members-empty-text"
+
+[[view]]
+elem = "view:members"
+view = "members"
+
+[sample]
+seed = 11
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Member"
+count = 8
+distinct = { columns = 3, state = 3 }
+empty = { state = 2 }
+
+[[message]]
+elem = "message:groups-members-title/de"
+key = "groups-members-title"
+lang = "de"
+text = "FreeSynergy Gruppen: Mitglieder"
+
+[[message]]
+elem = "message:groups-members-title/en"
+key = "groups-members-title"
+lang = "en"
+text = "FreeSynergy Groups: members"
+
+[[message]]
+elem = "message:groups-members-empty-title/de"
+key = "groups-members-empty-title"
+lang = "de"
+text = "Noch keine Mitglieder"
+
+[[message]]
+elem = "message:groups-members-empty-title/en"
+key = "groups-members-empty-title"
+lang = "en"
+text = "No members yet"
+
+[[message]]
+elem = "message:groups-members-empty-text/de"
+key = "groups-members-empty-text"
+lang = "de"
+text = "Füge die erste Person hinzu."
+
+[[message]]
+elem = "message:groups-members-empty-text/en"
+key = "groups-members-empty-text"
+lang = "en"
+text = "Add the first person."

@@ -2,7 +2,8 @@
 //!
 //! Pattern: Strategy (the checks a command declares, run before the call) – same as `fire.rs`.
 
-use super::*;
+use super::{WriteGate, text_of};
+use fs_components_core::form_write::{WriteArg, WriteRefused};
 
 impl WriteGate {
     /// Every required parameter of `command` has a value among `args` (`form-write-missing{field}`), and every name among `args` is a

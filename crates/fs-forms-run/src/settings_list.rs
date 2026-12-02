@@ -158,6 +158,13 @@ impl<A: SettingsAsk> SettingsSources<A> {
         Self { ask, words }
     }
 
+    /// A host whose rows speak the language of the SESSION (`session_locale`), the same the window uses for its title, menu and heads, so
+    /// the caller cannot choose a different one; the words are the `[[message]]` of `layout`.
+    pub fn for_session(ask: A, layout: &Layout) -> Self {
+        let lang = crate::words::session_locale().primary().to_owned();
+        Self::new(ask, words_of(layout, &lang))
+    }
+
     fn records(&self, words: &Say) -> Arc<dyn Records> {
         Arc::new(FormRecords {
             provider: "settings".to_owned(),

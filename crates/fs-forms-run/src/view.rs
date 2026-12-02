@@ -124,6 +124,9 @@ pub struct MenuItem {
     pub command: Option<String>,
     /// The entry works on a selection (`on = "selected"`): open only while the page in front has a choice in the scope its command binds ([`crate::menu_run`]).
     pub needs_record: bool,
+    /// The scope of the source the entry calls (`[[source]] scope = "boards"`, a word of the host is none): the record a line of a
+    /// selection works on is the choice in this scope when its command binds no scope of its own (`menu_run::chosen_record`).
+    pub source_scope: Option<String>,
 }
 
 impl MenuItem {
@@ -137,6 +140,7 @@ impl MenuItem {
             group: String::new(),
             command: None,
             needs_record: false,
+            source_scope: None,
         }
     }
 }

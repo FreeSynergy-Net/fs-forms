@@ -44,7 +44,7 @@ fn menu_items(
     out: &mut Vec<MenuItem>,
 ) {
     for e in entries {
-        let line = |id: &str, command: Option<&str>| MenuItem {
+        let line = |id: &str, command: Option<&str>, n: Option<u32>| MenuItem {
             id: id.to_owned(),
             label: words_of(layout, &e.v, id, lang),
             // the description only names the line; whether it works is known when the menu is made (`menu_run::resolved`)
@@ -52,17 +52,18 @@ fn menu_items(
             group: group.to_owned(),
             command: command.map(str::to_owned),
             needs_record: matches!(e.v.on, Some(OnWhat::Selected)),
+            source_scope: n.and_then(|n| crate::feed::source_scope(layout, n)),
         };
         let mut inner = group.to_owned();
         match e.v.kind {
             MenuKind::Command => {
-                if let Some((_, name)) = &e.v.command {
-                    out.push(line(name, Some(name)));
+                if let Some((n, name)) = &e.v.command {
+                    out.push(line(name, Some(name), Some(*n)));
                 }
             }
             MenuKind::View => {
                 if let Some(view) = &e.v.view {
-                    out.push(line(view, None));
+                    out.push(line(view, None, None));
                 }
             }
             MenuKind::Menu => {

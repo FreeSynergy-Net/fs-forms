@@ -105,6 +105,19 @@ fn select_scope(layout: &Layout) -> Option<String> {
         })
 }
 
+/// The scope the source number `n` names (`boards`); `None` = no such source, no scope, or a word of the host (`all`, `selected-list`).
+#[must_use]
+pub fn source_scope(layout: &Layout, n: u32) -> Option<String> {
+    let s = layout
+        .doc()
+        .sources
+        .get(usize::try_from(n).ok()?.checked_sub(1)?)?;
+    s.v.scope
+        .as_ref()
+        .map(|sc| sc.text().to_owned())
+        .filter(|t| !is_host_word(t))
+}
+
 /// What to read for every source of `layout`, in order.
 #[must_use]
 pub fn wants_of(layout: &Layout) -> Vec<Want> {

@@ -181,3 +181,28 @@ fn every_description_carries_sample_and_the_test_data_follow() {
         }
     }
 }
+
+/// The lines of the board menu that work on a selection carry the scope of the source they call (`boards`, source 2), the host's
+/// fall-back for a command that binds no scope itself (`board.rename`, `board.delete`); `task.create` (source 1, `selected-list`) none.
+#[test]
+fn the_board_menu_lines_carry_the_scope_of_their_source() {
+    use fs_forms_run::{FileLink, LayoutLink};
+    let file = format!(
+        "{}/../../forms/tasks/board.toml",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let view = FileLink::new(file, "en")
+        .resolve("", "")
+        .expect("the description reads");
+    let scope = |id: &str| {
+        view.menu
+            .iter()
+            .find(|i| i.id == id)
+            .unwrap_or_else(|| panic!("the line {id}"))
+            .source_scope
+            .clone()
+    };
+    assert_eq!(scope("board.rename").as_deref(), Some("boards"));
+    assert_eq!(scope("board.delete").as_deref(), Some("boards"));
+    assert_eq!(scope("task.create"), None);
+}

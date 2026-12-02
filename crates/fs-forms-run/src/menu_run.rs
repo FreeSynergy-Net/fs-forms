@@ -8,7 +8,8 @@
 //! that dialog; the gate carries the answer out like every other gesture.
 //!
 //! Assumption (one, on purpose): the record a line of a selection works on is the choice in the scope of the FIRST `context` parameter of its
-//! command (`chosen_record`), so two things are tied here: the scope the command belongs to and the record it works on. The safety net is
+//! command, else (the command declares none) in the scope of the source the entry calls (`chosen_record`), so two things are tied here:
+//! the scope the command belongs to and the record it works on. The safety net is
 //! the check of the module per line: `Records::can_command` with a record only lets a record that is a row of a form whose `may` names the
 //! command, so a record of another kind is never offered.
 //!
@@ -67,9 +68,10 @@ fn form_for(records: &dyn Records, command: &str, record: Option<&str>) -> Optio
 }
 
 /// The record a line of a selection works on: the one chosen in the scope its command binds (`context` of its parameter, as
-/// `task.create` takes the board). `None` = nothing chosen yet, so the line cannot run.
-fn chosen_record(click: &Click, command: &str) -> Option<String> {
-    let scope = needs_of(&click.ctx, command)?;
+/// `task.create` takes the board); a command that binds none (`board.rename` takes only a name) falls back to the scope of the SOURCE
+/// the entry calls (`item.source_scope`). `None` = nothing chosen yet (or no scope at all), so the line cannot run.
+fn chosen_record(click: &Click, item: &MenuItem, command: &str) -> Option<String> {
+    let scope = needs_of(&click.ctx, command).or_else(|| item.source_scope.clone())?;
     click.scope.chosen(&scope)
 }
 
@@ -78,7 +80,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
     let command = item.command.as_deref()?;
     // a command of the page (create) has no record; a line of a selection runs on the record chosen now
     let record = if item.needs_record {
-        Some(chosen_record(click, command)?)
+        Some(chosen_record(click, item, command)?)
     } else {
         None
     };
@@ -160,6 +162,8 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
 
 #[cfg(test)]
 mod click_tests;
+#[cfg(test)]
+mod selected_source_tests;
 #[cfg(test)]
 mod selected_tests;
 #[cfg(test)]

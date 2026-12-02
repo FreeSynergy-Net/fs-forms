@@ -35,6 +35,14 @@ fn the_template_is_read_and_follows_the_select() {
     assert_eq!(w.template.as_deref(), Some("lanes:column:{selected-list}"));
     assert_eq!(w.follows.as_deref(), Some("boards"));
     assert_eq!(w.scope, "", "until a board is chosen nothing is read");
+    assert!(w.reads_nothing());
+}
+
+#[test]
+fn scope_all_is_not_reads_nothing() {
+    let w = &wants_of(&layout_with("all"))[0];
+    assert_eq!((w.template.as_deref(), w.scope.as_str()), (None, ""));
+    assert!(!w.reads_nothing(), "scope all: the reader takes everything");
 }
 
 #[test]
@@ -42,6 +50,10 @@ fn the_plain_word_stays_the_old_case() {
     let w = &wants_of(&layout_with("selected-list"))[0];
     assert_eq!(w.template, None);
     assert_eq!(w.follows.as_deref(), Some("boards"));
+    assert!(
+        !w.reads_nothing(),
+        "the plain word reads all while nothing is chosen"
+    );
 }
 
 #[test]
@@ -54,8 +66,11 @@ fn an_unknown_word_is_said_and_reads_nothing() {
             w.follows.as_deref(),
             w.scope.as_str()
         ),
-        (None, None, "")
+        (Some("lanes:{board}:{selected-list}"), None, "")
     );
+    assert!(w.reads_nothing(), "an unknown word is not `all`");
+    let broken = &wants_of(&layout_with("lanes:{open"))[0];
+    assert!(broken.reads_nothing() && broken.follows.is_none());
     let n = view_of(&layout, "en").notices;
     let c = n
         .iter()
@@ -63,4 +78,18 @@ fn an_unknown_word_is_said_and_reads_nothing() {
         .unwrap_or_else(|| panic!("{n:?}"));
     assert!(c.params.contains(&("word".into(), "{board}".into())));
     assert!(c.params.contains(&("source".into(), "1".into())));
+}
+
+#[test]
+fn a_template_is_no_menu_scope() {
+    let view = view_of(&layout_with("lanes:column:{selected-list}"), "en");
+    let lines: Vec<_> = view
+        .menu
+        .iter()
+        .filter_map(|i| i.source_scope.as_deref())
+        .collect();
+    assert!(
+        !lines.iter().any(|t| t.contains('{')),
+        "the raw text is no scope: {lines:?}"
+    );
 }

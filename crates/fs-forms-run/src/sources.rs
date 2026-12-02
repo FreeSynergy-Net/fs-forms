@@ -56,6 +56,10 @@ pub trait Sources: Send + Sync {
     /// module by the TYPE, and numbers the [`crate::FormData`] it returns (`source`, `data_type`); a source it cannot read is a code in
     /// the `problems` of the records, not a failure of the whole window. Default: the first source only, as before.
     ///
+    /// The scope `""` of a [`Want`] means "all" to the module. A want for which [`Want::reads_nothing`] is `true` (a scope template with
+    /// nothing chosen yet, an unknown word, a broken text) must NOT be read with it: this is the place the starter asks, before the
+    /// first read and on every `rescope` (after [`Want::scoped`]), and leaves such a source empty.
+    ///
     /// # Errors
     /// As [`Sources::connect`], for the first source (without it there is nothing to draw).
     fn connect_wanted(

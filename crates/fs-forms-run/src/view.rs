@@ -184,6 +184,7 @@ impl View {
                 scope: String::new(),
                 forms: Vec::new(),
                 follows: None,
+                template: None,
             })
             .collect()
     }

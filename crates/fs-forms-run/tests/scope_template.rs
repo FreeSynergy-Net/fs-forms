@@ -1,0 +1,66 @@
+//! The parser of the scope template on a real description (the board of fs-tasks 0.0.15 with its source 1 scope written as a template):
+//! `lanes:column:{selected-list}` is a template that follows the `select`, an unknown word in braces is a notice
+//! `host-notice-scope-word-unknown{source, word}` and the source reads nothing (never the raw text).
+//!
+//! Pattern: Specification (small pure checks over the read description).
+//! Mutant (by hand, red): the notices left out of `view_of` -> `an_unknown_word_is_said_and_reads_nothing`.
+
+use std::path::Path;
+
+use fs_forms_exchange::{Format, read_layout};
+use fs_forms_layout::{Layout, Limits, OpenCatalog};
+use fs_forms_run::{view_of, wants_of};
+
+const TEXT: &str = include_str!("fixtures/b7/tasks-board-4ad14bd.toml");
+
+fn layout_with(scope: &str) -> Layout {
+    let text = TEXT.replacen(
+        "scope = \"selected-list\"",
+        &format!("scope = \"{scope}\""),
+        1,
+    );
+    assert!(
+        text.contains(&format!("scope = \"{scope}\"")),
+        "the fixture has the scope to replace"
+    );
+    read_layout(&mut text.as_bytes(), Path::new("board.toml"), Format::Toml)
+        .expect("reads")
+        .check(&OpenCatalog, &Limits::declared())
+        .expect("checks")
+}
+
+#[test]
+fn the_template_is_read_and_follows_the_select() {
+    let w = &wants_of(&layout_with("lanes:column:{selected-list}"))[0];
+    assert_eq!(w.template.as_deref(), Some("lanes:column:{selected-list}"));
+    assert_eq!(w.follows.as_deref(), Some("boards"));
+    assert_eq!(w.scope, "", "until a board is chosen nothing is read");
+}
+
+#[test]
+fn the_plain_word_stays_the_old_case() {
+    let w = &wants_of(&layout_with("selected-list"))[0];
+    assert_eq!(w.template, None);
+    assert_eq!(w.follows.as_deref(), Some("boards"));
+}
+
+#[test]
+fn an_unknown_word_is_said_and_reads_nothing() {
+    let layout = layout_with("lanes:{board}:{selected-list}");
+    let w = &wants_of(&layout)[0];
+    assert_eq!(
+        (
+            w.template.as_deref(),
+            w.follows.as_deref(),
+            w.scope.as_str()
+        ),
+        (None, None, "")
+    );
+    let n = view_of(&layout, "en").notices;
+    let c = n
+        .iter()
+        .find(|c| c.code == "host-notice-scope-word-unknown")
+        .unwrap_or_else(|| panic!("{n:?}"));
+    assert!(c.params.contains(&("word".into(), "{board}".into())));
+    assert!(c.params.contains(&("source".into(), "1".into())));
+}

@@ -67,6 +67,7 @@ mod run;
 mod sample_clock_tests;
 #[cfg(test)]
 mod sample_probe;
+mod scope_template;
 mod screens;
 mod settings_list;
 mod sources;

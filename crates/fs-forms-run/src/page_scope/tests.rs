@@ -52,6 +52,7 @@ fn want(follows: Option<&str>) -> Want {
         scope: String::new(),
         forms: Vec::new(),
         follows: follows.map(str::to_owned),
+        template: None,
     }
 }
 

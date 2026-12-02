@@ -1,4 +1,4 @@
-# forms description of the frontend "settings": the settings of the program as a READ-ONLY list (block `table`, rows@^1.0.0, type Setting), grouped by the column `columns` (group, key, default). Window `settings`. NOT WIRED YET: nothing opens this window; the menu "program" does not call `app.settings` yet and the host does not bind `app.settings` to the port `SettingsAsk` (see forms/settings/KARTEN.md, card 1).
+# forms description of the frontend "settings": the settings of the program as a READ-ONLY list (block `table`, rows@^1.0.0, type Setting), grouped by the column `columns` (group, key, default). Window `settings`. ONE form, two calls (E3): inside a program the host serves only the settings of that program (`OwnerFilter::Owner`) and the copy of the description has `title = "settings-title-program"` ("Settings – {$program}", the host fills the program name from `extends`); in fs-settings no filter (all settings) and the general title. How far the filter reaches (program only or modules/overrides too) is the user's question 61, open. NOT WIRED YET: nothing opens this window; the menu "program" does not call `app.settings` yet and the host does not bind `app.settings` to the port `SettingsAsk` (see forms/settings/KARTEN.md, card 1).
 # IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 02.12.2026 (workflow form-neu, step bau, E2; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; the source is the answer of `app.settings` (fs-settings `SettingsView`), served as the contract `settings@>=0.1, <0.2` by the host (adapter `settings_list` of fs-forms-run). First stage: reading only, every row says "not changeable yet". Sample data generic (generator of fs-forms-testdata).
 schema = 4
 kind = "frontend"
@@ -73,6 +73,18 @@ elem = "message:settings-title/en"
 key = "settings-title"
 lang = "en"
 text = "FreeSynergy Settings"
+
+[[message]]
+elem = "message:settings-title-program/de"
+key = "settings-title-program"
+lang = "de"
+text = "Einstellungen – {$program}"
+
+[[message]]
+elem = "message:settings-title-program/en"
+key = "settings-title-program"
+lang = "en"
+text = "Settings – {$program}"
 
 [[message]]
 elem = "message:settings-empty-title/de"

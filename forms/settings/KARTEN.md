@@ -7,3 +7,7 @@ Workflow form-neu, step bau (E2). Nothing here is built; each line is a card wit
 3. Tooltip "not changeable yet" per entry: no block of the catalog draws `fields-in-groups@1.0.0` (the form for settings); the block `table` has no per-row tooltip. Card to C4 (fs-components): block for `fields-in-groups@1.0.0` with `Disabled::wrap(Why::Unsupported)`. Until then the column `state` says it in words on every row.
 4. Texts of the entries (`setting-label-*`, `setting-about-*`) come from the declaring packages; without a text the key is shown (as in the picture).
 5. Writing (change, reset, lock) is the next stage: `change`/`reset` of `fields-in-groups@1.0.0`.
+
+## E3 (02.12.2026)
+- Question 61 (open, user): how far the owner filter reaches (only `program.<name>`, or `module.<name>` and overrides, too). It stays the parameter `OwnerFilter` (All / Owner / Many); nothing is decided here.
+- `EntryView` has no owner field; the filter reads the owner from the key `<prefix>.<owner>.<local>` (the catalog check of fs-settings guarantees key = owner). No card needed unless 61 wants more (e.g. the owner kind per entry).

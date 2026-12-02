@@ -69,6 +69,7 @@ fn every_key_of_the_four_groups_has_words_in_both_languages() {
         }
         for k in [
             "settings-title",
+            "settings-title-program",
             "channel-label",
             "field-group",
             "field-key",

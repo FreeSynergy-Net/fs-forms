@@ -47,6 +47,7 @@ mod menu_run;
 mod menus;
 mod module_words;
 mod overlays_port;
+mod owner_filter;
 mod page;
 mod page_scope;
 mod panel;
@@ -70,6 +71,7 @@ mod sources;
 mod status;
 mod steps;
 mod style;
+mod title_word;
 mod unfinished;
 mod view;
 mod window;
@@ -104,6 +106,7 @@ pub use fs_objects::UndoState;
 pub use lanes::{Placed, pick, placed};
 pub use link::{FixtureLink, LayoutLink, SocketLink};
 pub use module_words::ModuleWords;
+pub use owner_filter::OwnerFilter;
 pub use page_scope::HostScope;
 pub use place_info::PlaceInfo;
 pub use record_hub::fake::{FakeModule, HoldCounts};
@@ -113,8 +116,8 @@ pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;
 pub use run::{run, run_code, run_code_with, run_with};
 pub use settings_list::{
-    CONTRACT as SETTINGS_CONTRACT, SettingsAsk, SettingsSources, form_of as settings_form,
-    words_of as description_words,
+    CONTRACT as SETTINGS_CONTRACT, SettingsAsk, SettingsSources, form_for as settings_form_for,
+    form_of as settings_form, words_of as description_words,
 };
 pub use sources::{NoSources, Opened, Sources, name_of, open};
 pub use style::{DEFAULT_STYLE, StyleCell, StyleSource, resolve, unknown};

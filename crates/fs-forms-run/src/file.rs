@@ -238,17 +238,17 @@ impl FileLink {
             Ok(rel) if !rel.as_os_str().is_empty() => rel.to_path_buf(),
             _ => file.file_name().map_or_else(|| file.clone(), PathBuf::from),
         };
-        Ok(Loaded {
-            view: view_of(&layout, &self.lang),
-            layout,
-            file,
-        })
+        let mut view = view_of(&layout, &self.lang);
+        view.title = crate::title_word::fill_program(&view.title, extends);
+        Ok(Loaded { view, layout, file })
     }
 }
 
 impl LayoutLink for FileLink {
     fn resolve(&self, extends: &str, frontend: &str) -> Result<View, HostError> {
         let (_file, layout) = locate(&self.root, &self.limits, extends, frontend)?;
-        Ok(view_of(&layout, &self.lang))
+        let mut view = view_of(&layout, &self.lang);
+        view.title = crate::title_word::fill_program(&view.title, extends);
+        Ok(view)
     }
 }

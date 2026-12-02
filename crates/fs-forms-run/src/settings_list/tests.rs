@@ -86,3 +86,76 @@ fn an_empty_answer_is_a_valid_empty_list() {
     let f = form_of(&SettingsView::default(), &no_words());
     assert_eq!(f.rows.len(), 0);
 }
+
+const PROGRAMS: &str = include_str!("../../tests/fixtures/settings/catalog-programs.toml");
+
+fn mixed() -> SettingsView {
+    let file = CatalogFile::parse(PROGRAMS, "mixed").expect("parses");
+    SettingsAnswer::from_files(&[&file])
+        .expect("gathers")
+        .answer(None)
+}
+
+fn keys_of(f: &FormData) -> Vec<String> {
+    f.rows.iter().map(|r| r.key.clone()).collect()
+}
+
+fn tasks() -> OwnerFilter {
+    OwnerFilter::Owner(fs_settings::Owner::new(fs_settings::OwnerKind::Program, "tasks").unwrap())
+}
+
+#[test]
+fn without_a_filter_every_owner_is_listed() {
+    assert_eq!(
+        keys_of(&form_for(&mixed(), &no_words(), &OwnerFilter::All)).len(),
+        6
+    );
+    assert_eq!(OwnerFilter::default(), OwnerFilter::All);
+}
+
+#[test]
+fn a_program_lists_only_its_own_settings() {
+    let f = form_for(&mixed(), &no_words(), &tasks());
+    assert_eq!(
+        keys_of(&f),
+        ["program.tasks.week-start", "program.tasks.confirm-delete"]
+    );
+}
+
+#[test]
+fn another_owner_gives_other_rows_and_an_unknown_one_none() {
+    let groups = fs_settings::Owner::new(fs_settings::OwnerKind::Program, "groups").unwrap();
+    let f = form_for(&mixed(), &no_words(), &OwnerFilter::Owner(groups));
+    assert_eq!(keys_of(&f), ["program.groups.show-empty"]);
+    let nobody = fs_settings::Owner::new(fs_settings::OwnerKind::Program, "task").unwrap();
+    assert_eq!(
+        form_for(&mixed(), &no_words(), &OwnerFilter::Owner(nobody))
+            .rows
+            .len(),
+        0
+    );
+}
+
+#[test]
+fn many_owners_add_up_and_the_name_is_matched_whole() {
+    let o = |k, n| fs_settings::Owner::new(k, n).unwrap();
+    let many = OwnerFilter::Many(vec![
+        o(fs_settings::OwnerKind::Program, "groups"),
+        o(fs_settings::OwnerKind::Module, "vault"),
+    ]);
+    assert_eq!(
+        keys_of(&form_for(&mixed(), &no_words(), &many)),
+        ["program.groups.show-empty", "module.vault.lock-after"]
+    );
+    assert!(OwnerFilter::Many(Vec::new()).single().is_none());
+    assert!(tasks().single().is_some());
+}
+
+#[test]
+fn the_source_serves_the_filter_it_was_given() {
+    let host = SettingsSources::new(mixed, no_words()).only(tasks());
+    let records = host
+        .connect("settings@>=0.1, <0.2", None, Path::new("x"))
+        .expect("connects");
+    assert_eq!(records.forms()[0].rows.len(), 2);
+}

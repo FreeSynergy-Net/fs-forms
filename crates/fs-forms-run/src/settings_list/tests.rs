@@ -108,7 +108,7 @@ fn tasks() -> OwnerFilter {
 fn without_a_filter_every_owner_is_listed() {
     assert_eq!(
         keys_of(&form_for(&mixed(), &no_words(), &OwnerFilter::All)).len(),
-        6
+        7
     );
     assert_eq!(OwnerFilter::default(), OwnerFilter::All);
 }
@@ -149,6 +149,25 @@ fn many_owners_add_up_and_the_name_is_matched_whole() {
     );
     assert!(OwnerFilter::Many(Vec::new()).single().is_none());
     assert!(tasks().single().is_some());
+}
+
+#[test]
+fn the_kind_of_the_owner_counts_program_tasks_is_not_module_tasks() {
+    let o = |k, n| fs_settings::Owner::new(k, n).unwrap();
+    let program = form_for(&mixed(), &no_words(), &tasks());
+    assert!(!keys_of(&program).contains(&"module.tasks.sync-interval".to_string()));
+    let many = OwnerFilter::Many(vec![
+        o(fs_settings::OwnerKind::Program, "tasks"),
+        o(fs_settings::OwnerKind::Module, "tasks"),
+    ]);
+    assert_eq!(
+        keys_of(&form_for(&mixed(), &no_words(), &many)),
+        [
+            "program.tasks.week-start",
+            "program.tasks.confirm-delete",
+            "module.tasks.sync-interval"
+        ]
+    );
 }
 
 #[test]

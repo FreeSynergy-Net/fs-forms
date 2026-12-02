@@ -9,5 +9,5 @@ Workflow form-neu, step bau (E2). Nothing here is built; each line is a card wit
 5. Writing (change, reset, lock) is the next stage: `change`/`reset` of `fields-in-groups@1.0.0`.
 
 ## E3 (02.12.2026)
-- Question 61 (open, user): how far the owner filter reaches (only `program.<name>`, or `module.<name>` and overrides, too). It stays the parameter `OwnerFilter` (All / Owner / Many); nothing is decided here.
+- Question 61 (open, user): how far the owner filter reaches (only `program.<name>`, or `module.<name>` and overrides, too; note: with `Owner(program)` a program sees neither `fs.*` nor `theme.*`, so neither theme nor language; those global ones belong in fs-settings, the value stack is only a contract in the ADR addendum). It stays the parameter `OwnerFilter` (All / Owner / Many); nothing is decided here.
 - `EntryView` has no owner field; the filter reads the owner from the key `<prefix>.<owner>.<local>` (the catalog check of fs-settings guarantees key = owner). No card needed unless 61 wants more (e.g. the owner kind per entry).

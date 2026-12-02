@@ -96,7 +96,7 @@ fn the_two_calls_serve_different_rows() {
             .rows
             .len()
     };
-    assert_eq!(rows(OwnerFilter::All), 6, "fs-settings: all");
+    assert_eq!(rows(OwnerFilter::All), 7, "fs-settings: all");
     assert_eq!(rows(tasks()), 2, "in the program: only its own");
 }
 

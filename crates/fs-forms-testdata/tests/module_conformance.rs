@@ -46,25 +46,28 @@ impl FormSourceFixture for Fx {
         }]
     }
     fn commands(&self) -> Vec<DeclaredCommand> {
-        let param = |name: &str, required| Param {
-            name: name.into(),
-            required,
-            ..Param::default()
+        let param = |name: &str, required| {
+            let mut p = Param::new(name);
+            p.required = required;
+            p
+        };
+        let command = |key: &str, kind, params: Vec<Param>| {
+            let mut c = DeclaredCommand::new(key, kind);
+            c.params = params;
+            c
         };
         let when = vec![param("start", true), param("end", true)];
         vec![
-            DeclaredCommand {
-                key: "move".into(),
-                kind: CommandKind::Record,
-                params: [when.clone(), vec![param(LANE, false)]].concat(),
-                ..DeclaredCommand::default()
-            },
-            DeclaredCommand {
-                key: "create".into(),
-                kind: CommandKind::Set,
-                params: [when, vec![param(TITLE, true), param(LANE, false)]].concat(),
-                ..DeclaredCommand::default()
-            },
+            command(
+                "move",
+                CommandKind::Record,
+                [when.clone(), vec![param(LANE, false)]].concat(),
+            ),
+            command(
+                "create",
+                CommandKind::Set,
+                [when, vec![param(TITLE, true), param(LANE, false)]].concat(),
+            ),
         ]
     }
     fn samples(&self) -> Vec<Sample> {

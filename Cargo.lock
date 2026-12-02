@@ -2364,7 +2364,7 @@ dependencies = [
  "capnp",
  "capnp-rpc",
  "fs-forms-server",
- "fs-interfaces 0.4.2",
+ "fs-interfaces",
  "fs-rpc",
  "semver",
  "tempfile",
@@ -2378,7 +2378,7 @@ dependencies = [
  "async-trait",
  "chrono",
  "fs-ballot",
- "fs-interfaces 0.4.2",
+ "fs-interfaces",
  "fs-objects",
  "fs-tally",
  "serde",
@@ -2427,9 +2427,8 @@ dependencies = [
  "fs-forms-exchange",
  "fs-forms-layout",
  "fs-forms-testdata",
- "fs-interfaces 0.4.2",
- "fs-interfaces 0.5.0",
- "fs-module 0.5.0",
+ "fs-interfaces",
+ "fs-module",
  "fs-notification",
  "fs-objects",
  "fs-rpc",
@@ -2447,7 +2446,7 @@ version = "0.1.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces 0.4.2",
+ "fs-interfaces",
  "fs-rpc",
  "tokio",
 ]
@@ -2489,9 +2488,9 @@ dependencies = [
  "fs-forms-bind",
  "fs-forms-exchange",
  "fs-forms-layout",
- "fs-interfaces 0.4.2",
+ "fs-interfaces",
  "fs-jscalendar",
- "fs-module 0.4.2",
+ "fs-module",
  "fs-objects",
  "fs-person-directory",
  "fs-rpc",
@@ -2503,17 +2502,6 @@ dependencies = [
  "tokio",
  "toml",
  "uuid",
-]
-
-[[package]]
-name = "fs-interfaces"
-version = "0.4.2"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "a1aa107bcc9931292f13d05b095e73c86a17b168aacf97b640761f68a70507c1"
-dependencies = [
- "capnp",
- "fs-types",
- "semver",
 ]
 
 [[package]]
@@ -2551,26 +2539,11 @@ dependencies = [
  "capnp",
  "capnp-rpc",
  "fs-forms-layout",
- "fs-interfaces 0.4.2",
+ "fs-interfaces",
  "fs-rpc",
  "futures",
  "rustix 1.1.6",
  "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "fs-module"
-version = "0.4.2"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "d35dde34121a841f33a0dccc5221afb9294da2e41345ca741e2930dd525ef140"
-dependencies = [
- "capnp",
- "capnp-rpc",
- "fs-interfaces 0.4.2",
- "fs-jscalendar",
- "fs-types",
- "serde_json",
  "tokio",
 ]
 
@@ -2582,7 +2555,7 @@ checksum = "46715f30147a2c132ea24e3d7b1c5ca1a4c93c53adcecb32e3e5f140f0a69294"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces 0.5.0",
+ "fs-interfaces",
  "fs-jscalendar",
  "fs-types",
  "serde_json",
@@ -2655,14 +2628,14 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.2.1"
+version = "0.3.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "babfc8e501c916e392b8f37cf27cd08f21eb5210ad5b9b2506385f0556c3126d"
+checksum = "cb1b5cd0e1aead12fed0b11afdafa5e4471c2a78dd00190f516ed3d422bcfc09"
 dependencies = [
  "capnp",
  "capnp-rpc",
  "chrono",
- "fs-interfaces 0.4.2",
+ "fs-interfaces",
  "fs-objects",
  "fs-trusted-path",
  "fs-types",
@@ -2695,9 +2668,9 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.2.1"
+version = "0.3.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "72696ab47bdc8b0fac8c5952387456b70af8b469c66a244188c683ee526bda75"
+checksum = "728ee2ed708fb5e7e1ec9eff86333549cd9655fb214c392cde5711b746c8a961"
 dependencies = [
  "windows-sys 0.61.2",
 ]
@@ -3216,7 +3189,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.58.0",
+ "windows-core 0.62.2",
 ]
 
 [[package]]

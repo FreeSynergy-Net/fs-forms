@@ -51,7 +51,7 @@ fs-module = { version = "0.5", registry = "freesynergy" }
 # `InterfaceVersion` (V-1, fs-types rev cf1b18d7 = v0.0.8, the same rev as fs-components): the one reader of "name@x.y.z"; the block catalog answers `draws(&InterfaceVersion)`.
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.1.0" }
-fs-rpc = { version = "0.2", registry = "freesynergy" }
+fs-rpc = { version = "0.3", registry = "freesynergy" }
 # `UndoState` (the depth of the undo of one actor) for `Records::history`: one type, no copy. The rev is the one of S3-3 (v0.0.11); only the type is used.
 fs-objects = { version = "0.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "sync", "net", "time"] }
@@ -68,8 +68,5 @@ proptest = "1"
 # The probe of the consumer path (`src/sample_probe.rs`): the test data of a description, derived with the real catalog adapter. No cycle:
 # testdata depends on bind and layout only.
 fs-forms-testdata = { path = "../fs-forms-testdata", version = "0.1.0" }
-# The test data of the board tests (`tests/sample_source`): `SampleModule` answers in process; its rights come from the `fake` owner. It is
-# built on fs-rpc 0.2.1, which needs fs-interfaces 0.4 (fs-rpc 0.3.0, on fs-interfaces 0.5, is not in the registry yet): so the module traits
-# of these tests are the 0.4 ones, under their own name. When fs-rpc 0.3 is published: fs-rpc 0.3 everywhere, this line goes, the two `use`
-# lines in `tests/sample_source` say `fs_interfaces` again.
-fs-interfaces-v04 = { package = "fs-interfaces", version = "0.4", registry = "freesynergy", features = ["fake"] }
+# The module traits and the `fake` owner of the board tests (`tests/sample_source`): the one fs-interfaces of the graph.
+fs-interfaces = { version = "0.5", registry = "freesynergy", features = ["fake"] }

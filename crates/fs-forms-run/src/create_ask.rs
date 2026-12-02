@@ -81,13 +81,17 @@ pub(crate) struct Question {
     pub origin: String,
     /// What the reader chose on the page: fills the `context-bound` parameters of the dialog (and hides them).
     pub scope: Arc<dyn PageScope>,
+    /// The record the command works on (a line of a selection: the one chosen on the page); `None` = a command of the page (create).
+    pub record: Option<String>,
 }
 
 impl Question {
     /// What the dialog asks: the dialog of the command as the module declares it (fields, groups, hints, limits: `ask_of`), or, when the
     /// module declares no parameters, ONE required text field named as the module names the naming channel of the form.
     pub fn ask(&self) -> CommandAsk {
-        if let Ok(Some(mut declared)) = self.gate.ask_of(Gesture::new("activate"), None)
+        if let Ok(Some(mut declared)) = self
+            .gate
+            .ask_of(Gesture::new("activate"), self.record.as_deref())
             && !declared.items.is_empty()
         {
             declared.bind_scope(&*self.scope);
@@ -117,7 +121,11 @@ impl Question {
     /// The reader confirmed `args`: the gesture goes through the gate once; the refusal is the dialog's, with the field when it has one.
     pub fn submit(&self, args: &[WriteArg]) -> Result<(), AskRefused> {
         self.gate
-            .fire(Gesture::new("activate").answered(), None, args)
+            .fire(
+                Gesture::new("activate").answered(),
+                self.record.as_deref(),
+                args,
+            )
             .map(|_| ())
             .map_err(|why| crate::write_gate::ask_refused(&why))
     }
@@ -126,7 +134,7 @@ impl Question {
 /// The scope an action needs before it is offered: the `context` its command declares at a parameter (`task.create` names the board it
 /// belongs to: `"context": "boards"`), so "New task" stands beside "New board" only while a board is chosen. A command without a
 /// `context` parameter is always offered. Nothing here knows a command; the module says it.
-fn needs_of(ctx: &Ctx, command: &str) -> Option<String> {
+pub(crate) fn needs_of(ctx: &Ctx, command: &str) -> Option<String> {
     ctx.records
         .command_decl(command)?
         .params
@@ -185,6 +193,7 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
                 field: field.clone(),
                 origin,
                 scope: ctx.scope.clone(),
+                record: None,
             },
             name,
         });

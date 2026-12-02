@@ -75,6 +75,12 @@ impl HostScope {
         }));
     }
 
+    /// Whenever a choice changes: run the hook of the window (`after`), which sets the lines of its menus again. A line of a selection
+    /// (`on = "selected"`) opens and locks with the choice this way ([`crate::menu_run`]).
+    pub fn menus_on_change(&self, after: crate::after_write::AfterWrite) {
+        self.subscribe(Arc::new(move |_scope, _iri| after.fire()));
+    }
+
     /// Let go of every subscription (the page is torn down).
     pub fn close(&self) {
         self.closed.store(true, Ordering::SeqCst);

@@ -122,7 +122,7 @@ pub struct MenuItem {
     pub group: String,
     /// The command key the entry calls; `None` = the entry is a view of the description, not a command.
     pub command: Option<String>,
-    /// The entry works on a selection (`on = "selected"`): the menu of the program has no selection, so it cannot run from here.
+    /// The entry works on a selection (`on = "selected"`): open only while the page in front has a choice in the scope its command binds ([`crate::menu_run`]).
     pub needs_record: bool,
 }
 

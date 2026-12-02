@@ -230,3 +230,17 @@ fn after_close_no_listener_fires_even_while_a_view_still_holds_its_guard() {
         "the page is torn down: nothing fires"
     );
 }
+
+#[test]
+fn a_choice_runs_the_hook_that_sets_the_menus_again() {
+    let (scope, after) = (HostScope::new(), crate::after_write::AfterWrite::default());
+    let runs = Arc::new(AtomicUsize::new(0));
+    let seen = Arc::clone(&runs);
+    after.set(move || {
+        seen.fetch_add(1, Ordering::SeqCst);
+    });
+    scope.menus_on_change(after);
+    scope.choose("boards", Some(BOARD));
+    scope.choose("boards", None);
+    assert_eq!(runs.load(Ordering::SeqCst), 2, "set and cleared");
+}

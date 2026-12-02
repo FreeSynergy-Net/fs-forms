@@ -111,6 +111,7 @@ fn question(g: WriteGate) -> (crate::create_ask::Question, Arc<Asked>) {
         field: "name".to_owned(),
         origin: "empty-action".to_owned(),
         scope: Arc::new(fs_components_core::page_scope::NoScope),
+        record: None,
     };
     (q, asked)
 }

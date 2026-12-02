@@ -251,6 +251,10 @@ pub(crate) fn window_parts(
     let (menu_view, menu_locale, menu_records) =
         (view.clone(), locale.clone(), Arc::clone(&records));
     // the menu bar asks the scope of the page in front, never one of its own (every page chooses for itself)
+    // a choice on any page sets the lines again: a line of a selection (`on = "selected"`) opens and locks with it (`menu_run`)
+    for (_, scope) in &scopes {
+        scope.menus_on_change(ctx.after_write.clone());
+    }
     let bar = menu_click(&ctx, &widget, scopes);
     let (menu_click, run_click, run_items) = (bar.clone(), bar, view.menu.clone());
     let edit = Edit {

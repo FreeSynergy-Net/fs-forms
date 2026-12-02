@@ -1,7 +1,9 @@
 //! What a line of the program menu does: the lines come from the description (`View::menu`, all `Coming` as the description only names
 //! them); this file makes them honest at the time the menu is made. A command line is `Enabled` only when the records say the person may
 //! run it (the `may` of the page, [`Records::can_command`]) AND a click has something to do (the dialog of the command, or the one line
-//! that names a record, the same as the button of the empty state); a line that works on a selection has none in a menu of the program;
+//! that names a record, the same as the button of the empty state); a line that works on a selection (`on = "selected"`) is open only while the
+//! page in front has a choice in the scope its command binds (the board of `board.rename`), the click then runs with that record, and it
+//! is locked again when the choice is cleared (the window sets the lines again at every change of a choice, `window`);
 //! a view line is the view this description draws (on; see `menus`). Everything else stays `Coming`, with its tooltip. A click on an enabled line opens
 //! that dialog; the gate carries the answer out like every other gesture.
 //!
@@ -14,7 +16,7 @@ use fs_components_core::form_write::{FormWrite, Gesture};
 use fs_components_core::overlays::Overlays;
 use fs_components_core::page_scope::PageScope;
 
-use crate::create_ask::Question;
+use crate::create_ask::{Question, needs_of};
 use crate::draw::Ctx;
 use crate::records::Records;
 use crate::view::{ActionView, MenuItem, MenuState, View};
@@ -51,19 +53,32 @@ impl Click {
 
 /// The form whose page may run `command` without a record (create), if any: the FIRST such form of the program (a program with several
 /// forms and the same command is ambiguous until the line knows the page it stands on).
-fn form_for(records: &dyn Records, command: &str) -> Option<String> {
+fn form_for(records: &dyn Records, command: &str, record: Option<&str>) -> Option<String> {
     records
         .forms()
         .iter()
         .map(|d| d.declared.form.name.clone())
-        .find(|f| records.can_command(f, command, None))
+        .find(|f| records.can_command(f, command, record))
+}
+
+/// The record a line of a selection works on: the one chosen in the scope its command binds (`context` of its parameter, as
+/// `task.create` takes the board). `None` = nothing chosen yet, so the line cannot run.
+fn chosen_record(click: &Click, command: &str) -> Option<String> {
+    let scope = needs_of(&click.ctx, command)?;
+    click.scope.chosen(&scope)
 }
 
 /// The dialog a click on `item` opens; `None` = nothing can be asked or run, so the line is not open.
 fn question(click: &Click, item: &MenuItem) -> Option<Question> {
-    let command = item.command.as_deref().filter(|_| !item.needs_record)?;
+    let command = item.command.as_deref()?;
+    // a command of the page (create) has no record; a line of a selection runs on the record chosen now
+    let record = if item.needs_record {
+        Some(chosen_record(click, command)?)
+    } else {
+        None
+    };
     let ctx = &click.ctx;
-    let form = form_for(&*ctx.records, command)?;
+    let form = form_for(&*ctx.records, command, record.as_deref())?;
     let action = ActionView {
         trigger: "activate".to_owned(),
         at: Some(PLACE.to_owned()),
@@ -83,9 +98,9 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         say: Arc::clone(&ctx.say),
     });
     // the same question the button of the empty state asks (`create_ask`), so both ways follow the contract together
-    gate.may_fire(Gesture::new("activate"), None).ok()?;
-    let declared =
-        matches!(gate.ask_of(Gesture::new("activate"), None), Ok(Some(a)) if !a.items.is_empty());
+    gate.may_fire(Gesture::new("activate"), record.as_deref())
+        .ok()?;
+    let declared = matches!(gate.ask_of(Gesture::new("activate"), record.as_deref()), Ok(Some(a)) if !a.items.is_empty());
     let field = ctx.records.naming_field(&form).unwrap_or_default();
     (declared || !field.is_empty()).then(|| Question {
         overlays: Arc::clone(&click.overlays),
@@ -94,6 +109,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         field,
         origin: PLACE.to_owned(),
         scope: Arc::clone(&click.scope),
+        record,
     })
 }
 
@@ -117,7 +133,7 @@ pub(crate) fn resolved(view: &View, click: Option<&Click>) -> Vec<MenuItem> {
             } else {
                 click.is_some_and(|c| question(c, &i).is_some())
             };
-            if i.state == MenuState::Coming && !i.needs_record && opens {
+            if i.state == MenuState::Coming && opens {
                 i.state = MenuState::Enabled;
             }
             i
@@ -130,10 +146,8 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
     let Some(item) = items.iter().find(|i| i.id == id && i.command.is_some()) else {
         return false;
     };
-    // only a line that is open runs; Hidden, Coming and a line of a selection open nothing
-    if let Some(q) =
-        question(click, item).filter(|_| item.state != MenuState::Hidden && !item.needs_record)
-    {
+    // only a line that is open runs; Hidden and Coming open nothing (a line of a selection runs while a record is chosen)
+    if let Some(q) = question(click, item).filter(|_| item.state != MenuState::Hidden) {
         q.open();
     }
     true
@@ -141,6 +155,8 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
 
 #[cfg(test)]
 mod click_tests;
+#[cfg(test)]
+mod selected_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

@@ -9,7 +9,7 @@ use fs_forms_layout::{ActionTarget, Confirm, Item, Layout, MenuDoc, MenuKind, On
 use crate::view::{ActionView, Coded, MenuItem, MenuState, PageView, View};
 
 /// The sentence of an MF2 key in `lang`, else in English; `None` when the description has none (never the key).
-fn said(layout: &Layout, key: &str, lang: &str) -> Option<String> {
+pub(crate) fn said(layout: &Layout, key: &str, lang: &str) -> Option<String> {
     let find = |l: &str| {
         layout
             .doc()

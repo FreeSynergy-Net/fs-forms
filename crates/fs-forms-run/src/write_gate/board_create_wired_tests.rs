@@ -110,3 +110,42 @@ fn a_page_that_may_not_create_a_board_is_locked_and_the_module_is_not_asked() {
     );
     assert!(writer.calls.lock().unwrap().is_empty());
 }
+
+/// K-1: a save that stops before the module (here: the required `name` is empty) is refused with the field AND leaves a log line that
+/// names the command; the module is not asked. Mutant (by hand, red): `gesture` without the line.
+#[test]
+fn a_save_that_never_reaches_the_module_is_logged_as_refused_and_names_board_create() {
+    let writer = Arc::new(FakeWriter::default());
+    let g = gate(&[BOARD_CREATE], &writer);
+    crate::write::log::SAID.with(|s| s.borrow_mut().clear());
+    let why = g
+        .fire(Gesture::new("create").answered(), None, &[text("name", "")])
+        .expect_err("a required name without a value");
+    assert_eq!(why.code, "form-write-missing");
+    assert!(writer.calls.lock().unwrap().is_empty());
+    let said = crate::write::log::SAID.with(|s| s.borrow().clone());
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(
+        said[0].starts_with("command board.create place=block:board/boards trigger=create")
+            && said[0].contains("refused form-write-missing [field=name]"),
+        "{said:?}"
+    );
+}
+
+/// The gate that may not create: the log line says `locked` (the older silence of a missing button).
+#[test]
+fn a_locked_create_is_logged_too() {
+    let writer = Arc::new(FakeWriter::default());
+    let g = gate(&[], &writer);
+    crate::write::log::SAID.with(|s| s.borrow_mut().clear());
+    let _ = g.fire(
+        Gesture::new("create").answered(),
+        None,
+        &[text("name", "x")],
+    );
+    let said = crate::write::log::SAID.with(|s| s.borrow().clone());
+    assert!(
+        said.iter().any(|l| l.contains("refused locked")),
+        "{said:?}"
+    );
+}

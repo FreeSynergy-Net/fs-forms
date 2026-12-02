@@ -87,12 +87,13 @@ pub(crate) struct Question {
 
 impl Question {
     /// What the dialog asks: the dialog of the command as the module declares it (fields, groups, hints, limits: `ask_of`), or, when the
-    /// module declares no parameters, ONE required text field named as the module names the naming channel of the form.
+    /// module declares no parameters and asks no question, ONE required text field named as the module names the naming channel of the
+    /// form. A command without parameters that asks first (`board.delete`) is the question only: no field, so the call carries no args.
     pub fn ask(&self) -> CommandAsk {
         if let Ok(Some(mut declared)) = self
             .gate
             .ask_of(Gesture::new("activate"), self.record.as_deref())
-            && !declared.items.is_empty()
+            && (!declared.items.is_empty() || declared.confirm.is_some())
         {
             declared.bind_scope(&*self.scope);
             return declared;

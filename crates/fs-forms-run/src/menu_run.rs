@@ -107,7 +107,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
     // the same question the button of the empty state asks (`create_ask`), so both ways follow the contract together
     gate.may_fire(Gesture::new("activate"), record.as_deref())
         .ok()?;
-    let declared = matches!(gate.ask_of(Gesture::new("activate"), record.as_deref()), Ok(Some(a)) if !a.items.is_empty());
+    let declared = matches!(gate.ask_of(Gesture::new("activate"), record.as_deref()), Ok(Some(a)) if !a.items.is_empty() || a.confirm.is_some());
     let field = ctx.records.naming_field(&form).unwrap_or_default();
     (declared || !field.is_empty()).then(|| Question {
         overlays: Arc::clone(&click.overlays),
@@ -162,6 +162,8 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
 
 #[cfg(test)]
 mod click_tests;
+#[cfg(test)]
+mod delete_ask_tests;
 #[cfg(test)]
 mod selected_source_tests;
 #[cfg(test)]

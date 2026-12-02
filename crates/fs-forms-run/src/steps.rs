@@ -42,6 +42,7 @@ pub(crate) fn play(
 mod create_tests;
 #[cfg(test)]
 mod k1_tests;
+mod k5_tests;
 #[cfg(test)]
 mod styles_tests;
 #[cfg(test)]

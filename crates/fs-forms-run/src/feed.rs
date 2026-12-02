@@ -18,7 +18,7 @@ pub struct Want {
     pub range: String,
     /// The data type the records of this source have (`Task`, `Lane`).
     pub data_type: String,
-    /// The scope for `FormSource.page` and `watch`; `""` = all.
+    /// The scope for `FormSource.page` and `watch`; `""` = all (a reader takes it as "everything"; for a source with a template ask [`Want::reads_nothing`] first).
     pub scope: String,
     /// The names of the forms the blocks fed by this source draw (`rows`, `single-record`: the catalog of the block says it). A module
     /// offers several forms of one type with different scopes (a list takes `all`, one record takes an id): a source is read only in
@@ -27,12 +27,22 @@ pub struct Want {
     /// `selected-list`: the name of the scope the `select` of the page chooses in (the scope of the source that feeds it: `boards`); the
     /// host puts the IRI chosen there into `scope` ([`Want::scoped`]). `None` = the source does not follow a choice.
     pub follows: Option<String>,
-    /// The scope text with the host word `{selected-list}` in it (`lanes:column:{selected-list}`); `scoped` puts the chosen IRI in its
-    /// place. `None` = the scope is no template (the plain word `selected-list` is the `follows` case alone).
+    /// The raw scope text when it has braces: a template with the host word `{selected-list}` (`lanes:column:{selected-list}`, `scoped`
+    /// puts the chosen IRI in its place, `follows` is set) or a slip (unknown word, open brace: said as a notice, `follows` is `None`,
+    /// never filled). `None` = no braces (the plain word `selected-list` is the `follows` case alone). Ask [`Want::reads_nothing`].
     pub template: Option<String>,
 }
 
 impl Want {
+    /// `true` when the source must NOT be read: its scope is a template (or a slip) and no scope came out of it (nothing chosen yet, an
+    /// unknown word, a broken text). Why a predicate: the scope `""` means "all" to a reader (`scope = "all"`, a plain `selected-list`
+    /// with nothing chosen), so `""` alone cannot say "nothing". WHO asks: the one that reads the source (the starter, before the first
+    /// read and on every `rescope`) must skip a source for which this is `true` instead of reading it with the scope `""`.
+    #[must_use]
+    pub fn reads_nothing(&self) -> bool {
+        self.template.is_some() && self.scope.is_empty()
+    }
+
     /// This want with the scope the reader chose NOW: a source that follows a choice (`selected-list`) reads the chosen record, and
     /// nothing at all (`""`) while nothing is chosen; every other source stays as it is.
     #[must_use]
@@ -114,7 +124,8 @@ fn select_scope(layout: &Layout) -> Option<String> {
         })
 }
 
-/// The scope the source number `n` names (`boards`); `None` = no such source, no scope, or a word of the host (`all`, `selected-list`).
+/// The scope the source number `n` names (`boards`); `None` = no such source, no scope, a word of the host (`all`, `selected-list`) or a
+/// template (`lanes:column:{selected-list}`: the raw text is no scope of a menu).
 #[must_use]
 pub fn source_scope(layout: &Layout, n: u32) -> Option<String> {
     let s = layout
@@ -124,7 +135,7 @@ pub fn source_scope(layout: &Layout, n: u32) -> Option<String> {
     s.v.scope
         .as_ref()
         .map(|sc| sc.text().to_owned())
-        .filter(|t| !is_host_word(t))
+        .filter(|t| !is_host_word(t) && !crate::scope_template::has_braces(t))
 }
 
 /// What to read for every source of `layout`, in order.
@@ -147,7 +158,9 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
                 .v
                 .scope
                 .as_ref()
-                .filter(|sc| sc.text() == SELECTED_LIST || template_of(Some(sc)).is_some())
+                .filter(|sc| {
+                    sc.text() == SELECTED_LIST || crate::scope_template::is_valid(sc.text())
+                })
                 .and(chosen_in.clone()),
         })
         .collect()
@@ -160,11 +173,11 @@ fn is_host_word(text: &str) -> bool {
     matches!(text, "all" | SELECTED_LIST)
 }
 
-/// The valid template of a scope (a host word in braces inside the text); `None` = no template, or one with an unknown word (which
-/// [`crate::scope_template::notices`] says; such a source reads nothing).
+/// The raw text of a scope that has braces (a template, or a slip such as an unknown word that [`crate::scope_template::notices`]
+/// says); `None` = no braces. A slip is carried too, so that [`Want::reads_nothing`] can tell it from `scope = "all"`.
 fn template_of(scope: Option<&fs_forms_layout::SourceScope>) -> Option<String> {
     let text = scope?.text();
-    crate::scope_template::is_valid(text).then(|| text.to_owned())
+    crate::scope_template::has_braces(text).then(|| text.to_owned())
 }
 
 /// The text the module is given: the host words mean "no scope"; a template is filled only by [`Want::scoped`].

@@ -20,6 +20,8 @@ use crate::records::{Records, SideItem};
 struct TwoForms {
     forms: Arc<Vec<FormData>>,
     called_on: Mutex<Vec<String>>,
+    /// The naming field of `rows` (the page's `cards` always names `title`).
+    rows_field: Option<String>,
 }
 
 impl Records for TwoForms {
@@ -31,6 +33,12 @@ impl Records for TwoForms {
     }
     fn can_command(&self, form: &str, _c: &str, _r: Option<&str>) -> bool {
         form == "rows"
+    }
+    fn naming_field(&self, form: &str) -> Option<String> {
+        match form {
+            "cards" => Some("title".to_owned()),
+            _ => self.rows_field.clone(),
+        }
     }
     fn command_decl(&self, _c: &str) -> Option<DeclaredCommand> {
         None
@@ -57,6 +65,7 @@ fn records() -> Arc<TwoForms> {
     Arc::new(TwoForms {
         forms: Arc::new(vec![named("cards"), named("rows")]),
         called_on: Mutex::default(),
+        rows_field: Some("name".to_owned()),
     })
 }
 
@@ -82,7 +91,35 @@ fn a_command_no_form_says_may_to_is_not_offered() {
     c.records = Arc::new(TwoForms {
         forms: Arc::new(vec![named("cards")]),
         called_on: Mutex::default(),
+        rows_field: None,
     });
     c.actions = Arc::new(vec![action("board.create", "New board")]);
     assert!(offers(&c, "cards", AT).is_empty());
+}
+
+#[test]
+fn the_line_asks_the_naming_field_of_the_form_the_gesture_goes_to() {
+    // no declared fields: the one line is named by the form of the CALL (`rows` = `name`), not of the page (`cards` = `title`)
+    let mut c = ctx();
+    c.records = records();
+    c.actions = Arc::new(vec![action("board.create", "New board")]);
+    let got = offers(&c, "cards", AT);
+    assert_eq!(got[0].question.field, "name");
+    assert_eq!(got[0].form, "rows");
+    assert!(!got[0].unaskable);
+}
+
+#[test]
+fn the_notice_names_the_form_of_the_call_when_that_form_has_no_naming_field() {
+    // `cards` could name a line, `rows` cannot: unaskable, and the notice says `rows`
+    let mut c = ctx();
+    c.records = Arc::new(TwoForms {
+        forms: Arc::new(vec![named("cards"), named("rows")]),
+        called_on: Mutex::default(),
+        rows_field: None,
+    });
+    c.actions = Arc::new(vec![action("board.create", "New board")]);
+    let got = offers(&c, "cards", AT);
+    assert!(got[0].unaskable);
+    assert_eq!(got[0].form, "rows");
 }

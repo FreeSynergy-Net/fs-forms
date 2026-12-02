@@ -144,11 +144,12 @@ pub(crate) struct Offer {
     pub question: Question,
     /// The module allows the person to make a record, but the form has no way to ask for it: the notice instead of a silent absence.
     pub unaskable: bool,
+    /// The form the gate calls on (see [`gate_for`]): the notice names this one.
+    pub form: String,
 }
 
 /// The actions bound to `activate` at `elem` that the records allow, in the order of the description.
 pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
-    let field = ctx.records.naming_field(form).unwrap_or_default();
     let mut out: Vec<Offer> = Vec::new();
     for action in ctx
         .actions
@@ -159,6 +160,9 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
         let Some(gate) = gate_for(ctx, form, elem, action) else {
             continue;
         };
+        // everything below comes from the form the gate chose (the call goes there), not from the form the page draws
+        let gate_form = gate.form.clone();
+        let field = ctx.records.naming_field(&gate_form).unwrap_or_default();
         let gate = Arc::new(gate);
         // the module declares the fields of the command (a dialog with groups), or the form has a naming channel (one line); with
         // neither, the person may but nothing can be asked
@@ -172,6 +176,7 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
         out.push(Offer {
             needs: needs_of(ctx, &action.command),
             label: action.label.clone(),
+            form: gate_form,
             unaskable: !declared && field.is_empty(),
             question: Question {
                 overlays: ctx.overlays.clone(),
@@ -198,7 +203,10 @@ pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str)
     for offer in offers(ctx, &form, elem) {
         if offer.unaskable {
             // said on the page, never a button that silently is not there; the other actions still stand beside the notice
-            state = state.text(&format!("host-notice-create-no-name-field form={form}"));
+            state = state.text(&format!(
+                "host-notice-create-no-name-field form={}",
+                offer.form
+            ));
             continue;
         }
         let (needs, question) = (offer.needs, offer.question);

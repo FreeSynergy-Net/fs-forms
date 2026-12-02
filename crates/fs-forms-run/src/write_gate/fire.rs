@@ -134,8 +134,33 @@ impl WriteGate {
         Ok(())
     }
 
-    /// The gesture happened: ONE call of the module per action, or a refusal as a code.
+    /// The gesture happened: ONE call of the module per action, or a refusal as a code. A refusal that stops the gesture BEFORE the
+    /// module is asked (`locked`, `gesture-unbound`, `confirm-needed`, `form-write-missing` ...) leaves a log line of its own: the
+    /// module logs only what it was sent ([`FormRecords`](crate::form_data::FormRecords) `commit`), so without this line a save that
+    /// never reached the module is a silence in the log (K-1 of the acceptance).
     pub(super) fn gesture(
+        &self,
+        gesture: Gesture<'_>,
+        record: Option<&str>,
+        args: &[WriteArg],
+    ) -> Result<WriteDone, WriteRefused> {
+        let done = self.carry_out(gesture, record, args);
+        if let Err(refused) = &done {
+            let commands: Vec<&str> = self
+                .actions_of(gesture)
+                .map(|a| a.iter().map(|a| a.command.as_str()).collect())
+                .unwrap_or_default();
+            crate::write::log::say(&crate::write::log::unsent(
+                &self.place,
+                gesture.trigger,
+                &commands,
+                refused,
+            ));
+        }
+        done
+    }
+
+    fn carry_out(
         &self,
         gesture: Gesture<'_>,
         record: Option<&str>,

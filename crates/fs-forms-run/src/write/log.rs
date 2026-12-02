@@ -30,6 +30,49 @@ pub fn line(provider: &str, call: &Invocation, answer: &Result<(), Coded>) -> St
 }
 
 #[cfg(test)]
+thread_local! {
+    /// The lines of this thread (a test reads what the host said; the tests of the crate run one per thread).
+    pub static SAID: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Say one line of the host on the log (stderr); in a test it is kept for the thread too.
+pub fn say(line: &str) {
+    eprintln!("fs-forms-run: {line}");
+    #[cfg(test)]
+    SAID.with(|s| s.borrow_mut().push(line.to_owned()));
+}
+
+/// The line for a gesture that stopped before the module was asked (nothing was sent): the place, the trigger, the commands the
+/// place binds, the code and its parameters, and `refused`, so a log search for `refused` finds it next to the refusals of the module.
+#[must_use]
+pub fn unsent(
+    place: &str,
+    trigger: &str,
+    commands: &[&str],
+    refused: &fs_components_core::form_write::WriteRefused,
+) -> String {
+    let params: Vec<String> = refused
+        .params
+        .iter()
+        .map(|(k, v)| format!("{k}={v}"))
+        .collect();
+    format!(
+        "command {} place={place} trigger={trigger}: host -> not sent -> refused {}{}",
+        if commands.is_empty() {
+            "-".to_owned()
+        } else {
+            commands.join(",")
+        },
+        refused.code,
+        if params.is_empty() {
+            String::new()
+        } else {
+            format!(" [{}]", params.join(","))
+        }
+    )
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -48,6 +91,17 @@ mod tests {
         assert_eq!(
             l,
             "command card.move form=cards-in-columns record=a args=[column]: host -> planning -> accepted"
+        );
+    }
+
+    #[test]
+    fn a_gesture_stopped_before_the_module_says_so_and_names_the_command() {
+        let mut why = fs_components_core::form_write::WriteRefused::new("form-write-missing");
+        why.params.push(("field".to_owned(), "name".to_owned()));
+        let l = unsent("block:board/boards", "create", &["board.create"], &why);
+        assert_eq!(
+            l,
+            "command board.create place=block:board/boards trigger=create: host -> not sent -> refused form-write-missing [field=name]"
         );
     }
 

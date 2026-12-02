@@ -1,0 +1,112 @@
+//! Tests: the answered `create` of the select of boards goes through the REAL records of a module (`FormRecords` with a writer, the
+//! commands of planning 0.1.1 from `tests/fixtures/b8`), not a fake `Records` that allows everything: the gate asks `can_command` of the
+//! form the select draws, the answer of the dialog is ONE call `board.create` with the declared names, a module that refuses is
+//! given back as a code (the dialog stays open and says it, never closes silently), and a page that may not create is locked.
+//!
+//! Pattern: none (tests). Mutants (by hand, red): the answered gesture not carried to the writer; the refusal of the writer swallowed.
+
+use std::sync::Arc;
+
+use fs_components_core::form_write::{FormWrite, Gesture};
+use fs_module::CommandKind;
+
+use super::WriteGate;
+use super::fire_tests::text;
+use crate::form_data::{FormData, FormRecords};
+use crate::view::ActionView;
+use crate::write::fixture::{FakeWriter, data};
+
+const PLACE: &str = "block:board/boards";
+const BOARD_CREATE: &str = "board.create";
+
+/// The page of the module: the select draws the form `rows` of the type Board; the page may create a board.
+fn boards(may: &[&str]) -> FormData {
+    let mut d = data();
+    "rows".clone_into(&mut d.declared.form.name);
+    d.source = 2;
+    d.data_type = "Board".to_owned();
+    d.rows.clear();
+    d.may = may.iter().map(|k| (*k).to_owned()).collect();
+    d.commands = vec![BOARD_CREATE.to_owned()];
+    d
+}
+
+fn gate(may: &[&str], writer: &Arc<FakeWriter>) -> WriteGate {
+    let text = include_str!("../../tests/fixtures/b8/planning-0.1.1-commands.json");
+    let declared = fs_module::read_commands(text, |_| CommandKind::Set).expect("planning commands");
+    let records = FormRecords {
+        provider: "planning".into(),
+        forms: vec![boards(may)],
+        writer: Some(writer.clone()),
+        declared,
+        ..FormRecords::default()
+    };
+    WriteGate {
+        records: Arc::new(records),
+        actions: Arc::new(vec![ActionView {
+            trigger: "create".into(),
+            at: Some(PLACE.into()),
+            command: BOARD_CREATE.into(),
+            open: None,
+            confirm: false,
+            label: "New board".into(),
+            hint: String::new(),
+        }]),
+        form: "rows".into(),
+        block: "select".into(),
+        place: PLACE.into(),
+        after: crate::after_write::AfterWrite::default(),
+        say: crate::write_gate::identity_say(),
+    }
+}
+
+#[test]
+fn the_dialog_of_new_board_asks_and_its_answer_is_one_call_board_create() {
+    let writer = Arc::new(FakeWriter::default());
+    let g = gate(&[BOARD_CREATE], &writer);
+    assert!(g.may_fire(Gesture::new("create"), None).is_ok());
+    let ask = g.ask_of(Gesture::new("create"), None).unwrap().unwrap();
+    assert!(!ask.items.is_empty(), "the dialog has its fields");
+    g.fire(
+        Gesture::new("create").answered(),
+        None,
+        &[text("name", "Work")],
+    )
+    .expect("accepted");
+    let calls = writer.calls.lock().unwrap();
+    assert_eq!(calls.len(), 1, "{calls:?}");
+    assert_eq!(calls[0].command, BOARD_CREATE);
+    assert_eq!(calls[0].record, None);
+    assert_eq!(calls[0].args, [("name".to_owned(), "Work".to_owned())]);
+}
+
+#[test]
+fn a_refusal_of_the_module_comes_back_as_its_code_for_the_dialog() {
+    let writer = Arc::new(FakeWriter::default());
+    *writer.refuse.lock().unwrap() = Some("form-source-conflict".to_owned());
+    let g = gate(&[BOARD_CREATE], &writer);
+    let why = g
+        .fire(
+            Gesture::new("create").answered(),
+            None,
+            &[text("name", "Work")],
+        )
+        .expect_err("refused, never a silent close");
+    assert_eq!(why.code, "form-source-conflict");
+}
+
+#[test]
+fn a_page_that_may_not_create_a_board_is_locked_and_the_module_is_not_asked() {
+    let writer = Arc::new(FakeWriter::default());
+    let g = gate(&[], &writer);
+    assert!(g.may_fire(Gesture::new("create"), None).is_err());
+    assert!(
+        g.fire(
+            Gesture::new("create").answered(),
+            None,
+            &[text("name", "x")]
+        )
+        .is_err()
+    );
+    assert!(writer.calls.lock().unwrap().is_empty());
+}

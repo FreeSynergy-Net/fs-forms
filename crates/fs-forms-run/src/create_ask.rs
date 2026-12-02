@@ -46,6 +46,27 @@ fn gate_of(ctx: &Ctx, form: String, elem: &str, action: &ActionView) -> WriteGat
     }
 }
 
+/// The gate of ONE action of the empty state: of the form the page draws, or, when the module says that form may not make this record,
+/// of the form the module lets the command run on. A command of the module belongs to the form of ITS records, not of the form the
+/// page draws (`board.create` is a command of the boards, while the page draws tasks), so the host asks the records which form says
+/// the person may, and the call is made on that form. `None` = no form of the records says it.
+fn gate_for(ctx: &Ctx, form: &str, elem: &str, action: &ActionView) -> Option<WriteGate> {
+    let may = |name: &str| {
+        let gate = gate_of(ctx, name.to_owned(), elem, action);
+        gate.may_fire(Gesture::new("activate"), None)
+            .is_ok()
+            .then_some(gate)
+    };
+    may(form).or_else(|| {
+        ctx.records
+            .forms()
+            .iter()
+            .map(|f| f.declared.form.name.as_str())
+            .filter(|n| *n != form)
+            .find_map(may)
+    })
+}
+
 /// The question: one line for the gesture, asked through the overlays of the window (the same dialog every command with fields uses:
 /// `AskRequest`). What was typed goes to the gate; a refusal comes back as `AskRefused` and the dialog stays open at the field with the
 /// reason, an acceptance closes it. There is no dialog of the host's own.
@@ -134,11 +155,11 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
         .iter()
         .filter(|a| a.trigger == "activate" && a.at.as_deref() == Some(elem))
     {
-        let gate = Arc::new(gate_of(ctx, form.to_owned(), elem, action));
         // shown only when the module says the person may; what is not said is not offered
-        if gate.may_fire(Gesture::new("activate"), None).is_err() {
+        let Some(gate) = gate_for(ctx, form, elem, action) else {
             continue;
-        }
+        };
+        let gate = Arc::new(gate);
         // the module declares the fields of the command (a dialog with groups), or the form has a naming channel (one line); with
         // neither, the person may but nothing can be asked
         let declared = matches!(gate.ask_of(Gesture::new("activate"), None), Ok(Some(a)) if !a.items.is_empty());
@@ -188,6 +209,8 @@ pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str)
     state
 }
 
+#[cfg(test)]
+mod form_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

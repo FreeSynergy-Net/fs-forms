@@ -88,3 +88,29 @@ fn the_source_of_selected_list_follows_the_select_of_the_boards() {
     );
     assert_eq!(wants[1].follows, None, "source 2 feeds the select itself");
 }
+
+/// The word of the select ("No board yet - create one", "New board") is said by the description: `what = "board-what"` is a message key
+/// of `forms/tasks/board.toml`; the place the component reads carries the WORD in the language of the reader, never the key.
+#[test]
+fn the_option_what_of_the_select_is_the_word_of_the_description_not_its_key() {
+    let path = format!(
+        "{}/../../forms/tasks/board.toml",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).expect("reads");
+    let doc =
+        read_layout(&mut text.as_bytes(), Path::new("board.toml"), Format::Toml).expect("reads");
+    let layout = doc
+        .check(&OpenCatalog, &Limits::declared())
+        .expect("checks");
+    for (lang, word) in [("en", "Board"), ("de", "Board")] {
+        let view = view_of(&layout, lang);
+        let select = view
+            .pages
+            .iter()
+            .flat_map(|p| &p.places)
+            .find(|p| p.block == "select")
+            .expect("the select is placed");
+        assert_eq!(select.info.option("what"), Some(word), "{lang}");
+    }
+}

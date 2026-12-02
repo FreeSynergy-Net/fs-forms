@@ -158,6 +158,8 @@ mod ask_word_tests;
 #[cfg(test)]
 mod board_ask_tests;
 #[cfg(test)]
+mod board_create_wired_tests;
+#[cfg(test)]
 mod clear_tests;
 #[cfg(test)]
 mod context_color_tests;

@@ -93,9 +93,21 @@ fn block_view(
         title: b.title_key.as_deref().map(|k| text(layout, k, lang)),
         locks: Vec::new(),
         slot_locks: Vec::new(),
-        info: crate::place_info::from_doc(&b.set),
+        info: words_said(layout, crate::place_info::from_doc(&b.set), lang),
         embed: None,
     }
+}
+
+/// The option `what` of a placement is a message key of the description (`what = "board-what"`): the word it says in the language of the
+/// reader replaces the key, so the component asks the window for a sentence and never gets a key (a key that names no message stays as
+/// it is: the word itself). Only the host's own word chain and the module's texts were asked before, and neither knows a message of the
+/// description, so the placeholder said "No board-what yet".
+fn words_said(layout: &Layout, mut info: PlaceInfo, lang: &str) -> PlaceInfo {
+    if let Some(key) = info.options.get("what").cloned() {
+        info.options
+            .insert("what".to_owned(), text(layout, &key, lang));
+    }
+    info
 }
 
 /// A frontend node: the host does not draw it, the owner of the open frontends opens it (panel here, or a window of its own).

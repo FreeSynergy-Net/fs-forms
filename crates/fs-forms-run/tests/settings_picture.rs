@@ -11,7 +11,7 @@ use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::Limits;
-use fs_forms_run::{Blocks, NoSources, SettingsSources, description_words, run_code_with};
+use fs_forms_run::{Blocks, NoSources, SettingsSources, Sources, run_code_with};
 use fs_settings::{CatalogFile, SettingsAnswer, SettingsView};
 use support::out_dir;
 
@@ -52,13 +52,20 @@ fn the_description_passes_the_strict_check_and_has_sample() {
     layout(&text());
 }
 
+/// EXACTLY in `lang`: no fall back to English (the host's `said` would hide a missing German word).
+fn has_word(l: &fs_forms_layout::Layout, key: &str, lang: &str) -> bool {
+    l.doc()
+        .messages
+        .iter()
+        .any(|m| m.v.key == key && m.v.lang == lang && !m.v.message.is_empty())
+}
+
 #[test]
 fn every_key_of_the_four_groups_has_words_in_both_languages() {
     let l = layout(&text());
     for lang in ["de", "en"] {
-        let say = description_words(&l, lang);
         for g in &view().groups {
-            assert!(say(&g.label_key).is_some(), "{lang}: {}", g.label_key);
+            assert!(has_word(&l, &g.label_key, lang), "{lang}: {}", g.label_key);
         }
         for k in [
             "settings-title",
@@ -71,12 +78,25 @@ fn every_key_of_the_four_groups_has_words_in_both_languages() {
             "setting-yes",
             "setting-no",
         ] {
-            assert!(say(k).is_some(), "{lang}: {k}");
+            assert!(has_word(&l, k, lang), "{lang}: {k}");
         }
     }
     let v = view();
     let ids: Vec<&str> = v.groups.iter().map(|g| g.id.as_str()).collect();
     assert_eq!(ids, ["ai", "look", "open", "system"]);
+}
+
+#[test]
+fn the_source_delivers_one_row_per_entry_of_the_answer() {
+    let l = layout(&text());
+    let host = SettingsSources::for_session(view, &l);
+    let records = host
+        .connect("settings@>=0.1, <0.2", None, Path::new("x"))
+        .expect("connects");
+    let forms = records.forms();
+    let want: usize = view().groups.iter().map(|g| g.entries.len()).sum();
+    assert!(want > 0);
+    assert_eq!(forms[0].rows.len(), want, "the rows of the answer");
 }
 
 fn run(description: &Path, png: &Path, sources: &dyn fs_forms_run::Sources) -> i32 {
@@ -100,7 +120,7 @@ fn run(description: &Path, png: &Path, sources: &dyn fs_forms_run::Sources) -> i
 fn the_window_lists_the_four_groups_for_two_programs() {
     let (_keep, dir) = out_dir();
     let l = layout(&text());
-    let host = SettingsSources::new(view, description_words(&l, "de"));
+    let host = SettingsSources::for_session(view, &l);
     let nothing = dir.join("settings-empty.png");
     if run(Path::new(FORM), &nothing, &NoSources) == 1 {
         eprintln!("skipped: no graphics adapter");

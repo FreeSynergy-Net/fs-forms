@@ -100,6 +100,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         // said, never silent: the window then uses the style set for the program
         notices.push(Coded::new("host-notice-style-unknown").with("style", name));
     }
+    notices.extend(crate::scope_template::notices(layout));
     let mut actions: Vec<ActionView> = doc
         .actions
         .iter()

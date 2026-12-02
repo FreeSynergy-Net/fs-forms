@@ -27,6 +27,9 @@ pub struct Want {
     /// `selected-list`: the name of the scope the `select` of the page chooses in (the scope of the source that feeds it: `boards`); the
     /// host puts the IRI chosen there into `scope` ([`Want::scoped`]). `None` = the source does not follow a choice.
     pub follows: Option<String>,
+    /// The scope text with the host word `{selected-list}` in it (`lanes:column:{selected-list}`); `scoped` puts the chosen IRI in its
+    /// place. `None` = the scope is no template (the plain word `selected-list` is the `follows` case alone).
+    pub template: Option<String>,
 }
 
 impl Want {
@@ -34,12 +37,18 @@ impl Want {
     /// nothing at all (`""`) while nothing is chosen; every other source stays as it is.
     #[must_use]
     pub fn scoped(&self, chosen: &dyn fs_components_core::page_scope::PageScope) -> Self {
-        match &self.follows {
-            Some(name) => Self {
-                scope: chosen.chosen(name).unwrap_or_default(),
-                ..self.clone()
-            },
-            None => self.clone(),
+        let Some(name) = &self.follows else {
+            return self.clone();
+        };
+        let iri = chosen.chosen(name).unwrap_or_default();
+        let scope = match &self.template {
+            Some(t) if !iri.is_empty() => crate::scope_template::fill(t, &iri),
+            Some(_) => String::new(),
+            None => iri,
+        };
+        Self {
+            scope,
+            ..self.clone()
         }
     }
 }
@@ -132,12 +141,13 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
             range: s.v.range.clone(),
             data_type: s.v.data_type.clone(),
             scope: s.v.scope.as_ref().map_or_else(String::new, host_text),
+            template: template_of(s.v.scope.as_ref()),
             forms: forms_fed_by(layout, n),
             follows: s
                 .v
                 .scope
                 .as_ref()
-                .filter(|sc| sc.text() == SELECTED_LIST)
+                .filter(|sc| sc.text() == SELECTED_LIST || template_of(Some(sc)).is_some())
                 .and(chosen_in.clone()),
         })
         .collect()
@@ -150,9 +160,16 @@ fn is_host_word(text: &str) -> bool {
     matches!(text, "all" | SELECTED_LIST)
 }
 
-/// The text the module is given: the host words mean "no scope".
+/// The valid template of a scope (a host word in braces inside the text); `None` = no template, or one with an unknown word (which
+/// [`crate::scope_template::notices`] says; such a source reads nothing).
+fn template_of(scope: Option<&fs_forms_layout::SourceScope>) -> Option<String> {
+    let text = scope?.text();
+    crate::scope_template::is_valid(text).then(|| text.to_owned())
+}
+
+/// The text the module is given: the host words mean "no scope"; a template is filled only by [`Want::scoped`].
 fn host_text(scope: &fs_forms_layout::SourceScope) -> String {
-    if is_host_word(scope.text()) {
+    if is_host_word(scope.text()) || crate::scope_template::has_braces(scope.text()) {
         String::new()
     } else {
         scope.text().to_owned()

@@ -66,6 +66,10 @@ fn has(state: &EmptyState, id: &str) -> Option<bool> {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
+)]
 fn the_empty_state_shows_new_task_only_while_a_board_is_chosen() {
     let c = ctx();
     let s = state(&c);
@@ -93,6 +97,10 @@ fn the_empty_state_shows_new_task_only_while_a_board_is_chosen() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
+)]
 fn a_first_action_that_cannot_ask_does_not_swallow_the_others() {
     // `board.create` declares nothing and the form has no naming channel: the person may, nothing can be asked
     let c = ctx_with(Some("board.create"));

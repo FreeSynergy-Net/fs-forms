@@ -31,6 +31,8 @@ pub(crate) fn screens_of(
         let scope = HostScope::for_page();
         // a choice on this page sets the lines of the menus again: a line of a selection (`on = "selected"`) opens and locks with it
         scope.menus_on_change(ctx.after_write.clone());
+        // and the records read the sources of `selected-list` again for the choice (`Records::rescope`)
+        scope.rescope_on_change(ctx.records.clone(), Arc::new(crate::repaint::BlincRepaint));
         scopes.borrow_mut().push((id.to_owned(), scope.clone()));
         if with_notices {
             parts.push(Part::Locked {

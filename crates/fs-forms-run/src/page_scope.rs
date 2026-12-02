@@ -15,6 +15,8 @@
 //! synchronously on the thread that chose (the UI thread), which sets ALL menu lines again, so every choice costs one query to the
 //! module per menu line (`can_command`, `may_fire`, `ask_of`). The choice itself is read through `chosen` outside of any lock of this file.
 //!
+//! A choice also tells the records ([`HostScope::rescope_on_change`], port [`Records::rescope`]): they read the `selected-list` sources again.
+//!
 //! Pattern: Observer (Port `PageScope`) with a Decorator (`ScopedWrite` over `FormWrite`); the memory is the `MemoryScope` of the port.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -26,6 +28,7 @@ use fs_components_core::menu::MenuLine;
 use fs_components_core::page_scope::{MemoryScope, PageScope, ScopeListener, Subscription};
 
 use crate::changes::ChangeCounter;
+use crate::records::Records;
 use crate::repaint::Repaint;
 
 /// The choices of one page, and the subscriptions the host holds on them.
@@ -37,6 +40,8 @@ pub struct HostScope {
     closed: Arc<AtomicBool>,
     /// The guards of the listeners the HOST put in (`subscribe`): dropped with the scope or by [`HostScope::close`] (drop signs off).
     subscriptions: Mutex<Vec<Subscription>>,
+    /// How often a choice made the records read their `selected-list` sources again ([`HostScope::rescope_on_change`]).
+    rescopes: ChangeCounter,
 }
 
 impl std::fmt::Debug for HostScope {
@@ -82,6 +87,24 @@ impl HostScope {
     /// (`on = "selected"`) opens and locks with the choice this way ([`crate::menu_run`]).
     pub fn menus_on_change(&self, after: crate::after_write::AfterWrite) {
         self.subscribe(Arc::new(move |_scope, _iri| after.fire()));
+    }
+
+    /// Whenever a choice changes: tell the records ([`Records::rescope`], they read the sources with `scope=selected-list` again for
+    /// the choice, `None` = cleared). When they did, count it (`rescopes`), THEN wake the window (`repaint`): first count, then wake.
+    pub fn rescope_on_change(&self, records: Arc<dyn Records>, repaint: Arc<dyn Repaint>) {
+        let counter = self.rescopes.clone();
+        self.subscribe(Arc::new(move |scope, iri| {
+            if records.rescope(scope, iri) {
+                counter.bump();
+                repaint.wake();
+            }
+        }));
+    }
+
+    /// How many choices made the records read their `selected-list` sources again.
+    #[must_use]
+    pub fn rescopes(&self) -> u64 {
+        self.rescopes.get()
     }
 
     /// Let go of every subscription (the page is torn down).
@@ -238,5 +261,7 @@ impl FormWrite for ScopedWrite {
     }
 }
 
+#[cfg(test)]
+pub(crate) mod rescope_tests;
 #[cfg(test)]
 mod tests;

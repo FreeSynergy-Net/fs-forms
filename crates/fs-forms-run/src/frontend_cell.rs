@@ -92,6 +92,8 @@ pub(crate) fn root_page(
     // a choice on this page sets the lines of the menus again (`on = "selected"`, `menu_run`); a new page (a change of the frontend)
     // has a new scope, so it is signed up here, not once per window
     ctx.scope.menus_on_change(ctx.after_write.clone());
+    ctx.scope
+        .rescope_on_change(ctx.records.clone(), Arc::new(crate::repaint::BlincRepaint));
     let first = comp.screens.first();
     let mut shown = first
         .map(|s| parts_with(texts, &s.nodes, panels))
@@ -122,3 +124,5 @@ pub(crate) fn root_page(
 
 #[cfg(test)]
 mod menus_tests;
+#[cfg(test)]
+mod rescope_tests;

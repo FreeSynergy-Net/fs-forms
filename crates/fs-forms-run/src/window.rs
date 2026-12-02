@@ -292,6 +292,8 @@ mod heads_tests;
 #[cfg(test)]
 mod menu_scope_tests;
 #[cfg(test)]
+mod rescope_tests;
+#[cfg(test)]
 mod selected_wired_tests;
 #[cfg(test)]
 mod words_tests;

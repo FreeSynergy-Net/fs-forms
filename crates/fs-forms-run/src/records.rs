@@ -122,6 +122,10 @@ macro_rules! delegate_gestures {
             let $me = self;
             $inner.prefill(form, record, field)
         }
+        fn rescope(&self, scope: &str, chosen: Option<&str>) -> bool {
+            let $me = self;
+            $inner.rescope(scope, chosen)
+        }
     };
 }
 
@@ -205,6 +209,15 @@ pub trait Records: Send + Sync {
     /// writes), to fill a dialog that edits it; empty = none.
     fn prefill(&self, _form: &str, _record: &str, _field: &str) -> Vec<String> {
         Vec::new()
+    }
+    /// The reader chose the record `chosen` (`None` = cleared) in the page scope `scope`: read the sources with `scope=selected-list`
+    /// again for it (`Want::scoped`). Return `true` when they were read again (the window then counts the change and draws again),
+    /// `false` when nothing was read (the default: records that keep no such source). The host calls it on the thread that chose,
+    /// from the listener of [`crate::HostScope::rescope_on_change`]; keep it short.
+    ///
+    /// Pattern: Observer (the records are told of the choice) with a Null Object default (`false` = nothing to read again).
+    fn rescope(&self, _scope: &str, _chosen: Option<&str>) -> bool {
+        false
     }
     /// The field of the module that names a record of the form `form`, as the one thing a person types to make a new one (the last
     /// required text channel of the form, mapped by the module): `None` = the form has none or the module maps none.

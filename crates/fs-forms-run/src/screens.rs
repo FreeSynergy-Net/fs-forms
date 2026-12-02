@@ -29,6 +29,8 @@ pub(crate) fn screens_of(
     let scopes = std::cell::RefCell::new(Vec::new());
     let page_of = |id: &str, frame: &str, mut parts: Vec<Part>, with_notices: bool| {
         let scope = HostScope::for_page();
+        // a choice on this page sets the lines of the menus again: a line of a selection (`on = "selected"`) opens and locks with it
+        scope.menus_on_change(ctx.after_write.clone());
         scopes.borrow_mut().push((id.to_owned(), scope.clone()));
         if with_notices {
             parts.push(Part::Locked {

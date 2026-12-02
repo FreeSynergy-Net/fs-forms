@@ -2,15 +2,18 @@
 //! the host keeps and distributes it). One [`HostScope`] per page: two pages choose independently. The host does three things with it:
 //! it gives the choice to every `select` of the page (`draw::mount`), it is the supplier of the host word `selected-list` (a source
 //! with that scope reads the record chosen in the scope of the `select`: [`crate::feed::Want::scoped`]), and it wakes the window when
-//! a choice changed so the sources are read again ([`HostScope::wake_on_change`]; first count, then wake, as in `repaint`).
+//! a choice changed so the sources are read again ([`HostScope::wake_on_change`]; first count, then wake, as in `repaint`), and it sets the menu
+//! lines again at every choice ([`HostScope::menus_on_change`]).
 //!
 //! It also binds the `context-bound` parameters of a command dialog: [`ScopedWrite`] fills them from the choice and hides the field.
 //!
 //! Subscriptions: `PageScope::listen` returns a `Subscription` (RAII guard, drop signs the listener off). The host's own guards are
 //! HELD in the scope (`subscriptions`) and dropped with it or with [`HostScope::close`]; a view keeps the guard of its own listener.
 //! After `close` no listener fires any more (flag), whoever still holds a guard. Nothing here depends on how `MountedSelect::refresh` takes its locks
-//! (card B2b: refresh calls the scope under a held lock): the listener of this host only counts and wakes, it never calls back into
-//! a view, and the choice is read through `chosen` outside of any lock of this file.
+//! (card B2b: refresh calls the scope under a held lock): the listeners of this host never call back into
+//! a view: the one of `wake_on_change` only counts and wakes. The one of `menus_on_change` does more: it runs the hook of the window
+//! synchronously on the thread that chose (the UI thread), which sets ALL menu lines again, so every choice costs one query to the
+//! module per menu line (`can_command`, `may_fire`, `ask_of`). The choice itself is read through `chosen` outside of any lock of this file.
 //!
 //! Pattern: Observer (Port `PageScope`) with a Decorator (`ScopedWrite` over `FormWrite`); the memory is the `MemoryScope` of the port.
 

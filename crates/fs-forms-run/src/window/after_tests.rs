@@ -133,6 +133,7 @@ fn window(records: &Arc<Moving>) -> (AppWidget, AfterWrite) {
             Arc::new(fs_components_mf2::NoDates),
         ),
     )
+    .map(|(w, after, _)| (w, after))
     .expect("a window")
 }
 

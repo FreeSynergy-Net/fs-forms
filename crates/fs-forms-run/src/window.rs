@@ -216,10 +216,13 @@ pub fn app_clocked(
         program_style,
         (clock, dates),
     )
-    .map(|(widget, _)| widget)
+    .map(|(widget, ..)| widget)
 }
 
-/// [`app_styled`] and the hook its gates fire after an accepted write.
+/// The scope of each page of a window, by page id.
+pub(crate) type PageScopes = Vec<(String, Arc<crate::page_scope::HostScope>)>;
+
+/// [`app_styled`], the hook its gates fire after an accepted write, and the scope of each page (tests choose in them).
 pub(crate) fn window_parts(
     texts: &Mf2Texts,
     locale: &Locale,
@@ -228,7 +231,7 @@ pub(crate) fn window_parts(
     records: Arc<dyn Records>,
     program_style: Arc<dyn StyleSource>,
     (clock, dates): (Arc<dyn Clock>, Arc<dyn DateData>),
-) -> Result<(AppWidget, AfterWrite), AppError> {
+) -> Result<(AppWidget, AfterWrite, PageScopes), AppError> {
     let (sample, down) = (records.is_sample(), records.unavailable());
     let after = AfterWrite::default();
     let ctx = ctx_of(
@@ -251,11 +254,7 @@ pub(crate) fn window_parts(
     let (menu_view, menu_locale, menu_records) =
         (view.clone(), locale.clone(), Arc::clone(&records));
     // the menu bar asks the scope of the page in front, never one of its own (every page chooses for itself)
-    // a choice on any page sets the lines again: a line of a selection (`on = "selected"`) opens and locks with it (`menu_run`)
-    for (_, scope) in &scopes {
-        scope.menus_on_change(ctx.after_write.clone());
-    }
-    let bar = menu_click(&ctx, &widget, scopes);
+    let bar = menu_click(&ctx, &widget, scopes.clone());
     let (menu_click, run_click, run_items) = (bar.clone(), bar, view.menu.clone());
     let edit = Edit {
         records,
@@ -281,7 +280,7 @@ pub(crate) fn window_parts(
         sample,
         down.as_deref(),
     )));
-    Ok((widget, edit.after))
+    Ok((widget, edit.after, scopes))
 }
 
 #[cfg(test)]
@@ -292,5 +291,7 @@ mod dates_tests;
 mod heads_tests;
 #[cfg(test)]
 mod menu_scope_tests;
+#[cfg(test)]
+mod selected_wired_tests;
 #[cfg(test)]
 mod words_tests;

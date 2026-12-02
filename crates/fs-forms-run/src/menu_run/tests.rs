@@ -138,7 +138,7 @@ fn a_window_that_cannot_carry_a_click_out_opens_no_line() {
 }
 
 #[test]
-fn a_line_of_a_selection_is_never_open_in_the_menu_of_the_program() {
+fn a_line_of_a_selection_without_a_context_parameter_stays_coming() {
     let mut item = MenuItem::new(MAKE, "Delete", MenuState::Coming);
     item.command = Some(MAKE.to_owned());
     item.needs_record = true;

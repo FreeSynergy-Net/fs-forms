@@ -89,6 +89,9 @@ pub(crate) fn root_page(
         program_style,
         (after_write, clock, Arc::new(fs_components_mf2::NoDates)),
     );
+    // a choice on this page sets the lines of the menus again (`on = "selected"`, `menu_run`); a new page (a change of the frontend)
+    // has a new scope, so it is signed up here, not once per window
+    ctx.scope.menus_on_change(ctx.after_write.clone());
     let first = comp.screens.first();
     let mut shown = first
         .map(|s| parts_with(texts, &s.nodes, panels))
@@ -116,3 +119,6 @@ pub(crate) fn root_page(
         labels: states::Labels::for_locale(locale),
     }
 }
+
+#[cfg(test)]
+mod menus_tests;

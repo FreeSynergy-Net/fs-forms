@@ -7,6 +7,11 @@
 //! a view line is the view this description draws (on; see `menus`). Everything else stays `Coming`, with its tooltip. A click on an enabled line opens
 //! that dialog; the gate carries the answer out like every other gesture.
 //!
+//! Assumption (one, on purpose): the record a line of a selection works on is the choice in the scope of the FIRST `context` parameter of its
+//! command (`chosen_record`), so two things are tied here: the scope the command belongs to and the record it works on. The safety net is
+//! the check of the module per line: `Records::can_command` with a record only lets a record that is a row of a form whose `may` names the
+//! command, so a record of another kind is never offered.
+//!
 //! Pattern: Command over Specification (the facts decide `Enabled`, the same facts build the command that a click runs; one function
 //! answers both, so a line can never be open without an action behind it).
 

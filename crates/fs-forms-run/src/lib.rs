@@ -65,6 +65,7 @@ mod sample_clock_tests;
 #[cfg(test)]
 mod sample_probe;
 mod screens;
+mod settings_list;
 mod sources;
 mod status;
 mod steps;
@@ -111,6 +112,10 @@ pub use records::{NoRecords, Records, SideItem, Unavailable, refused};
 pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;
 pub use run::{run, run_code, run_code_with, run_with};
+pub use settings_list::{
+    CONTRACT as SETTINGS_CONTRACT, SettingsAsk, SettingsSources, form_of as settings_form,
+    words_of as description_words,
+};
 pub use sources::{NoSources, Opened, Sources, name_of, open};
 pub use style::{DEFAULT_STYLE, StyleCell, StyleSource, resolve, unknown};
 pub use view::{ActionView, Coded, MenuItem, MenuState, PageView, PlaceView, View};

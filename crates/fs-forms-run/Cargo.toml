@@ -52,6 +52,8 @@ fs-module = { version = "0.5", registry = "freesynergy" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.1.0" }
 fs-rpc = { version = "0.3", registry = "freesynergy" }
+# The data of the answer to `app.settings` (`SettingsView`, E1): read only here; the host keeps no copy of its types.
+fs-settings = { version = "0.1.4", registry = "freesynergy" }
 # `UndoState` (the depth of the undo of one actor) for `Records::history`: one type, no copy. The rev is the one of S3-3 (v0.0.11); only the type is used.
 fs-objects = { version = "0.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "sync", "net", "time"] }

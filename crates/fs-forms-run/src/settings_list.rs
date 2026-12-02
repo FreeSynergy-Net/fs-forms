@@ -34,7 +34,7 @@ pub const CONTRACT: &str = "settings";
 /// The MF2 key of the word every row carries in its column `state` (first stage: nothing is changeable).
 pub const STATE_KEY: &str = "setting-state-readonly";
 
-/// The answer of `app.settings` as the host asks for it (Port; the host answers with `fs_settings::SettingsAnswer::answer(None)`).
+/// The answer of `app.settings` as the host asks for it (Port; the host answers with `fs_settings::SettingsAnswer::answer_for(owner, None)`; the filter below agrees with it).
 pub trait SettingsAsk: Send + Sync {
     /// The groups with their entries; empty is valid.
     fn ask(&self) -> SettingsView;

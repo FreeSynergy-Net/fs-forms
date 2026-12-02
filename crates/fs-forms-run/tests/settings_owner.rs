@@ -100,6 +100,42 @@ fn the_two_calls_serve_different_rows() {
     assert_eq!(rows(tasks()), 2, "in the program: only its own");
 }
 
+/// The host asks `app.settings` with an optional `owner` (fs-settings 0.1.5, `answer_for`): the filter of the form admits exactly the keys
+/// that `answer_for(Some(owner), None)` returns, and `None` is the answer for everyone.
+#[test]
+fn the_filter_agrees_with_the_answer_for_one_owner() {
+    let file = CatalogFile::parse(CATALOG, "mixed").expect("parses");
+    let answer = SettingsAnswer::from_files(&[&file]).expect("gathers");
+    let keys = |v: &SettingsView| -> Vec<String> {
+        v.groups
+            .iter()
+            .flat_map(|g| g.entries.iter().map(|e| e.key.clone()))
+            .collect()
+    };
+    let owner = Owner::new(OwnerKind::Program, "tasks").expect("a word");
+    let own = answer.answer_for(Some(&owner), None);
+    let all = answer.answer_for(None, None);
+    assert_eq!(all, answer.answer(None), "None is the answer for everyone");
+    let admitted: Vec<String> = keys(&all)
+        .into_iter()
+        .filter(|k| {
+            let entry = all
+                .groups
+                .iter()
+                .flat_map(|g| &g.entries)
+                .find(|e| &e.key == k)
+                .expect("listed");
+            tasks().admits(entry)
+        })
+        .collect();
+    let mut own_keys = keys(&own);
+    own_keys.sort();
+    let mut admitted = admitted;
+    admitted.sort();
+    assert_eq!(own_keys, admitted, "filter and answer name the same keys");
+    assert!(own_keys.iter().all(|k| k.starts_with("program.tasks.")));
+}
+
 #[test]
 #[cfg_attr(
     windows,

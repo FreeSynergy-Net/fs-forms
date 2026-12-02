@@ -1,8 +1,9 @@
-//! One log line per bound command: what the host sent (Host -> service) and what the service answered (-> answer).
-//! The line names the provider, the form, the command key, the record and the argument keys (never the values), and the answer: `accepted`,
+//! Two kinds of log line: [`line`] for a command the host sent (Host -> service) and what the service answered (-> answer), written by
+//! `FormRecords::commit`; [`unsent`] for a gesture the host stopped before the module was asked (`host -> not sent -> refused`),
+//! written by `WriteGate::gesture`. Both go out through [`say`]. The line of a sent command names the provider, the form, the command key, the record and the argument keys (never the values), and the answer: `accepted`,
 //! or `refused <code>`. It holds no program name and no field name of its own; everything in it comes from the call.
 //!
-//! Pattern: Decorator (a call and its answer become one text line; the one caller in `FormRecords::invoke` writes it) – deviation: nothing wrapped, a pure formatter.
+//! Pattern: Decorator (a call and its answer become one text line) – deviation: nothing wrapped, a pure formatter.
 
 use super::Invocation;
 use crate::view::Coded;

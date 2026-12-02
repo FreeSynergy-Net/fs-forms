@@ -29,7 +29,7 @@ use fs_components_core::form_write::{Gesture, WriteArg, WriteDone, WriteRefused,
 use fs_components_kanban::Answer;
 use fs_forms_layout::CatalogRules;
 
-use super::{WriteGate, text_of, texts_of};
+use super::{WriteGate, texts_of};
 use crate::view::ActionView;
 
 /// `gesture-unbound{trigger, why}`: the same code the contract names, with WHICH of the three places refused (no action of the place
@@ -144,8 +144,10 @@ impl WriteGate {
         record: Option<&str>,
         args: &[WriteArg],
     ) -> Result<WriteDone, WriteRefused> {
-        let done = self.carry_out(gesture, record, args);
-        if let Err(refused) = &done {
+        let mut sent = false;
+        let done = self.carry_out(gesture, record, args, &mut sent);
+        // a refusal of the module itself (`sent`) is already on the log as the module's own line: no second, false "not sent" line
+        if let (Err(refused), false) = (&done, sent) {
             let commands: Vec<&str> = self
                 .actions_of(gesture)
                 .map(|a| a.iter().map(|a| a.command.as_str()).collect())
@@ -165,6 +167,7 @@ impl WriteGate {
         gesture: Gesture<'_>,
         record: Option<&str>,
         args: &[WriteArg],
+        sent: &mut bool,
     ) -> Result<WriteDone, WriteRefused> {
         self.may_gesture(gesture, record)?;
         // an action that asks first is carried out only after the reader answered (`Gesture::answered`): never without the question
@@ -172,9 +175,11 @@ impl WriteGate {
             return Err(WriteRefused::new("confirm-needed"));
         }
         for way in self.ways(gesture)? {
+            *sent = false;
             let answer = match way {
                 Way::Channel(channel) => {
                     let values = texts_of(args)?;
+                    *sent = true;
                     self.records.invoke(&self.form, &channel, record, &values)
                 }
                 Way::Command(command) => {
@@ -186,6 +191,7 @@ impl WriteGate {
                         self.require(&command, record, args)?;
                     }
                     let values = texts_of(args)?;
+                    *sent = true;
                     self.records
                         .invoke_command(&self.form, &command, record, &values)
                 }
@@ -197,85 +203,6 @@ impl WriteGate {
 }
 
 impl WriteGate {
-    /// Every required parameter of `command` has a value among `args` (`form-write-missing{field}`), and every name among `args` is a
-    /// declared parameter (`form-write-unknown{field}`); with no parameters declared only the names the record supplies are refused.
-    fn require(
-        &self,
-        command: &str,
-        record: Option<&str>,
-        args: &[WriteArg],
-    ) -> Result<(), WriteRefused> {
-        let params = self.records.command_params(command);
-        let alternatives: Vec<String> = self
-            .records
-            .command_decl(command)
-            .map(|d| d.one_of.concat())
-            .unwrap_or_default();
-        // with a record the record IS those parameters (`one_of`): a second, different id is refused, never sent
-        let supplied =
-            Self::supplied_by_record(self.records.command_decl(command).as_ref(), record);
-        // a command that declares no parameters has nothing to check by name, but what the record supplies is still never sent
-        let declared = !params.is_empty();
-        if let Some(extra) = args.iter().find(|a| {
-            supplied.contains(&a.name) || (declared && !params.iter().any(|p| p.name == a.name))
-        }) {
-            let mut why = WriteRefused::new("form-write-unknown");
-            why.params.push(("field".to_owned(), extra.name.clone()));
-            return Err(why);
-        }
-        for p in params
-            .iter()
-            .filter(|p| p.required && !alternatives.contains(&p.name))
-        {
-            let sent = args.iter().find(|a| a.name == p.name);
-            let given = match sent {
-                // sent and empty: the field was cleared, a required field cannot be
-                Some(a) => text_of(&a.value).is_some_and(|t| !t.is_empty()),
-                // not sent: an edit sends only what changed, so the field stands as the record has it; a create has nothing
-                None => {
-                    record.is_some_and(|r| !self.records.prefill(&self.form, r, &p.name).is_empty())
-                }
-            };
-            if !given {
-                let mut why = WriteRefused::new("form-write-missing");
-                why.params.push(("field".to_owned(), p.name.clone()));
-                return Err(why);
-            }
-        }
-        Ok(())
-    }
-
-    /// The alternatives the module declares (`one_of`, e.g. `[["record", "id"]]`): from each list at least one name must be given -- the
-    /// call's own record counts for the name `record`, an argument with a value for its name; none of them is required one by one.
-    /// Else `form-write-missing{field}` with the first name of the list.
-    fn one_of(
-        &self,
-        command: &str,
-        record: Option<&str>,
-        args: &[WriteArg],
-    ) -> Result<(), WriteRefused> {
-        let Some(decl) = self.records.command_decl(command) else {
-            return Ok(());
-        };
-        for list in &decl.one_of {
-            let given = list.iter().any(|name| {
-                (name == "record" && record.is_some())
-                    || args.iter().any(|a| {
-                        a.name == *name && text_of(&a.value).is_some_and(|t| !t.is_empty())
-                    })
-            });
-            if !given {
-                let mut why = WriteRefused::new("form-write-missing");
-                why.params.push((
-                    "field".to_owned(),
-                    list.first().cloned().unwrap_or_default(),
-                ));
-                return Err(why);
-            }
-        }
-        Ok(())
-    }
-
     /// The answer of the records as the port wants it: accepted fires the observer, a refusal is its code, a question is its own code.
     pub(super) fn answer(&self, answer: Answer) -> Result<WriteDone, WriteRefused> {
         match answer {

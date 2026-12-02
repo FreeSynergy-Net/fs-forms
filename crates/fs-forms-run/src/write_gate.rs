@@ -20,6 +20,7 @@ use crate::records::Records;
 use crate::view::ActionView;
 
 mod fire;
+mod fire_check;
 mod menu;
 mod record_params;
 

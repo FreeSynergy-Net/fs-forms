@@ -253,10 +253,7 @@ impl FormRecords {
     /// nothing is guessed here). A refusal is its code.
     fn commit(&self, writer: &Arc<dyn Writer>, call: &Invocation) -> Answer {
         let answer = writer.invoke(call);
-        eprintln!(
-            "fs-forms-run: {}",
-            crate::write::log::line(&self.provider, call, &answer)
-        );
+        crate::write::log::say(&crate::write::log::line(&self.provider, call, &answer));
         if let Err(c) = answer {
             // the module may say which argument it refuses (`field`): the dialog then shows the reason at that field
             return match c.params.iter().find(|(k, _)| k == "field") {

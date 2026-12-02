@@ -95,6 +95,25 @@ fn a_refusal_of_the_module_comes_back_as_its_code_for_the_dialog() {
     assert_eq!(why.code, "form-source-conflict");
 }
 
+/// K-1 (r2): a refusal AFTER the call reached the module leaves exactly ONE line (the module's) and never a false `not sent` line.
+/// Mutant (by hand, red): `gesture` logs every refusal.
+#[test]
+fn a_refusal_of_the_module_leaves_one_line_and_no_not_sent_line() {
+    let writer = Arc::new(FakeWriter::default());
+    *writer.refuse.lock().unwrap() = Some("form-source-conflict".to_owned());
+    let g = gate(&[BOARD_CREATE], &writer);
+    crate::write::log::SAID.with(|s| s.borrow_mut().clear());
+    let _ = g.fire(
+        Gesture::new("create").answered(),
+        None,
+        &[text("name", "Work")],
+    );
+    let said = crate::write::log::SAID.with(|s| s.borrow().clone());
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].contains("refused form-source-conflict"), "{said:?}");
+    assert!(!said.iter().any(|l| l.contains("not sent")), "{said:?}");
+}
+
 #[test]
 fn a_page_that_may_not_create_a_board_is_locked_and_the_module_is_not_asked() {
     let writer = Arc::new(FakeWriter::default());

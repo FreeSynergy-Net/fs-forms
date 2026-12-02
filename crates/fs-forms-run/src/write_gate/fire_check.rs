@@ -1,0 +1,86 @@
+//! The two checks before a call is sent (a pure move out of `fire.rs`, which was at the line limit): `require` and `one_of`.
+//!
+//! Pattern: Strategy (the checks a command declares, run before the call) – same as `fire.rs`.
+
+use super::*;
+
+impl WriteGate {
+    /// Every required parameter of `command` has a value among `args` (`form-write-missing{field}`), and every name among `args` is a
+    /// declared parameter (`form-write-unknown{field}`); with no parameters declared only the names the record supplies are refused.
+    pub(super) fn require(
+        &self,
+        command: &str,
+        record: Option<&str>,
+        args: &[WriteArg],
+    ) -> Result<(), WriteRefused> {
+        let params = self.records.command_params(command);
+        let alternatives: Vec<String> = self
+            .records
+            .command_decl(command)
+            .map(|d| d.one_of.concat())
+            .unwrap_or_default();
+        // with a record the record IS those parameters (`one_of`): a second, different id is refused, never sent
+        let supplied =
+            Self::supplied_by_record(self.records.command_decl(command).as_ref(), record);
+        // a command that declares no parameters has nothing to check by name, but what the record supplies is still never sent
+        let declared = !params.is_empty();
+        if let Some(extra) = args.iter().find(|a| {
+            supplied.contains(&a.name) || (declared && !params.iter().any(|p| p.name == a.name))
+        }) {
+            let mut why = WriteRefused::new("form-write-unknown");
+            why.params.push(("field".to_owned(), extra.name.clone()));
+            return Err(why);
+        }
+        for p in params
+            .iter()
+            .filter(|p| p.required && !alternatives.contains(&p.name))
+        {
+            let sent = args.iter().find(|a| a.name == p.name);
+            let given = match sent {
+                // sent and empty: the field was cleared, a required field cannot be
+                Some(a) => text_of(&a.value).is_some_and(|t| !t.is_empty()),
+                // not sent: an edit sends only what changed, so the field stands as the record has it; a create has nothing
+                None => {
+                    record.is_some_and(|r| !self.records.prefill(&self.form, r, &p.name).is_empty())
+                }
+            };
+            if !given {
+                let mut why = WriteRefused::new("form-write-missing");
+                why.params.push(("field".to_owned(), p.name.clone()));
+                return Err(why);
+            }
+        }
+        Ok(())
+    }
+
+    /// The alternatives the module declares (`one_of`, e.g. `[["record", "id"]]`): from each list at least one name must be given -- the
+    /// call's own record counts for the name `record`, an argument with a value for its name; none of them is required one by one.
+    /// Else `form-write-missing{field}` with the first name of the list.
+    pub(super) fn one_of(
+        &self,
+        command: &str,
+        record: Option<&str>,
+        args: &[WriteArg],
+    ) -> Result<(), WriteRefused> {
+        let Some(decl) = self.records.command_decl(command) else {
+            return Ok(());
+        };
+        for list in &decl.one_of {
+            let given = list.iter().any(|name| {
+                (name == "record" && record.is_some())
+                    || args.iter().any(|a| {
+                        a.name == *name && text_of(&a.value).is_some_and(|t| !t.is_empty())
+                    })
+            });
+            if !given {
+                let mut why = WriteRefused::new("form-write-missing");
+                why.params.push((
+                    "field".to_owned(),
+                    list.first().cloned().unwrap_or_default(),
+                ));
+                return Err(why);
+            }
+        }
+        Ok(())
+    }
+}

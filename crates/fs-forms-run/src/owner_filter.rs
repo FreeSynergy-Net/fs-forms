@@ -1,6 +1,6 @@
 //! Which owners' settings a list shows (the form `settings`, E3). The same form is called twice: inside a program with the owner of that
-//! program (only ITS settings), in fs-settings with `All`. How far "its settings" reaches (`program.<name>` only, or `module.<name>`, overrides; fs.*, theme.* are not in it,
-//! too) is the user's question 61 and is NOT decided here: the filter is a parameter, the caller builds it.
+//! program (only ITS settings), in fs-settings with `All`. Question 61 is answered (user, 02.12.): a program window shows `program.<name>`
+//! and does NOT mix in `module.*`; `fs.*` and `theme.*` are global and belong in fs-settings. The filter stays a parameter, the caller builds it.
 //!
 //! The owner is read from the KEY: `fs_settings` writes every key as `<prefix>.<owner>.<local>` and its catalog check refuses a key outside
 //! its owner (`catalog-invalid`, cause `owner`), so the key carries the owner; `EntryView` has no owner field of its own.

@@ -61,7 +61,10 @@ fn window_of(
     text: &str,
     start: FormData,
 ) -> fs_components_app::AppWidget {
-    let file = dir.join("board.toml");
+    // one file per window: the tests run in parallel and share the folder of the pictures
+    static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = N.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let file = dir.join(format!("board-{n}-{}.toml", std::process::id()));
     std::fs::write(&file, text).unwrap();
     let declared = fs_module::read_commands(COMMANDS, |_| CommandKind::Set).unwrap();
     *writer.after.lock().unwrap() = vec![tasks(), boards(true)];

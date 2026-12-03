@@ -36,8 +36,16 @@ fn boards() -> FormData {
     d
 }
 
-fn window(writer: &Arc<FakeWriter>, dir: &Path) -> fs_components_app::AppWidget {
-    let file = dir.join("board.toml");
+/// The window and the private directory that holds its `board.toml` (one per test: the tests run in parallel; the directory goes away when the guard drops).
+fn window(
+    writer: &Arc<FakeWriter>,
+    dir: &Path,
+) -> (fs_components_app::AppWidget, tempfile::TempDir) {
+    let own = tempfile::Builder::new()
+        .prefix("k1-")
+        .tempdir_in(dir)
+        .unwrap();
+    let file = own.path().join("board.toml");
     std::fs::write(&file, TEXT).unwrap();
     let declared = fs_module::read_commands(COMMANDS, |_| CommandKind::Set).unwrap();
     let mut tasks = data();
@@ -53,7 +61,7 @@ fn window(writer: &Arc<FakeWriter>, dir: &Path) -> fs_components_app::AppWidget 
     let texts = crate::words::words(&locale);
     let view = FileLink::new(file, "en").resolve("", "").unwrap();
     let comp = crate::compose::compose(&view, &crate::blocks::Blocks);
-    crate::window::app_styled(
+    let widget = crate::window::app_styled(
         &texts,
         &locale,
         &view,
@@ -61,7 +69,8 @@ fn window(writer: &Arc<FakeWriter>, dir: &Path) -> fs_components_app::AppWidget 
         Arc::new(records),
         Arc::new(crate::style::StyleCell::default()),
     )
-    .unwrap()
+    .unwrap();
+    (widget, own)
 }
 
 /// One pointer source and one key source, tick by tick: `(pointer step or None, key or None, pause)`.
@@ -143,7 +152,7 @@ fn plan(text: &str, save: bool) -> String {
 fn the_aligned_input_types_every_letter_and_save_sends_one_board_create() {
     let dir = out_dir();
     let writer = Arc::new(FakeWriter::default());
-    let w = window(&writer, &dir);
+    let (w, _own) = window(&writer, &dir);
     if run(&w, &plan("Work", true), &dir.join("aligned.png")).is_none() {
         return;
     }
@@ -162,7 +171,7 @@ fn the_aligned_input_types_every_letter_and_save_sends_one_board_create() {
 fn the_recorded_plan_with_two_pointer_sources_never_opens_the_dialog_so_nothing_is_sent() {
     let dir = out_dir();
     let writer = Arc::new(FakeWriter::default());
-    let w = window(&writer, &dir);
+    let (w, _own) = window(&writer, &dir);
     let body = include_str!("../../tests/fixtures/k1/r-create.json");
     if run(&w, body, &dir.join("recorded-create.png")).is_none() {
         return;
@@ -180,7 +189,7 @@ fn the_recorded_plan_with_two_pointer_sources_never_opens_the_dialog_so_nothing_
 fn the_recorded_typing_loses_the_first_letter_because_it_is_typed_before_the_dialog_exists() {
     let dir = out_dir();
     let writer = Arc::new(FakeWriter::default());
-    let w = window(&writer, &dir);
+    let (w, _own) = window(&writer, &dir);
     // r-typed.json + a Save at the end in the same pointer source (the field click is tick 5-6, the last key tick 7)
     let body = include_str!("../../tests/fixtures/k1/r-typed.json")
         .replace(

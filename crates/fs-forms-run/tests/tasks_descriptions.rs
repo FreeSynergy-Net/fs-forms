@@ -96,8 +96,9 @@ fn there_are_six_tasks_descriptions() {
 }
 
 #[test]
-fn every_source_needs_planning_from_0_3_0_and_no_older_range_is_left() {
-    // planning >= 0.3.0: `task.create` sets the keyword of the board; the column list is served as before.
+fn every_description_keeps_the_planning_catalog_range() {
+    // The starter compares the contract range with the version of the module CATALOG (commands.json), not of the crate:
+    // planning 0.3.0 has catalog 0.1.1, so `>=0.3.0` would lock every source. The column source exists since catalog 0.1.4 of lanes.
     for name in FILES {
         let text = text_of(name);
         let contracts: Vec<&str> = text
@@ -107,7 +108,7 @@ fn every_source_needs_planning_from_0_3_0_and_no_older_range_is_left() {
         assert!(!contracts.is_empty(), "{name}: no contract line");
         for line in contracts {
             assert_eq!(
-                line, "contract = \"planning@>=0.3.0, <0.4.0\"",
+                line, "contract = \"planning@>=0.1.0, <0.2.0\"",
                 "{name}: the range of the module"
             );
         }

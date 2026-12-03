@@ -1,6 +1,6 @@
 # Pattern: Composite – a tree of blocks (page, frame, block, place) as plain data; deviation: no trait, only data (the host reads it).
 # forms description of the fs-tasks frontend "board-swimlanes" (workflow frontend-beschreiben, step layout-schreiben, Runde 2: BINDEN).
-# Form: cards-in-columns@1.4.0 (fs-interfaces main 83b96e30 schema/forms.txt; module planning main 908f1c1f). Source: module planning (contract planning@>=0.3.0, <0.4.0).
+# Form: cards-in-columns@1.4.0 (fs-interfaces main 83b96e30 schema/forms.txt; module planning main 908f1c1f). Source: module planning (contract planning@>=0.1.0, <0.2.0).
 # Pattern of the bindings: forms/board.toml (slot = block input, field = provider field, command = contract key, no module prefix).
 # Nach Gestalt benannt: Bahnen (Swimlanes) mit Klappkopf und Zähler, Spalten mit Zahl, Karten mit Faktenzeile.
 # Bewusst andere Daten als `board` (Status-Spalten) und `board-wip` (Schwester-Frontend): Bahnen sind eine Gruppierung je Karte.
@@ -54,13 +54,13 @@ style = "office"
 
 [[requires]]
 elem = "requires:1"
-contract = "planning@>=0.3.0, <0.4.0"
+contract = "planning@>=0.1.0, <0.2.0"
 
 # Source 1 = the planning module (fs-modules-planning), the type Task (JSCalendar Task, RFC 8984).
 [[source]]
 elem = "source:1"
 n = 1
-contract = "planning@>=0.3.0, <0.4.0"
+contract = "planning@>=0.1.0, <0.2.0"
 type = "Task"
 scope = "selected-list"
 
@@ -68,7 +68,7 @@ scope = "selected-list"
 [[source]]
 elem = "source:2"
 n = 2
-contract = "planning@>=0.3.0, <0.4.0"
+contract = "planning@>=0.1.0, <0.2.0"
 type = "Lane"
 scope = "lanes:assignee"
 
@@ -76,7 +76,7 @@ scope = "lanes:assignee"
 [[source]]
 elem = "source:3"
 n = 3
-contract = "planning@>=0.3.0, <0.4.0"
+contract = "planning@>=0.1.0, <0.2.0"
 type = "Board"
 scope = "boards"
 
@@ -84,7 +84,7 @@ scope = "boards"
 [[source]]
 elem = "source:4"
 n = 4
-contract = "planning@>=0.3.0, <0.4.0"
+contract = "planning@>=0.1.0, <0.2.0"
 type = "Lane"
 scope = "lanes:column:{selected-list}"
 

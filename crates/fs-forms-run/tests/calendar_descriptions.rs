@@ -133,9 +133,17 @@ fn every_description_manages_several_calendars() {
                 .map(|a| a.v.value.as_str())
         };
         assert_eq!(attr("scope"), Some("calendars"), "{name}");
-        assert!(
-            sel.bindings.iter().any(|b| b.v.slot == "create"),
-            "{name}: the select offers New calendar"
+        // the bind of the slot `create` runs `calendar.create` (not `event.create`: that would write an event under the name of a calendar)
+        let create: Vec<_> = sel
+            .bindings
+            .iter()
+            .filter(|b| b.v.slot == "create")
+            .collect();
+        assert_eq!(create.len(), 1, "{name}: the select offers New calendar");
+        assert_eq!(
+            create[0].v.from,
+            fs_forms_layout::BindFrom::Command("calendar.create".into()),
+            "{name}: the command of the select bind"
         );
         // the menu: create, rename (selected), delete (selected); no `event.search`
         let mut lines = Vec::new();
@@ -190,6 +198,14 @@ fn walk(m: &fs_forms_layout::MenuDoc, out: &mut Vec<(String, Option<()>)>) {
     }
 }
 
+/// The words of the command lines of a menu (`calendar.rename` -> `calendar-rename`), depth first.
+fn command_words(m: &fs_forms_layout::MenuDoc, out: &mut Vec<String>) {
+    out.extend(m.command.iter().map(|(_, c)| c.replace('.', "-")));
+    for c in &m.children {
+        command_words(&c.v, out);
+    }
+}
+
 /// Every message key a description uses (title, menu labels, view labels via the menu, block title/text, the `what` of a select) has a word
 /// in German AND English (a missing language is a hole the layout check does not see).
 #[test]
@@ -206,6 +222,22 @@ fn every_used_message_key_has_german_and_english_words() {
         for m in &doc.menu {
             menu_keys(&m.v, &mut keys);
         }
+        // a menu line or a bind without a label of its own is worded by its command (`calendar.rename` -> the word `calendar-rename`)
+        let mut commands = Vec::new();
+        for m in &doc.menu {
+            command_words(&m.v, &mut commands);
+        }
+        for l in doc.pages.iter().flat_map(|p| p.v.leaves()) {
+            commands.extend(l.v.bindings.iter().filter_map(|b| match &b.v.from {
+                fs_forms_layout::BindFrom::Command(c) => Some(c.replace('.', "-")),
+                _ => None,
+            }));
+        }
+        assert!(
+            commands.iter().any(|c| c == "calendar-rename"),
+            "{name}: the check would pass on nothing: {commands:?}"
+        );
+        keys.extend(commands.into_iter().filter(|c| c.starts_with("calendar-")));
         for l in doc.pages.iter().flat_map(|p| p.v.leaves()) {
             keys.extend(l.v.title_key.clone());
             keys.extend(l.v.text_key.clone());

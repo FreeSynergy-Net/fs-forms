@@ -189,3 +189,32 @@ fn a3_the_window_wakes_after_a_step_that_was_taken_not_after_a_refusal() {
         "a refusal wakes nothing"
     );
 }
+
+#[test]
+fn a4_an_accepted_write_wakes_the_window_so_the_sources_are_read_again() {
+    // `a_deleted_record_is_no_longer_chosen_after_the_window_draws_again` (draw): the select settles on a build; here: the build comes
+    let wakes_after = |reply: Answer| {
+        let records = Moving::new(0, reply);
+        let (w, _) = window(&records);
+        let wakes = Arc::new(Wakes::default());
+        let for_menu = records.clone();
+        let edit = Edit {
+            records: records.clone(),
+            locale: en(),
+            repaint: wakes.clone(),
+            menus: Arc::new(move || vec![edit_menu_for(&*for_menu, &en())]),
+            inner: Arc::new(|_| {}),
+            app: Arc::default(),
+            after: AfterWrite::default(),
+        };
+        edit.install(&w).expect("installed");
+        let _ = gate(records, edit.after.clone()).fire(Gesture::new("drop"), Some("FS-1"), &[]);
+        wakes.0.load(Ordering::SeqCst)
+    };
+    assert_eq!(wakes_after(Answer::Accepted), 1, "a write wakes once");
+    assert_eq!(
+        wakes_after(Answer::Refused(Reason::new("conflict", ""))),
+        0,
+        "a refusal wakes nothing"
+    );
+}

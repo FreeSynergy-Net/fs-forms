@@ -17,13 +17,13 @@ style = "plain"
 
 [[requires]]
 elem = "requires:1"
-contract = "planning@>=0.1.0, <0.2.0"
+contract = "planning@>=0.3.0, <0.4.0"
 
 # Source 1 = the tasks provider (module planning, as in board.toml).
 [[source]]
 elem = "source:1"
 n = 1
-contract = "planning@>=0.1.0, <0.2.0"
+contract = "planning@>=0.3.0, <0.4.0"
 type = "Task"
 scope = "selected-list"
 
@@ -31,7 +31,7 @@ scope = "selected-list"
 [[source]]
 elem = "source:2"
 n = 2
-contract = "planning@>=0.1.0, <0.2.0"
+contract = "planning@>=0.3.0, <0.4.0"
 type = "Board"
 scope = "boards"
 
@@ -39,7 +39,7 @@ scope = "boards"
 [[source]]
 elem = "source:3"
 n = 3
-contract = "planning@>=0.1.0, <0.2.0"
+contract = "planning@>=0.3.0, <0.4.0"
 type = "Lane"
 scope = "lanes:column:{selected-list}"
 

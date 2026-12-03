@@ -13,12 +13,12 @@ style = "default"
 
 [[requires]]
 elem = "requires:1"
-contract = "planning@>=0.1.0, <0.2.0"
+contract = "planning@>=0.3.0, <0.4.0"
 
 [[source]]
 elem = "source:1"
 n = 1
-contract = "planning@>=0.1.0, <0.2.0"
+contract = "planning@>=0.3.0, <0.4.0"
 type = "Task"
 scope = "selected-list"
 
@@ -26,7 +26,7 @@ scope = "selected-list"
 [[source]]
 elem = "source:2"
 n = 2
-contract = "planning@>=0.1.0, <0.2.0"
+contract = "planning@>=0.3.0, <0.4.0"
 type = "Board"
 scope = "boards"
 

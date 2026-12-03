@@ -14,20 +14,20 @@ style = "default"
 
 [[requires]]
 elem = "requires:1"
-contract = "event@>=0.0.1, <0.2.0"
+contract = "event@>=0.1.0, <0.2.0"
 
 # Source 1 = the module `event` (JSCalendar events). "all" = every appointment; the time window is a scope parameter of the source (forms.txt "Range ... NOT a channel"; the module expands series).
 [[source]]
 elem = "source:1"
 n = 1
-contract = "event@>=0.0.1, <0.2.0"
+contract = "event@>=0.1.0, <0.2.0"
 type = "Event"
-scope = "selected-list"
+scope = "all"
 
 [[source]]
 elem = "source:2"
 n = 2
-contract = "event@>=0.0.1, <0.2.0"
+contract = "event@>=0.1.0, <0.2.0"
 type = "Calendar"
 scope = "calendars"
 
@@ -47,13 +47,6 @@ label = "menu-new"
 source = 1
 command = "event.create"
 key = "ctrl+n"
-
-[[menu.entries]]
-elem = "menu:1.1"
-kind = "command"
-source = 1
-command = "event.search"
-key = "ctrl+f"
 
 [[menu]]
 elem = "menu:2"
@@ -105,7 +98,7 @@ page = "agenda"
 frame = "workbench"
 navigation = "single"
 
-# Calendar choice (as the board select of tasks): the select shows the chosen calendar and lists all calendars of source 2 (typing narrows the list, a name written in is taken when it names one calendar); the choice is the scope `calendars` of the page, event.create takes the active calendar from it (the parameter `calendar` is hidden by its context). No calendar yet (empty database): the select offers "New calendar" (trigger `create`).
+# Calendar choice (as the board select of tasks): the select shows the chosen calendar and lists all calendars of source 2 (typing narrows the list, a name written in is taken when it names one calendar); the choice is the scope `calendars` of the page, event.create takes the active calendar from it (the parameter `calendar` is hidden by its context). Source 1 stays `all` (every calendar overlaid in the grid; the module event knows no per-calendar filter yet); the select only chooses where `event.create` writes. The select offers "New calendar" (trigger `create`).
 [[page.place]]
 elem = "block:agenda/calendars"
 at = "side"
@@ -137,14 +130,6 @@ text = "calendar-empty-text"
 elem = "block:agenda/partial"
 at = "partial"
 block = "partial-notice"
-
-# The empty database offers "New calendar" (event.create without a calendar has nowhere to go); the first appointment follows through the menu (Ctrl+N) or the quick-add gesture.
-[[action]]
-elem = "action:create-first-calendar"
-at = "block:agenda/empty"
-trigger = "activate"
-source = 2
-command = "calendar.create"
 
 [[action]]
 elem = "action:1"
@@ -336,40 +321,28 @@ lang = "en"
 text = "Calendar"
 
 [[message]]
-elem = "message:event-search/de"
-key = "event-search"
-lang = "de"
-text = "Termine suchen"
-
-[[message]]
-elem = "message:event-search/en"
-key = "event-search"
-lang = "en"
-text = "Search events"
-
-[[message]]
 elem = "message:calendar-empty-title/de"
 key = "calendar-empty-title"
 lang = "de"
-text = "Kein Kalender"
+text = "Keine Termine"
 
 [[message]]
 elem = "message:calendar-empty-title/en"
 key = "calendar-empty-title"
 lang = "en"
-text = "No calendar"
+text = "No events"
 
 [[message]]
 elem = "message:calendar-empty-text/de"
 key = "calendar-empty-text"
 lang = "de"
-text = "Lege einen Kalender an mit Kalender, Neuer Kalender."
+text = "Lege einen an mit Termin, Neu."
 
 [[message]]
 elem = "message:calendar-empty-text/en"
 key = "calendar-empty-text"
 lang = "en"
-text = "Create one with Calendar, New calendar."
+text = "Create one with Event, New."
 
 # Sample data for pictures and development (--sample-data), never real entries and never written out: the fixed events of the sample of the contract events (fixed source `events.sample`), for November 2026 (the list starts at the fixed now of the data, 16 November, once the host takes it from the set). No count, no seed: the data are the same on every run.
 [sample]

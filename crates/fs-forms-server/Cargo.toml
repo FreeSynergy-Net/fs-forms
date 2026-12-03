@@ -10,7 +10,7 @@ rust-version.workspace = true
 
 [dependencies]
 # One source per library: the same tags as fs-rpc (it pins fs-types, fs-interfaces and fs-objects by tag itself).
-fs-rpc = { version = "0.3", registry = "freesynergy" }
+fs-rpc = { version = "0.4", registry = "freesynergy" }
 fs-interfaces = { version = "0.5", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"

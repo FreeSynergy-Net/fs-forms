@@ -25,7 +25,10 @@ fn month_week_agenda_and_timeline_show_the_fixed_events_of_their_window() {
         let (layout, text) = layout_of(file);
         assert!(text.contains(anchor), "{file}");
         let got = specs(&layout, Some(&text));
-        assert_eq!(got.len(), 1, "{file}: one source");
+        // one spec per source: 1 = the events (the fixed sample), 2 = the calendars of the select (no sample set written: nothing invented)
+        assert_eq!(got.len(), 2, "{file}: two sources");
+        assert!(got[1].spec.sets.is_empty(), "{file}: no sample calendars");
+        let got = &got[..1];
         let wish = &got[0].spec.sets[0];
         assert_eq!(wish.fixed.as_deref(), Some("events.sample"), "{file}");
         assert_eq!(wish.data_type, "Event", "{file}");

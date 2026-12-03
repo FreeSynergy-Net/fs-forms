@@ -32,6 +32,14 @@ contract = "planning@>=0.1.0, <0.2.0"
 type = "Board"
 scope = "boards"
 
+# Source 3 = the column list of the CHOSEN board (rows@1.0.0 type Lane, scope `lanes:column:{selected-list}`): the host puts the IRI chosen in the select in place of `{selected-list}`; nothing is read while no board is chosen. Bound to the slot `columns` of the block board (`source = 3`; the catalog gives that slot `heads = rows@^1.0.0`), NOT to the slot `lanes`.
+[[source]]
+elem = "source:3"
+n = 3
+contract = "planning@>=0.1.0, <0.2.0"
+type = "Lane"
+scope = "lanes:column:{selected-list}"
+
 # ---- menu tree (M-001, M-002/M-003 as views, M-004..M-006 see PLATZHALTER.md: the frontend switch is a host function)
 [[menu]]
 elem = "menu:0"
@@ -123,13 +131,13 @@ page = "board"
 frame = "workbench"
 navigation = "list-detail"
 
-# Board choice: the select shows the chosen board and lists all boards of source 2 (typing narrows the list, a name written in is taken when it names one board; `filter`, `suggest`); the choice is the scope `boards` of the page, task.create takes the active board from it (the parameter `board` is hidden). No board yet: the select offers "New board" (trigger `create`).
+# Board choice: the select shows the chosen board and lists all boards of source 2 (a plain dropdown for now; `filter` and `suggest` come back when fs-components draws the suggestion list, card C4); the choice is the scope `boards` of the page, task.create takes the active board from it (the parameter `board` is hidden). No board yet: the select offers "New board" (trigger `create`).
 [[page.place]]
 elem = "block:board/boards"
 at = "side"
 block = "select"
 source = 2
-set = { scope = "boards", filter = "true", suggest = "true", what = "board-what" }
+set = { scope = "boards", what = "board-what" }
 
 [[page.place.bind]]
 elem = "binding:board/boards/create/0"
@@ -204,6 +212,7 @@ elem = "binding:board/main/columns/0"
 slot = "columns"
 nth = 0
 grouping = "board"
+source = 3
 
 [[page.place.bind]]
 elem = "binding:board/main/drop/0"

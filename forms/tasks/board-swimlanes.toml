@@ -80,6 +80,14 @@ contract = "planning@>=0.1.0, <0.2.0"
 type = "Board"
 scope = "boards"
 
+# Source 4 = the column list of the CHOSEN board (rows@1.0.0 type Lane, scope `lanes:column:{selected-list}`): the host puts the IRI chosen in the select in place of `{selected-list}`; nothing is read while no board is chosen. Bound to the slot `columns` of the block board (`source = 4`; the catalog gives that slot `heads = rows@^1.0.0`), NOT to the slot `lanes`.
+[[source]]
+elem = "source:4"
+n = 4
+contract = "planning@>=0.1.0, <0.2.0"
+type = "Lane"
+scope = "lanes:column:{selected-list}"
+
 # ---- board menu (planning 0.1.0: board.create, board.rename, board.delete; rename and delete act on the board chosen in the select; the host asks before delete: `question` planning.ask.board-delete)
 [[menu]]
 elem = "menu:board"
@@ -115,13 +123,13 @@ navigation = "single"
 
 # No side list in this frontend: its slots are not declared in the catalog, and an empty strip beside the lanes was shown as a second, empty column (Runde 3c). It returns with the slots.
 
-# Board choice: the select shows the chosen board and lists all boards of source 3 (typing narrows the list, a name written in is taken when it names one board; `filter`, `suggest`); the choice is the scope `boards` of the page, task.create takes the active board from it (the parameter `board` is hidden). No board yet: the select offers "New board" (trigger `create`).
+# Board choice: the select shows the chosen board and lists all boards of source 3 (a plain dropdown for now; `filter` and `suggest` come back when fs-components draws the suggestion list, card C4); the choice is the scope `boards` of the page, task.create takes the active board from it (the parameter `board` is hidden). No board yet: the select offers "New board" (trigger `create`).
 [[page.place]]
 elem = "block:board-swimlanes/boards"
 at = "side"
 block = "select"
 source = 3
-set = { scope = "boards", filter = "true", suggest = "true", what = "board-what" }
+set = { scope = "boards", what = "board-what" }
 
 [[page.place.bind]]
 elem = "binding:board-swimlanes/boards/create/0"
@@ -187,6 +195,7 @@ elem = "binding:board-swimlanes/main/columns/0"
 slot = "columns"
 nth = 0
 grouping = "board"
+source = 4
 
 [[page.place.bind]]
 elem = "binding:board-swimlanes/main/lanes/0"

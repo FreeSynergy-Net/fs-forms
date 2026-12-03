@@ -10,7 +10,9 @@
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
-use fs_forms_layout::{ActionTarget, Confirm, ErrorCode, LayoutDoc, Limits, Trigger};
+use fs_forms_layout::{
+    ActionTarget, BlockDoc, Confirm, ErrorCode, LayoutDoc, Limits, PlaceNode, Trigger,
+};
 use fs_forms_run::{Blocks, CatalogBlockForms};
 use fs_forms_testdata::SampleSpec;
 
@@ -205,4 +207,103 @@ fn the_board_menu_lines_carry_the_scope_of_their_source() {
     assert_eq!(scope("board.rename").as_deref(), Some("boards"));
     assert_eq!(scope("board.delete").as_deref(), Some("boards"));
     assert_eq!(scope("task.create"), None);
+}
+
+/// The four board descriptions: each lists the columns of the chosen board as a source of its own.
+const BOARDS: [&str; 4] = [
+    "board-plain.toml",
+    "board-swimlanes.toml",
+    "board-wip.toml",
+    "board.toml",
+];
+
+/// The scope of the column list of the chosen board (type `Lane`): the host puts the board of the select in place of the word.
+const COLUMN_SCOPE: &str = "lanes:column:{selected-list}";
+
+/// `None` when the column-list source is bound the right way: to the slot `columns` of every board block (the catalog gives that slot
+/// `heads = rows@^1.0.0`, fs-components 0.2.2), and NOT to the slot `lanes`; else the reason. One answer per description, so a
+/// mutant of the text can be shown to fail without a panic.
+fn column_source_misplaced(doc: &LayoutDoc) -> Option<String> {
+    let numbers: Vec<u32> = (1..)
+        .zip(&doc.sources)
+        .filter(|(_, s)| {
+            s.v.data_type == "Lane" && s.v.scope.as_ref().is_some_and(|x| x.text() == COLUMN_SCOPE)
+        })
+        .map(|(n, _)| n)
+        .collect();
+    let [n] = numbers[..] else {
+        return Some(format!(
+            "expected ONE source `{COLUMN_SCOPE}`, found {numbers:?}"
+        ));
+    };
+    // the blocks of the first level, as the host draws them (flat blocks and the block leaves of the place tree; `feed::blocks_of`)
+    let blocks: Vec<&BlockDoc> = doc
+        .pages
+        .iter()
+        .flat_map(|p| {
+            let flat = p.v.blocks.iter().map(|b| &b.v);
+            let tree = p.v.places.iter().filter_map(|n| match &n.v {
+                PlaceNode::Block(b) => Some(b),
+                _ => None,
+            });
+            flat.chain(tree)
+        })
+        .filter(|b| b.bindings.iter().any(|x| x.v.slot == "columns"))
+        .collect();
+    if blocks.is_empty() {
+        return Some("no block binds the slot `columns`".into());
+    }
+    for b in blocks {
+        if doc.heads_of(b, "columns").map(|h| h.0) != Some(n) {
+            return Some(format!(
+                "the slot `columns` takes its heads from {:?}, not from source {n}",
+                doc.heads_of(b, "columns")
+            ));
+        }
+        if doc.heads_of(b, "lanes").map(|h| h.0) == Some(n) {
+            return Some(format!(
+                "the slot `lanes` takes source {n}, the column list"
+            ));
+        }
+    }
+    None
+}
+
+#[test]
+fn the_column_list_feeds_the_slot_columns_and_never_the_lanes() {
+    for name in BOARDS {
+        let doc = read(name, &text_of(name));
+        assert_eq!(column_source_misplaced(&doc), None, "{name}");
+    }
+}
+
+/// Mutants of the text: the column list moved to the slot `lanes`, or its `source` taken away. Each must be seen.
+#[test]
+fn a_column_list_at_the_wrong_slot_is_seen() {
+    for name in BOARDS {
+        let text = text_of(name);
+        let at = text
+            .find("slot = \"columns\"")
+            .unwrap_or_else(|| panic!("{name}: no binding of `columns`"));
+        let end = at + text[at..].find("\n\n").expect("end of the binding");
+        let binding = &text[at..end];
+        assert!(
+            binding.contains("\nsource = "),
+            "{name}: the binding of `columns` has no `source`"
+        );
+        let moved = binding.replace("slot = \"columns\"", "slot = \"lanes\"");
+        let dropped: String = binding
+            .lines()
+            .filter(|l| !l.starts_with("source = "))
+            .collect::<Vec<_>>()
+            .join("\n");
+        for (what, bad) in [("moved to lanes", moved), ("source dropped", dropped)] {
+            let mutant = format!("{}{bad}{}", &text[..at], &text[end..]);
+            let doc = read(name, &mutant);
+            assert!(
+                column_source_misplaced(&doc).is_some(),
+                "{name}: the mutant `{what}` was not seen"
+            );
+        }
+    }
 }

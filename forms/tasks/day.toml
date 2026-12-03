@@ -85,13 +85,13 @@ page = "day"
 frame = "workbench"
 navigation = "single"
 
-# Board choice: the select shows the chosen board and lists all boards of source 2 (typing narrows the list, a name written in is taken when it names one board; `filter`, `suggest`); the choice is the scope `boards` of the page, task.create takes the active board from it (the parameter `board` is hidden). No board yet: the select offers "New board" (trigger `create`).
+# Board choice: the select shows the chosen board and lists all boards of source 2 (a plain dropdown for now; `filter` and `suggest` come back when fs-components draws the suggestion list, card C4); the choice is the scope `boards` of the page, task.create takes the active board from it (the parameter `board` is hidden). No board yet: the select offers "New board" (trigger `create`).
 [[page.place]]
 elem = "block:day/boards"
 at = "side"
 block = "select"
 source = 2
-set = { scope = "boards", filter = "true", suggest = "true", what = "board-what" }
+set = { scope = "boards", what = "board-what" }
 
 [[page.place.bind]]
 elem = "binding:day/boards/create/0"

@@ -4,7 +4,7 @@
 //! also when the board is made by the select itself (`board.create`, the module then answers one board), and what the select DRAWS.
 //!
 //! Finding (a): the options are not lost on the way to the select (the choice is made: the scope holds it, see the call). The
-//! description sets `suggest`, and `Plain` of `fs-components-widgets` draws `Mode::Suggest` as ONE text field (select/inner.rs, `draw`),
+//! description set `suggest` (the copy of fs-tasks 0.0.15 r4 does not any more), and `Plain` of `fs-components-widgets` draws `Mode::Suggest` as ONE text field (select/inner.rs, `draw`),
 //! never a list, and a choice made by `settle` leaves the field empty ("Type a name"). That is the toolkit, not this host.
 //!
 //! Pattern: none (tests). Where the machine has no graphics adapter the test says so and ends green.
@@ -217,7 +217,7 @@ fn the_board_the_select_made_is_the_choice_of_the_page() {
     assert_eq!(arg(&calls[1].args, "board"), Some(BOARD), "{calls:?}");
 }
 
-/// TWO boards, the description WITHOUT `suggest` (a dropdown): the options are the boards of the source (picture `two-open.png`), a pick of
+/// TWO boards, the description WITHOUT `suggest` (a dropdown; the copy of fs-tasks has none): the options are the boards of the source (picture `two-open.png`), a pick of
 /// the second is the choice of the page: `task.create` carries ITS iri. (With `suggest` the toolkit draws a text field, see the head.)
 #[test]
 #[cfg_attr(
@@ -227,8 +227,9 @@ fn the_board_the_select_made_is_the_choice_of_the_page() {
 fn the_options_of_the_select_are_the_boards_and_a_pick_is_the_choice_of_the_page() {
     let dir = out_dir();
     let writer = Arc::new(FakeWriter::default());
-    let text = TEXT.replace(r#"filter = "true", suggest = "true", "#, "");
-    assert_ne!(text, TEXT, "the description sets suggest");
+    // since fs-tasks 0.0.15 r4 the description itself sets no `suggest`: the select is a dropdown as it stands
+    let text = TEXT.to_owned();
+    assert!(!text.contains("suggest = "), "the description sets suggest");
     let two = boards_of(&[(BOARD, "Work"), ("board-2", "Home")]);
     let w = window_of(&writer, &dir, &text, two);
     let mut rows = Vec::new();

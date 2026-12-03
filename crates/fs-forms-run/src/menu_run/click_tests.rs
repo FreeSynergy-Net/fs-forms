@@ -94,8 +94,12 @@ fn the_view_line_of_the_description_stands_in_the_one_menu_view_of_the_host_not_
     ];
     let menus = menus_of(&texts, &view, &rows, "calendar-month", (edit.clone(), None));
     let titles: Vec<&str> = menus.iter().map(|m| m.label.as_str()).collect();
-    assert_eq!(titles, ["Event", "Edit", "View"], "one View, not two");
-    let lines: Vec<&str> = menus[2].entries.iter().map(|e| e.id.as_str()).collect();
+    assert_eq!(
+        titles,
+        ["Event", "Calendar", "Edit", "View"],
+        "one View, not two"
+    );
+    let lines: Vec<&str> = menus[3].entries.iter().map(|e| e.id.as_str()).collect();
     assert_eq!(
         lines,
         [
@@ -106,14 +110,14 @@ fn the_view_line_of_the_description_stands_in_the_one_menu_view_of_the_host_not_
         "the view of the description first, then the frontends"
     );
     // one tick in the group: the chosen frontend; the line of the description only names the view (shown, not ticked, not chosen)
-    let ticked: Vec<&str> = menus[2]
+    let ticked: Vec<&str> = menus[3]
         .entries
         .iter()
         .filter(|e| e.checked)
         .map(|e| e.id.as_str())
         .collect();
     assert_eq!(ticked, ["layout.frontend.calendar-month"]);
-    assert!(menus[2].entries[0].disabled);
+    assert!(menus[3].entries[0].disabled);
     // one frontend only: no choice of frontends, the description's own view line stays
     let alone = menus_of(&texts, &view, &rows[..1], "calendar-month", (edit, None));
     let view_menu = alone.last().expect("a menu");

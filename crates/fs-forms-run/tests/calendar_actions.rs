@@ -1,6 +1,6 @@
 //! The calendar descriptions bind the commands of the module `event` to the gestures of the grid: menu (Edit, Delete asking first),
-//! `activate` (= Edit) and `quick-add` (New). Only `event.create`, `event.update`, `event.delete` and (the move of a bar, C-F2) `event.update`
-//! by `drop` are named; C-F4 (`timeline` has no command slot yet) names none. Whether a running `event` module serves them is not tested here.
+//! `activate` (= Edit) and `quick-add` (New). Only `event.create`, `event.update`, `event.delete`, and `calendar.create` (the empty-state button) and (the move of a bar, C-F2) `event.update`
+//! by `drop` are named; C-F4 (`timeline` has no command slot yet) names only that button. Whether a running `event` module serves them is not tested here.
 //!
 //! Pattern: none (tests). Mutants (by hand, red): `confirm` taken from the delete; activate bound to delete; a command outside the three;
 //! the quick-add left out of C-F1..C-F3; an action on C-F4 (the layout check says `slot-unknown`).
@@ -51,7 +51,7 @@ fn the_grid_descriptions_bind_menu_activate_and_quick_add_to_the_event_commands(
         assert!(
             got.iter().all(|(_, c, _)| matches!(
                 c.as_str(),
-                "event.create" | "event.update" | "event.delete"
+                "event.create" | "event.update" | "event.delete" | "calendar.create"
             )),
             "{name}: {got:?}"
         );
@@ -62,8 +62,12 @@ fn the_grid_descriptions_bind_menu_activate_and_quick_add_to_the_event_commands(
 }
 
 #[test]
-fn the_timeline_names_no_action_because_its_block_has_no_command_slot() {
-    assert_eq!(actions("C-F4-zeitleiste.toml"), []);
+fn the_timeline_names_only_the_empty_state_button_because_its_block_has_no_command_slot() {
+    // the one action is the empty-state button "New calendar" (a gesture of the empty state, not of the timeline block)
+    assert_eq!(
+        actions("C-F4-zeitleiste.toml"),
+        [("Activate".to_string(), "calendar.create".to_string(), false)]
+    );
 }
 
 #[test]
@@ -128,7 +132,7 @@ fn the_grid_of_each_description_gets_all_three_gestures_at_the_same_place() {
 }
 
 #[test]
-fn the_month_empty_state_has_the_create_button_and_its_words() {
+fn the_month_empty_state_offers_the_first_calendar_and_its_words() {
     let d = doc("C-F1-monat.toml");
     let at_empty: Vec<_> = d
         .actions
@@ -137,15 +141,15 @@ fn the_month_empty_state_has_the_create_button_and_its_words() {
         .collect();
     assert_eq!(at_empty.len(), 1, "one button at the empty state");
     assert!(
-        matches!(&at_empty[0].v.target, ActionTarget::Command { command, .. } if command == "event.create")
+        matches!(&at_empty[0].v.target, ActionTarget::Command { command, .. } if command == "calendar.create")
     );
     assert!(format!("{:?}", at_empty[0].v.trigger).contains("Activate"));
     for lang in ["de", "en"] {
         assert!(
-            d.messages
-                .iter()
-                .any(|m| m.v.key == "event-create" && m.v.lang == lang && !m.v.message.is_empty()),
-            "no word `event-create` in {lang}"
+            d.messages.iter().any(|m| m.v.key == "calendar-create"
+                && m.v.lang == lang
+                && !m.v.message.is_empty()),
+            "no word `calendar-create` in {lang}"
         );
     }
 }

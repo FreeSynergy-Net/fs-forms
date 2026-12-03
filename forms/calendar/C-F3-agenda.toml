@@ -22,7 +22,14 @@ elem = "source:1"
 n = 1
 contract = "event@>=0.0.1, <0.2.0"
 type = "Event"
-scope = "all"
+scope = "selected-list"
+
+[[source]]
+elem = "source:2"
+n = 2
+contract = "event@>=0.0.1, <0.2.0"
+type = "Calendar"
+scope = "calendars"
 
 [[menu]]
 elem = "menu:0"
@@ -41,6 +48,13 @@ source = 1
 command = "event.create"
 key = "ctrl+n"
 
+[[menu.entries]]
+elem = "menu:1.1"
+kind = "command"
+source = 1
+command = "event.search"
+key = "ctrl+f"
+
 [[menu]]
 elem = "menu:2"
 kind = "menu"
@@ -53,6 +67,32 @@ label = "view-agenda"
 view = "agenda"
 key = "alt+3"
 
+# ---- calendar menu (event 0.1.0: calendar.create, calendar.rename, calendar.delete; rename and delete act on the calendar chosen in the select; the host asks before delete: `question` event.ask.calendar-delete)
+[[menu]]
+elem = "menu:cal"
+kind = "menu"
+label = "menu-calendar"
+
+[[menu.entries]]
+elem = "menu:cal.0"
+kind = "command"
+source = 2
+command = "calendar.create"
+
+[[menu.entries]]
+elem = "menu:cal.1"
+kind = "command"
+source = 2
+command = "calendar.rename"
+on = "selected"
+
+[[menu.entries]]
+elem = "menu:cal.2"
+kind = "command"
+source = 2
+command = "calendar.delete"
+on = "selected"
+
 [[menu]]
 elem = "menu:9"
 kind = "standard-help"
@@ -64,6 +104,20 @@ elem = "page:agenda"
 page = "agenda"
 frame = "workbench"
 navigation = "single"
+
+# Calendar choice (as the board select of tasks): the select shows the chosen calendar and lists all calendars of source 2 (typing narrows the list, a name written in is taken when it names one calendar); the choice is the scope `calendars` of the page, event.create takes the active calendar from it (the parameter `calendar` is hidden by its context). No calendar yet (empty database): the select offers "New calendar" (trigger `create`).
+[[page.place]]
+elem = "block:agenda/calendars"
+at = "side"
+block = "select"
+source = 2
+set = { scope = "calendars", filter = "true", suggest = "true", what = "calendar-what" }
+
+[[page.place.bind]]
+elem = "binding:agenda/calendars/create/0"
+slot = "create"
+nth = 0
+command = "calendar.create"
 
 [[page.place]]
 elem = "block:agenda/main"
@@ -83,6 +137,14 @@ text = "calendar-empty-text"
 elem = "block:agenda/partial"
 at = "partial"
 block = "partial-notice"
+
+# The empty database offers "New calendar" (event.create without a calendar has nowhere to go); the first appointment follows through the menu (Ctrl+N) or the quick-add gesture.
+[[action]]
+elem = "action:create-first-calendar"
+at = "block:agenda/empty"
+trigger = "activate"
+source = 2
+command = "calendar.create"
 
 [[action]]
 elem = "action:1"
@@ -211,31 +273,103 @@ key = "view-agenda"
 lang = "en"
 text = "Agenda"
 
+
+
+[[message]]
+elem = "message:menu-calendar/de"
+key = "menu-calendar"
+lang = "de"
+text = "Kalender"
+
+[[message]]
+elem = "message:menu-calendar/en"
+key = "menu-calendar"
+lang = "en"
+text = "Calendar"
+
+[[message]]
+elem = "message:calendar-create/de"
+key = "calendar-create"
+lang = "de"
+text = "Neuer Kalender"
+
+[[message]]
+elem = "message:calendar-create/en"
+key = "calendar-create"
+lang = "en"
+text = "New calendar"
+
+[[message]]
+elem = "message:calendar-rename/de"
+key = "calendar-rename"
+lang = "de"
+text = "Kalender umbenennen"
+
+[[message]]
+elem = "message:calendar-rename/en"
+key = "calendar-rename"
+lang = "en"
+text = "Rename calendar"
+
+[[message]]
+elem = "message:calendar-delete/de"
+key = "calendar-delete"
+lang = "de"
+text = "Kalender löschen"
+
+[[message]]
+elem = "message:calendar-delete/en"
+key = "calendar-delete"
+lang = "en"
+text = "Delete calendar"
+
+[[message]]
+elem = "message:calendar-what/de"
+key = "calendar-what"
+lang = "de"
+text = "Kalender"
+
+[[message]]
+elem = "message:calendar-what/en"
+key = "calendar-what"
+lang = "en"
+text = "Calendar"
+
+[[message]]
+elem = "message:event-search/de"
+key = "event-search"
+lang = "de"
+text = "Termine suchen"
+
+[[message]]
+elem = "message:event-search/en"
+key = "event-search"
+lang = "en"
+text = "Search events"
+
 [[message]]
 elem = "message:calendar-empty-title/de"
 key = "calendar-empty-title"
 lang = "de"
-text = "Keine Termine"
+text = "Kein Kalender"
 
 [[message]]
 elem = "message:calendar-empty-title/en"
 key = "calendar-empty-title"
 lang = "en"
-text = "No events"
+text = "No calendar"
 
 [[message]]
 elem = "message:calendar-empty-text/de"
 key = "calendar-empty-text"
 lang = "de"
-text = "Lege einen an mit Termin, Neu."
+text = "Lege einen Kalender an mit Kalender, Neuer Kalender."
 
 [[message]]
 elem = "message:calendar-empty-text/en"
 key = "calendar-empty-text"
 lang = "en"
-text = "Create one with Event, New."
-
-
+text = "Create one with Calendar, New calendar."
 
 # Sample data for pictures and development (--sample-data), never real entries and never written out: the fixed events of the sample of the contract events (fixed source `events.sample`), for November 2026 (the list starts at the fixed now of the data, 16 November, once the host takes it from the set). No count, no seed: the data are the same on every run.
 [sample]

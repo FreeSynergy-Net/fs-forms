@@ -65,12 +65,12 @@ fn titles(view: &View, lang: &str) -> Vec<String> {
 
 #[test]
 fn the_titles_and_words_of_the_menu_are_the_descriptions_in_both_languages() {
-    for (lang, menu, new, view_menu) in [
-        ("en", "Event", "New", "View"),
-        ("de", "Termin", "Neu", "Ansicht"),
+    for (lang, menu, new, view_menu, calendar) in [
+        ("en", "Event", "New", "View", "Calendar"),
+        ("de", "Termin", "Neu", "Ansicht", "Kalender"),
     ] {
         let view = description("calendar/C-F1-monat.toml", lang);
-        assert_eq!(titles(&view, lang), [menu, view_menu], "{lang}");
+        assert_eq!(titles(&view, lang), [menu, view_menu, calendar], "{lang}");
         let make = view.menu.iter().find(|m| m.id == MAKE).expect("the line");
         assert_eq!(make.label, new, "{lang}: the word, never `{MAKE}`");
         assert_eq!(make.group, menu);

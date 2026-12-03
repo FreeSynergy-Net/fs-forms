@@ -24,24 +24,24 @@ path = "src/main.rs"
 fs-forms-client = { path = "../fs-forms-client", version = "0.1.0" }
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.1.0" }
 fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.1.0" }
-fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", features = ["views"], version = "0.2.2" }
-fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", features = ["play"], version = "0.2.2" }
-fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
-fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
-fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
+fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", features = ["views"], version = "0.2.3" }
+fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", features = ["play"], version = "0.2.3" }
+fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
+fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
+fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
+fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
 # What the blocks of the contract are (and what they accept and render): the host asks it, it has no table of its own.
-fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
+fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
 # The command `layout.frontend` and the lines of the frontends as data (C0): the menu `View` is made of its rows, no list of our own.
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
-fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
+fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
 # The people workbench (widget of the block `contact-row`; `fs-components-widgets` does not hold it): one dependency, nothing copied.
-fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
+fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
 
 # The question the host asks when a place is open with another record (`Notification::ask`, ADR 0106): the one existing facade, no own dialog.
-fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
+fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
 
 # The form catalog (`fs_interfaces::forms`, forms.txt) and the one form match (`fs-forms-bind`): the host holds no table of forms.
 fs-interfaces = { version = "0.5", registry = "freesynergy" }
@@ -53,7 +53,7 @@ fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.1.0" }
 fs-rpc = { version = "0.4", registry = "freesynergy" }
 # The data of the answer to `app.settings` (`SettingsView`, E1): read only here; the host keeps no copy of its types.
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.2", version = "0.2.2" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.3", version = "0.2.3" }
 # `UndoState` (the depth of the undo of one actor) for `Records::history`: one type, no copy. The rev is the one of S3-3 (v0.0.11); only the type is used.
 fs-objects = { version = "0.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "sync", "net", "time"] }

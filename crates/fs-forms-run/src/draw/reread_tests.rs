@@ -1,5 +1,7 @@
 //! After a write the options of a `select` are the records of the module AFTER the write: a chosen record that was deleted is no longer
-//! chosen (the page scope is cleared or moves to the one record left) and the records are told (`Records::rescope`).
+//! chosen; with fs-components 0.2.3 the page scope moves to the first record left (one left: that one; none left: cleared; Decision 8e)
+//! and the records are told (`Records::rescope`). The fixture is the form `rows` the block `select` reads (a form of another name would
+//! give the select no option at all and prove nothing).
 //!
 //! Pattern: none (tests; `FormRecords` over a spy writer, the real `select` view and the real page scope). Mutant (by hand, red): the
 //! `refresh` of a kept mount out of `mount` -> the choice stays on the deleted record.
@@ -38,11 +40,12 @@ impl Records for Told {
     }
 }
 
-#[test]
-fn a_deleted_record_is_no_longer_chosen_after_the_window_draws_again() {
+/// The module's records as the form `rows` (what the block `select` reads), two records, and a page with the select drawn once.
+fn page(keep: usize) -> (Arc<Told>, Arc<HostScope>, super::Ctx, String, Vec<String>) {
     let writer = Arc::new(FakeWriter::default());
-    let all = data();
-    let (gone, kept) = (all.rows[0].key.clone(), all.rows[1].key.clone());
+    let mut all = data();
+    all.declared.form.name = "rows".to_owned();
+    let gone = all.rows[0].key.clone();
     let told = Arc::new(Told {
         inner: records(&writer, all.clone()),
         seen: Mutex::default(),
@@ -55,22 +58,62 @@ fn a_deleted_record_is_no_longer_chosen_after_the_window_draws_again() {
     let info = from_set([("scope", "boards")]);
     mount(&ctx, "select", "side", &info).expect("the select is drawn");
     scope.choose("boards", Some(&gone));
-    // the module deleted the record: the forms read again lack it
+    // the module deleted the record: the forms read again lack it; `keep` records are left (new keys after the first one)
     let mut after = all;
-    after.rows.retain(|r| r.key == kept);
-    after.rows.push(after.rows[0].clone());
-    after.rows[1].key = "urn:uuid:other".to_owned();
+    after.rows.remove(0);
+    let left: Vec<String> = (0..keep)
+        .map(|n| {
+            if n > 0 {
+                let mut more = after.rows[0].clone();
+                more.key = format!("urn:uuid:other-{n}");
+                after.rows.push(more);
+            }
+            after.rows[n].key.clone()
+        })
+        .collect();
+    after.rows.truncate(keep);
     *told
         .inner
         .fresh
         .write()
         .unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(vec![after]));
     mount(&ctx, "select", "side", &info).expect("drawn again");
-    assert_ne!(
-        scope.chosen("boards").as_deref(),
-        Some(gone.as_str()),
-        "the deleted record must not stay chosen"
-    );
+    (told, scope, ctx, gone, left)
+}
+
+#[test]
+fn a_deleted_record_is_no_longer_chosen_after_the_window_draws_again() {
+    // two records left: the first one left is chosen (components 0.2.3, Decision 8e), never the deleted one, never empty
+    let (told, scope, _ctx, gone, left) = page(2);
+    assert_ne!(scope.chosen("boards").as_deref(), Some(gone.as_str()));
+    assert_eq!(scope.chosen("boards"), Some(left[0].clone()));
     let seen = told.seen.lock().unwrap_or_else(PoisonError::into_inner);
-    assert_eq!(seen.last(), Some(&None), "the records were told: cleared");
+    assert_eq!(
+        seen.last(),
+        Some(&Some(left[0].clone())),
+        "the records were told the new scope"
+    );
+}
+
+#[test]
+fn one_record_left_is_the_choice_and_none_left_clears_the_scope() {
+    let (told, scope, _ctx, _gone, left) = page(1);
+    assert_eq!(scope.chosen("boards"), Some(left[0].clone()));
+    assert_eq!(
+        told.seen
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .last(),
+        Some(&Some(left[0].clone()))
+    );
+    let (told, scope, _ctx, _gone, _left) = page(0);
+    assert_eq!(scope.chosen("boards"), None);
+    assert_eq!(
+        told.seen
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .last(),
+        Some(&None),
+        "the records were told: cleared"
+    );
 }

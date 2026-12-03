@@ -23,6 +23,8 @@ fn socket_of(named: Option<PathBuf>) -> Result<PathBuf, String> {
 }
 
 /// Run the command line (the words after the program name) and return the exit code.
+// `ExitCode` is itself `#[must_use]`: plain clippy calls the attribute doubled (`double_must_use`), pedantic (windows job, `must_use_candidate`) asks for it; both are met only with this exact allow, not by switching a lint off.
+#[allow(clippy::double_must_use)]
 #[must_use]
 pub fn run(args: &[String]) -> ExitCode {
     let command = match parse(args) {

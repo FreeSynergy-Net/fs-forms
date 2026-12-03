@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use fs_components_app::{AppError, AppWidget, Menu, MenuEntry, Status, key_names, shell_words};
+use fs_components_app::{AppWidget, Menu, MenuEntry, Status, key_names, shell_words};
 use fs_components_commands::standard::{REDO, UNDO};
 use fs_components_commands::{
     CommandId, Commands, FocusContext, KeyNames, Keymap, Platform, TextKey, standard_commands,
@@ -231,44 +231,6 @@ impl Drop for Attached {
 }
 
 impl Edit {
-    /// Puts the menus, the one handler and the shortcuts into `app` (call again to refresh the locked lines) and sets the hook
-    /// [`Edit::after`]: after every accepted write of the board the lines are set again, so "Undo" is open after a card was moved.
-    ///
-    /// # Errors
-    /// [`AppError::DuplicateMenuEntry`] when two lines share an id; nothing changes then.
-    pub fn install(&self, app: &AppWidget) -> Result<(), AppError> {
-        *self.app.lock().unwrap_or_else(PoisonError::into_inner) = Some(app.clone());
-        self.menus_into(app)?;
-        // the hook holds a copy with a hook of its own that nobody sets (no cycle hook - copy - hook)
-        let again = Self {
-            after: AfterWrite::default(),
-            ..self.clone()
-        };
-        self.after.set(move || {
-            let app = again
-                .app
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .clone();
-            if let Some(app) = app {
-                // a failure to refresh leaves the old lines; the write itself is done
-                let _ = again.menus_into(&app);
-            }
-        });
-        Ok(())
-    }
-
-    fn menus_into(&self, app: &AppWidget) -> Result<(), AppError> {
-        app.set_menus((self.menus)(), self.handler())?;
-        let say = shell_words(&self.locale);
-        app.set_shortcuts(
-            keymap(Platform::current()),
-            move |key: &TextKey| say(key),
-            self.locale.clone(),
-        );
-        Ok(())
-    }
-
     fn handler(&self) -> impl Fn(&str) + Send + Sync + 'static + use<> {
         let edit = self.clone();
         move |chosen: &str| {
@@ -297,3 +259,4 @@ impl Edit {
 
 #[cfg(test)]
 mod attached_tests;
+mod install;

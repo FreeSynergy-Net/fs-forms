@@ -13,7 +13,7 @@ use crate::after_write::AfterWrite;
 use crate::place_info::{PlaceInfo, from_set};
 use crate::records::NoRecords;
 
-fn ctx() -> Ctx {
+pub(super) fn ctx() -> Ctx {
     Ctx {
         style: Arc::new(|| StyleId::Craft),
         records: Arc::new(NoRecords),

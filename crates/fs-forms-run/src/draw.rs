@@ -244,3 +244,6 @@ mod tests {
 
 #[cfg(test)]
 mod place_tests;
+
+#[cfg(test)]
+mod reread_tests;

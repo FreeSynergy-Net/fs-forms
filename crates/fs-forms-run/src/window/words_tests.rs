@@ -16,7 +16,7 @@ fn every_key_of_the_board_has_a_sentence_in_both_languages_never_its_raw_key() {
             assert!(
                 !text.is_empty()
                     && text != key
-                    && text != &key.replace('.', "-")
+                    && text != &crate::word_key::word_key(key)
                     && !text.contains("kanban")
                     && !text.contains("channel"),
                 "{lang}: `{key}` shows raw as `{text}`"

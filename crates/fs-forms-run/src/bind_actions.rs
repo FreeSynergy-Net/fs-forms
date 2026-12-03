@@ -13,6 +13,7 @@
 use fs_forms_layout::{BindFrom, BlockDoc, ElemId, Layout, PlaceNode};
 
 use crate::view::ActionView;
+use crate::word_key::word_key;
 
 /// One placed block with its element id.
 fn blocks_of(layout: &Layout) -> Vec<(&ElemId, &BlockDoc)> {
@@ -53,7 +54,7 @@ pub(crate) fn from_binds(
             if taken {
                 continue;
             }
-            let key = command.replace('.', "-");
+            let key = word_key(command);
             out.push(ActionView {
                 trigger: b.v.slot.clone(),
                 at,

@@ -10,6 +10,7 @@ use std::path::Path;
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{ActionTarget, Confirm, ElemId, Limits};
 use fs_forms_run::Blocks;
+use fs_forms_run::word_key;
 
 fn doc(name: &str) -> fs_forms_layout::LayoutDoc {
     let path = format!("{}/../../forms/calendar/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -91,7 +92,7 @@ fn every_menu_entry_of_the_grid_descriptions_has_its_word_in_german_and_in_engli
         };
         // the word of a menu action is its command with a dash (`event.update` -> `event-update`, from_layout.rs)
         for command in ["event.update", "event.delete"] {
-            let key = command.replace('.', "-");
+            let key = word_key(command);
             for lang in ["de", "en"] {
                 assert!(has(&key, lang), "{name}: no word `{key}` in {lang}");
             }

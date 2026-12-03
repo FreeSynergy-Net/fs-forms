@@ -19,6 +19,7 @@ use fs_components_widgets::states::EmptyState;
 use crate::draw::Ctx;
 use crate::parts::Part;
 use crate::view::ActionView;
+use crate::word_key::word_key;
 use crate::write_gate::WriteGate;
 
 /// The form the page draws records of: the first form of a records block of the page that the records offer.
@@ -176,7 +177,7 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
         // the module declares the fields of the command (a dialog with groups), or the form has a naming channel (one line); with
         // neither, the person may but nothing can be asked
         let declared = matches!(gate.ask_of(Gesture::new("activate"), None), Ok(Some(a)) if !a.items.is_empty());
-        let name = action.command.replace('.', "-");
+        let name = word_key(&action.command);
         let origin = if out.is_empty() {
             format!("{elem}-action")
         } else {

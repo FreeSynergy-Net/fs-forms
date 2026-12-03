@@ -81,6 +81,7 @@ mod window;
 mod window_owner;
 #[cfg(test)]
 mod window_style_tests;
+mod word_key;
 mod words;
 pub mod write;
 mod write_gate;
@@ -134,6 +135,7 @@ pub use window_owner::{
     Decision, OpenFrontend, Opened as WindowOpened, OpenedFrontend, Placement, WhenOpen, WindowId,
     WindowOwner, decide, notice_of,
 };
+pub use word_key::word_key;
 pub use words::{TEXTS, session_locale, words};
 pub use write::{Invocation, Writer, allowed, args_of, command_key};
 pub use write_gate::ask_refused;

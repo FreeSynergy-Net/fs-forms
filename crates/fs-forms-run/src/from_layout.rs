@@ -7,6 +7,7 @@
 use fs_forms_layout::{ActionTarget, Confirm, Item, Layout, MenuDoc, MenuKind, OnWhat, Words};
 
 use crate::view::{ActionView, Coded, MenuItem, MenuState, PageView, View};
+use crate::word_key::word_key;
 
 /// The sentence of an MF2 key in `lang`, else in English; `None` when the description has none (never the key).
 pub(crate) fn said(layout: &Layout, key: &str, lang: &str) -> Option<String> {
@@ -32,7 +33,7 @@ fn words_of(layout: &Layout, e: &MenuDoc, name: &str, lang: &str) -> String {
     e.label_key
         .as_deref()
         .and_then(|k| said(layout, k, lang))
-        .or_else(|| said(layout, &name.replace('.', "-"), lang))
+        .or_else(|| said(layout, &word_key(name), lang))
         .or_else(|| e.label_key.clone())
         .unwrap_or_else(|| name.to_owned())
 }
@@ -107,7 +108,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         .filter_map(|a| match &a.v.target {
             ActionTarget::Command { command, .. } => {
                 // a message key is kebab case: the dots of the command are dashes
-                let key = command.replace('.', "-");
+                let key = word_key(command);
                 Some(ActionView {
                     trigger: a.v.trigger.word().to_owned(),
                     at: a.v.at.as_ref().map(|e| e.as_str().to_owned()),

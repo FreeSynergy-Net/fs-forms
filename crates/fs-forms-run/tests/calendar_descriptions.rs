@@ -9,6 +9,7 @@ use std::path::Path;
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{Limits, SourceScope};
 use fs_forms_run::Blocks;
+use fs_forms_run::word_key;
 
 fn dir() -> String {
     format!("{}/../../forms/calendar", env!("CARGO_MANIFEST_DIR"))
@@ -200,7 +201,7 @@ fn walk(m: &fs_forms_layout::MenuDoc, out: &mut Vec<(String, Option<()>)>) {
 
 /// The words of the command lines of a menu (`calendar.rename` -> `calendar-rename`), depth first.
 fn command_words(m: &fs_forms_layout::MenuDoc, out: &mut Vec<String>) {
-    out.extend(m.command.iter().map(|(_, c)| c.replace('.', "-")));
+    out.extend(m.command.iter().map(|(_, c)| word_key(c)));
     for c in &m.children {
         command_words(&c.v, out);
     }
@@ -229,7 +230,7 @@ fn every_used_message_key_has_german_and_english_words() {
         }
         for l in doc.pages.iter().flat_map(|p| p.v.leaves()) {
             commands.extend(l.v.bindings.iter().filter_map(|b| match &b.v.from {
-                fs_forms_layout::BindFrom::Command(c) => Some(c.replace('.', "-")),
+                fs_forms_layout::BindFrom::Command(c) => Some(word_key(c)),
                 _ => None,
             }));
         }

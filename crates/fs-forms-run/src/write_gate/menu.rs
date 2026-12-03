@@ -21,6 +21,7 @@ use fs_interfaces::forms::Art;
 use super::WriteGate;
 use crate::command_params::{Access, DeclaredCommand, Param, ParamKind};
 use crate::view::ActionView;
+use crate::word_key::word_key;
 
 /// The kind of field a parameter is drawn as: the declared art (a time is a day and a time; a reference, whose kind of record is not
 /// declared, and every word the host does not know are a text), or a choice when the module lists answers.
@@ -90,7 +91,7 @@ impl WriteGate {
 
     /// The word of the action: the message of the description when it has one, else the title the module declares, else the command.
     fn word_of(&self, a: &ActionView, decl: Option<&DeclaredCommand>) -> String {
-        let given = !a.label.is_empty() && a.label != a.command.replace('.', "-");
+        let given = !a.label.is_empty() && a.label != word_key(&a.command);
         if given {
             return a.label.clone();
         }

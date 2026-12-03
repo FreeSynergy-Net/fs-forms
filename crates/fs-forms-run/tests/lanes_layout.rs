@@ -75,9 +75,39 @@ fn the_slot_lanes_of_the_real_catalog_names_its_head_form() {
     assert!(
         spec.slots
             .iter()
-            .filter(|s| s.name != "lanes")
+            .filter(|s| !["lanes", "columns"].contains(&s.name.as_str()))
             .all(|s| s.heads.is_empty())
     );
+}
+
+#[test]
+fn the_slot_columns_of_the_real_catalog_names_the_same_head_form_since_0_2_2() {
+    let spec = block_spec("board").expect("board");
+    let columns = spec
+        .slots
+        .iter()
+        .find(|s| s.name == "columns")
+        .expect("columns");
+    assert_eq!(columns.heads.len(), 1);
+    assert_eq!(
+        (columns.heads[0].name.as_str(), columns.heads[0].major),
+        ("rows", 1)
+    );
+}
+
+#[test]
+fn heads_bound_to_the_columns_are_not_the_lanes_of_the_block() {
+    let text = FILE
+        .replace("SCOPE", "lanes:assignee")
+        .replace("main/lanes/0", "main/columns/0")
+        .replace("slot = \"lanes\"", "slot = \"columns\"");
+    let l = read_layout(&mut text.as_bytes(), Path::new("t.toml"), Format::Toml)
+        .expect("read")
+        .check(&OpenCatalog, &Limits::declared())
+        .expect("layout");
+    let f = feeds_of(&l);
+    assert_eq!(f.len(), 1);
+    assert_eq!(f[0].heads, None, "the host asks the slot lanes only");
 }
 
 #[test]

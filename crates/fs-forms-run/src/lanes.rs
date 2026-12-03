@@ -59,11 +59,16 @@ fn about_heads(c: &Coded) -> bool {
     c.slot_role == Some(SlotRole::Heads)
 }
 
-/// The form the heads of the block come as: the first the slot of the catalog names (`heads=` of the contract). A block whose catalog
-/// names none is an error (`host-notice-lanes-form-undeclared`), never a default form: the binding asks for something the block cannot take.
-fn heads_form(block: &str) -> Result<String, Coded> {
+/// The form the heads of the block come as: the first the slot `slot` of the catalog names (`heads=` of the contract); another slot
+/// with heads (`columns`) says nothing here. A block whose catalog names none is an error (`host-notice-lanes-form-undeclared`), never a
+/// default form: the binding asks for something the block cannot take.
+fn heads_form(block: &str, slot: &str) -> Result<String, Coded> {
     crate::bind_spec::block_spec(block)
-        .and_then(|b| b.slots.into_iter().find(|s| !s.heads.is_empty()))
+        .and_then(|b| {
+            b.slots
+                .into_iter()
+                .find(|s| s.name == slot && !s.heads.is_empty())
+        })
         .and_then(|s| s.heads.into_iter().next())
         .map(|f| f.name)
         .ok_or_else(|| Coded::new("host-notice-lanes-form-undeclared").with("block", block))
@@ -171,7 +176,7 @@ pub fn placed(records: &dyn Records, block: &str, feeds: &[Feed]) -> Placed {
             notices: Vec::new(),
         };
     };
-    let heads = heads_form(block)
+    let heads = heads_form(block, crate::feed::LANES_SLOT)
         .map_err(|c| vec![c])
         .and_then(|form| heads_data(records, &forms, feed, h, &form));
     match heads {
@@ -213,4 +218,23 @@ pub(crate) fn show_notices(view: &mut View, records: &dyn Records) -> bool {
         }
     }
     any
+}
+
+#[cfg(test)]
+mod tests {
+    use super::heads_form;
+
+    #[test]
+    fn the_heads_form_is_asked_of_one_slot() {
+        // `lanes` and `columns` both name `rows` (fs-components 0.2.2); a slot without heads (`cards`) names none, and one that does not exist neither
+        assert_eq!(heads_form("board", "lanes").as_deref(), Ok("rows"));
+        assert_eq!(heads_form("board", "columns").as_deref(), Ok("rows"));
+        for slot in ["cards", "nowhere"] {
+            let err = heads_form("board", slot).expect_err(slot);
+            assert_eq!(
+                err,
+                crate::view::Coded::new("host-notice-lanes-form-undeclared").with("block", "board")
+            );
+        }
+    }
 }

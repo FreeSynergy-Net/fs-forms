@@ -18,12 +18,14 @@ impl LayoutDoc {
         self.sources.get(i).map(|s| s.v.data_type.as_str())
     }
 
-    /// The first grouping of `block` with a source of its own: (the source of the heads, the channel it groups by).
+    /// The first grouping of `block` in the slot `slot` with a source of its own: (the source of the heads, the channel it groups by).
+    /// A grouping of another slot says nothing about this one (`columns` and `lanes` both take heads).
     #[must_use]
-    pub fn heads_of<'a>(&self, block: &'a BlockDoc) -> Option<(u32, &'a str)> {
+    pub fn heads_of<'a>(&self, block: &'a BlockDoc, slot: &str) -> Option<(u32, &'a str)> {
         block
             .bindings
             .iter()
+            .filter(|x| x.v.slot == slot)
             .find_map(|x| match (&x.v.from, x.v.source) {
                 (BindFrom::Grouping(g), Some(h)) => Some((h, g.as_str())),
                 _ => None,

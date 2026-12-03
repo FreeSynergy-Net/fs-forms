@@ -198,6 +198,9 @@ fn blocks_of(page: &PageDoc) -> Vec<&BlockDoc> {
     flat.chain(tree).collect()
 }
 
+/// The slot whose heads are the lanes of a board (`columns` also takes heads, but they are not lanes).
+pub const LANES_SLOT: &str = "lanes";
+
 /// Which source feeds which block (the blocks of the first level, as the host draws them).
 #[must_use]
 pub fn feeds_of(layout: &Layout) -> Vec<Feed> {
@@ -208,7 +211,7 @@ pub fn feeds_of(layout: &Layout) -> Vec<Feed> {
         .flat_map(|p| blocks_of(&p.v))
         .map(|b| {
             let source = doc.source_of(b);
-            let heads = doc.heads_of(b).map(|(h, g)| HeadsRef {
+            let heads = doc.heads_of(b, LANES_SLOT).map(|(h, g)| HeadsRef {
                 source: h,
                 data_type: type_of(h).unwrap_or_default(),
                 grouping: g.to_owned(),

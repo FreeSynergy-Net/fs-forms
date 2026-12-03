@@ -23,7 +23,7 @@ fn socket_of(named: Option<PathBuf>) -> Result<PathBuf, String> {
 }
 
 /// Run the command line (the words after the program name) and return the exit code.
-// `ExitCode` is itself `#[must_use]`: plain clippy calls the attribute doubled (`double_must_use`), pedantic (windows job, `must_use_candidate`) asks for it; both are met only with this exact allow, not by switching a lint off.
+// `ExitCode` is itself `#[must_use]`. The CI pins Rust 1.99.1, whose `must_use_candidate` (pedantic, windows job) asks for the attribute; newer clippy (1.100) calls it doubled (`double_must_use`). Both are met only with this exact allow, not by switching a lint off. When RUST_VERSION moves to 1.100 or later, drop the allow AND the `#[must_use]`.
 #[allow(clippy::double_must_use)]
 #[must_use]
 pub fn run(args: &[String]) -> ExitCode {

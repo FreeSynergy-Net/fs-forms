@@ -1,6 +1,6 @@
 //! The word key of a command: the one rule "command -> key of its words".
 //!
-//! Pattern: Value Object – the key is a small value derived from the command, in ONE place, so
+//! Pattern: none (a pure function; nearest: Value Object) – the key is a small value derived from the command, in ONE place, so
 //! every reader (menus, actions, the write gate, the tests) names the words the same way.
 //! (Deviation: a plain function, not a type; there is nothing to hold, only a rule.)
 

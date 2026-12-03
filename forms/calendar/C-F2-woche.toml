@@ -98,7 +98,7 @@ page = "week"
 frame = "workbench"
 navigation = "single"
 
-# Calendar choice (as the board select of tasks): the select shows the chosen calendar and lists all calendars of source 2 (typing narrows the list, a name written in is taken when it names one calendar); the choice is the scope `calendars` of the page, event.create takes the active calendar from it (the parameter `calendar` is hidden by its context). Source 1 stays `all` (every calendar overlaid in the grid; the module event knows no per-calendar filter yet); the select only chooses where `event.create` writes. The select offers "New calendar" (trigger `create`).
+# Calendar choice (as the board select of tasks): the select shows the chosen calendar and lists all calendars of source 2 (typing narrows the list, a name written in is taken when it names one calendar); the choice is the scope `calendars` of the page, event.create takes the chosen calendar from it only from event v0.1.1 on (context: calendars; with v0.1.0 the dialog shows a free text field for the calendar, the parameter `calendar` is hidden by its context only from v0.1.1). Source 1 stays `all` (every calendar overlaid in the grid; the module event knows no per-calendar filter yet); the select only chooses where `event.create` writes. The select offers "New calendar" (trigger `create`).
 [[page.place]]
 elem = "block:week/calendars"
 at = "side"

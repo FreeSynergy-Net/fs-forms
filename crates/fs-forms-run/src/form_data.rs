@@ -267,13 +267,18 @@ impl FormRecords {
                 None => crate::records::refused(&c.code),
             };
         }
-        if let Ok(all) = writer.reload() {
-            *self.fresh.write().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(all));
-            *self.stale.write().unwrap_or_else(PoisonError::into_inner) = None;
-        } else {
-            // the call was accepted, the module has written: this is no refusal; the old state stays and the failure is kept
-            *self.stale.write().unwrap_or_else(PoisonError::into_inner) =
-                Some("host-notice-data-reload".to_owned());
+        match writer.reload() {
+            Ok(all) => {
+                *self.fresh.write().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(all));
+                *self.stale.write().unwrap_or_else(PoisonError::into_inner) = None;
+            }
+            Err(why) => {
+                // the call was accepted, the module has written: this is no refusal; the old state stays, the log says why and the
+                // window shows the notice (`Edit::install` reads `stale` after every accepted write)
+                crate::write::log::say(&crate::write::log::reload_failed(&why));
+                *self.stale.write().unwrap_or_else(PoisonError::into_inner) =
+                    Some("host-notice-data-reload".to_owned());
+            }
         }
         Answer::Accepted
     }

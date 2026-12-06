@@ -27,6 +27,12 @@ pub(crate) fn set_status_line(
     app.set_status(Some(line));
 }
 
+/// The status for a window whose records say they are stale (`Records::stale`): the module took a change, the reading after it failed,
+/// the board shows the old state. Always a problem, said with the word of the code.
+pub(crate) fn stale_status(texts: &Mf2Texts, code: &str) -> Status {
+    Status::Problem(texts.plain(code))
+}
+
 /// The names of the lacking parts as one sentence part (`""` = the window itself, said with its own word, never an empty text).
 fn named(texts: &Mf2Texts, lacking: &[String]) -> String {
     lacking

@@ -99,11 +99,12 @@ pub fn feeds() -> Vec<Feed> {
         block: "board".into(),
         source: 1,
         data_type: "Task".into(),
-        heads: Some(HeadsRef {
+        heads: vec![HeadsRef {
+            slot: "lanes".into(),
             source: 2,
             data_type: "Lane".into(),
             grouping: "assignee".into(),
-        }),
+        }],
         slot_locks: Vec::new(),
     }]
 }

@@ -44,7 +44,7 @@ fn cards_that_carry_the_iri_keep_the_iri_as_the_key() {
 #[test]
 fn a_block_without_heads_gets_no_lanes_and_the_old_assignment_by_form_name_still_serves() {
     let mut f = feeds();
-    f[0].heads = None;
+    f[0].heads = Vec::new();
     let p = placed(&records(all_forms()), "board", &f);
     assert_eq!((p.heads, p.plan), (None, LanePlan::Off));
     // old callers: source 0 and no type serve every source

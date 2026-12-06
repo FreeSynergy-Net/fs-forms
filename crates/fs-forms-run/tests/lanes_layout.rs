@@ -107,7 +107,11 @@ fn heads_bound_to_the_columns_are_not_the_lanes_of_the_block() {
         .expect("layout");
     let f = feeds_of(&l);
     assert_eq!(f.len(), 1);
-    assert!(f[0].heads.is_empty(), "the host asks the slot lanes only");
+    assert_eq!(f[0].heads.len(), 1);
+    assert_eq!(
+        f[0].heads[0].slot, "columns",
+        "the heads are the heads of the slot columns, not of lanes"
+    );
 }
 
 #[test]

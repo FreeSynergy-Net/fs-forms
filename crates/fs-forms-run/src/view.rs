@@ -15,6 +15,8 @@ pub struct Coded {
     pub params: Vec<(String, String)>,
     /// The role of the slot the code is about, as the producer (bind) set it; the host filters by this, never by the code text.
     pub slot_role: Option<fs_forms_bind::SlotRole>,
+    /// The name of the slot the code is about, when the producer says it (`None` = it names none).
+    pub slot: Option<String>,
 }
 
 impl Coded {
@@ -24,7 +26,15 @@ impl Coded {
             code: code.into(),
             params: Vec::new(),
             slot_role: None,
+            slot: None,
         }
+    }
+
+    /// The code is about the slot of this name.
+    #[must_use]
+    pub fn in_slot(mut self, slot: &str) -> Self {
+        self.slot = Some(slot.to_owned());
+        self
     }
 
     /// The code is about the slot of this role.

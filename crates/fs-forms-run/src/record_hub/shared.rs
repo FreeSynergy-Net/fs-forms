@@ -10,8 +10,9 @@ use fs_objects::UndoState;
 
 use super::RecordKey;
 use crate::clock::Clock;
-use crate::form_data::FormData;
+use crate::form_data::{FormData, FormRow};
 use crate::records::{Records, SideItem};
+use crate::view::Coded;
 
 /// The cache of one key, with the revision of the module it shows.
 pub(super) struct Shared {
@@ -92,5 +93,8 @@ impl Records for Shared {
     }
     fn history(&self) -> UndoState {
         self.cache.history()
+    }
+    fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        self.cache.page(form, scope)
     }
 }

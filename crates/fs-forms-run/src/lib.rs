@@ -59,6 +59,8 @@ mod record_hub;
 mod records;
 #[cfg(test)]
 mod records_delegate_tests;
+#[cfg(test)]
+mod records_page_delegate_tests;
 mod records_refusal;
 #[cfg(test)]
 mod records_rescope_delegate_tests;

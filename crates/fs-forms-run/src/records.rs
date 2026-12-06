@@ -11,7 +11,10 @@
 
 use std::sync::Arc;
 
-use fs_components_kanban::{Answer, Reason};
+use fs_components_kanban::Answer;
+
+use crate::records_refusal::unsupported;
+pub use crate::records_refusal::{field_of, refused, refused_field};
 use fs_objects::UndoState;
 
 use crate::clock::{Clock, SystemClock};
@@ -25,32 +28,6 @@ pub struct SideItem {
     pub key: String,
     /// What is shown.
     pub label: String,
-}
-
-/// A refusal by code: the host says no code-only reason (the sentence comes from the words of the reader, `Reason::said` falls back to the code).
-#[must_use]
-pub fn refused(code: &str) -> Answer {
-    Answer::Refused(Reason::new(code, ""))
-}
-
-/// The text a refusal carries when it names a field (`Reason` has no parameters): `field=<name>`; [`field_of`] reads it back.
-const FIELD: &str = "field=";
-
-/// A refusal by code that names the field of the command it is about (the module said which argument it refuses).
-#[must_use]
-pub fn refused_field(code: &str, field: &str) -> Answer {
-    Answer::Refused(Reason::new(code, format!("{FIELD}{field}")))
-}
-
-/// The field a refusal names, if it does (see [`refused_field`]).
-#[must_use]
-pub fn field_of(reason: &Reason) -> Option<&str> {
-    reason.text.strip_prefix(FIELD)
-}
-
-/// The answer of records that cannot do an operation.
-fn unsupported() -> Answer {
-    refused("unsupported")
 }
 
 /// The gesture side of [`Records`] forwarded to an inner `Records`: a host that WRAPS records (the starter holds them with a session)
@@ -125,6 +102,14 @@ macro_rules! delegate_gestures {
         fn rescope(&self, scope: &str, chosen: Option<&str>) -> bool {
             let $me = self;
             $inner.rescope(scope, chosen)
+        }
+        fn page(
+            &self,
+            form: &str,
+            scope: &str,
+        ) -> Result<Option<Vec<$crate::FormRow>>, $crate::Coded> {
+            let $me = self;
+            $inner.page(form, scope)
         }
     };
 }
@@ -218,6 +203,16 @@ pub trait Records: Send + Sync {
     /// Pattern: Observer (the records are told of the choice) with a Null Object default (`false` = nothing to read again).
     fn rescope(&self, _scope: &str, _chosen: Option<&str>) -> bool {
         false
+    }
+    /// One page of the form `form` (`rows@1.0.0`, as the module names it) for `scope` (`lanes:column:<board>`): the rows by channel, read
+    /// from the module NOW, for the options of a parameter with a `source` (the columns of the chosen board). `Ok(None)` = not there yet
+    /// (the dialog asks again at its next draw, the interface thread never waits); an error leaves the field as declared (free text).
+    /// Default: no module to ask (`form-source-unknown`).
+    ///
+    /// # Errors
+    /// The code of the refusal or of the failure of the module.
+    fn page(&self, _form: &str, _scope: &str) -> Result<Option<Vec<crate::FormRow>>, Coded> {
+        Err(Coded::new("form-source-unknown"))
     }
     /// The field of the module that names a record of the form `form`, as the one thing a person types to make a new one (the last
     /// required text channel of the form, mapped by the module): `None` = the form has none or the module maps none.

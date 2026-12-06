@@ -3,7 +3,7 @@
 //! with its reason (drawn locked, never hidden) and what choosing it asks first; the question is the dialog of the ONE action the
 //! gesture names. EVERYTHING the dialog says comes from the declaration of the command (`commands.json`, read by the contract's own
 //! reader): the title (`label`, which the description may override with its own message), the fields (the parameters in the order of
-//! `order`), each with its art (an unknown art is a text), limits (`min`/`max`), choices, hint, default, repeats and its group (parameters
+//! `order`), each with its art (an unknown art is a text), limits (`min`/`max`), choices, the source of its options (`source`), hint, default, repeats and its group (parameters
 //! with the same group word are one titled group, in order of first appearance); filled from the record when one is edited (the row has
 //! precedence over the default). What destroys data (`access = delete`) asks first and is marked `danger`, unless the module can take it
 //! back (`revert`): then it runs at once and the window offers "Undo". The description only chooses WHICH command and may add a question
@@ -19,6 +19,7 @@ use fs_components_core::menu::{Asks, MenuLine};
 use fs_interfaces::forms::Art;
 
 use super::WriteGate;
+use super::choices_of::{ChoicesOf, Declared};
 use crate::command_params::{Access, DeclaredCommand, Param, ParamKind};
 use crate::view::ActionView;
 use crate::word_key::word_key;
@@ -150,6 +151,8 @@ impl WriteGate {
         field.required = p.required;
         field.repeats = p.repeats;
         field.context = crate::command_params::context_of(p);
+        // the options the module names a source for (`source` of the parameter): the dialog turns the field into a choice while it answers
+        field.source = ChoicesOf::of(&Declared, p);
         field.min = p.min;
         field.max = p.max;
         field.hint = p.hint.as_deref().map(say);

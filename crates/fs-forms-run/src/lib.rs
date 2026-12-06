@@ -22,6 +22,7 @@ mod block_styles;
 mod blocks;
 mod catalog;
 mod changes;
+mod choice_records;
 mod clock;
 mod clock_port;
 mod command_params;
@@ -58,6 +59,7 @@ mod record_hub;
 mod records;
 #[cfg(test)]
 mod records_delegate_tests;
+mod records_refusal;
 #[cfg(test)]
 mod records_rescope_delegate_tests;
 mod repaint;

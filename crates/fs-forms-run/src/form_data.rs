@@ -100,6 +100,12 @@ impl Records for FormRecords {
     fn command_decl(&self, command: &str) -> Option<crate::command_params::DeclaredCommand> {
         self.declared.iter().find(|c| c.key == command).cloned()
     }
+    fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        self.writer.as_ref().map_or_else(
+            || Err(Coded::new("form-source-unknown")),
+            |w| w.page(form, scope),
+        )
+    }
     fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
         let forms = self.forms();
         let Some(data) = forms.iter().find(|f| f.declared.form.name == form) else {

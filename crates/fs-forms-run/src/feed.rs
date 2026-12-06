@@ -66,6 +66,8 @@ impl Want {
 /// The heads of a grouping: the records of another source are the groups.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HeadsRef {
+    /// The slot of the block the binding is at (`lanes`, `columns`): which use of heads it is.
+    pub slot: String,
     /// The source that gives the heads.
     pub source: u32,
     /// Its data type.
@@ -83,8 +85,8 @@ pub struct Feed {
     pub source: u32,
     /// The data type of that source (`""` = none named).
     pub data_type: String,
-    /// The source of the heads of a grouping, when a binding names one.
-    pub heads: Option<HeadsRef>,
+    /// The sources of the heads of a grouping, one per slot with heads that a binding names (`lanes`, `columns`).
+    pub heads: Vec<HeadsRef>,
     /// The locks of single slots of this place (the plan of `fs-forms-bind` says why a slot is shut, e.g. the lane list).
     pub slot_locks: Vec<Coded>,
 }
@@ -198,9 +200,6 @@ fn blocks_of(page: &PageDoc) -> Vec<&BlockDoc> {
     flat.chain(tree).collect()
 }
 
-/// The slot whose heads are the lanes of a board (`columns` also takes heads, but they are not lanes).
-pub const LANES_SLOT: &str = "lanes";
-
 /// Which source feeds which block (the blocks of the first level, as the host draws them).
 #[must_use]
 pub fn feeds_of(layout: &Layout) -> Vec<Feed> {
@@ -211,11 +210,17 @@ pub fn feeds_of(layout: &Layout) -> Vec<Feed> {
         .flat_map(|p| blocks_of(&p.v))
         .map(|b| {
             let source = doc.source_of(b);
-            let heads = doc.heads_of(b, LANES_SLOT).map(|(h, g)| HeadsRef {
-                source: h,
-                data_type: type_of(h).unwrap_or_default(),
-                grouping: g.to_owned(),
-            });
+            let heads = crate::heads_use::HEADS_USES
+                .iter()
+                .filter_map(|u| {
+                    doc.heads_of(b, u.slot()).map(|(h, g)| HeadsRef {
+                        slot: u.slot().to_owned(),
+                        source: h,
+                        data_type: type_of(h).unwrap_or_default(),
+                        grouping: g.to_owned(),
+                    })
+                })
+                .collect();
             Feed {
                 block: b.block.clone(),
                 source,

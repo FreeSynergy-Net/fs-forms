@@ -176,7 +176,14 @@ pub fn placed(records: &dyn Records, block: &str, feeds: &[Feed]) -> Placed {
             }
             Err(codes) => {
                 out.notices.push(Coded::new(u.missing_code()));
-                out.notices.extend(codes);
+                // the codes of the slot's own form/source say which slot they are about, so a broken `columns` never shuts `lanes`
+                out.notices.extend(codes.into_iter().map(|c| {
+                    if c.slot_role.is_some() {
+                        c.in_slot(u.slot())
+                    } else {
+                        c
+                    }
+                }));
                 u.apply(out, h, Err(()))
             }
         };

@@ -1,7 +1,7 @@
 //! A columns source that cannot be used must not shut the lanes on the next draw: the notices of `placed` become the slot locks of the
 //! place (`show_notices`) and come back as `Feed.slot_locks` (`feeds_now`). Also: an empty, readable source empties the choices.
 //!
-//! Mutants: `in_slot` removed in the error branch of `placed` (`broken_columns_...`), empty-source override removed (`an_empty_...`).
+//! Mutant: `in_slot` removed in the error branch of `placed` turns `broken_columns_...` red (the empty-source test pins the behaviour only).
 //!
 //! Pattern: none (tests).
 mod lanes_support;
@@ -25,7 +25,10 @@ fn broken_columns_do_not_shut_the_lanes_on_the_next_draw() {
     let mut all = all_forms();
     all.push(rows_entry(3, "Other", true, vec![lane("todo", "To do")]));
     let first = placed(&records(all.clone()), "board", &f);
-    assert!(matches!(first.plan, fs_components_kanban::LanePlan::On { .. }));
+    assert!(matches!(
+        first.plan,
+        fs_components_kanban::LanePlan::On { .. }
+    ));
     assert_eq!(codes(&first)[0], "host-notice-columns-missing");
     f[0].slot_locks = first.notices.clone();
     let second = placed(&records(all), "board", &f);

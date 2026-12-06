@@ -19,6 +19,7 @@ use crate::after_write::AfterWrite;
 use crate::records::Records;
 use crate::view::ActionView;
 
+mod choices_of;
 mod fire;
 mod fire_check;
 mod menu;
@@ -186,6 +187,8 @@ mod fire_menu_tests;
 mod fire_tests;
 #[cfg(test)]
 mod menu_tests;
+#[cfg(test)]
+mod param_source_tests;
 #[cfg(test)]
 mod params_check_tests;
 #[cfg(test)]

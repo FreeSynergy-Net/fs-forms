@@ -44,6 +44,15 @@ pub trait Writer: Send + Sync + std::fmt::Debug {
     /// # Errors
     /// The code of the failure.
     fn reload(&self) -> Result<Vec<FormData>, Coded>;
+
+    /// One page of the form `form` (`rows@1.0.0`) for `scope` (`FormSource.page`), read now, for the options of a parameter with a
+    /// `source`. `Ok(None)` = not there yet. Default: this connection does not read pages (`form-source-unknown`).
+    ///
+    /// # Errors
+    /// The code of the refusal or of the failure.
+    fn page(&self, _form: &str, _scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        Err(Coded::new("form-source-unknown"))
+    }
 }
 
 /// The form the module declares, in the catalog: the same name and the same `major.minor` (the highest patch). Two versions of one

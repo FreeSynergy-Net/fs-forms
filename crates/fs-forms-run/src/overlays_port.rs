@@ -16,6 +16,7 @@ use fs_components_styles::StyleId;
 use fs_components_words::{Locale, Localized};
 
 use crate::after_write::AfterWrite;
+use crate::choice_records::RecordChoices;
 use crate::records::Records;
 use crate::view::ActionView;
 
@@ -80,7 +81,11 @@ pub(crate) fn overlays(
         });
         let first = look_now(&style, crate::draw::dark);
         BlincOverlays::new(say)
-            .with_dialogs(AskEnv::new(first).words(AskWords::for_locale(&locale)))
+            .with_dialogs(
+                AskEnv::new(first)
+                    .words(AskWords::for_locale(&locale))
+                    .choices(Arc::new(RecordChoices(records.clone()))),
+            )
             .with_style(Arc::new(move || look_now(&style, crate::draw::dark)))
             .with_undo(undo_with(records, locale, after, show))
     })

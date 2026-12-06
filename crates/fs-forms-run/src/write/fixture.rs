@@ -172,6 +172,8 @@ pub(crate) struct FakeWriter {
     pub reloads: Mutex<usize>,
     pub after: Mutex<Vec<FormData>>,
     pub reload_fails: Mutex<bool>,
+    /// The pages `page` answers, by `(form, scope)`; a scope that is not here is refused as `form-source-unknown-scope`.
+    pub pages: Mutex<Vec<(String, String, Vec<FormRow>)>>,
 }
 
 impl Writer for FakeWriter {
@@ -181,6 +183,14 @@ impl Writer for FakeWriter {
             Some(code) => Err(Coded::new(code)),
             None => Ok(()),
         }
+    }
+    fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        let pages = self.pages.lock().unwrap();
+        pages
+            .iter()
+            .find(|(f, s, _)| f == form && s == scope)
+            .map(|(_, _, rows)| Some(rows.clone()))
+            .ok_or_else(|| Coded::new("form-source-unknown-scope"))
     }
     fn reload(&self) -> Result<Vec<FormData>, Coded> {
         *self.reloads.lock().unwrap() += 1;

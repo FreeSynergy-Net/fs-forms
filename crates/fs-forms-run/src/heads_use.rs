@@ -7,6 +7,7 @@
 use fs_components_core::form_read::{FormInput, HeadRow, Heads};
 use fs_components_kanban::{LaneHead, LanePlan};
 
+use crate::columns_use::ColumnsUse;
 use crate::feed::HeadsRef;
 use crate::lanes::Placed;
 
@@ -31,7 +32,7 @@ pub(crate) trait HeadsUse: Sync {
 }
 
 /// Every use of heads the host knows, in the order it asks them.
-pub(crate) static HEADS_USES: &[&dyn HeadsUse] = &[&LanesUse];
+pub(crate) static HEADS_USES: &[&dyn HeadsUse] = &[&LanesUse, &ColumnsUse];
 
 /// The heads of the slot `lanes` are the lanes (swimlanes) of the board.
 pub(crate) struct LanesUse;

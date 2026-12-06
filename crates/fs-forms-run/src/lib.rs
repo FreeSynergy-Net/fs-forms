@@ -24,6 +24,7 @@ mod catalog;
 mod changes;
 mod clock;
 mod clock_port;
+mod columns_use;
 mod command_params;
 mod compose;
 mod create_ask;

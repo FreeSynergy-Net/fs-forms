@@ -19,8 +19,8 @@ use fs_components_kanban::{LaneHead, LanePlan};
 use fs_forms_bind::SlotRole;
 
 use crate::feed::{Feed, HeadsRef};
-use crate::heads_use::{Got, HEADS_USES};
 use crate::form_data::{FormData, empty_input, input_of};
+use crate::heads_use::{Got, HEADS_USES};
 use crate::records::Records;
 use crate::view::{Coded, View};
 
@@ -57,8 +57,8 @@ pub fn pick<'a>(
 /// The codes of a lock of the plan that are about the heads of the slot `slot` (a lock of another slot says nothing about it): the
 /// producer set the slot role and, when it knows it, the slot; the code text is never read. A lock that names no slot counts for every
 /// slot with heads (the safe side: a notice too many, never one too few).
-fn about_heads(c: &Coded) -> bool {
-    c.slot_role == Some(SlotRole::Heads)
+fn about_heads(c: &Coded, slot: &str) -> bool {
+    c.slot_role == Some(SlotRole::Heads) && c.slot.as_deref().is_none_or(|s| s == slot)
 }
 
 /// The form the heads of the block come as: the first the slot `slot` of the catalog names (`heads=` of the contract); another slot
@@ -102,10 +102,11 @@ fn heads_data<'a>(
     h: &HeadsRef,
     form: &str,
 ) -> Result<&'a FormData, Vec<Coded>> {
+    let slot = h.slot.as_str();
     let shut: Vec<Coded> = feed
         .slot_locks
         .iter()
-        .filter(|c| about_heads(c))
+        .filter(|c| about_heads(c, slot))
         .cloned()
         .collect();
     let read: Vec<Coded> = records

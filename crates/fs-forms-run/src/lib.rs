@@ -25,6 +25,7 @@ mod changes;
 mod choice_records;
 mod clock;
 mod clock_port;
+mod columns_use;
 mod command_params;
 mod compose;
 mod create_ask;

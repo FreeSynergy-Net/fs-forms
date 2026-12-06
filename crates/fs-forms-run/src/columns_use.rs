@@ -30,6 +30,7 @@ impl HeadsUse for ColumnsUse {
         COLUMN_CHANNEL
     }
 
+    /// A source that can be read but is empty (no rows) wins: the `choices` become empty, also those the module gave itself.
     fn apply(&self, mut p: Placed, _: &HeadsRef, got: Result<&Got, ()>) -> Placed {
         let Ok(g) = got else {
             return p;

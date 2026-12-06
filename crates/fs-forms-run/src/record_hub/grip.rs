@@ -167,6 +167,14 @@ impl Records for Inner {
     fn history(&self) -> UndoState {
         self.shared().history()
     }
+    /// One page of rows of a form for a scope is a read: it comes from the cache (the choices of a parameter with a `source`).
+    fn page(
+        &self,
+        form: &str,
+        scope: &str,
+    ) -> Result<Option<Vec<crate::form_data::FormRow>>, crate::view::Coded> {
+        self.shared().page(form, scope)
+    }
     /// A step back or forward is a write: it goes through the own connection with the seen revision (a conflict is refused, never
     /// overwritten).
     fn step_back(&self, redo: bool) -> Answer {

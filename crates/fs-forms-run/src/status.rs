@@ -33,6 +33,19 @@ pub(crate) fn stale_status(texts: &Mf2Texts, code: &str) -> Status {
     Status::Problem(texts.plain(code))
 }
 
+/// Follows `Records::stale` after a write: a code puts the problem notice; no code takes back THIS notice if it still stands (a reading
+/// that went well says it is current again). Any other status (undo, a window text) is left as it is. Back to the ready line.
+pub(crate) fn follow_stale(app: &AppWidget, texts: &Mf2Texts, stale: Option<&str>) {
+    if let Some(code) = stale {
+        app.set_status(Some(stale_status(texts, code)));
+        return;
+    }
+    let notice = stale_status(texts, "host-notice-data-reload");
+    if app.with_shell(|s| s.status().cloned()) == Some(notice) {
+        app.set_status(Some(Status::Info(texts.plain("host-status-ready"))));
+    }
+}
+
 /// The names of the lacking parts as one sentence part (`""` = the window itself, said with its own word, never an empty text).
 fn named(texts: &Mf2Texts, lacking: &[String]) -> String {
     lacking

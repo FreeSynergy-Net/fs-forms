@@ -39,10 +39,9 @@ impl Edit {
                 // the records changed (a record deleted, a board renamed): build again, the mounts read their source anew
                 again.repaint.wake();
                 // the reading after the write failed: the board shows the old state, the status line says so (never silent)
-                if let Some(code) = again.records.stale() {
-                    let texts = crate::words::words(&again.locale);
-                    app.set_status(Some(crate::status::stale_status(&texts, &code)));
-                }
+                // and a later good reading takes the notice back (only this one)
+                let texts = crate::words::words(&again.locale);
+                crate::status::follow_stale(&app, &texts, again.records.stale().as_deref());
             }
         });
         Ok(())

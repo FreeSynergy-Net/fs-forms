@@ -1,6 +1,6 @@
-//! Two kinds of log line: [`line`] for a command the host sent (Host -> service) and what the service answered (-> answer), written by
+//! Three kinds of log line: [`line`] for a command the host sent (Host -> service) and what the service answered (-> answer), written by
 //! `FormRecords::commit`; [`unsent`] for a gesture the host stopped before the module was asked (`host -> not sent -> refused`),
-//! written by `WriteGate::gesture`. Both go out through [`say`]. The line of a sent command names the provider, the form, the command key, the record and the argument keys (never the values), and the answer: `accepted`,
+//! written by `WriteGate::gesture`; [`reload_failed`] for a reading that failed after an accepted call. All go out through [`say`]. The line of a sent command names the provider, the form, the command key, the record and the argument keys (never the values), and the answer: `accepted`,
 //! or `refused <code>`. It holds no program name and no field name of its own; everything in it comes from the call.
 //!
 //! Pattern: Decorator (a call and its answer become one text line) – deviation: nothing wrapped, a pure formatter.
@@ -30,10 +30,16 @@ pub fn line(provider: &str, call: &Invocation, answer: &Result<(), Coded>) -> St
     )
 }
 
-/// The line for a reading that failed after an accepted call: the code (and the parameters) of the failure and what stays.
+/// The line for a reading that failed after an accepted call: the code and the `module`, `cause` and `status` parameters of the
+/// failure and what stays. Other parameters (e.g. `reason`, which can hold text of the user) are left out, like the argument values of [`line`].
 #[must_use]
 pub fn reload_failed(why: &Coded) -> String {
-    let params: Vec<String> = why.params.iter().map(|(k, v)| format!("{k}={v}")).collect();
+    let params: Vec<String> = why
+        .params
+        .iter()
+        .filter(|(k, _)| matches!(k.as_str(), "module" | "cause" | "status"))
+        .map(|(k, v)| format!("{k}={v}"))
+        .collect();
     format!(
         "reload failed: {}{}: kept the forms of the last read",
         why.code,
@@ -125,5 +131,16 @@ mod tests {
     fn a_refusal_carries_its_code() {
         let l = line("", &call(), &Err(Coded::new("host-notice-invoke-refused")));
         assert!(l.ends_with("host -> unknown -> refused host-notice-invoke-refused"));
+    }
+
+    #[test]
+    fn a_failed_reading_logs_module_cause_status_but_not_the_reason() {
+        let mut why = Coded::new("host-notice-data-unreachable");
+        why.params.push(("module".into(), "planning".into()));
+        why.params
+            .push(("reason".into(), "no board \"work\"".into()));
+        let l = reload_failed(&why);
+        assert!(l.contains("module=planning"), "{l}");
+        assert!(!l.contains("work") && !l.contains("reason"), "{l}");
     }
 }

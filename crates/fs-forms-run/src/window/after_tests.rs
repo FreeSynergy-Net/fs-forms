@@ -247,3 +247,30 @@ fn a_failed_reading_after_an_accepted_write_shows_the_notice_in_the_status_line(
         "the old state is said, not silent"
     );
 }
+
+#[test]
+fn a_good_reading_takes_the_notice_back_but_not_a_foreign_status() {
+    let records = Moving::new(0, Answer::Accepted);
+    *records.stale.lock().unwrap() = Some("host-notice-data-reload".to_owned());
+    let (w, after) = window(&records);
+    let g = gate(records.clone(), after);
+    g.fire(Gesture::new("drop"), Some("FS-1"), &[]).unwrap();
+    assert!(matches!(
+        w.with_shell(|s| s.status().cloned()),
+        Some(fs_components_app::Status::Problem(_))
+    ));
+    *records.stale.lock().unwrap() = None;
+    g.fire(Gesture::new("drop"), Some("FS-1"), &[]).unwrap();
+    let now = w.with_shell(|s| s.status().cloned());
+    assert!(
+        !matches!(now, Some(fs_components_app::Status::Problem(_))),
+        "taken back after a good reading: {now:?}"
+    );
+    w.set_status(Some(fs_components_app::Status::Info("Undo".to_owned())));
+    g.fire(Gesture::new("drop"), Some("FS-1"), &[]).unwrap();
+    assert_eq!(
+        w.with_shell(|s| s.status().cloned()),
+        Some(fs_components_app::Status::Info("Undo".to_owned())),
+        "a foreign status stays"
+    );
+}

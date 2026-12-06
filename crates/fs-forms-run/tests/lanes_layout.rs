@@ -51,7 +51,7 @@ fn the_description_gives_the_host_one_want_per_source_with_the_scope_word_for_wo
     let f = feeds_of(&l);
     assert_eq!(f.len(), 1);
     assert_eq!((f[0].block.as_str(), f[0].source), ("board", 1));
-    let h = f[0].heads.as_ref().expect("heads");
+    let h = f[0].heads.first().expect("heads");
     assert_eq!(
         (h.source, h.data_type.as_str(), h.grouping.as_str()),
         (2, "Lane", "assignee")
@@ -107,7 +107,7 @@ fn heads_bound_to_the_columns_are_not_the_lanes_of_the_block() {
         .expect("layout");
     let f = feeds_of(&l);
     assert_eq!(f.len(), 1);
-    assert_eq!(f[0].heads, None, "the host asks the slot lanes only");
+    assert!(f[0].heads.is_empty(), "the host asks the slot lanes only");
 }
 
 #[test]

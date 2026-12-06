@@ -82,7 +82,7 @@ fn missing_says_so_and_none_draws_no_lanes() {
     assert_eq!(plan_of(p.input), LanePlan::Missing);
     // not asked: None, plain columns, nothing to say
     let mut f = feeds();
-    f[0].heads = None;
+    f[0].heads = Vec::new();
     let p = placed(&records(all_forms()), "board", &f);
     assert_eq!(p.input.heads, None);
     assert_eq!(p.notices, vec![]);

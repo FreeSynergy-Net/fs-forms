@@ -14,11 +14,12 @@
 
 use std::collections::HashSet;
 
-use fs_components_core::form_read::{FormInput, HeadRow, Heads};
+use fs_components_core::form_read::FormInput;
 use fs_components_kanban::{LaneHead, LanePlan};
 use fs_forms_bind::SlotRole;
 
 use crate::feed::{Feed, HeadsRef};
+use crate::heads_use::{Got, HEADS_USES};
 use crate::form_data::{FormData, empty_input, input_of};
 use crate::records::Records;
 use crate::view::{Coded, View};
@@ -53,8 +54,9 @@ pub fn pick<'a>(
         .min_by_key(|d| u8::from(d.source != source) + u8::from(d.data_type != data_type))
 }
 
-/// The codes of a lock of the plan that are about the heads (a lock of another slot says nothing about lanes): the producer set the
-/// slot role, the code text is never read.
+/// The codes of a lock of the plan that are about the heads of the slot `slot` (a lock of another slot says nothing about it): the
+/// producer set the slot role and, when it knows it, the slot; the code text is never read. A lock that names no slot counts for every
+/// slot with heads (the safe side: a notice too many, never one too few).
 fn about_heads(c: &Coded) -> bool {
     c.slot_role == Some(SlotRole::Heads)
 }
@@ -62,7 +64,7 @@ fn about_heads(c: &Coded) -> bool {
 /// The form the heads of the block come as: the first the slot `slot` of the catalog names (`heads=` of the contract); another slot
 /// with heads (`columns`) says nothing here. A block whose catalog names none is an error (`host-notice-lanes-form-undeclared`), never a
 /// default form: the binding asks for something the block cannot take.
-fn heads_form(block: &str, slot: &str) -> Result<String, Coded> {
+pub(crate) fn heads_form(block: &str, slot: &str) -> Result<String, Coded> {
     crate::bind_spec::block_spec(block)
         .and_then(|b| {
             b.slots
@@ -75,7 +77,7 @@ fn heads_form(block: &str, slot: &str) -> Result<String, Coded> {
 }
 
 /// The heads in the order the module gave them; the key of a head is its IRI unless the cards carry names (then all keys are names).
-fn align(heads: &FormInput, cards: &FormInput, grouping: &str) -> Vec<LaneHead> {
+pub(crate) fn align(heads: &FormInput, cards: &FormInput, grouping: &str) -> Vec<LaneHead> {
     let used: HashSet<&str> = cards.rows.iter().flat_map(|r| r.all(grouping)).collect();
     let label =
         |r: &fs_components_core::form_read::FormRow| r.get("label").unwrap_or(&r.key).to_owned();
@@ -138,25 +140,6 @@ fn heads_data<'a>(
     }
 }
 
-/// The cards with the lanes the board is told: `Off` = none asked, `Missing` = asked, not usable, `On` = the heads `align` matched (key and
-/// label as the cards carry them). The one place where the plan becomes the input of the component.
-fn with_heads(mut input: FormInput, plan: &LanePlan) -> FormInput {
-    input.heads = match plan {
-        LanePlan::Off => None,
-        LanePlan::Missing => Some(Heads::Missing),
-        LanePlan::On { heads, .. } => Some(Heads::Rows(
-            heads
-                .iter()
-                .map(|h| HeadRow {
-                    key: h.key.clone(),
-                    label: h.label.clone(),
-                })
-                .collect(),
-        )),
-    };
-    input
-}
-
 /// The data of the block `block`: its cards and, when its feed names heads, the lanes.
 #[must_use]
 pub fn placed(records: &dyn Records, block: &str, feeds: &[Feed]) -> Placed {
@@ -168,40 +151,36 @@ pub fn placed(records: &dyn Records, block: &str, feeds: &[Feed]) -> Placed {
     let feed = feeds.iter().find(|f| f.block == block);
     let (source, data_type) = feed.map_or((0, ""), |f| (f.source, f.data_type.as_str()));
     let input = pick(&forms, &name, source, data_type).map_or_else(|| empty_input(&name), input_of);
-    let (Some(feed), Some(h)) = (feed, feed.and_then(|f| f.heads.as_ref())) else {
-        return Placed {
-            input,
-            heads: None,
-            plan: LanePlan::Off,
-            notices: Vec::new(),
-        };
+    let mut out = Placed {
+        input,
+        heads: None,
+        plan: LanePlan::Off,
+        notices: Vec::new(),
     };
-    let heads = heads_form(block, crate::feed::LANES_SLOT)
-        .map_err(|c| vec![c])
-        .and_then(|form| heads_data(records, &forms, feed, h, &form));
-    match heads {
-        Ok(data) => {
-            let heads = input_of(data);
-            let plan = LanePlan::On {
-                grouping: h.grouping.clone(),
-                heads: align(&heads, &input, &h.grouping),
-            };
-            Placed {
-                input: with_heads(input, &plan),
-                heads: Some(heads),
-                plan,
-                notices: Vec::new(),
+    let Some(feed) = feed else {
+        return out;
+    };
+    for u in HEADS_USES {
+        let Some(h) = feed.heads.iter().find(|h| h.slot == u.slot()) else {
+            continue;
+        };
+        let got = heads_form(block, u.slot())
+            .map_err(|c| vec![c])
+            .and_then(|form| heads_data(records, &forms, feed, h, &form));
+        out = match got {
+            Ok(data) => {
+                let rows = input_of(data);
+                let heads = align(&rows, &out.input, u.grouping_of(h));
+                u.apply(out, h, Ok(&Got { rows, heads }))
             }
-        }
-        Err(codes) => Placed {
-            input: with_heads(input, &LanePlan::Missing),
-            heads: None,
-            plan: LanePlan::Missing,
-            notices: std::iter::once(Coded::new("host-notice-lanes-missing"))
-                .chain(codes)
-                .collect(),
-        },
+            Err(codes) => {
+                out.notices.push(Coded::new(u.missing_code()));
+                out.notices.extend(codes);
+                u.apply(out, h, Err(()))
+            }
+        };
     }
+    out
 }
 
 /// Puts what the lanes have to say into the window: the codes of every block with a feed of heads become locks of single slots of its

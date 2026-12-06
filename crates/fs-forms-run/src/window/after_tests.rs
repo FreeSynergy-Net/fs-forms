@@ -31,6 +31,8 @@ use crate::write_gate::WriteGate;
 struct Moving {
     undoable: Mutex<usize>,
     reply: Answer,
+    /// What `Records::stale` says (the reading after an accepted write failed).
+    stale: Mutex<Option<String>>,
 }
 
 impl Moving {
@@ -38,6 +40,7 @@ impl Moving {
         Arc::new(Self {
             undoable: Mutex::new(undoable),
             reply,
+            stale: Mutex::new(None),
         })
     }
 }
@@ -66,6 +69,9 @@ impl Records for Moving {
     }
     fn step_back(&self, _redo: bool) -> Answer {
         self.reply.clone()
+    }
+    fn stale(&self) -> Option<String> {
+        self.stale.lock().unwrap().clone()
     }
 }
 
@@ -216,5 +222,28 @@ fn a4_an_accepted_write_wakes_the_window_so_the_sources_are_read_again() {
         wakes_after(Answer::Refused(Reason::new("conflict", ""))),
         0,
         "a refusal wakes nothing"
+    );
+}
+
+#[test]
+fn a_failed_reading_after_an_accepted_write_shows_the_notice_in_the_status_line() {
+    let records = Moving::new(0, Answer::Accepted);
+    *records.stale.lock().unwrap() = Some("host-notice-data-reload".to_owned());
+    let (w, after) = window(&records);
+    let before = w.with_shell(|s| s.status().cloned());
+    assert!(
+        !matches!(before, Some(fs_components_app::Status::Problem(_))),
+        "nothing stale shown before a write: {before:?}"
+    );
+    gate(records, after)
+        .fire(Gesture::new("drop"), Some("FS-1"), &[])
+        .expect("the move is accepted");
+    let said = w.with_shell(|s| s.status().cloned());
+    let want = words(&en()).plain("host-notice-data-reload");
+    assert_ne!(want, "");
+    assert_eq!(
+        said,
+        Some(fs_components_app::Status::Problem(want)),
+        "the old state is said, not silent"
     );
 }

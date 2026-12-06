@@ -126,6 +126,7 @@ fn a_failed_reading_after_an_accepted_call_is_no_refusal_and_says_so() {
     let r = records(&w, data());
     let d = data();
     let (a, to) = (first(), other_column(&d, &first()));
+    super::log::SAID.with(|s| s.borrow_mut().clear());
     let answer = r.invoke(
         "cards-in-columns",
         "move",
@@ -134,6 +135,13 @@ fn a_failed_reading_after_an_accepted_call_is_no_refusal_and_says_so() {
     );
     assert_eq!(answer, fs_components_kanban::Answer::Accepted);
     assert_eq!(r.stale().as_deref(), Some("host-notice-data-reload"));
+    let said = super::log::SAID.with(|s| s.borrow().clone());
+    assert!(
+        said.iter()
+            .any(|l| l
+                == "reload failed: host-notice-data-unreachable: kept the forms of the last read"),
+        "the failure is in the log: {said:?}"
+    );
     assert_eq!(r.forms().len(), 1, "the old state stays");
     *w.reload_fails.lock().unwrap() = false;
     r.invoke(

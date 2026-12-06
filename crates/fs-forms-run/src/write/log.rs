@@ -30,6 +30,21 @@ pub fn line(provider: &str, call: &Invocation, answer: &Result<(), Coded>) -> St
     )
 }
 
+/// The line for a reading that failed after an accepted call: the code (and the parameters) of the failure and what stays.
+#[must_use]
+pub fn reload_failed(why: &Coded) -> String {
+    let params: Vec<String> = why.params.iter().map(|(k, v)| format!("{k}={v}")).collect();
+    format!(
+        "reload failed: {}{}: kept the forms of the last read",
+        why.code,
+        if params.is_empty() {
+            String::new()
+        } else {
+            format!(" [{}]", params.join(","))
+        }
+    )
+}
+
 #[cfg(test)]
 thread_local! {
     /// The lines of this thread (a test reads what the host said; the tests of the crate run one per thread).

@@ -41,6 +41,11 @@ pub(crate) fn of(parts: &[Part]) -> String {
         .collect()
 }
 
+/// Every sheet of the table: for a window that may show parts it does not know yet.
+pub(crate) fn all() -> String {
+    SHEETS.iter().map(|(_, sheet)| sheet()).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::of;

@@ -8,12 +8,14 @@
 use fs_components_app::{AppWidget, Menu, MenuEntry, Status, key_names, shell_words};
 use fs_components_commands::standard::{ABOUT, HELP, QUIT, SETTINGS};
 use fs_components_commands::{
-    Command, Commands, Keymap, Platform, Shortcut, TextKey, standard_commands,
+    Command, CommandId, Commands, FocusContext, Keymap, Platform, Shortcut, TextKey,
+    standard_commands,
 };
 use fs_components_mf2::Mf2Texts;
 use fs_components_words::Locale;
 use fs_forms_layout::MenuStandard;
 
+use crate::panel_slot::CLOSE;
 use crate::settings_open::SettingsOpener;
 use crate::view::{Coded, MenuItem, MenuState};
 
@@ -186,13 +188,20 @@ pub(crate) fn run(
     true
 }
 
-/// `base` and the shortcuts of the standard lines that are open in `menus`.
+/// The key that closes the panel opened last; it is no line of a menu.
+fn close_panel() -> Option<Command> {
+    let key = Shortcut::parse("Escape").ok()?;
+    Some(Command::new(CLOSE, "host-panel-close").shortcut(key))
+}
+
+/// `base`, the shortcuts of the standard lines that are open in `menus` and Escape for the panels (not while typing).
 pub(crate) fn keymap(base: Commands, menus: &[Menu], platform: Platform) -> Keymap {
     let commands = menus
         .iter()
         .flat_map(|m| &m.entries)
         .filter(|e| !e.disabled)
         .filter_map(|e| find(&e.id).and_then(command))
+        .chain(close_panel())
         .fold(base, Commands::with);
-    Keymap::from_commands(&commands, platform)
+    Keymap::from_commands(&commands, platform).only_in(&CommandId::new(CLOSE), FocusContext::Global)
 }

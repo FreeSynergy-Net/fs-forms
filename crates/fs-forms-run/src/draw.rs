@@ -32,6 +32,7 @@ use crate::clock::Clock;
 use crate::clock_port::ClockPort;
 use crate::feed::Feed;
 use crate::page_scope::{HostScope, ScopedWrite};
+use crate::panel_slot::PanelSlot;
 use crate::place_info::PlaceInfo;
 use crate::records::Records;
 use crate::view::ActionView;
@@ -86,6 +87,8 @@ pub(crate) struct Ctx {
     pub overlays: Arc<fs_components_app::BlincOverlays>,
     /// What the reader chose on this page (one set per page): given to every `select` and list, read for `selected-list`, binds `context-bound`.
     pub scope: Arc<HostScope>,
+    /// The panels opened by a command in this window (one per window; a child page has an empty one that takes none).
+    pub panels: Arc<PanelSlot>,
 }
 
 /// Whether the reader of this window sees the dark scheme.

@@ -37,6 +37,11 @@ pub trait FormPlace: Send + Sync {
         opened: OpenedForm,
         on_closed: Box<dyn FnOnce() + Send>,
     ) -> Result<(), Coded>;
+
+    /// Closes what is shown under `key`; `false` when this place has nothing it can close there (a window is closed by the person).
+    fn close(&self, _key: &WindowId) -> bool {
+        false
+    }
 }
 
 /// A window of its own. The head is the title the window takes from the description itself.

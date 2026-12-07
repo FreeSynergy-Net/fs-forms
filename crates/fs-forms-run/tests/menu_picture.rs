@@ -66,13 +66,16 @@ fn the_calendar_window_has_the_menus_of_its_description_in_both_languages() {
     ] {
         let menus = menus_of("calendar", &path, (text, &["event.create"]), lang);
         let titles: Vec<&str> = menus.iter().map(|m| m.0.as_str()).collect();
-        assert_eq!(titles[0], program, "{lang}: {titles:?}");
+        assert_eq!(
+            titles[1], program,
+            "{lang}: after the standard menu: {titles:?}"
+        );
         assert!(titles.contains(&view), "{lang}: {titles:?}");
         assert!(
             !titles.contains(&"Forms") && !titles.contains(&"Formulare"),
             "{lang}: {titles:?}"
         );
-        let (_, lines) = &menus[0];
+        let (_, lines) = &menus[1];
         assert_eq!(lines[0].0, new, "{lang}: the word of the description");
         assert!(!lines[0].1, "{lang}: the page may create, the line is open");
         assert!(

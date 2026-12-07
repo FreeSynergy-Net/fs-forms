@@ -74,7 +74,19 @@ fn menu_items(
                     inner = title;
                 }
             }
-            _ => {}
+            MenuKind::Standard(kind) => {
+                let (title, lines) = crate::standard::lines_of(kind, lang);
+                inner =
+                    e.v.label_key
+                        .as_deref()
+                        .and_then(|k| said(layout, k, lang))
+                        .unwrap_or(title);
+                out.extend(lines.into_iter().map(|mut l| {
+                    l.group.clone_from(&inner);
+                    l
+                }));
+            }
+            MenuKind::Separator => {}
         }
         menu_items(layout, &e.v.children, (lang, &inner), out);
     }

@@ -20,7 +20,7 @@ fn menu_entry(texts: &Mf2Texts, item: &MenuItem) -> Option<MenuEntry> {
     match item.state {
         MenuState::Hidden => None, // rights come before "coming": a command she may not run is not shown at all
         // a line of a view is the view this description draws: on, nothing to switch (the other views are other frontends)
-        MenuState::Enabled if item.command.is_none() => {
+        MenuState::Enabled if item.is_view() => {
             Some(MenuEntry::new(&item.id, &item.label).radio(true))
         }
         MenuState::Enabled => Some(MenuEntry::new(&item.id, &item.label)),
@@ -60,7 +60,7 @@ fn split_menus(
         let Some(entry) = menu_entry(texts, &item) else {
             continue;
         };
-        if apart && item.command.is_none() {
+        if apart && item.is_view() {
             views.push(entry);
             continue;
         }

@@ -15,9 +15,11 @@ use crate::error::{EXIT_CONTRACT, HostError};
 use crate::file::FileLink;
 use crate::form_check::lock_misfits;
 use crate::link::{LayoutLink, SocketLink};
+use crate::settings_open::SettingsOpener;
 use crate::sources::{NoSources, Sources};
 use crate::view::View;
 use crate::window::failure;
+use crate::window_owner::host::BlincSurfaces;
 use crate::words::{session_locale, words};
 use fs_forms_layout::Layout;
 
@@ -187,16 +189,25 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
     let program_style = std::sync::Arc::new(crate::style::StyleCell::new(
         c.style.unwrap_or(fs_components_styles::StyleId::Admin),
     ));
-    let widget = match crate::window::app_clocked(
+    let settings = sources.settings_port().map(|port| {
+        let surfaces = std::sync::Arc::new(BlincSurfaces::default());
+        std::sync::Arc::new(SettingsOpener::new(
+            &c.extends,
+            locale.clone(),
+            port,
+            surfaces,
+        ))
+    });
+    let widget = match crate::window::window_hosted(
         &texts,
         &locale,
         &view,
         &comp,
         records,
         program_style,
-        (clock, sources.dates()),
+        (clock, sources.dates(), settings),
     ) {
-        Ok(w) => w,
+        Ok((w, ..)) => w,
         Err(e) => {
             eprintln!("fs-forms-run: {e}");
             return CODE_FAILURE;

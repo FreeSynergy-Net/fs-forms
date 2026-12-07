@@ -7,9 +7,10 @@
 use std::sync::PoisonError;
 
 use fs_components_app::{AppError, AppWidget, shell_words};
-use fs_components_commands::{Platform, TextKey};
+use fs_components_commands::standard::{REDO, UNDO};
+use fs_components_commands::{CommandId, FocusContext, Platform, TextKey};
 
-use super::{Edit, keymap};
+use super::{Edit, commands};
 use crate::after_write::AfterWrite;
 
 impl Edit {
@@ -48,13 +49,18 @@ impl Edit {
     }
 
     pub(super) fn menus_into(&self, app: &AppWidget) -> Result<(), AppError> {
-        app.set_menus((self.menus)(), self.handler())?;
+        let mut menus = (self.menus)();
+        crate::standard::dress(&mut menus, &self.locale);
+        let platform = Platform::current();
+        // undo and redo keep their own rule (not in a text field); the open standard lines come on top
+        let map = crate::standard::keymap(commands(), &menus, platform);
+        let map = [UNDO, REDO]
+            .into_iter()
+            .map(CommandId::new)
+            .fold(map, |map, id| map.only_in(&id, FocusContext::Global));
+        app.set_menus(menus, self.handler())?;
         let say = shell_words(&self.locale);
-        app.set_shortcuts(
-            keymap(Platform::current()),
-            move |key: &TextKey| say(key),
-            self.locale.clone(),
-        );
+        app.set_shortcuts(map, move |key: &TextKey| say(key), self.locale.clone());
         Ok(())
     }
 }

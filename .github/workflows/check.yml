@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   check:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@2a63db92f5f04c45a3e512978aa65ad78ad143f0
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@c71ee4f10ae54d50c67245da5c4a2f2e256ff5de
     with:
       # Software Vulkan (lavapipe) and fonts, as for the other programs with a window (the frontend builds on fs-components).
       software-gpu: true

@@ -80,7 +80,9 @@ mod sample_probe;
 mod scope_template;
 mod screens;
 mod settings_list;
+mod settings_open;
 mod sources;
+mod standard;
 mod status;
 mod steps;
 mod style;
@@ -135,10 +137,11 @@ pub use settings_list::{
     CONTRACT as SETTINGS_CONTRACT, SettingsAsk, SettingsSources, form_for as settings_form_for,
     form_of as settings_form, words_of as description_words,
 };
+pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 pub use sources::{NoSources, Opened, Sources, name_of, open};
 pub use style::{DEFAULT_STYLE, StyleCell, StyleSource, resolve, unknown};
 pub use view::{ActionView, Coded, MenuItem, MenuState, PageView, PlaceView, View};
-pub use window::{app, app_clocked, app_styled, app_with};
+pub use window::{app, app_clocked, app_hosted, app_styled, app_with};
 pub use window_owner::fake::{CountingRecords, FakeHold, FakeWindows};
 pub use window_owner::host::{
     Asked, BlincSurfaces, Descriptions, HostWindows, Modules, OpenAsk, Surfaces,

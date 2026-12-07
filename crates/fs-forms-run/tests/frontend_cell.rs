@@ -231,7 +231,7 @@ fn s39c_the_window_of_the_owner_has_the_menu_edit_and_a_frontend_change_keeps_it
             s.menus()
                 .iter()
                 .flat_map(|m| m.entries.iter().map(|e| e.id.clone()))
-                .filter(|i| i.starts_with("app."))
+                .filter(|i| ["app.undo", "app.redo"].contains(&i.as_str()))
                 .collect::<Vec<_>>()
         })
     };

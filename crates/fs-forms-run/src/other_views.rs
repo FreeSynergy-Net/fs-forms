@@ -16,7 +16,7 @@ pub(crate) fn add(
     (root, places): (&Path, &[PathBuf]),
     (extends, lang): (&str, &str),
 ) {
-    let Some(at) = view.menu.iter().rposition(|m| m.command.is_none()) else {
+    let Some(at) = view.menu.iter().rposition(MenuItem::is_view) else {
         return;
     };
     let group = view.menu[at].group.clone();

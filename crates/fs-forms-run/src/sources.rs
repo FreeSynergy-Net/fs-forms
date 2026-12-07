@@ -15,6 +15,7 @@ use crate::described::Described;
 use crate::feed::Want;
 use crate::parts::line;
 use crate::records::{NoRecords, Records, Unavailable};
+use crate::settings_open::SettingsPort;
 use crate::view::{Coded, View};
 
 /// What the window draws from, and what it must say about it.
@@ -38,6 +39,10 @@ pub trait Sources: Send + Sync {
         Arc::new(NoDates)
     }
 
+    /// The host side of the line `app.settings`; default: none, the line stays locked.
+    fn settings_port(&self) -> Option<Arc<dyn SettingsPort>> {
+        None
+    }
     /// The records of the module that serves `range` (the contract and its range as the description writes it: `tasks@>=0.2, <0.3`;
     /// the host compares the version of the module with it), or the code that says why there are none. `socket` is the one the
     /// command line gave (a host may ignore it), `running` the running program.

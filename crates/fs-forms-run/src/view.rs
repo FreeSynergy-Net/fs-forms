@@ -160,6 +160,11 @@ impl MenuItem {
             source: SourceId::UNSAID,
         }
     }
+
+    /// A line that names a view of the description (no command, no standard line).
+    pub(crate) fn is_view(&self) -> bool {
+        self.command.is_none() && crate::standard::find(&self.id).is_none()
+    }
 }
 
 /// One `[[action]]` of the description: what triggers it (`quick-add`, `drop`, `submit`, `button`, `menu`, `key`) and the command of the

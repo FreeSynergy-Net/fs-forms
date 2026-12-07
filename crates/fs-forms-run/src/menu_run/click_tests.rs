@@ -96,10 +96,10 @@ fn the_view_line_of_the_description_stands_in_the_one_menu_view_of_the_host_not_
     let titles: Vec<&str> = menus.iter().map(|m| m.label.as_str()).collect();
     assert_eq!(
         titles,
-        ["Event", "Calendar", "Edit", "View"],
+        ["Program", "Event", "Calendar", "Help", "Edit", "View"],
         "one View, not two"
     );
-    let lines: Vec<&str> = menus[3].entries.iter().map(|e| e.id.as_str()).collect();
+    let lines: Vec<&str> = menus[5].entries.iter().map(|e| e.id.as_str()).collect();
     assert_eq!(
         lines,
         [
@@ -110,14 +110,14 @@ fn the_view_line_of_the_description_stands_in_the_one_menu_view_of_the_host_not_
         "the view of the description first, then the frontends"
     );
     // one tick in the group: the chosen frontend; the line of the description only names the view (shown, not ticked, not chosen)
-    let ticked: Vec<&str> = menus[3]
+    let ticked: Vec<&str> = menus[5]
         .entries
         .iter()
         .filter(|e| e.checked)
         .map(|e| e.id.as_str())
         .collect();
     assert_eq!(ticked, ["layout.frontend.calendar-month"]);
-    assert!(menus[3].entries[0].disabled);
+    assert!(menus[5].entries[0].disabled);
     // one frontend only: no choice of frontends, the description's own view line stays
     let alone = menus_of(&texts, &view, &rows[..1], "calendar-month", (edit, None));
     let view_menu = alone.last().expect("a menu");
@@ -136,19 +136,16 @@ fn the_view_line_of_the_description_stands_in_the_one_menu_view_of_the_host_not_
 #[test]
 fn only_the_view_line_the_description_draws_is_open() {
     let board = description("../crates/fs-forms-run/tests/fixtures/board.toml", "en");
-    let views: Vec<_> = board.menu.iter().filter(|m| m.command.is_none()).collect();
+    let views: Vec<_> = board.menu.iter().filter(|m| m.is_view()).collect();
     assert_eq!(views.len(), 4, "the fixture has four view lines");
     let c = click(Arc::new(NoRecords));
-    for m in resolved(&board, Some(&c))
-        .iter()
-        .filter(|m| m.command.is_none())
-    {
+    for m in resolved(&board, Some(&c)).iter().filter(|m| m.is_view()) {
         assert_eq!(m.state, MenuState::Coming, "{}", m.id);
     }
     let month = description("calendar/C-F1-monat.toml", "en");
     let on: Vec<_> = resolved(&month, Some(&c))
         .into_iter()
-        .filter(|m| m.command.is_none() && m.state == MenuState::Enabled)
+        .filter(|m| m.is_view() && m.state == MenuState::Enabled)
         .map(|m| m.id)
         .collect();
     assert_eq!(on, ["month"]);

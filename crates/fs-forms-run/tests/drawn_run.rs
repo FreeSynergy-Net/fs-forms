@@ -83,10 +83,10 @@ fn the_event_dialog_opens_types_over_a_resize_and_closes() {
         return;
     };
     let page = w.shot("calendar-1-open");
-    w.click_at(274.0, 22.0);
+    w.click_at(372.0, 22.0);
     let menu = w.shot("calendar-2-menu");
     assert!(differing(&page, &menu, BAR_BELOW) > 500, "the menu opens");
-    w.click_at(270.0, 59.0);
+    w.click_at(368.0, 59.0);
     w.ui.advance(600);
     w.ui.settle();
     let dialog = w.shot("calendar-3-dialog");
@@ -117,7 +117,7 @@ fn the_event_dialog_opens_types_over_a_resize_and_closes() {
         differing(&page, &closed, WHOLE) < 500,
         "the dialog closes and the page is back"
     );
-    w.click_at(274.0, 22.0);
+    w.click_at(372.0, 22.0);
     let menu = w.shot("calendar-8-menu-again");
     assert!(
         differing(&closed, &menu, BAR_BELOW) > 500,

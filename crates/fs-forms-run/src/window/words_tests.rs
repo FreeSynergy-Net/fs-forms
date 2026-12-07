@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::words::words;
+use fs_components_kanban::WORD_KEYS;
 
 #[test]
 fn every_key_of_the_board_has_a_sentence_in_both_languages_never_its_raw_key() {

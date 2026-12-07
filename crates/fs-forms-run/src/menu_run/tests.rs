@@ -70,7 +70,13 @@ fn the_titles_and_words_of_the_menu_are_the_descriptions_in_both_languages() {
         ("de", "Termin", "Neu", "Ansicht", "Kalender"),
     ] {
         let view = description("calendar/C-F1-monat.toml", lang);
-        assert_eq!(titles(&view, lang), [menu, view_menu, calendar], "{lang}");
+        let (program, help) = if lang == "de" {
+            ("Programm", "Hilfe")
+        } else {
+            ("Program", "Help")
+        };
+        let want = [program, menu, view_menu, calendar, help];
+        assert_eq!(titles(&view, lang), want, "{lang}");
         let make = view.menu.iter().find(|m| m.id == MAKE).expect("the line");
         assert_eq!(make.label, new, "{lang}: the word, never `{MAKE}`");
         assert_eq!(make.group, menu);
@@ -133,7 +139,7 @@ fn a_window_that_cannot_carry_a_click_out_opens_no_line() {
     assert!(
         resolved(&view, None)
             .iter()
-            .all(|m| (m.command.is_none()) == (m.state == MenuState::Enabled))
+            .all(|m| (m.is_view() || m.id == "app.quit") == (m.state == MenuState::Enabled))
     );
 }
 

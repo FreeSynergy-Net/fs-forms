@@ -8,74 +8,33 @@ use std::sync::Arc;
 
 use crate::module_words::SayChain;
 use fs_components_app::{AppError, AppWidget};
-use fs_components_kanban::{WORD_KEYS, WORD_TEXTS, word_id};
 use fs_components_mf2::{DateData, Mf2Texts, NoDates, date_names};
 use fs_components_widgets::states;
-use fs_components_words::{Args, TextId, Words};
 use fs_components_words::{Locale, Localized};
 
 use crate::after_write::AfterWrite;
 use crate::clock::Clock;
-use crate::compose::{Composition, HostState, Node, ScreenTree};
+use crate::compose::Composition;
 use crate::draw::Ctx;
-use crate::error::HostError;
 use crate::history::{Edit, edit_menu_for};
 use crate::menu_run::Click;
 use crate::menus::program_menus;
 use crate::records::{NoRecords, Records};
 use crate::repaint::BlincRepaint;
+use crate::settings_open::SettingsOpener;
+use crate::standard::Host;
 use crate::style::{StyleCell, StyleSource, resolve};
-use crate::view::{Coded, View};
+use crate::view::View;
+
+mod board_words;
+mod failure;
+mod hosted;
 use crate::words::words;
-
-/// The composition of a failure that is shown in the window instead of ending the host.
-#[must_use]
-pub fn failure(error: &HostError) -> Composition {
-    let mut coded = Coded::new(format!("host-error-{}", error.code()));
-    for (k, v) in error.params() {
-        coded = coded.with(k, v);
-    }
-    Composition {
-        state: HostState::Refused,
-        screens: vec![ScreenTree {
-            page: "error".to_owned(),
-            frame: "workbench".to_owned(),
-            nodes: vec![Node::Locked {
-                place: None,
-                codes: vec![coded],
-            }],
-        }],
-        lacking: Vec::new(),
-        notices: Vec::new(),
-    }
-}
-
-/// The head of a column of the member list, by channel (the words come from the MF2 files, `host-channel-*`).
-const CHANNEL_KEYS: &[&str] = &["channel.label", "channel.role", "channel.level"];
-
-/// The sentence of each key the board asks for: the words of the board come from its own port (`WORD_KEYS`, `WORD_TEXTS`), the
-/// heads of the member list from the host's files (MF2 ids carry a hyphen where the key has a dot).
-fn kanban_words(
-    texts: &Mf2Texts,
-    locale: &Locale,
-    heads: &[(String, String)],
-) -> std::collections::HashMap<String, String> {
-    let board = Mf2Texts::new(WORD_TEXTS, locale);
-    // only the sentences the host HAS: a key it lacks is left to the words of the module (`SayChain`)
-    let from = |t: &Mf2Texts, k: &str| {
-        let said = t.say(&TextId::new(word_id(k)), &Args::new());
-        said.is_found()
-            .then(|| (k.to_owned(), said.text().to_owned()))
-    };
-    WORD_KEYS
-        .iter()
-        .filter_map(|k| from(&board, k))
-        .chain(CHANNEL_KEYS.iter().filter_map(|k| from(texts, k)))
-        .chain(crate::overlays_port::reasons(texts))
-        // the words of the description come last: they win over the host defaults (`collect` keeps the later one)
-        .chain(heads.iter().cloned())
-        .collect()
-}
+#[cfg(test)]
+use board_words::CHANNEL_KEYS;
+use board_words::kanban_words;
+pub use failure::failure;
+pub use hosted::app_hosted;
 
 /// The drawing context of a window: the style (asked again at every drawing), the records, the words of the board, the actions.
 pub(crate) fn ctx_of(
@@ -233,6 +192,34 @@ pub(crate) fn window_parts(
     program_style: Arc<dyn StyleSource>,
     (clock, dates): (Arc<dyn Clock>, Arc<dyn DateData>),
 ) -> Result<(AppWidget, AfterWrite, PageScopes), AppError> {
+    window_hosted(
+        texts,
+        locale,
+        view,
+        comp,
+        records,
+        program_style,
+        (clock, dates, None),
+    )
+}
+
+/// What a window gets from around it: its clock, the date data, the way to the settings window.
+pub(crate) type Around = (
+    Arc<dyn Clock>,
+    Arc<dyn DateData>,
+    Option<Arc<SettingsOpener>>,
+);
+
+/// [`window_parts`] of a host that may open the settings window.
+pub(crate) fn window_hosted(
+    texts: &Mf2Texts,
+    locale: &Locale,
+    view: &View,
+    comp: &Composition,
+    records: Arc<dyn Records>,
+    program_style: Arc<dyn StyleSource>,
+    (clock, dates, settings): Around,
+) -> Result<(AppWidget, AfterWrite, PageScopes), AppError> {
     let (sample, down) = (records.is_sample(), records.unavailable());
     let after = AfterWrite::default();
     let ctx = ctx_of(
@@ -252,8 +239,12 @@ pub(crate) fn window_parts(
     let (screens, scopes) = crate::screens::screens_of(texts, comp, &ctx, &labels, &title);
     let widget = AppWidget::new(title, screens)?;
     // the program's menu and the menu "Edit" (undo, redo); a click or a shortcut reaches the one handler of `history::Edit`
-    let (menu_view, menu_locale, menu_records) =
+    let (mut menu_view, menu_locale, menu_records) =
         (view.clone(), locale.clone(), Arc::clone(&records));
+    let host = Host {
+        settings: settings.as_deref(),
+    };
+    crate::standard::offer(&mut menu_view.menu, &host);
     // the menu bar asks the scope of the page in front, never one of its own (every page chooses for itself)
     let bar = menu_click(&ctx, &widget, scopes.clone());
     let (menu_click, run_click, run_items) = (bar.clone(), bar, view.menu.clone());
@@ -267,9 +258,14 @@ pub(crate) fn window_parts(
                 .chain([edit_menu_for(&*menu_records, &menu_locale)])
                 .collect()
         }),
-        inner: Arc::new(move |id: &str| {
-            crate::menu_run::run(&run_items, &run_click, id);
-        }),
+        inner: {
+            let (app, texts) = (widget.clone(), words(locale));
+            Arc::new(move |id: &str| {
+                if !crate::standard::run(id, settings.as_deref(), (&app, &texts)) {
+                    crate::menu_run::run(&run_items, &run_click, id);
+                }
+            })
+        },
         app: Arc::default(),
         after,
     };

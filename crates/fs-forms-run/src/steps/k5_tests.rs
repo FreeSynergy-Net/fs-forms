@@ -133,8 +133,8 @@ fn typed(rows: &mut Vec<Row<'static>>, text: &str) {
 
 /// Menu `Task`, line `New task`, the title and the column typed, Save (coordinates of the pictures of the acceptance, 1300x760).
 fn new_task(rows: &mut Vec<Row<'static>>) {
-    click(rows, (104, 22));
-    click(rows, (119, 59));
+    click(rows, (207, 22)); // the standard menu "Program" stands before it
+    click(rows, (222, 59));
     click(rows, (650, 193));
     typed(rows, "Card1");
     click(rows, (650, 288));

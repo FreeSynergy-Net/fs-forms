@@ -6,7 +6,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use fs_forms_run::{FileLink, HostError, LayoutLink, NoSources, run_code_in};
+use fs_forms_run::{FileLink, LayoutLink, NoSources, run_code_in};
 
 const BOARD: &str = include_str!("fixtures/board.toml");
 const SCAFFOLD: &str = "[[frontend]]\nstandard = \"board\"\nlayout = \"forms/board.toml\"\n";
@@ -153,7 +153,7 @@ fn a_layout_path_that_leaves_the_place_is_refused() {
 #[test]
 fn no_link_inside_a_frontend_place_is_followed() {
     use std::os::unix::fs::symlink;
-    let refused = |e: HostError| {
+    let refused = |e: fs_forms_run::HostError| {
         assert!(e.to_string().contains("layout-link-refused"), "{e}");
     };
     let w = world("link-file");

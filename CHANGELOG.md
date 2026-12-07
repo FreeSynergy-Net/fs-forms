@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Calendars, the new appointment goes into the calendar the page shows: the four calendar descriptions choose the first calendar at the start (`at-start = "first"`, a plain dropdown as the board select of tasks), so `calendar` of `event.create` (`context = "calendars"`) is bound by the mechanism that was already there. Click-path test `draw/calendar_add_tests.rs` (double click on a day, dialog, spy). NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).
+
 
 ## 0.2.1
 - v0.2.0 has no release page (GitHub length limit of release text); its text is in the CHANGELOG: https://github.com/FreeSynergy-Net/fs-kernel-forms/blob/v0.2.1/CHANGELOG.md

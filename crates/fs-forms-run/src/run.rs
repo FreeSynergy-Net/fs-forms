@@ -161,6 +161,10 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
                     .retain(|n| n.code != "host-notice-no-providers");
             }
             view.notices.extend(opened.notice);
+            if let Some(root) = &c.description {
+                let program = (c.extends.as_str(), locale.primary());
+                crate::other_views::add(&mut view, (root, frontend_places), program);
+            }
             misfit = lock_misfits(&mut view, opened.records.as_ref());
             // the lane list that cannot be used is said in the place (a slot lock), never left out silently
             crate::lanes::show_notices(&mut view, opened.records.as_ref());

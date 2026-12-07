@@ -3,6 +3,7 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Calendars, drag in the month view: `C-F1` binds `drop` to `event.update` as the week does. Fix in the host: a gesture with values only takes a channel that writes something; before, a drag took `open` (also bound to `event.update`) and sent an update WITHOUT values that was accepted. The drag opens once the module `event` binds the channel `move`. Test `draw/calendar_drag_tests.rs`. Written with AI help (Claude Sonnet 5.5).
 - Menu View: the other frontends of the program stand below the view of the open one, named by their titles and locked as "not finished yet" (`other_views.rs`; the timeline of the calendar, the boards of tasks). A window made from files cannot change its frontend yet (only `HostWindows` can). Written with AI help (Claude Sonnet 5.5).
 - Calendars: the four descriptions extend `net.freesynergy.Calendars` (the id of the program `calendars`, as the frontend manifests say it), not `...Calendar`. Written with AI help (Claude Sonnet 5.5).
 - Calendars, "No events" with a button for the first appointment (month, week, agenda, timeline). Generic rule (`empty_page.rs`): the empty state stands for the records its own actions make (not for any record of the page, so the one calendar that always exists no longer hides it), and a block whose source has rows keeps standing (the calendar choice). Without an action nothing changes; the tasks and people descriptions behave as before. NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).

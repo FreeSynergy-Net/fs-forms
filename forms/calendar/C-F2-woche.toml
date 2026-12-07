@@ -91,7 +91,7 @@ elem = "menu:9"
 kind = "standard-help"
 
 # C-F2 Week: time axis (hours, parts `gutter`/`hour`), columns per day, all-day row, now line (calendar-grid, place option `view=week`); dragging an entry moves it.
-# drop = event.update (contract key of events). The module `event` serves event.update, but its map of bars-in-time (main ff814d68) names no `move` channel, and that map is the module's, not this file's: the control stays locked ("coming"). Card C3.
+# drop = event.update (contract key of events). The module `event` serves event.update, but its map of bars-in-time (v0.1.2 and main d68859f8) names no `move` channel, and that map is the module's, not this file's: the control stays locked ("coming"; `open` writes nothing and never carries the drag). Card C3.
 [[page]]
 elem = "page:week"
 page = "week"

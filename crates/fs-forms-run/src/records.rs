@@ -52,7 +52,7 @@ pub trait Records: Send + Sync {
     }
     /// The channel of the form `at` the module binds the command key `command` to (`card.move` is `move`): the way BACK of
     /// [`Records::command_of`], the one a gesture with arguments takes (the arguments are named as the channels). `None` = no channel of
-    /// the form is bound to it. No fixed channel name anywhere in the host.
+    /// the form that writes something is bound to it. No fixed channel name anywhere in the host.
     fn channel_of(&self, _at: FormAt<'_>, _command: &str) -> Option<String> {
         None
     }

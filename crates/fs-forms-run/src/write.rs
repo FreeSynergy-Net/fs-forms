@@ -97,6 +97,14 @@ pub fn command_key<'a>(data: &'a FormData, channel: &str) -> Option<&'a str> {
     bound(data, channel)
 }
 
+/// Whether the command of `channel` writes at least one channel of the form (the column `writes` of the catalog).
+pub(crate) fn writes(data: &FormData, channel: &str) -> bool {
+    definition(data)
+        .and_then(|f| f.channel(channel))
+        .and_then(|c| c.writes.as_ref())
+        .is_some_and(|w| !w.is_empty())
+}
+
 /// The arguments of the call of `channel` for the gesture `values` (channel name and text), by the rule in the head of this module.
 ///
 /// # Errors

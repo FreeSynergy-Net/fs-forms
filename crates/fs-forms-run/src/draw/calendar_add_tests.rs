@@ -50,7 +50,7 @@ fn form(source: u32, name: &str, kind: &str, map: &[(&str, &str)]) -> FormData {
 }
 
 /// The events (none yet) and two calendars, as `catalog/forms.json` of the module `event` declares them.
-fn records(writer: &Arc<FakeWriter>) -> FormRecords {
+pub(super) fn records(writer: &Arc<FakeWriter>) -> FormRecords {
     let mut events = form(
         1,
         "bars-in-time",
@@ -128,6 +128,13 @@ fn answer(items: &[AskItem]) -> Vec<WriteArg> {
 }
 
 fn window(writer: &Arc<FakeWriter>, frontend: &str) -> (Ctx, crate::compose::Composition) {
+    window_over(records(writer), frontend)
+}
+
+pub(super) fn window_over(
+    records: FormRecords,
+    frontend: &str,
+) -> (Ctx, crate::compose::Composition) {
     let dir = format!("{}/../../forms/calendar", env!("CARGO_MANIFEST_DIR"));
     // an unsaid program: the id the description extends is not what this path is about
     let loaded = FileLink::new(dir, "en")
@@ -138,7 +145,7 @@ fn window(writer: &Arc<FakeWriter>, frontend: &str) -> (Ctx, crate::compose::Com
         &crate::words::words(&locale),
         &locale,
         &loaded.view,
-        Arc::new(records(writer)),
+        Arc::new(records),
         Arc::new(crate::style::StyleCell::default()),
         (
             AfterWrite::default(),

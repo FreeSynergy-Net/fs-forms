@@ -276,4 +276,7 @@ mod reread_tests;
 mod calendar_add_tests;
 
 #[cfg(test)]
+mod calendar_drag_tests;
+
+#[cfg(test)]
 mod quick_add_tests;

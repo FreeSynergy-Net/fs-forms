@@ -212,7 +212,8 @@ impl Records for FormRecords {
             .map
             .iter()
             .map(|(c, _)| c.as_str())
-            .find(|c| command_key(data, c) == Some(command))
+            // a channel that writes nothing (`open`) cannot carry the values of a gesture, even when it names the same command
+            .find(|c| command_key(data, c) == Some(command) && crate::write::writes(data, c))
             .map(str::to_owned)
     }
     fn can_command(&self, at: FormAt<'_>, command: &str, record: Option<&str>) -> bool {

@@ -148,6 +148,15 @@ trigger = "activate"
 source = 1
 command = "event.create"
 
+# Dragging a bar to another day moves the appointment (as in the week). The control opens when the module `event` binds the channel `move`
+# of bars-in-time to `event.update` in its catalog/forms.json; until then it stays locked ("coming").
+[[action]]
+elem = "action:drop-event-update"
+at = "block:month/main"
+trigger = "drop"
+source = 1
+command = "event.update"
+
 [[action]]
 elem = "action:1"
 at = "block:month/main"

@@ -5,11 +5,16 @@
 //! nothing is decided here. A control is unlocked only when the description has an action for it and the records can do it (see
 //! `write_gate`); every other one is drawn locked with its hint, never silently.
 //!
+//! A mounted component outlives the build that made or fed it, and Blinc (3.4 on) disposes what a merged build owns at once or at the
+//! next merge. So `mount` and `refresh` run owned by NO build (`Owner::detached`): a signal made there lives as long as the program
+//! (bounded by the re-mounts of a page: another style, scheme or placement). `build` stays owned by the build.
+//!
 //! Pattern: Abstract Factory over `fs-components` (block name in, element out), data through the port `Records`.
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use crate::module_words::SayWith;
+use fs_components::blinc::core::owner::Owner;
 use fs_components::blinc::layout::div::Div;
 use fs_components::blinc::theme::{ColorScheme, ThemeState};
 use fs_components::views;
@@ -177,11 +182,16 @@ enum ViewFor {
 
 impl ViewFor {
     fn mount(&self, input: FormInput, ctx: DrawCtx) -> Box<dyn BlincMounted> {
-        match self {
+        Owner::detached(|| match self {
             Self::Own(v) => v.mount(input, ctx),
             Self::Shared(v) => v.mount(input, ctx),
-        }
+        })
     }
+}
+
+/// The new data for a kept component, owned by no build like its mount.
+fn refresh_kept(mounted: &dyn BlincMounted, input: FormInput) {
+    Owner::detached(|| mounted.refresh(input));
 }
 
 /// The component of the placement: the kept one for (block, look, info), else a new one.
@@ -194,7 +204,7 @@ fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn 
         .iter()
         .find(|s| s.block == name && s.look == look && s.info == *info && s.elem == elem)
     {
-        slot.mounted.refresh(input);
+        refresh_kept(&*slot.mounted, input);
         return Some(slot.mounted.clone());
     }
     let mounted: Arc<dyn BlincMounted> =
@@ -241,6 +251,9 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod owner_tests;
 
 #[cfg(test)]
 mod place_tests;

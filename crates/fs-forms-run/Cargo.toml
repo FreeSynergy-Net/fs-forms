@@ -64,6 +64,9 @@ chrono = { version = "0.4", default-features = false, features = ["std"] }
 
 # Picture tests (the window drawn without a window, read back): the same dev-dependencies as fs-forms-simple.
 [dev-dependencies]
+# `testing::Headless` (the build/merge/dispose mapping of a window, with resize and theme switch) for `tests/blinc_run.rs`: the SAME tag as
+# fs-components pins (only in tests; the host itself takes Blinc through `fs_components::blinc`).
+blinc_recorder = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.4", version = "0.6.0", features = ["headless"] }
 tempfile = "3"
 png = "0.18"
 proptest = "1"

@@ -3,6 +3,7 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- A form can be opened as a panel beside the page of the window it was opened from (`panel_slot.rs`, `panel_place.rs`, a second `FormPlace`): right region, 420 px, the whole width below 640 px; head with the title and a close button; Escape closes the panel opened last (not while typing); closing drops the child's page and records. A window that takes panels carries every block sheet from the start (the window reads its sheet once). Nothing in forms names a program or a kind of form. Written with AI help (Claude Sonnet 5.5).
 - Where an opened form appears is an object of its own (`FormPlace`, `form_place.rs`, Strategy): `OpenedForm` in, shown; `WindowPlace` is the window of its own as before. `SettingsOpener::new` takes a place instead of `Surfaces`. No behaviour change. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Wo ein geöffnetes Formular erscheint, ist jetzt ein eigenes Objekt; am Verhalten ändert sich nichts. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - The title of the settings window lacked the program name ("Settings – ") after a start with `--description` and no `--extends`. The name now comes from the loaded description (`extends` of its key), for the settings window and for `{$program}` in any window title (`run.rs`, `file.rs`). Nothing to pass by the starter. NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).

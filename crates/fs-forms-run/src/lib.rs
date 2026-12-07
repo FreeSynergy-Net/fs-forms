@@ -58,6 +58,8 @@ mod owner_filter;
 mod page;
 mod page_scope;
 mod panel;
+mod panel_place;
+mod panel_slot;
 mod parts;
 mod place_info;
 mod place_words;

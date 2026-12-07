@@ -30,6 +30,7 @@ pub(super) fn ctx() -> Ctx {
             |k: &str| k.to_owned(),
         ))),
         scope: crate::page_scope::HostScope::new(),
+        panels: std::sync::Arc::default(),
     }
 }
 

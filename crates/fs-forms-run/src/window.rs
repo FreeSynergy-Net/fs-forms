@@ -19,6 +19,7 @@ use crate::draw::Ctx;
 use crate::history::{Edit, edit_menu_for};
 use crate::menu_run::Click;
 use crate::menus::program_menus;
+use crate::panel_slot::PanelSlot;
 use crate::records::{NoRecords, Records};
 use crate::repaint::BlincRepaint;
 use crate::settings_open::SettingsOpener;
@@ -34,6 +35,7 @@ use crate::words::words;
 use board_words::CHANNEL_KEYS;
 use board_words::kanban_words;
 pub use failure::failure;
+pub(crate) use hosted::Around;
 pub use hosted::app_hosted;
 
 /// The drawing context of a window: the style (asked again at every drawing), the records, the words of the board, the actions.
@@ -80,6 +82,7 @@ pub(crate) fn ctx_of(
         // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here
         dates: date_names(&*dates, locale),
         scope: crate::page_scope::HostScope::for_page(),
+        panels: Arc::default(),
     }
 }
 
@@ -199,16 +202,9 @@ pub(crate) fn window_parts(
         comp,
         records,
         program_style,
-        (clock, dates, None),
+        (clock, dates, None, Arc::default()),
     )
 }
-
-/// What a window gets from around it: its clock, the date data, the way to the settings window.
-pub(crate) type Around = (
-    Arc<dyn Clock>,
-    Arc<dyn DateData>,
-    Option<Arc<SettingsOpener>>,
-);
 
 /// [`window_parts`] of a host that may open the settings window.
 pub(crate) fn window_hosted(
@@ -218,11 +214,11 @@ pub(crate) fn window_hosted(
     comp: &Composition,
     records: Arc<dyn Records>,
     program_style: Arc<dyn StyleSource>,
-    (clock, dates, settings): Around,
+    (clock, dates, settings, panels): Around,
 ) -> Result<(AppWidget, AfterWrite, PageScopes), AppError> {
     let (sample, down) = (records.is_sample(), records.unavailable());
     let after = AfterWrite::default();
-    let ctx = ctx_of(
+    let mut ctx = ctx_of(
         texts,
         locale,
         view,
@@ -230,6 +226,7 @@ pub(crate) fn window_hosted(
         program_style,
         (after.clone(), clock, dates),
     );
+    ctx.panels = Arc::clone(&panels);
     let labels = states::Labels::for_locale(locale);
     let title = if view.title.is_empty() {
         texts.plain("host-title")
@@ -261,7 +258,9 @@ pub(crate) fn window_hosted(
         inner: {
             let (app, texts) = (widget.clone(), words(locale));
             Arc::new(move |id: &str| {
-                if !crate::standard::run(id, settings.as_deref(), (&app, &texts)) {
+                if id == crate::panel_slot::CLOSE {
+                    panels.close_last();
+                } else if !crate::standard::run(id, settings.as_deref(), (&app, &texts)) {
                     crate::menu_run::run(&run_items, &run_click, id);
                 }
             })

@@ -94,6 +94,7 @@ pub(super) fn ctx_with(skip: Option<&str>) -> Ctx {
             |k: &str| k.to_owned(),
         ))),
         scope: crate::page_scope::HostScope::new(),
+        panels: Arc::default(),
     }
 }
 

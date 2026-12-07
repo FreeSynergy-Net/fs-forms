@@ -4,7 +4,8 @@
 //! that names a record, the same as the button of the empty state); a line that works on a selection (`on = "selected"`) is open only while the
 //! page in front has a choice in the scope its command binds (the board of `board.rename`), the click then runs with that record, and it
 //! is locked again when the choice is cleared (the window sets the lines again at every change of a choice, `window`);
-//! a view line is the view this description draws (on; see `menus`). Everything else stays `Coming`, with its tooltip. A click on an enabled line opens
+//! a view line is the view this description draws (on; see `menus`). A line that only waits for a choice the page offers says that
+//! ([`missing`]); everything else stays `Coming`, with its tooltip. A click on an enabled line opens
 //! that dialog; the gate carries the answer out like every other gesture.
 //!
 //! Assumption (one, on purpose): the record a line of a selection works on is the choice in the scope of the FIRST `context` parameter of its
@@ -21,6 +22,8 @@ use std::sync::Arc;
 use fs_components_core::form_write::{FormWrite, Gesture};
 use fs_components_core::overlays::Overlays;
 use fs_components_core::page_scope::PageScope;
+use fs_components_mf2::Mf2Texts;
+use fs_components_words::{Args, TextId, Words};
 
 use crate::create_ask::{Question, needs_of};
 use crate::draw::Ctx;
@@ -79,6 +82,47 @@ fn form_for(
 fn chosen_record(click: &Click, item: &MenuItem, command: &str) -> Option<String> {
     let scope = needs_of(&click.ctx, item.source, command).or_else(|| item.source_scope.clone())?;
     click.scope.chosen(&scope)
+}
+
+/// What a locked line waits for: a choice that a select of this page offers and that is not made yet.
+pub(crate) struct Missing {
+    /// The word of that select (its option `what`, in the reader's language); `None` = the description gives none.
+    pub what: Option<String>,
+}
+
+impl Missing {
+    /// The one sentence of a line that waits for this choice.
+    pub(crate) fn sentence(&self, texts: &Mf2Texts) -> String {
+        match &self.what {
+            Some(what) => texts
+                .say(
+                    &TextId::new("host-menu-needs-choice"),
+                    &Args::new().text("what", what.as_str()),
+                )
+                .text()
+                .to_owned(),
+            None => texts.plain("host-reason-context-unbound"),
+        }
+    }
+}
+
+/// Is `item` locked only because nothing is chosen? The scope is the one its command binds (`context`), for a line of a selection else
+/// the scope of its source. `None` when a choice is there or nothing on the pages offers one (then the reader can do nothing about it).
+pub(crate) fn missing(view: &View, click: &Click, item: &MenuItem) -> Option<Missing> {
+    let command = item.command.as_deref()?;
+    let scope = needs_of(&click.ctx, item.source, command)
+        .or_else(|| item.source_scope.clone().filter(|_| item.needs_record))?;
+    if click.scope.chosen(&scope).is_some() {
+        return None;
+    }
+    let offering = view
+        .pages
+        .iter()
+        .flat_map(|p| &p.places)
+        .find(|p| p.info.option("scope") == Some(scope.as_str()))?;
+    Some(Missing {
+        what: offering.info.option("what").map(str::to_owned),
+    })
 }
 
 /// The dialog a click on `item` opens; `None` = nothing can be asked or run, so the line is not open.
@@ -175,6 +219,8 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
 mod click_tests;
 #[cfg(test)]
 mod delete_ask_tests;
+#[cfg(test)]
+mod missing_tests;
 #[cfg(test)]
 mod selected_source_tests;
 #[cfg(test)]

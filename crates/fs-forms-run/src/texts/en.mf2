@@ -22,6 +22,7 @@ host-page-empty = This page is empty
 host-menu-needs-selection = This line works on a selected record: choose one first.
 host-menu-coming-why = This line is described but nothing is connected to it yet.
 host-menu-coming = coming soon
+host-menu-needs-choice = Nothing is chosen at “{$what}” yet: choose or create it on this page first.
 host-screen-error = Problem
 host-error-layout-unreadable = The description of this frontend cannot be read or does not pass the checks
 host-notice-style-unknown = The description names a style this version does not have; the style set for the program is used

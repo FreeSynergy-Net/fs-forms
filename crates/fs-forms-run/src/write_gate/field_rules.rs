@@ -3,8 +3,9 @@
 //! which of its fields fill these channels (`map`), and a parameter of that name writes that field. No form, channel or field
 //! name is known here.
 //!
-//! The answer is the one at the time of asking (the value of the record, else the default of the flag): a dialog does not change
-//! the kind of a field while it is open.
+//! A dialog that also asks the flag follows it while it is open (`AskField::date_while`, the component switches the field). Where
+//! nothing can switch (the flag is not asked, or the field is one the component leaves alone) the answer is the one at the time of
+//! asking (the value of the record, else the default of the flag).
 //!
 //! Pattern: Strategy (one [`FieldRule`] per relation that says something about a field; a new one is a new object).
 
@@ -16,10 +17,10 @@ use crate::command_params::Param;
 use crate::form_data::FormData;
 use crate::write::{definition, field_of};
 
-/// Strategy: what one relation of the form changes on one field of the dialog.
+/// Strategy: what one relation of the form changes on the fields of the dialog.
 pub(super) trait FieldRule {
-    /// Changes `field` when the relation says so; `on` answers whether the module field of a flag is set.
-    fn apply(&self, field: &mut AskField, on: &dyn Fn(&str) -> bool);
+    /// Changes the `fields` the relation says something about; `on` answers whether the module field of a flag is set.
+    fn apply(&self, fields: &mut [AskField], on: &dyn Fn(&str) -> bool);
 }
 
 /// An interval whose flag says "whole days": its ends are then a day without a time.
@@ -29,9 +30,19 @@ struct WholeDays {
 }
 
 impl FieldRule for WholeDays {
-    fn apply(&self, field: &mut AskField, on: &dyn Fn(&str) -> bool) {
-        if field.kind == AskKind::DateTime && self.ends.contains(&field.name) && on(&self.flag) {
-            field.kind = AskKind::Date;
+    fn apply(&self, fields: &mut [AskField], on: &dyn Fn(&str) -> bool) {
+        let switch = fields
+            .iter()
+            .any(|f| f.name == self.flag && f.kind == AskKind::Flag && !f.repeats);
+        for end in fields
+            .iter_mut()
+            .filter(|f| f.kind == AskKind::DateTime && self.ends.contains(&f.name))
+        {
+            if switch && !end.repeats && end.locked.is_none() {
+                end.date_while = Some(self.flag.clone());
+            } else if on(&self.flag) {
+                end.kind = AskKind::Date;
+            }
         }
     }
 }

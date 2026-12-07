@@ -288,6 +288,9 @@ mod calendar_add_tests;
 mod calendar_all_day_tests;
 
 #[cfg(test)]
+mod calendar_all_day_switch_tests;
+
+#[cfg(test)]
 mod calendar_drag_tests;
 
 #[cfg(test)]

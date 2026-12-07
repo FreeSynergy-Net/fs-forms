@@ -5,7 +5,7 @@
 //! reader): the title (`label`, which the description may override with its own message), the fields (the parameters in the order of
 //! `order`), each with its art (an unknown art is a text), limits (`min`/`max`), choices, the source of its options (`source`), hint, default, repeats and its group (parameters
 //! with the same group word are one titled group, in order of first appearance); filled from the record when one is edited (the row has
-//! precedence over the default). A relation of the form may change the art of a field (`field_rules.rs`: whole days). What destroys data (`access = delete`) asks first and is marked `danger`, unless the module can take it
+//! precedence over the default). A relation of the form may change a field (`field_rules.rs`: whole days). What destroys data (`access = delete`) asks first and is marked `danger`, unless the module can take it
 //! back (`revert`): then it runs at once and the window offers "Undo". The description only chooses WHICH command and may add a question
 //! (`confirm`); it invents no field. The words are word ids: `say` makes them sentences.
 //!
@@ -183,13 +183,12 @@ impl WriteGate {
         });
         let mut items: Vec<AskItem> = Vec::new();
         let mut groups: Vec<(String, usize)> = Vec::new();
-        let rules = self.field_rules();
+        let mut fields: Vec<AskField> = sorted.iter().map(|p| self.field_of(p, record)).collect();
         let on = |flag: &str| self.flag_on(flag, params, record);
-        for p in sorted {
-            let mut asked = self.field_of(p, record);
-            for rule in &rules {
-                rule.apply(&mut asked, &on);
-            }
+        for rule in self.field_rules() {
+            rule.apply(&mut fields, &on);
+        }
+        for (p, asked) in sorted.into_iter().zip(fields) {
             let field = AskItem::Field(asked);
             let Some(word) = &p.group else {
                 items.push(field);

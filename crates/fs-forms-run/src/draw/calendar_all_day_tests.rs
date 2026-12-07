@@ -19,9 +19,9 @@ use crate::form_data::FormRow;
 use crate::place_info::PlaceInfo;
 use crate::write::fixture::FakeWriter;
 
-const KEY: &str = "urn:uuid:event-1";
+pub(super) const KEY: &str = "urn:uuid:event-1";
 
-fn edited(writer: &Arc<FakeWriter>, start: &str, end: &str, all_day: &str) -> DrawCtx {
+pub(super) fn edited(writer: &Arc<FakeWriter>, start: &str, end: &str, all_day: &str) -> DrawCtx {
     let mut records = records(writer);
     let events = &mut records.forms[0];
     for (channel, field) in [("all-day", "all-day"), ("open", "event.update")] {
@@ -52,7 +52,7 @@ fn edited(writer: &Arc<FakeWriter>, start: &str, end: &str, all_day: &str) -> Dr
     )
 }
 
-fn question(drawn: &DrawCtx) -> CommandAsk {
+pub(super) fn question(drawn: &DrawCtx) -> CommandAsk {
     drawn
         .write
         .ask_of(Gesture::menu_entry("event.update"), Some(KEY))
@@ -88,11 +88,20 @@ fn typed(items: &mut [AskItem]) {
     }
 }
 
-fn kinds(ask: &CommandAsk) -> Vec<AskKind> {
+pub(super) fn kinds(ask: &CommandAsk) -> Vec<AskKind> {
     ask.fields()
         .into_iter()
         .filter(|f| f.name == "start" || f.name == "end")
         .map(|f| f.kind.clone())
+        .collect()
+}
+
+/// The flag each of the two fields follows (`AskField::date_while`).
+fn follows<'a>(ask: &'a CommandAsk, names: [&str; 2]) -> Vec<Option<&'a str>> {
+    ask.fields()
+        .into_iter()
+        .filter(|f| names.contains(&f.name.as_str()))
+        .map(|f| f.date_while.as_deref())
         .collect()
 }
 
@@ -136,6 +145,7 @@ fn a_timed_appointment_stays_a_day_and_a_time() {
     );
     let mut ask = question(&drawn);
     assert_eq!(kinds(&ask), [AskKind::DateTime, AskKind::DateTime]);
+    assert_eq!(follows(&ask, ["start", "end"]), [Some("all-day"); 2]);
     typed(&mut ask.items);
     let (done, problems, args) = saved(&ask);
     assert!(done, "{problems:?}");
@@ -197,12 +207,34 @@ fn the_flag_and_the_ends_are_the_fields_the_module_maps_to_the_relation() {
         (StyleId::Craft, false),
         &PlaceInfo::default(),
     );
-    let ask = question(&drawn);
+    let mut ask = question(&drawn);
+    assert_eq!(follows(&ask, ["from", "till"]), [Some("whole"); 2]);
     let got: Vec<_> = ask
         .fields()
         .into_iter()
         .filter(|f| f.name == "from" || f.name == "till")
         .map(|f| f.kind.clone())
         .collect();
-    assert_eq!(got, [AskKind::Date, AskKind::Date]);
+    assert_eq!(got, [AskKind::DateTime, AskKind::DateTime]);
+    // the flag is on: the dialog shows days and saves them as days
+    for item in &mut ask.items {
+        defaults(item);
+    }
+    let (done, problems, args) = saved(&ask);
+    assert!(done, "{problems:?}");
+    for name in ["from", "till"] {
+        let day = WriteValue::Time("2026-12-24".into());
+        assert!(
+            args.iter().any(|a| a.name == name && a.value == day),
+            "{args:?}"
+        );
+    }
+}
+
+/// As `typed`, for every field: what the record holds counts as entered.
+fn defaults(item: &mut AskItem) {
+    match item {
+        AskItem::Field(f) => f.default = std::mem::take(&mut f.values),
+        AskItem::Group(g) => g.items.iter_mut().for_each(defaults),
+    }
 }

@@ -59,6 +59,7 @@ fn no_normal_dependency_leads_to_a_program_the_core_or_the_server() {
                 || rest.starts_with("rpc")
                 || rest.starts_with("interfaces")
                 || rest == "kernel-formats" // brought by fs-interfaces 0.5.5 (the format directory library, no program)
+                || rest == "kernel-registry" // brought by fs-interfaces 0.5.4 (the registry library, no program)
                 // the declarations of the commands of a module (parameters, access, revert): the contract crate of fs-interfaces
                 || rest.starts_with("module")
                 || rest.starts_with("types")

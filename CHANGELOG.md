@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Switching "All day" inside an open dialog now changes start and end: on, they are days and `YYYY-MM-DD` is sent; off, they are date-times again (a day without a time is refused at the field, no time is made up). The host sets `AskField::date_while` on the ends of the declared relation `= interval start end all-day` (`write_gate/field_rules.rs`); a dialog that does not ask the flag keeps date fields as before. Needs fs-components with `date_while` (v0.3.1).
+- Auf Deutsch: Der Schalter "Ganztägig" wirkt jetzt auch im offenen Dialog. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - A heads source counts as waiting for a choice only while it reads nothing (a scope template with nothing chosen). A plain `selected-list` source is read as "all", so when it is missing the place is locked again (`lanes::waits_for_choice`). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Eine Spaltenquelle gilt nur dann als "wartet auf Auswahl", wenn sie gerade nichts liest; fehlt eine einfache `selected-list`-Quelle, wird das wieder gemeldet. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - The status line no longer says "Locked: main; the rest works" when nothing is locked: a heads source that follows a choice of the page (`lanes:column:{selected-list}`, the columns of the chosen board) is not read while nothing is chosen, and that is no lack. Locks of the plan and refused reads are still said (`lanes::show_notices`; test `lanes/waiting_tests.rs` on the tasks board). NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).

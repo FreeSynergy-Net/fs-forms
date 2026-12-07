@@ -105,7 +105,7 @@ fn through(path: PathBuf) -> Asked {
         sample_data: true,
         ..Config::default()
     };
-    let Fetched { view, layout, .. } = fetch(&c).expect("the description is read");
+    let Fetched { view, layout, .. } = fetch(&c, &[]).expect("the description is read");
     let texts = words(&fs_components_words::Locale::english());
     let spy = Probe::default();
     let described = Described::of(layout.as_ref());

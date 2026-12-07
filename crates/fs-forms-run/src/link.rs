@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 use crate::error::HostError;
 use crate::view::View;
 
-/// Where the resolved description comes from.
+/// Pattern: Port, one answer even over several places (Composite; the places are folders, not a tree): where the resolved
+/// description comes from.
 pub trait LayoutLink {
     /// `Layouts.resolve(extends, frontend)`: the plan of the effective description.
     ///

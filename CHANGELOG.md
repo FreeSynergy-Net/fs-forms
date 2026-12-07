@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- The title of the settings window lacked the program name ("Settings – ") after a start with `--description` and no `--extends`. The name now comes from the loaded description (`extends` of its key), for the settings window and for `{$program}` in any window title (`run.rs`, `file.rs`). Nothing to pass by the starter. NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Im Titel des Einstellungsfensters fehlte der Programmname; er kommt jetzt aus der geladenen Beschreibung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.4.0
 What this release carries since 0.3.0: pages with tabs (one tab per record) and a split frame; the manager and shower templates; choosing in lists, tables, trees and tiles; a window opened with an id; one window over several modules (not used by a host yet); the AI mark and the phone type of the sample people; the sample calendars (`calendars.sample`); notices instead of empty blocks; the module contract 0.6.0. The entries below were written step by step: where one says a pin is still missing, CI is red until then or a frame is not drawn yet, the later entries and this pin settle it.

@@ -1,4 +1,4 @@
-//! The variable `{$program}` of a window title: the name of the program the description is called for (`extends`,
+//! The variable `{$program}` of a window title: the name of the program the description is for (its `extends`,
 //! `net.freesynergy.Tasks` -> `Tasks`). "Settings - {$program}" is ONE MF2 sentence of the description; no program name is written into it.
 //!
 //! Pattern: Template Method light (the host fills the one variable it knows; every other text stays as the description wrote it).

@@ -21,6 +21,7 @@ use crate::records::Records;
 use crate::view::ActionView;
 
 mod choices_of;
+mod field_rules;
 mod fire;
 mod fire_check;
 mod menu;

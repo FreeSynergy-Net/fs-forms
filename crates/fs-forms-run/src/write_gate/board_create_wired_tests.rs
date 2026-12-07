@@ -42,8 +42,10 @@ fn gate(may: &[&str], writer: &Arc<FakeWriter>) -> WriteGate {
         ..FormRecords::default()
     };
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(records),
         actions: Arc::new(vec![ActionView {
+            source: crate::SourceId::UNSAID,
             trigger: "create".into(),
             at: Some(PLACE.into()),
             command: BOARD_CREATE.into(),

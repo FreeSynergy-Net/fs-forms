@@ -71,6 +71,7 @@ pub(super) fn gate_over(
         action(Some(PLACE), "menu", REMOVE),
     ];
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(recs),
         actions: Arc::new(actions),
         form: "cards-in-columns".into(),

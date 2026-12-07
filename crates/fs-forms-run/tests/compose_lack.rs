@@ -9,6 +9,7 @@ use fs_forms_run::{Coded, HostState, PageView, PlaceView, TestCatalog, View, com
 
 fn place(name: &str, seq: u32, locks: Vec<Coded>) -> PlaceView {
     PlaceView {
+        source: fs_forms_run::SourceId::UNSAID,
         title: None,
         place: name.into(),
         seq,

@@ -25,13 +25,13 @@ fn finding(code: &str, a: &ActionView, red: bool, extra: (&str, &str)) -> Findin
     }
 }
 
-/// The block of the place `elem` in the view.
-fn block_at<'a>(view: &'a View, elem: &str) -> Option<&'a str> {
+/// The block of the place `elem` in the view and the source that feeds it.
+fn block_at<'a>(view: &'a View, elem: &str) -> Option<(&'a str, SourceId)> {
     view.pages
         .iter()
         .flat_map(|p| &p.places)
         .find(|p| !p.elem.is_empty() && p.elem == elem)
-        .map(|p| p.block.as_str())
+        .map(|p| (p.block.as_str(), p.source))
 }
 
 /// The findings for the actions of `view` that bind a gesture with arguments. Records that offer no form of the block say nothing.
@@ -60,7 +60,7 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
         }
     }
     for a in &view.actions {
-        let Some(block) = a.at.as_deref().and_then(|e| block_at(view, e)) else {
+        let Some((block, source)) = a.at.as_deref().and_then(|e| block_at(view, e)) else {
             continue;
         };
         let Some(args) = rules
@@ -71,12 +71,12 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
         };
         let Some(data) = crate::blocks::forms_of(block)
             .iter()
-            .find_map(|f| FormData::at(&offered, FormAt::unsaid(f.name())))
+            .find_map(|f| FormData::at(&offered, FormAt::new(source, f.name())))
         else {
             continue;
         };
         let form = &data.declared.form.name;
-        let Some(channel) = records.channel_of(FormAt::unsaid(form), &a.command) else {
+        let Some(channel) = records.channel_of(FormAt::new(source, form), &a.command) else {
             out.push(finding("action-channel-mismatch", a, false, ("form", form)));
             continue;
         };
@@ -87,7 +87,7 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
             out.push(finding("action-arg-unknown", a, true, ("arg", arg)));
         }
         // an argument of the slot that is no parameter of the command could never be written: red (the parameters are the module's)
-        let params = records.command_params(SourceId::UNSAID, &a.command);
+        let params = records.command_params(a.source, &a.command);
         if !params.is_empty() {
             for arg in &args {
                 let field = crate::write::field_of(data, arg);

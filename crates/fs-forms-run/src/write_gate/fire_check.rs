@@ -14,15 +14,15 @@ impl WriteGate {
         record: Option<&str>,
         args: &[WriteArg],
     ) -> Result<(), WriteRefused> {
-        let params = self.records.command_params(self.source(), command);
+        let params = self.records.command_params(self.source, command);
         let alternatives: Vec<String> = self
             .records
-            .command_decl(self.source(), command)
+            .command_decl(self.source, command)
             .map(|d| d.one_of.concat())
             .unwrap_or_default();
         // with a record the record IS those parameters (`one_of`): a second, different id is refused, never sent
         let supplied = Self::supplied_by_record(
-            self.records.command_decl(self.source(), command).as_ref(),
+            self.records.command_decl(self.source, command).as_ref(),
             record,
         );
         // a command that declares no parameters has nothing to check by name, but what the record supplies is still never sent
@@ -65,7 +65,7 @@ impl WriteGate {
         record: Option<&str>,
         args: &[WriteArg],
     ) -> Result<(), WriteRefused> {
-        let Some(decl) = self.records.command_decl(self.source(), command) else {
+        let Some(decl) = self.records.command_decl(self.source, command) else {
             return Ok(());
         };
         for list in &decl.one_of {

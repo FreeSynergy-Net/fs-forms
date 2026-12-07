@@ -30,6 +30,7 @@ const PLACE: &str = "block:board/main";
 
 pub(super) fn action(trigger: &str, command: &str) -> ActionView {
     ActionView {
+        source: crate::SourceId::UNSAID,
         trigger: trigger.into(),
         at: Some(PLACE.into()),
         command: command.into(),
@@ -47,6 +48,7 @@ fn described() -> Vec<ActionView> {
 
 fn gate(actions: Vec<ActionView>, records: Arc<dyn Records>) -> WriteGate {
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records,
         actions: Arc::new(actions),
         form: "cards-in-columns".into(),
@@ -219,6 +221,7 @@ pub(super) fn view_of(actions: Vec<ActionView>) -> crate::view::View {
             frame: "workbench".into(),
             locks: Vec::new(),
             places: vec![crate::view::PlaceView {
+                source: crate::SourceId::UNSAID,
                 place: "main".into(),
                 seq: 0,
                 block: "board".into(),

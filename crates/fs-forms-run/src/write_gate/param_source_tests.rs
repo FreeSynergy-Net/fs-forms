@@ -62,6 +62,7 @@ fn records(catalog: &str) -> (Arc<FormRecords>, Arc<FakeWriter>) {
 
 fn gate(records: Arc<FormRecords>) -> WriteGate {
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records,
         actions: Arc::new(vec![action(Some(PLACE), "activate", CREATE)]),
         form: "cards-in-columns".into(),

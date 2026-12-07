@@ -24,6 +24,7 @@ pub(super) const PLACE: &str = "block:board/main";
 
 pub(super) fn action(at: Option<&str>, trigger: &str, command: &str) -> ActionView {
     ActionView {
+        source: crate::SourceId::UNSAID,
         trigger: trigger.into(),
         at: at.map(str::to_owned),
         command: command.into(),
@@ -45,6 +46,7 @@ pub(super) fn gate(actions: Vec<ActionView>, w: &Arc<FakeWriter>) -> WriteGate {
         .may
         .push(REMOVE.to_owned());
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(records(w, d)),
         actions: Arc::new(actions),
         form: "cards-in-columns".into(),

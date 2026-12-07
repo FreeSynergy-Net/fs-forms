@@ -52,6 +52,7 @@ impl Records for Planning {
 
 pub(super) fn action(command: &str, label: &str) -> ActionView {
     ActionView {
+        source: crate::SourceId::UNSAID,
         trigger: "activate".into(),
         at: Some(AT.into()),
         command: command.into(),

@@ -151,6 +151,7 @@ mod tests {
         assert_eq!(said(&t, &[], "reason.some-module-code"), None);
         assert_eq!(said(&t, &[], "unrelated"), None);
         let a = ActionView {
+            source: crate::SourceId::UNSAID,
             trigger: "menu".into(),
             at: None,
             command: "person.delete".into(),

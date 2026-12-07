@@ -11,6 +11,7 @@
 //!
 //! Pattern: Abstract Factory over `fs-components` (block name in, element out), data through the port `Records`.
 
+use crate::form_at::SourceId;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use crate::module_words::SayWith;
@@ -103,8 +104,12 @@ fn view_of(block: &str) -> Option<&'static dyn BlincFormView> {
 }
 
 /// The form `block` is fed with (the first one its contract names), as the module gives it now.
-fn input_for(records: &dyn Records, block: &str, feeds: &[Feed]) -> FormInput {
-    crate::lanes::placed(records, block, feeds).input
+fn input_for(
+    records: &dyn Records,
+    (block, source): (&str, SourceId),
+    feeds: &[Feed],
+) -> FormInput {
+    crate::lanes::placed_at(records, (block, source), feeds).input
 }
 
 /// Whether a function draws the block: the one composition, or a component with a view.
@@ -124,7 +129,7 @@ pub(crate) fn missing(name: &str) -> String {
 fn draw_ctx(
     ctx: &Ctx,
     block: &str,
-    elem: &str,
+    (elem, source): (&str, SourceId),
     look: (StyleId, bool),
     info: &PlaceInfo,
 ) -> DrawCtx {
@@ -149,13 +154,14 @@ fn draw_ctx(
                 actions: ctx.actions.clone(),
                 form,
                 block: block.clone(),
+                source,
                 place: elem.to_owned(),
                 after: ctx.after_write.clone(),
                 say: ctx.say.clone(),
             }),
             scope: ctx.scope.clone(),
         }),
-        Arc::new(move || input_for(&*records, &block, &feeds)),
+        Arc::new(move || input_for(&*records, (&block, source), &feeds)),
     )
     .with_overlays(ctx.overlays.clone())
     .with_dates(ctx.dates.clone())
@@ -195,10 +201,15 @@ fn refresh_kept(mounted: &dyn BlincMounted, input: FormInput) {
 }
 
 /// The component of the placement: the kept one for (block, look, info), else a new one.
-fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn BlincMounted>> {
+fn mount(
+    ctx: &Ctx,
+    name: &str,
+    (elem, source): (&str, SourceId),
+    info: &PlaceInfo,
+) -> Option<Arc<dyn BlincMounted>> {
     let view = view_for(ctx, name)?;
     let look = ((ctx.style)(), dark());
-    let input = input_for(&*ctx.records, name, &ctx.feeds);
+    let input = input_for(&*ctx.records, (name, source), &ctx.feeds);
     let mut slots = ctx.mounts.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(slot) = slots
         .iter()
@@ -208,7 +219,7 @@ fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn 
         return Some(slot.mounted.clone());
     }
     let mounted: Arc<dyn BlincMounted> =
-        Arc::from(view.mount(input, draw_ctx(ctx, name, elem, look, info)));
+        Arc::from(view.mount(input, draw_ctx(ctx, name, (elem, source), look, info)));
     slots.retain(|s| !(s.block == name && s.info == *info && s.elem == elem));
     slots.push(Slot {
         block: name.to_owned(),
@@ -224,7 +235,7 @@ fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn 
 pub(crate) fn block(
     name: &str,
     info: &PlaceInfo,
-    elem: &str,
+    (elem, source): (&str, SourceId),
     ctx: &Ctx,
     width: f32,
     height: f32,
@@ -232,7 +243,7 @@ pub(crate) fn block(
     if name == "sidebar" {
         return Some(sidebar(ctx, width, height));
     }
-    let mounted = mount(ctx, name, elem, info)?;
+    let mounted = mount(ctx, name, (elem, source), info)?;
     Some(mounted.build(width, height))
 }
 

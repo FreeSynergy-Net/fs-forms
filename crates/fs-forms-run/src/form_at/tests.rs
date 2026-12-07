@@ -13,7 +13,7 @@ use fs_forms_layout::Limits;
 use super::{FormAt, SourceId};
 use crate::form_data::{FormData, FormRecords};
 use crate::records::Records;
-use crate::view::Coded;
+use crate::view::{Coded, MenuItem, MenuState, View};
 use crate::write::fixture::{FakeWriter, data, records};
 
 const MAKE: &str = "x.make";
@@ -81,18 +81,32 @@ fn several_sources_and_no_word_which_lock_and_a_said_source_reaches_its_own_rows
     assert_eq!(w.calls.lock().unwrap()[0].source, SourceId::from_layout(2));
 }
 
+/// A view made by hand: one menu command that says no source.
+fn unsaid_view() -> View {
+    let mut line = MenuItem::new(MAKE, "New", MenuState::Coming);
+    line.command = Some(MAKE.to_owned());
+    View {
+        menu: vec![line],
+        ..View::default()
+    }
+}
+
 #[test]
 fn the_window_says_once_which_form_and_which_sources() {
     let w = Arc::new(FakeWriter::default());
     assert_eq!(
-        crate::unsaid::notices(&two(&w)),
+        crate::unsaid::notices(&unsaid_view(), &two(&w)),
         vec![
             Coded::new(crate::unsaid::AMBIGUOUS)
                 .with("form", FORM)
                 .with("sources", "1, 2")
         ]
     );
-    assert_eq!(crate::unsaid::notices(&records(&w, of_source(1, true))), []);
+    assert_eq!(
+        crate::unsaid::notices(&unsaid_view(), &records(&w, of_source(1, true))),
+        []
+    );
+    assert_eq!(crate::unsaid::notices(&View::default(), &two(&w)), []);
 }
 
 /// The forms several sources of a description serve: what its blocks draw per source, and the heads a binding takes from one.

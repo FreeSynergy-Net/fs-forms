@@ -63,6 +63,7 @@ mod tests {
 
     fn block(place: &str, block: &str) -> Part {
         Part::Block {
+            source: crate::SourceId::UNSAID,
             place: place.to_owned(),
             elem: format!("block:x/{place}"),
             block: block.to_owned(),

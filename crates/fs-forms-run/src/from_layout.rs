@@ -6,6 +6,7 @@
 
 use fs_forms_layout::{ActionTarget, Confirm, Item, Layout, MenuDoc, MenuKind, OnWhat, Words};
 
+use crate::form_at::SourceId;
 use crate::view::{ActionView, Coded, MenuItem, MenuState, PageView, View};
 use crate::word_key::word_key;
 
@@ -54,6 +55,7 @@ fn menu_items(
             command: command.map(str::to_owned),
             needs_record: matches!(e.v.on, Some(OnWhat::Selected)),
             source_scope: n.and_then(|n| crate::feed::source_scope(layout, n)),
+            source: n.map_or(SourceId::UNSAID, SourceId::from_layout),
         };
         let mut inner = group.to_owned();
         match e.v.kind {
@@ -106,10 +108,11 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         .actions
         .iter()
         .filter_map(|a| match &a.v.target {
-            ActionTarget::Command { command, .. } => {
+            ActionTarget::Command { source, command } => {
                 // a message key is kebab case: the dots of the command are dashes
                 let key = word_key(command);
                 Some(ActionView {
+                    source: SourceId::from_layout(*source),
                     trigger: a.v.trigger.word().to_owned(),
                     at: a.v.at.as_ref().map(|e| e.as_str().to_owned()),
                     command: command.clone(),
@@ -121,6 +124,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
             }
             // `open` is carried out by the window owner (`HostWindows::open_embed`), no command of a module
             ActionTarget::Open { elem } => Some(ActionView {
+                source: SourceId::UNSAID,
                 trigger: a.v.trigger.word().to_owned(),
                 at: a.v.at.as_ref().map(|e| e.as_str().to_owned()),
                 command: "open".to_owned(),

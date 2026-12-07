@@ -97,6 +97,7 @@ pub(super) fn gate_in(
         calls: Mutex::new(Vec::new()),
     });
     let g = WriteGate {
+        source: crate::SourceId::UNSAID,
         records: records.clone(),
         actions: Arc::new(vec![action(Some(PLACE), trigger, command)]),
         form: "f".into(),

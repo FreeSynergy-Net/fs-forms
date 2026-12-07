@@ -37,6 +37,7 @@ mod tests {
 
     fn block(name: &str) -> Part {
         Part::Block {
+            source: crate::SourceId::UNSAID,
             place: "main".into(),
             elem: "block:x/main".into(),
             block: name.into(),

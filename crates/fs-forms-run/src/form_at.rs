@@ -104,4 +104,6 @@ impl FormData {
 }
 
 #[cfg(test)]
+mod tasks_tests;
+#[cfg(test)]
 mod tests;

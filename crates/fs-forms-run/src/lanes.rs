@@ -138,16 +138,38 @@ fn heads_data<'a>(
     }
 }
 
-/// The data of the block `block`: its cards and, when its feed names heads, the lanes.
+/// The feed of the placement of `block` that is fed by `source`; with no source said only when all feeds of the block name one.
+fn feed_of<'a>(feeds: &'a [Feed], block: &str, source: SourceId) -> Option<&'a Feed> {
+    let mut of_block = feeds.iter().filter(|f| f.block == block);
+    if source == SourceId::UNSAID {
+        let first = of_block.next()?;
+        return of_block.all(|f| f.source == first.source).then_some(first);
+    }
+    of_block.find(|f| f.source == source.number())
+}
+
+/// The data of the block `block`: its cards and, when its feed names heads, the lanes. For a caller that has no placement; see
+/// [`placed_at`].
 #[must_use]
 pub fn placed(records: &dyn Records, block: &str, feeds: &[Feed]) -> Placed {
+    placed_at(records, (block, SourceId::UNSAID), feeds)
+}
+
+/// The data of the placement of `block` fed by `source`.
+#[must_use]
+pub(crate) fn placed_at(
+    records: &dyn Records,
+    (block, source): (&str, SourceId),
+    feeds: &[Feed],
+) -> Placed {
     let name = crate::blocks::forms_of(block)
         .first()
         .map(|f| f.name().to_owned())
         .unwrap_or_default();
     let forms = records.forms();
-    let feed = feeds.iter().find(|f| f.block == block);
-    let (source, data_type) = feed.map_or((0, ""), |f| (f.source, f.data_type.as_str()));
+    let feed = feed_of(feeds, block, source);
+    let (source, data_type) =
+        feed.map_or((source.number(), ""), |f| (f.source, f.data_type.as_str()));
     let input = pick(&forms, &name, source, data_type).map_or_else(|| empty_input(&name), input_of);
     let mut out = Placed {
         input,
@@ -194,7 +216,7 @@ pub(crate) fn show_notices(view: &mut View, records: &dyn Records) -> bool {
     let feeds = view.feeds_now();
     let mut any = false;
     for place in view.pages.iter_mut().flat_map(|p| p.places.iter_mut()) {
-        for c in placed(records, &place.block, &feeds).notices {
+        for c in placed_at(records, (&place.block, place.source), &feeds).notices {
             if !place.slot_locks.contains(&c) {
                 place.slot_locks.push(c);
                 any = true;

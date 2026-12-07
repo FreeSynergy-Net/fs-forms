@@ -112,12 +112,13 @@ impl Page {
                     elem,
                     block,
                     info,
+                    source,
                     ..
                 } => {
                     match draw::block(
                         block,
                         info,
-                        elem,
+                        (elem, *source),
                         &self.ctx,
                         inner,
                         (height - 2.0 * PAD).max(draw::MIN_H),
@@ -200,6 +201,7 @@ mod tests {
 
     fn block(place: &str) -> Part {
         Part::Block {
+            source: crate::SourceId::UNSAID,
             place: place.to_owned(),
             block: "board".to_owned(),
             title: None,

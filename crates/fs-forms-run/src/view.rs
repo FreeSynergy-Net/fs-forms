@@ -6,6 +6,8 @@
 
 use fs_forms_layout::FrontendKey;
 
+use crate::form_at::SourceId;
+
 /// A code with its parameters (`bind-error-locked{part, cause}` and the codes it carries).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Coded {
@@ -77,6 +79,8 @@ pub struct PlaceView {
     pub seq: u32,
     /// The block the catalog chose.
     pub block: String,
+    /// The source of the description that feeds the placement (`LayoutDoc::source_of`): what a gesture on its records is asked about.
+    pub source: SourceId,
     /// The words of the placement's title (already in the reader's language), if the description gives one.
     pub title: Option<String>,
     /// Not drawn: every lock (the host draws a `partial-notice` with all of them). Empty = drawn.
@@ -137,6 +141,8 @@ pub struct MenuItem {
     /// The scope of the source the entry calls (`[[source]] scope = "boards"`, a word of the host is none): the record a line of a
     /// selection works on is the choice in this scope when its command binds no scope of its own (`menu_run::chosen_record`).
     pub source_scope: Option<String>,
+    /// The source the entry calls (`source =` of the line); [`SourceId::UNSAID`] for a view line and a menu made by hand.
+    pub source: SourceId,
 }
 
 impl MenuItem {
@@ -151,6 +157,7 @@ impl MenuItem {
             command: None,
             needs_record: false,
             source_scope: None,
+            source: SourceId::UNSAID,
         }
     }
 }
@@ -161,6 +168,8 @@ impl MenuItem {
 pub struct ActionView {
     /// The trigger.
     pub trigger: String,
+    /// The source whose command the action calls (`source =` of the action, or of the place whose slot binds it).
+    pub source: SourceId,
     /// The element id of the place whose command slot the action binds (`block:board/main`); `None` = a trigger of the page.
     pub at: Option<String>,
     /// The command name (`create`, `move`, ...); actions that start a workflow are not read here.
@@ -202,18 +211,21 @@ impl View {
     /// The feeds with the slot locks the places carry NOW (the bind step adds them after the view is made).
     #[must_use]
     pub fn feeds_now(&self) -> Vec<crate::feed::Feed> {
-        let locks = |block: &str| {
+        let locks = |block: &str, source: u32| {
             self.pages
                 .iter()
                 .flat_map(|p| &p.places)
-                .find(|pl| pl.block == block)
+                .find(|pl| {
+                    pl.block == block
+                        && (pl.source == SourceId::UNSAID || pl.source.number() == source)
+                })
                 .map(|pl| pl.slot_locks.clone())
                 .unwrap_or_default()
         };
         self.feeds
             .iter()
             .map(|f| crate::feed::Feed {
-                slot_locks: locks(&f.block),
+                slot_locks: locks(&f.block, f.source),
                 ..f.clone()
             })
             .collect()

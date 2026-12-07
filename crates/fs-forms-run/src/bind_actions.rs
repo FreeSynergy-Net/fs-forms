@@ -12,6 +12,7 @@
 
 use fs_forms_layout::{BindFrom, BlockDoc, ElemId, Layout, PlaceNode};
 
+use crate::form_at::SourceId;
 use crate::view::ActionView;
 use crate::word_key::word_key;
 
@@ -56,6 +57,7 @@ pub(crate) fn from_binds(
             }
             let key = word_key(command);
             out.push(ActionView {
+                source: SourceId::from_layout(layout.doc().source_of(block)),
                 trigger: b.v.slot.clone(),
                 at,
                 command: command.clone(),

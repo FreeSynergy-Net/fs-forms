@@ -3,6 +3,7 @@
 //!
 //! Pattern: Interpreter (the nodes of the composition in, the parts out); the sentences are made here so the surfaces only draw.
 
+use crate::form_at::SourceId;
 use std::fmt::Write as _;
 
 use fs_components_mf2::Mf2Texts;
@@ -21,6 +22,7 @@ pub(crate) enum Part {
         place: String,
         elem: String,
         block: String,
+        source: SourceId,
         title: Option<String>,
         info: PlaceInfo,
     },
@@ -86,11 +88,13 @@ pub(crate) fn parts_with(texts: &Mf2Texts, nodes: &[Node], panels: &Panels) -> V
                     block,
                     title,
                     info,
+                    source,
                     ..
                 } => Part::Block {
                     place: place.clone(),
                     elem: elem.clone(),
                     block: block.clone(),
+                    source: *source,
                     title: title.clone(),
                     info: info.clone(),
                 },

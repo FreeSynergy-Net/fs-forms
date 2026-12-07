@@ -2,6 +2,7 @@
 //!
 //! Pattern: none (tests).
 
+use crate::SourceId;
 use std::sync::Arc;
 
 use fs_components_mf2::{NoDates, date_names};
@@ -33,7 +34,14 @@ pub(super) fn ctx() -> Ctx {
 }
 
 fn place_of(info: &PlaceInfo) -> PlaceInfo {
-    draw_ctx(&ctx(), "calendar", "", (StyleId::Craft, false), info).place
+    draw_ctx(
+        &ctx(),
+        "calendar",
+        ("", SourceId::UNSAID),
+        (StyleId::Craft, false),
+        info,
+    )
+    .place
 }
 
 #[test]
@@ -58,9 +66,9 @@ fn two_placements_with_other_view_are_two_mounts() {
         .expect("a block with a view");
     let ctx = ctx();
     let (week, month) = (from_set([("view", "week")]), from_set([("view", "month")]));
-    assert!(mount(&ctx, &name, "", &week).is_some());
-    assert!(mount(&ctx, &name, "", &month).is_some());
-    assert!(mount(&ctx, &name, "", &week).is_some());
+    assert!(mount(&ctx, &name, ("", SourceId::UNSAID), &week).is_some());
+    assert!(mount(&ctx, &name, ("", SourceId::UNSAID), &month).is_some());
+    assert!(mount(&ctx, &name, ("", SourceId::UNSAID), &week).is_some());
     let slots = ctx.mounts.lock().unwrap();
     assert_eq!(slots.len(), 2, "one mount per (block, look, info)");
     assert_ne!(slots[0].info, slots[1].info);
@@ -75,9 +83,9 @@ fn two_places_of_one_block_keep_each_its_mount_over_a_rebuild() {
         .expect("a block with a view");
     let ctx = ctx();
     let same = from_set([("view", "week")]);
-    let first = mount(&ctx, &name, "block:p/a", &same).expect("a");
-    assert!(mount(&ctx, &name, "block:p/b", &same).is_some());
-    let again = mount(&ctx, &name, "block:p/a", &same).expect("a again");
+    let first = mount(&ctx, &name, ("block:p/a", SourceId::UNSAID), &same).expect("a");
+    assert!(mount(&ctx, &name, ("block:p/b", SourceId::UNSAID), &same).is_some());
+    let again = mount(&ctx, &name, ("block:p/a", SourceId::UNSAID), &same).expect("a again");
     assert!(
         std::ptr::eq(
             Arc::as_ptr(&first).cast::<()>(),
@@ -98,7 +106,7 @@ fn the_clock_of_the_host_arrives_at_the_component() {
     let got = draw_ctx(
         &ctx,
         "calendar",
-        "",
+        ("", SourceId::UNSAID),
         (StyleId::Craft, false),
         &PlaceInfo::default(),
     );

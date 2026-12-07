@@ -8,6 +8,7 @@
 //! Pattern: Interpreter (plan in, tree out) with the catalog asked for every block (Abstract Factory seen from the host: it never
 //! picks, it only asks whether the chosen block is built). Nothing is dropped: every lock of the plan is in the tree.
 
+use crate::form_at::SourceId;
 use fs_forms_bind::BindCode;
 
 use crate::catalog::Catalog;
@@ -36,6 +37,8 @@ pub enum Node {
         elem: String,
         /// The block the catalog chose.
         block: String,
+        /// The source that feeds the placement.
+        source: SourceId,
         /// Locks of single slots (the block shows them itself).
         slot_locks: Vec<Coded>,
         /// The words of the placement's title, if there are any.
@@ -131,6 +134,7 @@ fn screen(page: &PageView, catalog: &dyn Catalog) -> ScreenTree {
                 place: p.place.clone(),
                 elem: p.elem.clone(),
                 block: p.block.clone(),
+                source: p.source,
                 slot_locks: p.slot_locks.clone(),
                 title: p.title.clone(),
                 info: p.info.clone(),

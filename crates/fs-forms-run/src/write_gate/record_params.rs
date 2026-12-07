@@ -29,11 +29,11 @@ impl WriteGate {
     /// The parameters the dialog of `command` asks for `record`: all the module declares except those the record supplies.
     pub(super) fn asked_params(&self, command: &str, record: Option<&str>) -> Vec<Param> {
         let supplied = Self::supplied_by_record(
-            self.records.command_decl(self.source(), command).as_ref(),
+            self.records.command_decl(self.source, command).as_ref(),
             record,
         );
         self.records
-            .command_params(self.source(), command)
+            .command_params(self.source, command)
             .into_iter()
             .filter(|p| !supplied.contains(&p.name))
             .collect()

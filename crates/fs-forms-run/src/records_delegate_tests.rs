@@ -121,6 +121,7 @@ fn records_that_forward_only_part_of_the_gesture_side_show_the_symptom_of_the_st
     d.may.push(MAKE.to_owned());
     let place = "block:board/main";
     let act = |at: &str, trigger: &str, command: &str| ActionView {
+        source: crate::SourceId::UNSAID,
         trigger: trigger.into(),
         at: Some(at.into()),
         command: command.into(),
@@ -130,6 +131,7 @@ fn records_that_forward_only_part_of_the_gesture_side_show_the_symptom_of_the_st
         hint: String::new(),
     };
     let gate = WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(Held {
             records: records(&w, d),
         }),
@@ -160,6 +162,7 @@ fn records_that_forward_only_part_of_the_gesture_side_show_the_symptom_of_the_st
     );
     // the create: the module's `may` of the page names it, the records cannot say so
     let empty = WriteGate {
+        source: crate::SourceId::UNSAID,
         place: "block:board/empty".into(),
         block: "empty-state".into(),
         ..gate

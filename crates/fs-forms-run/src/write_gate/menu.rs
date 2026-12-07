@@ -20,6 +20,7 @@ use fs_interfaces::forms::Art;
 
 use super::WriteGate;
 use super::choices_of::{ChoicesOf, Declared};
+use crate::choice_records::bound_to;
 use crate::command_params::{Access, DeclaredCommand, Param, ParamKind};
 use crate::view::ActionView;
 use crate::word_key::word_key;
@@ -106,7 +107,7 @@ impl WriteGate {
         a.confirm
             || self
                 .records
-                .command_decl(self.source(), &a.command)
+                .command_decl(self.source, &a.command)
                 .is_some_and(|d| d.access == Some(Access::Delete) && d.revert.is_none())
     }
 
@@ -115,7 +116,7 @@ impl WriteGate {
         self.menu_actions()
             .into_iter()
             .map(|a| {
-                let decl = self.records.command_decl(self.source(), &a.command);
+                let decl = self.records.command_decl(self.source, &a.command);
                 let danger = decl
                     .as_ref()
                     .is_some_and(|d| d.access == Some(Access::Delete));
@@ -152,7 +153,7 @@ impl WriteGate {
         field.repeats = p.repeats;
         field.context = crate::command_params::context_of(p);
         // the options the module names a source for (`source` of the parameter): the dialog turns the field into a choice while it answers
-        field.source = ChoicesOf::of(&Declared, p);
+        field.source = ChoicesOf::of(&Declared, p).map(|s| bound_to(self.source, s));
         field.min = p.min;
         field.max = p.max;
         field.hint = p.hint.as_deref().map(say);
@@ -215,7 +216,7 @@ impl WriteGate {
             return Err(WriteRefused::ambiguous(gesture.trigger));
         };
         self.may_gesture(gesture, record)?;
-        let decl = self.records.command_decl(self.source(), &action.command);
+        let decl = self.records.command_decl(self.source, &action.command);
         let items = self.items_of(&self.asked_params(&action.command, record), record);
         let word = self.word_of(action, decl.as_ref());
         let confirm = self.asks_first(action).then(|| ConfirmAsk {

@@ -41,6 +41,7 @@ pub(super) fn gate(
         vec![param(&title, true), param("note", false)],
     )];
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(recs),
         actions: Arc::new(actions),
         form: "cards-in-columns".into(),

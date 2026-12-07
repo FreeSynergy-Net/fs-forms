@@ -24,7 +24,7 @@ use fs_components_core::page_scope::PageScope;
 
 use crate::create_ask::{Question, needs_of};
 use crate::draw::Ctx;
-use crate::form_at::FormAt;
+use crate::form_at::{FormAt, SourceId};
 use crate::records::Records;
 use crate::view::{ActionView, MenuItem, MenuState, View};
 use crate::write_gate::WriteGate;
@@ -58,21 +58,26 @@ impl Click {
     }
 }
 
-/// The form whose page may run `command` without a record (create), if any: the FIRST such form of the program (a program with several
-/// forms and the same command is ambiguous until the line knows the page it stands on).
-fn form_for(records: &dyn Records, command: &str, record: Option<&str>) -> Option<String> {
+/// The form of the source `source` whose page may run `command` without a record (create), or on `record`, if any: the FIRST such form
+/// that source serves.
+fn form_for(
+    records: &dyn Records,
+    source: SourceId,
+    command: &str,
+    record: Option<&str>,
+) -> Option<String> {
     records
         .forms()
         .iter()
         .map(|d| d.declared.form.name.clone())
-        .find(|f| records.can_command(FormAt::unsaid(f), command, record))
+        .find(|f| records.can_command(FormAt::new(source, f), command, record))
 }
 
 /// The record a line of a selection works on: the one chosen in the scope its command binds (`context` of its parameter, as
 /// `task.create` takes the board); a command that binds none (`board.rename` takes only a name) falls back to the scope of the SOURCE
 /// the entry calls (`item.source_scope`). `None` = nothing chosen yet (or no scope at all), so the line cannot run.
 fn chosen_record(click: &Click, item: &MenuItem, command: &str) -> Option<String> {
-    let scope = needs_of(&click.ctx, command).or_else(|| item.source_scope.clone())?;
+    let scope = needs_of(&click.ctx, item.source, command).or_else(|| item.source_scope.clone())?;
     click.scope.chosen(&scope)
 }
 
@@ -86,8 +91,9 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         None
     };
     let ctx = &click.ctx;
-    let form = form_for(&*ctx.records, command, record.as_deref())?;
+    let form = form_for(&*ctx.records, item.source, command, record.as_deref())?;
     let action = ActionView {
+        source: item.source,
         trigger: "activate".to_owned(),
         at: Some(PLACE.to_owned()),
         command: command.to_owned(),
@@ -100,6 +106,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         records: Arc::clone(&ctx.records),
         actions: Arc::new(vec![action.clone()]),
         form: form.clone(),
+        source: item.source,
         block: "empty-state".to_owned(),
         place: PLACE.to_owned(),
         after: ctx.after_write.clone(),
@@ -173,6 +180,6 @@ mod selected_source_tests;
 #[cfg(test)]
 mod selected_tests;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 #[cfg(test)]
 mod window_tests;

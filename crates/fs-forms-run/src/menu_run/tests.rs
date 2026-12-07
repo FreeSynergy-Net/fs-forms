@@ -29,7 +29,7 @@ pub(super) fn description(file: &str, lang: &str) -> View {
         .expect("the description reads")
 }
 
-pub(super) fn click(records: Arc<dyn Records>) -> Click {
+pub(crate) fn click(records: Arc<dyn Records>) -> Click {
     let locale = Locale::english();
     Click::of(&ctx_of(
         &words(&locale),

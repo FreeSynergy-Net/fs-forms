@@ -4,6 +4,7 @@
 //! Pattern: none (tests; a view that makes a signal in `mount` and in `refresh`, a real `BuildScope`). Mutant (by hand, red): `Owner::detached`
 //! out of `ViewFor::mount` or out of `refresh_kept`.
 
+use crate::SourceId;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components::blinc::core::owner::BuildScope;
@@ -60,7 +61,7 @@ fn signals_of_mount_and_refresh_outlive_a_discarded_build() {
     let given = draw_ctx(
         &ctx(),
         "select",
-        "",
+        ("", SourceId::UNSAID),
         (StyleId::Craft, false),
         &PlaceInfo::default(),
     );
@@ -68,8 +69,14 @@ fn signals_of_mount_and_refresh_outlive_a_discarded_build() {
     let pass = scope.begin();
     // the control: what is made plainly during the build dies with it
     let plain = signal(1u8);
-    let mounted = view.mount(input_for(&NoRecords, "select", &[]), given);
-    refresh_kept(&*mounted, input_for(&NoRecords, "select", &[]));
+    let mounted = view.mount(
+        input_for(&NoRecords, ("select", SourceId::UNSAID), &[]),
+        given,
+    );
+    refresh_kept(
+        &*mounted,
+        input_for(&NoRecords, ("select", SourceId::UNSAID), &[]),
+    );
     scope.discard(pass);
     assert_eq!(plain.try_get(), None, "the build was disposed");
     let made = made.lock().unwrap_or_else(PoisonError::into_inner);

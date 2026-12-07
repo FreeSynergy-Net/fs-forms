@@ -6,6 +6,7 @@
 //! Pattern: none (tests; `FormRecords` over a spy writer, the real `select` view and the real page scope). Mutant (by hand, red): the
 //! `refresh` of a kept mount out of `mount` -> the choice stays on the deleted record.
 
+use crate::SourceId;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_core::page_scope::PageScope;
@@ -56,7 +57,7 @@ fn page(keep: usize) -> (Arc<Told>, Arc<HostScope>, super::Ctx, String, Vec<Stri
     ctx.records = told.clone();
     ctx.scope = scope.clone();
     let info = from_set([("scope", "boards")]);
-    mount(&ctx, "select", "side", &info).expect("the select is drawn");
+    mount(&ctx, "select", ("side", SourceId::UNSAID), &info).expect("the select is drawn");
     scope.choose("boards", Some(&gone));
     // the module deleted the record: the forms read again lack it; `keep` records are left (new keys after the first one)
     let mut after = all;
@@ -77,7 +78,7 @@ fn page(keep: usize) -> (Arc<Told>, Arc<HostScope>, super::Ctx, String, Vec<Stri
         .fresh
         .write()
         .unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(vec![after]));
-    mount(&ctx, "select", "side", &info).expect("drawn again");
+    mount(&ctx, "select", ("side", SourceId::UNSAID), &info).expect("drawn again");
     (told, scope, ctx, gone, left)
 }
 

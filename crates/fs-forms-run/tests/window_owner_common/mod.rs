@@ -36,6 +36,7 @@ pub fn view(title: &str, block: &str) -> View {
             frame: "workbench".into(),
             locks: Vec::new(),
             places: vec![PlaceView {
+                source: fs_forms_run::SourceId::UNSAID,
                 title: None,
                 place: "form".into(),
                 seq: 1,

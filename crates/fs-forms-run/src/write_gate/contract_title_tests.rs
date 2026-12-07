@@ -28,6 +28,7 @@ fn the_title_is_the_word_of_the_module_and_the_message_of_the_description_overri
     let mut a = action(Some(PLACE), "menu", "x.edit");
     a.label = "Bearbeiten".into();
     let g = WriteGate {
+        source: crate::SourceId::UNSAID,
         actions: Arc::new(vec![a]),
         ..gate_of(vec![decl], &[], "menu", "x.edit").0
     };

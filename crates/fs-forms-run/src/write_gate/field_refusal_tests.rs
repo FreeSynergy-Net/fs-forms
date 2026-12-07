@@ -37,6 +37,7 @@ impl Records for Names {
 #[test]
 fn a_refusal_that_names_a_field_reaches_the_dialog_with_it_and_one_that_does_not_has_none() {
     let g = WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(Names),
         actions: Arc::new(vec![action(Some(PLACE), "menu", EDIT)]),
         form: "cards-in-columns".into(),
@@ -88,6 +89,7 @@ fn a_module_that_names_the_argument_it_refuses_reaches_the_dialog_through_the_re
         ..crate::form_data::FormRecords::default()
     };
     let g = WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(records),
         actions: Arc::new(vec![action(Some(PLACE), "menu", "x.edit")]),
         form: "cards-in-columns".into(),

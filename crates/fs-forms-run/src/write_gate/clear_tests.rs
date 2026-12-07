@@ -76,6 +76,7 @@ fn a_cleared_field_on_the_command_way_reaches_the_module_as_an_empty_text() {
         calls: Mutex::new(Vec::new()),
     });
     let g = WriteGate {
+        source: crate::SourceId::UNSAID,
         records: keeps.clone(),
         actions: Arc::new(vec![action(Some(PLACE), "menu", "x.edit")]),
         form: "cards-in-columns".into(),

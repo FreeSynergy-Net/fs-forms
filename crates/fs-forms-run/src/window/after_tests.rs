@@ -91,9 +91,11 @@ fn en() -> Locale {
 
 fn gate(records: Arc<dyn Records>, after: AfterWrite) -> WriteGate {
     WriteGate {
+        source: crate::SourceId::UNSAID,
         say: crate::write_gate::identity_say(),
         records,
         actions: Arc::new(vec![ActionView {
+            source: crate::SourceId::UNSAID,
             trigger: "drop".into(),
             at: Some("block:board/main".into()),
             command: "card.move".into(),

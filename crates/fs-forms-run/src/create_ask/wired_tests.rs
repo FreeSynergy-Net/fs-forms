@@ -31,6 +31,7 @@ impl Surface for Shown {
 fn state(c: &Ctx) -> EmptyState {
     let (block, _) = crate::blocks::forms_of_blocks().remove(0);
     let part = Part::Block {
+        source: crate::SourceId::UNSAID,
         place: "p".into(),
         elem: "e".into(),
         block,

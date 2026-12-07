@@ -33,6 +33,8 @@ pub(crate) struct WriteGate {
     pub records: Arc<dyn Records>,
     pub actions: Arc<Vec<ActionView>>,
     pub form: String,
+    /// The source the questions of this gate are about: of the place (a gesture on its records) or of the action (a command of the page).
+    pub source: SourceId,
     /// The block of the place (its command slots tell which arguments a gesture carries).
     pub block: String,
     /// The element id of the place: an `[[action]]` binds a gesture of THIS place with `at`.
@@ -54,13 +56,7 @@ pub(crate) fn identity_say() -> Arc<dyn crate::module_words::SayWith> {
 impl WriteGate {
     /// The address of the form of this gate.
     fn at(&self) -> FormAt<'_> {
-        FormAt::new(self.source(), &self.form)
-    }
-
-    /// The source the questions of this gate are about.
-    #[allow(clippy::unused_self)]
-    fn source(&self) -> SourceId {
-        SourceId::UNSAID
+        FormAt::new(self.source, &self.form)
     }
 
     /// The command the module binds to the channel (the key of the contract, `card.move`); none = not bound.

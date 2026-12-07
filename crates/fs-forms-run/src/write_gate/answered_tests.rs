@@ -28,6 +28,7 @@ fn gate(w: &Arc<FakeWriter>) -> WriteGate {
             .collect(),
     )];
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(r),
         actions: Arc::new(vec![action(Some(PLACE), "quick-add", CREATE)]),
         form: "cards-in-columns".into(),

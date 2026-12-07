@@ -43,8 +43,10 @@ impl Records for Asking {
 fn invoke_answers_with_ask_and_the_question_of_the_records_is_refused_with_its_own_code_not_as_unsupported()
  {
     let gate = WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(Asking),
         actions: Arc::new(vec![ActionView {
+            source: crate::SourceId::UNSAID,
             trigger: "drop".into(),
             at: Some("block:board/main".into()),
             command: "card.move".into(),

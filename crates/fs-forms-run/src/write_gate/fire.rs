@@ -105,7 +105,7 @@ impl WriteGate {
         if gesture.answered
             && !self
                 .records
-                .command_params(self.source(), &action.command)
+                .command_params(self.source, &action.command)
                 .is_empty()
         {
             return Ok(Way::Command(action.command.clone()));

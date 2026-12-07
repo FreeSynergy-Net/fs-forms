@@ -10,7 +10,7 @@ use fs_forms_bind::{
 use fs_interfaces::forms::{Art, Count as Cnt, catalog};
 use fs_types::interface::InterfaceVersion;
 
-use crate::form_at::FormAt;
+use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
 use crate::records::Records;
 use crate::view::{Coded, View};
@@ -140,12 +140,17 @@ fn coded(c: &fs_forms_bind::Coded) -> Coded {
 /// The codes the match says for the form `block` draws, when the connected module offers it; empty = fits (or nothing is offered:
 /// then the block is drawn empty by the existing notices). Yellow results (a fallback) lock nothing.
 pub fn problems(block: &str, records: &dyn Records) -> Vec<Coded> {
+    problems_at(block, records, SourceId::UNSAID)
+}
+
+/// [`problems`] for the placement fed by `source`.
+fn problems_at(block: &str, records: &dyn Records, source: SourceId) -> Vec<Coded> {
     // the forms the block draws, from the component; the module offers one of them or there is nothing to match
     let drawn = crate::blocks::forms_of(block);
     let forms_of_module = records.forms();
     let Some(data) = drawn
         .iter()
-        .find_map(|f| FormData::at(&forms_of_module, FormAt::unsaid(f.name())))
+        .find_map(|f| FormData::at(&forms_of_module, FormAt::new(source, f.name())))
     else {
         return Vec::new();
     };
@@ -159,7 +164,7 @@ pub fn problems(block: &str, records: &dyn Records) -> Vec<Coded> {
 pub(crate) fn lock_misfits(view: &mut View, records: &dyn Records) -> bool {
     let mut any = false;
     for place in view.pages.iter_mut().flat_map(|p| p.places.iter_mut()) {
-        let codes = problems(&place.block, records);
+        let codes = problems_at(&place.block, records, place.source);
         any |= !codes.is_empty();
         place.locks.extend(codes);
     }

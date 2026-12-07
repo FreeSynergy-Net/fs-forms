@@ -30,6 +30,7 @@ fn gate(page_may: bool, row_may: bool, w: &Arc<FakeWriter>) -> WriteGate {
             .push(MAKE.to_owned());
     }
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(records(w, d)),
         actions: Arc::new(vec![action(Some(PLACE), "activate", MAKE)]),
         form: "cards-in-columns".into(),

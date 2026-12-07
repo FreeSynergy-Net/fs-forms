@@ -41,6 +41,7 @@ fn gate_of(ctx: &Ctx, form: String, elem: &str, action: &ActionView) -> WriteGat
         records: ctx.records.clone(),
         actions: Arc::new(vec![action.clone()]),
         form,
+        source: action.source,
         block: "empty-state".to_owned(),
         place: elem.to_owned(),
         after: ctx.after_write.clone(),
@@ -50,8 +51,8 @@ fn gate_of(ctx: &Ctx, form: String, elem: &str, action: &ActionView) -> WriteGat
 
 /// The gate of ONE action of the empty state: of the form the page draws, or, when the module says that form may not make this record,
 /// of the form the module lets the command run on. A command of the module belongs to the form of ITS records, not of the form the
-/// page draws (`board.create` is a command of the boards, while the page draws tasks), so the host asks the records which form says
-/// the person may, and the call is made on that form. `None` = no form of the records says it.
+/// page draws (`board.create` is a command of the boards, while the page draws tasks), so only the forms the SOURCE of the action
+/// serves are asked, and the call is made on that form. `None` = no form of that source says it.
 fn gate_for(ctx: &Ctx, form: &str, elem: &str, action: &ActionView) -> Option<WriteGate> {
     let may = |name: &str| {
         let gate = gate_of(ctx, name.to_owned(), elem, action);
@@ -137,9 +138,9 @@ impl Question {
 /// The scope an action needs before it is offered: the `context` its command declares at a parameter (`task.create` names the board it
 /// belongs to: `"context": "boards"`), so "New task" stands beside "New board" only while a board is chosen. A command without a
 /// `context` parameter is always offered. Nothing here knows a command; the module says it.
-pub(crate) fn needs_of(ctx: &Ctx, command: &str) -> Option<String> {
+pub(crate) fn needs_of(ctx: &Ctx, source: SourceId, command: &str) -> Option<String> {
     ctx.records
-        .command_decl(SourceId::UNSAID, command)?
+        .command_decl(source, command)?
         .params
         .iter()
         .find_map(crate::command_params::context_of)
@@ -188,7 +189,7 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
             format!("{elem}-action-{name}")
         };
         out.push(Offer {
-            needs: needs_of(ctx, &action.command),
+            needs: needs_of(ctx, action.source, &action.command),
             label: action.label.clone(),
             form: gate_form,
             unaskable: !declared && field.is_empty(),

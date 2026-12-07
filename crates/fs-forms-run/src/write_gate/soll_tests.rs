@@ -118,6 +118,7 @@ fn create_gate(w: &Arc<FakeWriter>, params: bool, confirm: bool) -> WriteGate {
     let mut a = action(Some(PLACE), "quick-add", CREATE);
     a.confirm = confirm;
     WriteGate {
+        source: crate::SourceId::UNSAID,
         records: Arc::new(r),
         actions: Arc::new(vec![a]),
         form: "cards-in-columns".into(),

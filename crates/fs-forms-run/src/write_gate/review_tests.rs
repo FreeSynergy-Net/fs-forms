@@ -77,6 +77,7 @@ fn over_with(
         params,
     });
     let g = WriteGate {
+        source: crate::SourceId::UNSAID,
         records: fake.clone(),
         actions: Arc::new(actions),
         form: "cards-in-columns".into(),

@@ -9,6 +9,8 @@ use std::rc::Rc;
 use fs_forms_layout::{ElemRef, LayoutAdmin, LayoutId, OverlayId, Pending, Who};
 
 use super::ctx::Ctx;
+use crate::fail::H;
+use crate::layouts_capnp::{layout_admin, layouts};
 use crate::wire::ids::{read_id, write_id};
 
 /// The administrator's port.
@@ -20,6 +22,13 @@ impl RpcLayoutAdmin {
     pub(crate) fn new(ctx: Rc<Ctx>) -> Self {
         Self { ctx }
     }
+}
+
+/// The administrator's capability of one call, asked for in the name of `who` (a claim, see the module head).
+async fn admin_of(c: layouts::Client, who: &Who) -> H<layout_admin::Client> {
+    let mut a = c.admin_request();
+    a.get().set_by(&who.actor.0);
+    Ok(a.send().promise.await?.get()?.get_admin()?)
 }
 
 macro_rules! locking {
@@ -42,9 +51,7 @@ impl LayoutAdmin for RpcLayoutAdmin {
         who: &'a Who,
     ) -> Pending<'a, bool> {
         Box::pin(self.ctx.call(async move |c| {
-            let mut a = c.admin_request();
-            a.get().set_by(&who.actor.0);
-            let admin = a.send().promise.await?.get()?.get_admin()?;
+            let admin = admin_of(c, who).await?;
             let mut req = admin.lock_request();
             locking!(c, req, layout, elem, reason);
             Ok(req.send().promise.await?.get()?.get_changed())
@@ -59,9 +66,7 @@ impl LayoutAdmin for RpcLayoutAdmin {
         who: &'a Who,
     ) -> Pending<'a, bool> {
         Box::pin(self.ctx.call(async move |c| {
-            let mut a = c.admin_request();
-            a.get().set_by(&who.actor.0);
-            let admin = a.send().promise.await?.get()?.get_admin()?;
+            let admin = admin_of(c, who).await?;
             let mut req = admin.unlock_request();
             locking!(c, req, layout, elem, reason);
             Ok(req.send().promise.await?.get()?.get_changed())
@@ -76,9 +81,7 @@ impl LayoutAdmin for RpcLayoutAdmin {
         who: &'a Who,
     ) -> Pending<'a, OverlayId> {
         Box::pin(self.ctx.call(async move |c| {
-            let mut a = c.admin_request();
-            a.get().set_by(&who.actor.0);
-            let admin = a.send().promise.await?.get()?.get_admin()?;
+            let admin = admin_of(c, who).await?;
             let mut req = admin.create_instance_overlay_request();
             write_id(req.get().init_layout(), &layout.0)?;
             req.get().set_lang(lang.unwrap_or(""));

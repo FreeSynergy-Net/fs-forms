@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- r3 (branch `unreviewed/r3`), refactoring, no behaviour change: `fs-layouts-rpc` asks for the administrator capability in one function (`admin_of`) instead of three copies. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch (r3): Umbau ohne Verhaltensänderung: die Verwalter-Fähigkeit wird in `fs-layouts-rpc` an einer Stelle erfragt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.2.0
 Written with AI help (Claude Sonnet 5.5).
 - BREAK (MW-1): the port `Records` is addressed by source. 12 methods take `SourceId` or `FormAt` and `Invocation` carries `source`; the views, gates, menu, empty state, checks and feed carry the number of their source, and the source of a choice travels as the token of `AskSource`. A host that implements `Records` or builds an `Invocation` has to be adapted. An unsaid source answers only while one source serves the form, else it is locked and the window says form and sources once.

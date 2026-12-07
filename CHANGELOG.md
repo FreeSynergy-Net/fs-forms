@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Where an opened form appears is an object of its own (`FormPlace`, `form_place.rs`, Strategy): `OpenedForm` in, shown; `WindowPlace` is the window of its own as before. `SettingsOpener::new` takes a place instead of `Surfaces`. No behaviour change. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Wo ein geöffnetes Formular erscheint, ist jetzt ein eigenes Objekt; am Verhalten ändert sich nichts. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - The title of the settings window lacked the program name ("Settings – ") after a start with `--description` and no `--extends`. The name now comes from the loaded description (`extends` of its key), for the settings window and for `{$program}` in any window title (`run.rs`, `file.rs`). Nothing to pass by the starter. NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Im Titel des Einstellungsfensters fehlte der Programmname; er kommt jetzt aus der geladenen Beschreibung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 

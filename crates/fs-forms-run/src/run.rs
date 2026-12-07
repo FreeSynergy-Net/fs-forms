@@ -13,6 +13,7 @@ use crate::blocks::Blocks;
 use crate::compose::compose;
 use crate::error::{EXIT_CONTRACT, HostError};
 use crate::file::FileLink;
+use crate::form_place::WindowPlace;
 use crate::link::{LayoutLink, SocketLink};
 use crate::settings_open::SettingsOpener;
 use crate::sources::{NoSources, Sources};
@@ -200,7 +201,8 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
     ));
     let settings = sources.settings_port().map(|port| {
         let surfaces = std::sync::Arc::new(BlincSurfaces::default());
-        std::sync::Arc::new(SettingsOpener::new(program, locale.clone(), port, surfaces))
+        let place = std::sync::Arc::new(WindowPlace::new(locale.clone(), surfaces));
+        std::sync::Arc::new(SettingsOpener::new(program, locale.clone(), port, place))
     });
     let widget = match crate::window::window_hosted(
         &texts,

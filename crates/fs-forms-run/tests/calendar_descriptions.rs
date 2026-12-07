@@ -52,11 +52,11 @@ fn every_description_names_the_module_event_as_its_source() {
             .unwrap_or_else(|e| panic!("{name}: {e:?}"));
         let ranges: Vec<&str> = doc.sources.iter().map(|s| s.v.range.as_str()).collect();
         // two sources of the module: 1 = the events, 2 = the calendars (the select)
-        assert_eq!(ranges, ["event@>=0.1.0, <0.2.0"; 2], "{name}");
+        assert_eq!(ranges, ["event@>=0.2.0, <0.3.0"; 2], "{name}");
         // the requirement line is the same range (a file that still says `events@` anywhere is the old name)
         assert!(!text.contains("events@"), "{name}: the old contract name");
         assert_eq!(
-            text.matches("contract = \"event@>=0.1.0, <0.2.0\"").count(),
+            text.matches("contract = \"event@>=0.2.0, <0.3.0\"").count(),
             3,
             "{name}"
         );

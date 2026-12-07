@@ -9,6 +9,7 @@ use fs_components_words::Locale;
 use fs_settings::{CatalogFile, SettingsAnswer};
 
 use crate::args::{Command, parse};
+use crate::form_place::WindowPlace;
 use crate::run::fetch;
 use crate::settings_list::SettingsAsk;
 use crate::settings_open::{SettingsOpener, SettingsParts, SettingsPort};
@@ -57,7 +58,7 @@ fn title_after(words: &[&str]) -> String {
         got.program,
         Locale::english(),
         Arc::new(Host),
-        Arc::new(Nowhere),
+        Arc::new(WindowPlace::new(Locale::english(), Arc::new(Nowhere))),
     );
     opener.page().expect("page").0.title
 }

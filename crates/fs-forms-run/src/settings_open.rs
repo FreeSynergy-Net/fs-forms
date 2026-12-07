@@ -1,17 +1,16 @@
-//! The settings window of the CALLING program: the description `net.freesynergy.Settings/settings` (installed by the host, never a copy
+//! The settings of the CALLING program: the description `net.freesynergy.Settings/settings` (installed by the host, never a copy
 //! built in) drawn READ ONLY with the settings of that one program. This crate filters by the owner itself, whatever the host answers;
 //! a name that is no program name shows nothing.
 //!
 //! What only the host knows comes through [`SettingsPort`]: the program's name, where the installed description is, who answers
-//! `app.settings`. The window is opened through [`Surfaces`]; one per opener, a second choice while it is open does nothing.
+//! `app.settings`. Where the form appears is the injected [`FormPlace`]; one per opener, never a second one while it is open.
 //!
-//! Pattern: Port (`SettingsPort`) with a Factory ([`SettingsOpener`]: parts in, window out).
+//! Pattern: Port (`SettingsPort`) with a Factory ([`SettingsOpener`]: parts in, opened form out).
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use fs_components_app::AppWidget;
 use fs_components_commands::standard::SETTINGS;
 use fs_components_words::Locale;
 use fs_forms_layout::FrontendKey;
@@ -20,14 +19,14 @@ use fs_settings::{Owner, OwnerKind};
 use crate::blocks::Blocks;
 use crate::compose::compose;
 use crate::file::FileLink;
+use crate::form_place::{FormPlace, OpenedForm};
 use crate::from_layout::said;
 use crate::owner_filter::OwnerFilter;
 use crate::records::Records;
 use crate::settings_list::{SettingsAsk, SettingsSources, words_of};
 use crate::sources::Sources;
 use crate::view::{Coded, View};
-use crate::window_owner::host::Surfaces;
-use crate::words::words;
+use crate::window_owner::WindowId;
 
 /// The program and frontend of the description that is opened.
 const EXTENDS: &str = "net.freesynergy.Settings";
@@ -72,12 +71,12 @@ pub trait SettingsPort: Send + Sync {
     fn settings(&self) -> Result<SettingsParts, Coded>;
 }
 
-/// Opens the settings window of one program.
+/// Opens the settings of one program.
 pub struct SettingsOpener {
     caller: String,
     locale: Locale,
     port: Arc<dyn SettingsPort>,
-    surfaces: Arc<dyn Surfaces>,
+    place: Arc<dyn FormPlace>,
     open: Arc<AtomicBool>,
 }
 
@@ -87,13 +86,13 @@ impl SettingsOpener {
         caller: impl Into<String>,
         locale: Locale,
         port: Arc<dyn SettingsPort>,
-        surfaces: Arc<dyn Surfaces>,
+        place: Arc<dyn FormPlace>,
     ) -> Self {
         Self {
             caller: caller.into(),
             locale,
             port,
-            surfaces,
+            place,
             open: Arc::default(),
         }
     }
@@ -143,25 +142,32 @@ impl SettingsOpener {
         Ok((view, records))
     }
 
-    fn window(&self) -> Result<AppWidget, Coded> {
+    fn opened(&self) -> Result<OpenedForm, Coded> {
         let (view, records) = self.page()?;
-        let comp = compose(&view, &Blocks);
-        crate::window::app_with(&words(&self.locale), &self.locale, &view, &comp, records)
-            .map_err(|e| Coded::new("host-notice-window-failed").with("cause", e.to_string()))
+        let composition = compose(&view, &Blocks);
+        Ok(OpenedForm {
+            view,
+            composition,
+            records,
+        })
     }
 
-    /// Opens the window; nothing happens while it is open.
+    /// Opens the settings in the place of this opener; nothing happens while they are open.
     ///
     /// # Errors
-    /// As [`SettingsOpener::page`], or `host-notice-window-failed`.
+    /// As [`SettingsOpener::page`], or the code of the place that could not show them.
     pub fn open(&self) -> Result<(), Coded> {
         if self.open.swap(true, Ordering::SeqCst) {
             return Ok(());
         }
         let open = Arc::clone(&self.open);
-        let shown = self.window().and_then(|app| {
-            self.surfaces
-                .show(app, Box::new(move || open.store(false, Ordering::SeqCst)))
+        let shown = self.opened().and_then(|opened| {
+            let (key, head) = (
+                WindowId::of(&self.caller, FRONTEND),
+                opened.view.title.clone(),
+            );
+            let closed = Box::new(move || open.store(false, Ordering::SeqCst));
+            self.place.show(&key, &head, opened, closed)
         });
         if shown.is_err() {
             self.open.store(false, Ordering::SeqCst);

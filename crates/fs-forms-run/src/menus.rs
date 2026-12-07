@@ -13,10 +13,10 @@ use fs_components_app::{Menu, MenuEntry};
 use fs_components_commands::{FRONTEND, FrontendRow, frontend_line_id};
 use fs_components_mf2::Mf2Texts;
 
-use crate::menu_run::Click;
+use crate::menu_run::{Click, Missing};
 use crate::view::{MenuItem, MenuState, View};
 
-fn menu_entry(texts: &Mf2Texts, item: &MenuItem) -> Option<MenuEntry> {
+fn menu_entry(texts: &Mf2Texts, item: &MenuItem, missing: Option<&Missing>) -> Option<MenuEntry> {
     match item.state {
         MenuState::Hidden => None, // rights come before "coming": a command she may not run is not shown at all
         // a line of a view is the view this description draws: on, nothing to switch (the other views are other frontends)
@@ -24,6 +24,9 @@ fn menu_entry(texts: &Mf2Texts, item: &MenuItem) -> Option<MenuEntry> {
             Some(MenuEntry::new(&item.id, &item.label).radio(true))
         }
         MenuState::Enabled => Some(MenuEntry::new(&item.id, &item.label)),
+        // only a choice is missing: the line keeps its word and says what to choose, it is not "coming"
+        MenuState::Coming if missing.is_some() => missing
+            .map(|m| MenuEntry::new(&item.id, &item.label).disabled_because(m.sentence(texts))),
         // described but nothing behind it: said on the line and in its tooltip, never a line that looks open
         MenuState::Coming => Some(
             MenuEntry::new(
@@ -57,7 +60,8 @@ fn split_menus(
     let mut groups: Vec<(String, Vec<MenuEntry>)> = Vec::new();
     let mut views = Vec::new();
     for item in crate::menu_run::resolved(view, click) {
-        let Some(entry) = menu_entry(texts, &item) else {
+        let missing = click.and_then(|c| crate::menu_run::missing(view, c, &item));
+        let Some(entry) = menu_entry(texts, &item, missing.as_ref()) else {
             continue;
         };
         if apart && item.is_view() {

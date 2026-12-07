@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- A menu line that only waits for a choice of the page (Task > New task without a board, Board > Rename without one) no longer says "coming soon": it keeps its word, stays locked and says in one sentence what to choose (`host-menu-needs-choice`, en/de; the word is the `what` of the select of that scope). Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Fehlt nur eine Auswahl (z. B. kein Board), steht nicht mehr "kommt noch" am Menüeintrag, sondern ein Satz, was zu wählen ist. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.2.2
 - A dragged appointment was refused by the module (`form-source-bad-arguments`): the host sent `calendar`, which the module binds for display and `event.update` does not take. A gesture now sends only what the command declares; a value the command does not declare is left out while it stays as the record has it, and a gesture that would change it is refused as a whole with a sentence (`form-write-undeclared`, de and en; `write/declared.rs`). `--check`: `slot-args-not-params` is red only when the command declares NONE of the values of the gesture (a partly mistyped binding is no longer reported there). A bare refusal code a component asks for gets the host's sentence. Written with AI help (Claude Sonnet 5.5).

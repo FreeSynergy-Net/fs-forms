@@ -22,6 +22,7 @@ host-page-empty = Diese Seite ist leer
 host-menu-needs-selection = Der Eintrag wirkt auf einen gewählten Datensatz: erst einen wählen.
 host-menu-coming-why = Der Eintrag ist beschrieben, aber noch ist nichts daran angeschlossen.
 host-menu-coming = kommt noch
+host-menu-needs-choice = Bei „{$what}“ ist noch nichts gewählt: erst auf dieser Seite wählen oder anlegen.
 host-screen-error = Problem
 host-error-layout-unreadable = Die Beschreibung dieses Frontends ist nicht lesbar oder besteht die Prüfung nicht
 host-notice-no-providers = Datenquellen sind in dieser Version nicht angeschlossen; die Teile zeigen ihren Rahmen, keine Daten

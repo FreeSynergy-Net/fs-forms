@@ -9,7 +9,7 @@ use fs_components_app::{AppWidget, Menu, MenuEntry};
 use fs_components_words::Locale;
 use fs_forms_run::{
     Blocks, Coded, FileLink, SettingsAsk, SettingsOpener, SettingsParts, SettingsPort, Surfaces,
-    View, app_hosted, compose, words,
+    View, WindowPlace, app_hosted, compose, words,
 };
 use fs_settings::{CatalogFile, SettingsAnswer, SettingsView};
 
@@ -58,12 +58,11 @@ fn month(lang: &str) -> View {
 }
 
 fn opener(program: &'static str, shown: &Arc<Shown>) -> Arc<SettingsOpener> {
-    let surfaces: Arc<dyn Surfaces> = shown.clone();
     Arc::new(SettingsOpener::new(
         CALENDARS,
         Locale::english(),
         Arc::new(FakeHost(program)),
-        surfaces,
+        Arc::new(WindowPlace::new(Locale::english(), shown.clone())),
     ))
 }
 
@@ -153,8 +152,9 @@ fn only_the_rows_of_the_owner_and_the_sentence_when_there_are_none() {
         ),
     ] {
         let locale = Locale::parse(lang).expect("tag");
-        let shown: Arc<dyn Surfaces> = Arc::new(Shown::default());
-        let o = SettingsOpener::new(CALENDARS, locale, Arc::new(FakeHost("calendars")), shown);
+        let shown = Arc::new(Shown::default());
+        let place = Arc::new(WindowPlace::new(locale.clone(), shown));
+        let o = SettingsOpener::new(CALENDARS, locale, Arc::new(FakeHost("calendars")), place);
         let (view, _) = o.page().expect("page");
         let empty = view.pages[0]
             .places

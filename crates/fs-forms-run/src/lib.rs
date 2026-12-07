@@ -40,6 +40,7 @@ mod file_places;
 mod form_at;
 mod form_check;
 mod form_data;
+mod form_place;
 mod from_layout;
 mod from_places;
 mod frontend_cell;
@@ -118,6 +119,7 @@ pub use file::{FileLink, Loaded};
 pub use form_at::{FormAt, SourceId};
 pub use form_check::{Finding, problems as form_problems, report as form_report};
 pub use form_data::{FormData, FormRecords, FormRow, input_of};
+pub use form_place::{FormPlace, OpenedForm, WindowPlace};
 pub use from_layout::view_of;
 /// The answer of a call to the module (the macro [`delegate_gestures`] names it).
 pub use fs_components_kanban::Answer;

@@ -2,7 +2,11 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
-## Unreleased
+## 0.2.0
+Written with AI help (Claude Sonnet 5.5).
+- BREAK (MW-1): the port `Records` is addressed by source. 12 methods take `SourceId` or `FormAt` and `Invocation` carries `source`; the views, gates, menu, empty state, checks and feed carry the number of their source, and the source of a choice travels as the token of `AskSource`. A host that implements `Records` or builds an `Invocation` has to be adapted. An unsaid source answers only while one source serves the form, else it is locked and the window says form and sources once.
+- Fix: the prefill of a field is the value of that field. Before, it was the first value of the channel the field is mapped to, so the edit dialog of a task without a due date showed its label in "Due" and refused to save.
+- Pins: fs-components, fs-notification, fs-settings v0.2.4 -> v0.2.5 (c3601b2a, `AskSource` token).
 - Pins: fs-components v0.2.4 (c8d15b36, brings Blinc `fs-blinc-3.4`), CI fs-tool-release c71ee4f1. No code change. Written with AI help (Claude Sonnet 5.5).
 - The task descriptions choose the first board at start: the six copies in `forms/tasks/` are byte-equal to fs-tasks 425d25e7 (`at-start = "first"` on `select`), and the test contract says 0.12.0 (branch `unreviewed/forms-at-start`; written with AI help, Claude Sonnet 5.5). Needs the fs-components release with block contract 0.12.0; an older host ignores the attribute. NOT seen in a real window.
 - Blinc `fs-blinc-3.4` (branch `unreviewed/forms-blinc-3.4`, on main c2a4b85; written with AI help, Claude Sonnet 5.5; review blinc34 M1-M3). Blinc comes only through fs-components, so the raise lands with its next release. Blinc 3.4 merges where 3.3 made a fresh tree and disposes what a merged build owns early: a mounted component is now mounted and refreshed owned by no build (`Owner::detached` in `draw`; signals made there stay until the program ends, bounded by the re-mounts of a page). New: `tests/drawn_run.rs` draws two real windows offscreen (`blinc_recorder` Headless, a dev-dependency on the same tag) with typing, live resize, menu, dialog, dark switch and scrolling; `draw::owner_tests` goes red without the detached owner (the two drawn runs stay green without it: no view used there makes a signal while mounting). The wiki block editor is not shown by this host. NOT seen in a real window; no Windows run.

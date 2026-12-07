@@ -86,12 +86,15 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
         for arg in args.iter().filter(|x| def.channel(x).is_none()) {
             out.push(finding("action-arg-unknown", a, true, ("arg", arg)));
         }
-        // an argument of the slot that is no parameter of the command could never be written: red (the parameters are the module's)
+        // a gesture whose command declares NONE of its values could write nothing: red (the parameters are the module's); next to a
+        // declared one, an undeclared value is bound for display (`write::declared` leaves it out or refuses the change)
         let params = records.command_params(a.source, &a.command);
-        if !params.is_empty() {
+        let declared = |arg: &str| {
+            crate::write::field_of(data, arg).is_some_and(|f| params.iter().any(|p| p.name == f))
+        };
+        if !params.is_empty() && !args.iter().any(|arg| declared(arg)) {
             for arg in &args {
-                let field = crate::write::field_of(data, arg);
-                if field.is_some_and(|f| !params.iter().any(|p| p.name == f)) {
+                if crate::write::field_of(data, arg).is_some() {
                     out.push(finding("slot-args-not-params", a, true, ("arg", arg)));
                 }
             }

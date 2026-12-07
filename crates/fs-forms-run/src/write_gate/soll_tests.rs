@@ -113,7 +113,11 @@ fn what_the_record_supplies_is_refused_as_an_argument_even_when_no_parameters_ar
 fn create_gate(w: &Arc<FakeWriter>, params: bool, confirm: bool) -> WriteGate {
     let mut r = records(w, data());
     if params {
-        r.declared = vec![declared(CREATE, vec![param("title", true)])];
+        // the dialog asks `title`; the channel way writes the fields of the module, which the command declares too
+        let d = data();
+        let mut params = vec![param("title", true)];
+        params.extend(["title", "column"].map(|c| param(&field(&d, c), false)));
+        r.declared = vec![declared(CREATE, params)];
     }
     let mut a = action(Some(PLACE), "quick-add", CREATE);
     a.confirm = confirm;

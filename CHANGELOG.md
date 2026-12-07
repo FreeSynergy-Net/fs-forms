@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- The title of the settings window lacked the program name ("Settings – ") after a start with `--description` and no `--extends`. The name now comes from the loaded description (`extends` of its key), for the settings window and for `{$program}` in any window title (`run.rs`, `file.rs`). Nothing to pass by the starter. NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Im Titel des Einstellungsfensters fehlte der Programmname; er kommt jetzt aus der geladenen Beschreibung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.4.1
 - fs-forms-testdata: fs-events and fs-person-directory 0.6 (were 0.4), so a host on planning 0.6.0 has one state of each. No code change. Written with AI help (Claude Sonnet 5.5).

@@ -97,12 +97,13 @@ pub fn run_code_in(args: &[String], sources: &dyn Sources, frontend_places: &[Pa
     }
 }
 
-/// What a fetch brings: the view, the checked description it was made from (a description on disk; the socket gives none yet) and
-/// the line `frontend <id> from <file>`.
+/// What a fetch brings: the view, the checked description it was made from (a description on disk; the socket gives none yet),
+/// the line `frontend <id> from <file>` and the `AppStream` id of the program the window is for.
 pub(crate) struct Fetched {
     pub(crate) view: View,
     pub(crate) layout: Option<Layout>,
     pub(crate) line: Option<String>,
+    pub(crate) program: String,
 }
 
 pub(crate) fn fetch(c: &Config, frontend_places: &[PathBuf]) -> Result<Fetched, HostError> {
@@ -111,10 +112,13 @@ pub(crate) fn fetch(c: &Config, frontend_places: &[PathBuf]) -> Result<Fetched, 
         let files = FileLink::new(path, lang).with_frontend_places(frontend_places.to_vec());
         let loaded = files.load(&c.extends, &c.frontend)?;
         let line = loaded.line();
+        // `--extends` may be left out here; the loaded description always says which program it is for
+        let program = loaded.layout.doc().key.extends.clone();
         return Ok(Fetched {
             view: loaded.view,
             layout: Some(loaded.layout),
             line: Some(line),
+            program,
         });
     }
     let view = SocketLink::open(c.forms_socket.as_deref())?.resolve(&c.extends, &c.frontend)?;
@@ -122,6 +126,7 @@ pub(crate) fn fetch(c: &Config, frontend_places: &[PathBuf]) -> Result<Fetched, 
         view,
         layout: None,
         line: None,
+        program: c.extends.clone(),
     })
 }
 
@@ -149,10 +154,16 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
     let mut shown: Option<HostError> = None;
     // a block whose module does not fit its form is locked with the codes of the match: a picture run ends with 3 as well
     let mut misfit = false;
+    // a failed fetch has only the words of the command line
+    let mut program = c.extends.clone();
     let (view, comp, records, clock) = match fetch(c, frontend_places) {
         Ok(Fetched {
-            mut view, layout, ..
+            mut view,
+            layout,
+            program: loaded,
+            ..
         }) => {
+            program = loaded;
             let running = std::env::current_exe().unwrap_or_default();
             let opened =
                 crate::open_described(c, &view, layout.as_ref(), &texts, &running, sources);
@@ -189,12 +200,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
     ));
     let settings = sources.settings_port().map(|port| {
         let surfaces = std::sync::Arc::new(BlincSurfaces::default());
-        std::sync::Arc::new(SettingsOpener::new(
-            &c.extends,
-            locale.clone(),
-            port,
-            surfaces,
-        ))
+        std::sync::Arc::new(SettingsOpener::new(program, locale.clone(), port, surfaces))
     });
     let widget = match crate::window::window_hosted(
         &texts,

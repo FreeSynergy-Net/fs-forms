@@ -133,3 +133,74 @@ impl PanelSlot {
             .collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use fs_components_words::Locale;
+
+    use super::PanelSlot;
+    use crate::panel::beside;
+    use crate::panel_place::PanelPlace;
+    use crate::repaint::Repaint;
+    use crate::window_owner::WindowId;
+
+    #[derive(Default)]
+    struct Wakes(AtomicUsize);
+
+    impl Repaint for Wakes {
+        fn wake(&self) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    fn child() -> crate::panel::Embedded {
+        let place = PanelPlace::of_window(&Locale::english(), Arc::<crate::StyleCell>::default());
+        let opened = crate::panel_tests::opened();
+        crate::FormPlace::show(
+            &place,
+            &WindowId::of("p", "x"),
+            "x",
+            opened,
+            Box::new(|| {}),
+        )
+        .expect("shown");
+        place.slot.shown().remove(0).child
+    }
+
+    #[test]
+    fn one_panel_per_key_closing_runs_its_end_once_and_wakes_the_window() {
+        let wakes = Arc::new(Wakes::default());
+        let slot = PanelSlot::for_window("Close".into(), wakes.clone());
+        let ended = Arc::new(AtomicUsize::new(0));
+        let end = || {
+            let ended = ended.clone();
+            Box::new(move || {
+                ended.fetch_add(1, Ordering::SeqCst);
+            })
+        };
+        let (a, b) = (WindowId::of("p", "a"), WindowId::of("p", "b"));
+        assert!(slot.open(a.clone(), "A".into(), child(), end()));
+        assert!(!slot.open(a.clone(), "A".into(), child(), end()));
+        assert!(slot.open(b.clone(), "B".into(), child(), end()));
+        assert_eq!((slot.shown().len(), wakes.0.load(Ordering::SeqCst)), (2, 2));
+        assert!(slot.close_last(), "the one opened last");
+        assert_eq!(slot.shown()[0].key, a);
+        assert!(!slot.close(&b), "gone already");
+        assert!(slot.close(&a));
+        assert!(!slot.close_last());
+        assert_eq!(ended.load(Ordering::SeqCst), 2);
+        assert_eq!(wakes.0.load(Ordering::SeqCst), 4);
+    }
+
+    #[test]
+    fn the_page_keeps_its_room_and_a_narrow_window_is_all_panel() {
+        assert_eq!(beside(1000.0, 320.0), (480.0, 520.0));
+        assert_eq!(beside(700.0, 320.0), (320.0, 380.0));
+        assert_eq!(beside(640.0, 320.0), (320.0, 320.0));
+        assert_eq!(beside(639.0, 320.0), (0.0, 639.0));
+        assert!(!PanelSlot::default().takes_panels());
+    }
+}

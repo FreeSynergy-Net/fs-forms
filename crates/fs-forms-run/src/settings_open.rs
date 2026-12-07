@@ -3,7 +3,8 @@
 //! a name that is no program name shows nothing.
 //!
 //! What only the host knows comes through [`SettingsPort`]: the program's name, where the installed description is, who answers
-//! `app.settings`. Where the form appears is the injected [`FormPlace`]; one per opener, never a second one while it is open.
+//! `app.settings`. Where the form appears is the injected [`FormPlace`]; one per opener, never a second one while it is open: choosing
+//! it again closes it where the place can (a panel; a window of its own stays, the person closes it).
 //!
 //! Pattern: Port (`SettingsPort`) with a Factory ([`SettingsOpener`]: parts in, opened form out).
 
@@ -38,7 +39,7 @@ const FRONTEND: &str = "settings";
 pub struct SettingsParts {
     /// The package name of the calling program (`[program] name`): the owner `program.<name>`.
     pub program: String,
-    /// The installed description of the settings window: the file, or a folder that holds it.
+    /// The installed description of the settings: the file, or a folder that holds it.
     pub description: PathBuf,
     /// The frontend places beside it ([`FileLink::with_frontend_places`]), checked by the host.
     pub frontend_places: Vec<PathBuf>,
@@ -62,12 +63,12 @@ impl SettingsParts {
     }
 }
 
-/// Pattern: Port: the host side of the settings window.
+/// Pattern: Port: the host side of the settings.
 pub trait SettingsPort: Send + Sync {
     /// Asked every time the person opens the settings, so what was installed meanwhile is seen.
     ///
     /// # Errors
-    /// The code that says why there is no settings window (shown in the status line).
+    /// The code that says why there are no settings (shown in the status line).
     fn settings(&self) -> Result<SettingsParts, Coded>;
 }
 
@@ -153,20 +154,19 @@ impl SettingsOpener {
         })
     }
 
-    /// Opens the settings in the place of this opener; nothing happens while they are open.
+    /// Opens the settings in the place of this opener; while they are open it asks the place to close them.
     ///
     /// # Errors
     /// As [`SettingsOpener::page`], or the code of the place that could not show them.
     pub fn open(&self) -> Result<(), Coded> {
+        let key = WindowId::of(&self.caller, FRONTEND);
         if self.open.swap(true, Ordering::SeqCst) {
+            self.place.close(&key); // its `on_closed` frees the flag
             return Ok(());
         }
         let open = Arc::clone(&self.open);
         let shown = self.opened().and_then(|opened| {
-            let (key, head) = (
-                WindowId::of(&self.caller, FRONTEND),
-                opened.view.title.clone(),
-            );
+            let head = opened.view.title.clone();
             let closed = Box::new(move || open.store(false, Ordering::SeqCst));
             self.place.show(&key, &head, opened, closed)
         });

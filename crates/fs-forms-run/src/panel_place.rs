@@ -11,6 +11,7 @@ use crate::form_place::{FormPlace, OpenedForm};
 use crate::frontend_cell::{FrontendCell, root_page};
 use crate::panel::{Embedded, Panels};
 use crate::panel_slot::PanelSlot;
+use crate::repaint::BlincRepaint;
 use crate::style::StyleSource;
 use crate::view::Coded;
 use crate::window_owner::WindowId;
@@ -21,6 +22,18 @@ pub(crate) struct PanelPlace {
     pub locale: Locale,
     pub style: Arc<dyn StyleSource>,
     pub slot: Arc<PanelSlot>,
+}
+
+impl PanelPlace {
+    /// The place of a window that takes panels; its [`PanelPlace::slot`] is the one to give to that window.
+    pub(crate) fn of_window(locale: &Locale, style: Arc<dyn StyleSource>) -> Self {
+        let word = words(locale).plain("host-panel-close");
+        Self {
+            locale: locale.clone(),
+            style,
+            slot: PanelSlot::for_window(word, Arc::new(BlincRepaint)),
+        }
+    }
 }
 
 impl FormPlace for PanelPlace {

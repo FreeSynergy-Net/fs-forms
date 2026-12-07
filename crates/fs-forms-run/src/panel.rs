@@ -24,7 +24,7 @@ pub(crate) const CLASS: &str = "fs-forms-embed";
 /// The height a panel is given inside a scrolling column.
 const HEIGHT: f32 = 420.0;
 /// The width of the region beside the page.
-const BESIDE_W: f32 = 420.0;
+const BESIDE_W: f32 = 520.0;
 /// The height of a head with a close button.
 const HEAD_H: f32 = 44.0;
 /// The id of the close buttons, with the number of the panel behind it.

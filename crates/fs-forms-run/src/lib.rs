@@ -51,6 +51,7 @@ mod link;
 mod menu_run;
 mod menus;
 mod module_words;
+mod other_views;
 mod overlays_port;
 mod owner_filter;
 mod page;

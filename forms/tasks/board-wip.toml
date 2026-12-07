@@ -104,7 +104,7 @@ elem = "block:board-wip/boards"
 at = "nav"
 block = "select"
 source = 2
-set = { scope = "boards", what = "board-what" }
+set = { scope = "boards", what = "board-what", at-start = "first" }
 
 [[page.place.bind]]
 elem = "binding:board-wip/boards/create/0"

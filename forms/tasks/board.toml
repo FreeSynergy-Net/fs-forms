@@ -137,7 +137,7 @@ elem = "block:board/boards"
 at = "side"
 block = "select"
 source = 2
-set = { scope = "boards", what = "board-what" }
+set = { scope = "boards", what = "board-what", at-start = "first" }
 
 [[page.place.bind]]
 elem = "binding:board/boards/create/0"

@@ -129,7 +129,7 @@ elem = "block:board-swimlanes/boards"
 at = "side"
 block = "select"
 source = 3
-set = { scope = "boards", what = "board-what" }
+set = { scope = "boards", what = "board-what", at-start = "first" }
 
 [[page.place.bind]]
 elem = "binding:board-swimlanes/boards/create/0"

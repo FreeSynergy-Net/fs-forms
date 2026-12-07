@@ -117,7 +117,9 @@ impl Page {
     fn element(&self, part: &Part, (width, height): (f32, f32), parts: &[Part]) -> Div {
         match part {
             Part::Locked { name, lines } => div().child(notice(&self.labels, name, lines).build()),
-            Part::Panel { head, child, .. } => div().child(panel::draw(head, child, width)),
+            Part::Panel { head, child, .. } => {
+                div().child(panel::draw(head, child, panel::placed(width), None))
+            }
             Part::Empty(sentence) => self.empty_slot("page", "", (sentence, None), parts),
             Part::Frame {
                 place,
@@ -211,8 +213,29 @@ impl Page {
 }
 
 impl Page {
-    /// The page as it is drawn: the strip and the main area.
+    /// The page as it is drawn, with the region of the opened panels beside it when there are any.
     fn shell(&self, width: f32, height: f32) -> Div {
+        if !self.ctx.panels.takes_panels() {
+            return self.body(width, height);
+        }
+        let shown = self.ctx.panels.shown();
+        let (rest, beside) = if shown.is_empty() {
+            (width, 0.0)
+        } else {
+            panel::beside(width, MIN_MAIN)
+        };
+        let mut row = div().flex_row().w(width).h(height);
+        if rest > 0.0 {
+            row = row.child(self.body(rest, height));
+        }
+        if shown.is_empty() {
+            return row;
+        }
+        row.child(panel::region(&self.ctx.panels, &shown, (beside, height)))
+    }
+
+    /// The page itself: the strip and the main area.
+    fn body(&self, width: f32, height: f32) -> Div {
         let regions = split(&self.frame, &self.parts);
         let (side_w, main_w) = widths(width, !regions.side.is_empty());
         let mut row = div().flex_row().w(width).h(height);
@@ -242,8 +265,13 @@ impl Surface for Page {
             panel::STYLES,
             fs_components_widgets::dialogs::STYLES,
             fs_components_app::ASK_STYLES,
-            // the sheets of the widgets this page shows (the board has its own)
-            block_styles::of(&self.parts),
+            // the sheets of the widgets this page shows (the board has its own); the window reads its sheet once, so a window
+            // that takes panels carries every sheet from the start
+            if self.ctx.panels.takes_panels() {
+                block_styles::all()
+            } else {
+                block_styles::of(&self.parts)
+            },
         )
     }
 }

@@ -211,7 +211,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
         &comp,
         records,
         program_style,
-        (clock, sources.dates(), settings),
+        (clock, sources.dates(), settings, std::sync::Arc::default()),
     ) {
         Ok((w, ..)) => w,
         Err(e) => {

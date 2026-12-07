@@ -179,6 +179,11 @@ impl WriteGate {
         if !gesture.answered && self.actions_of(gesture)?.iter().any(|a| self.asks_first(a)) {
             return Err(WriteRefused::new("confirm-needed"));
         }
+        if !gesture.answered && record.is_none() {
+            for action in self.actions_of(gesture)? {
+                self.bound_by_page(&action.command, args)?;
+            }
+        }
         for way in self.ways(gesture)? {
             *sent = false;
             let answer = match way {

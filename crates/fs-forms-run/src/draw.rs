@@ -271,3 +271,6 @@ mod place_tests;
 
 #[cfg(test)]
 mod reread_tests;
+
+#[cfg(test)]
+mod quick_add_tests;

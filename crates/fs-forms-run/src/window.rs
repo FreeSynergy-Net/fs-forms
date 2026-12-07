@@ -71,6 +71,7 @@ fn kanban_words(
         .iter()
         .filter_map(|k| from(&board, k))
         .chain(CHANNEL_KEYS.iter().filter_map(|k| from(texts, k)))
+        .chain(crate::overlays_port::reasons(texts))
         // the words of the description come last: they win over the host defaults (`collect` keeps the later one)
         .chain(heads.iter().cloned())
         .collect()

@@ -1,9 +1,10 @@
 //! The words of a placement: a component asks the host for a word by a fixed key (`select.what`: the kind of record a select lists,
 //! "New board", "No board yet"). The placement may say the word itself with its option `what` (a message key of the description, or the
 //! word as it is: `say` gives an id nobody says back as itself); without it the word comes from the texts of the module as before.
-//! Every other key goes through unchanged.
+//! A refusal a component has no word of its own for (`<component>.refused.<code>` comes back as itself) gets the host's sentence for
+//! the code (`reason.<code>`). Every other key goes through unchanged.
 //!
-//! Pattern: Decorator (over the `say` of the window; one key answered from the placement).
+//! Pattern: Decorator (over the `say` of the window; one key answered from the placement, an unsaid refusal from the host).
 
 use std::sync::Arc;
 
@@ -24,8 +25,22 @@ pub(crate) fn says(
     let what = info.option(WHAT).map(str::to_owned);
     Arc::new(move |key: &str| match (&what, key) {
         (Some(word), SELECT_WHAT) => say.say(word),
-        _ => say.say(key),
+        _ => refusal(&*say, key),
     })
+}
+
+/// The sentence of `key`; for an unsaid `<component>.refused.<code>` the host's sentence of the code, else the key as before.
+fn refusal(say: &dyn SayWith, key: &str) -> String {
+    let said = say.say(key);
+    if said != key {
+        return said;
+    }
+    let Some((_, code)) = key.split_once(".refused.") else {
+        return said;
+    };
+    let reason = format!("reason.{code}");
+    let host = say.say(&reason);
+    if host == reason { said } else { host }
 }
 
 #[cfg(test)]

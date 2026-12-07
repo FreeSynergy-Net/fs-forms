@@ -5,7 +5,8 @@
 //! a choice changed so the sources are read again ([`HostScope::wake_on_change`]; first count, then wake, as in `repaint`), and it sets the menu
 //! lines again at every choice ([`HostScope::menus_on_change`]).
 //!
-//! It also binds the `context-bound` parameters of a command dialog: [`ScopedWrite`] fills them from the choice and hides the field.
+//! It also binds the `context-bound` parameters of a command: [`ScopedWrite`] fills them from the choice in a dialog (and hides the
+//! field) and in a gesture that runs without one (the quick entry of a board).
 //!
 //! Subscriptions: `PageScope::listen` returns a `Subscription` (RAII guard, drop signs the listener off). The host's own guards are
 //! HELD in the scope (`subscriptions`) and dropped with it or with [`HostScope::close`]; a view keeps the guard of its own listener.
@@ -204,13 +205,38 @@ impl PageScope for ActiveScope {
     }
 }
 
-/// The write port of a place with the `context-bound` parameters of its questions filled from the page scope: a decorator that
-/// changes nothing but `ask_of`.
+/// The write port of a place with the `context-bound` parameters filled from the page scope: in its questions (`ask_of`) and in a
+/// gesture without a record and without a dialog (`fire`: a create). It changes nothing else.
 ///
 /// Pattern: Decorator (`FormWrite` over `FormWrite`; the question is bound after the inner port built it).
 pub(crate) struct ScopedWrite {
     pub inner: Arc<dyn FormWrite>,
     pub scope: Arc<dyn PageScope>,
+}
+
+impl ScopedWrite {
+    /// `args` of a gesture plus every parameter of its question that the page's choice answers and the component did not give. What
+    /// cannot be bound is left out: the inner port refuses it (`context-unbound`).
+    fn with_choice(&self, gesture: Gesture<'_>, args: &[WriteArg]) -> Vec<WriteArg> {
+        let mut out = args.to_vec();
+        // no question (nothing declared) or a refusal of the gesture itself: nothing to add, the inner port says what is wrong
+        let Ok(Some(ask)) = self.ask_of(gesture, None) else {
+            return out;
+        };
+        for field in ask.fields() {
+            let bound = field.context.is_some() && field.hidden;
+            if let Some(value) = field.values.first()
+                && bound
+                && !args.iter().any(|a| a.name == field.name)
+            {
+                out.push(WriteArg {
+                    name: field.name.clone(),
+                    value: value.clone(),
+                });
+            }
+        }
+        out
+    }
 }
 
 impl FormWrite for ScopedWrite {
@@ -257,7 +283,12 @@ impl FormWrite for ScopedWrite {
         record: Option<&str>,
         args: &[WriteArg],
     ) -> Result<WriteDone, WriteRefused> {
-        self.inner.fire(gesture, record, args)
+        // a dialog already carries its bound fields; a gesture on a record is about that record, not about the page's choice
+        if gesture.answered || record.is_some() {
+            return self.inner.fire(gesture, record, args);
+        }
+        self.inner
+            .fire(gesture, record, &self.with_choice(gesture, args))
     }
 }
 

@@ -1,4 +1,4 @@
-//! The two checks before a call is sent (a pure move out of `fire.rs`, which was at the line limit): `require` and `one_of`.
+//! The checks before a call is sent (out of `fire.rs`, which was at the line limit): `require`, `one_of` and `bound_by_page`.
 //!
 //! Pattern: Strategy (the checks a command declares, run before the call) – same as `fire.rs`.
 
@@ -54,6 +54,34 @@ impl WriteGate {
             }
         }
         Ok(())
+    }
+
+    /// A gesture without a record and without a dialog (a create) has a value for every parameter the module binds to a choice of the
+    /// page (`context`): the page's choice is how it gets one, so without a choice the call is not made (`context-unbound{field}`).
+    /// The same rule as for the button that is offered only while that choice exists (`create_ask::needs_of`).
+    pub(super) fn bound_by_page(
+        &self,
+        command: &str,
+        args: &[WriteArg],
+    ) -> Result<(), WriteRefused> {
+        let open = self
+            .records
+            .command_params(self.source, command)
+            .into_iter()
+            .filter(|p| crate::command_params::context_of(p).is_some())
+            .find(|p| {
+                !args
+                    .iter()
+                    .any(|a| a.name == p.name && text_of(&a.value).is_some_and(|t| !t.is_empty()))
+            });
+        match open {
+            None => Ok(()),
+            Some(p) => {
+                let mut why = WriteRefused::new("context-unbound");
+                why.params.push(("field".to_owned(), p.name));
+                Err(why)
+            }
+        }
     }
 
     /// The alternatives the module declares (`one_of`, e.g. `[["record", "id"]]`): from each list at least one name must be given -- the

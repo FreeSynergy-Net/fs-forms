@@ -30,8 +30,18 @@ const REASONS: &[&str] = &[
     "form-write-missing",
     "form-write-unknown",
     "form-write-unsupported-value",
+    "context-unbound",
     "conflict",
 ];
+
+/// The sentences of the host's refusal codes as `reason.<code>`, for the words of a window: a component asks for its own
+/// `<component>.refused.<code>`, and a code it has no word for is answered from these (`place_words`).
+pub(crate) fn reasons(texts: &Mf2Texts) -> impl Iterator<Item = (String, String)> + '_ {
+    REASONS.iter().map(|code| {
+        let said = texts.plain(&format!("host-reason-{code}"));
+        (format!("reason.{code}"), said)
+    })
+}
 
 /// The sentence of an overlay key, `None` = no word of the host (the caller shows the key or the code).
 fn said(texts: &Mf2Texts, actions: &[ActionView], key: &str) -> Option<String> {

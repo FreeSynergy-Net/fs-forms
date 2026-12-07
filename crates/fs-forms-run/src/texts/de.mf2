@@ -96,4 +96,5 @@ host-reason-open-unsupported = Von hier aus kann das nicht geöffnet werden
 host-reason-form-write-missing = Ein Pflichtfeld ist leer
 host-reason-form-write-unknown = Das Modul kennt dieses Feld nicht
 host-reason-form-write-unsupported-value = Diese Art von Wert kann nicht an das Modul geschickt werden
+host-reason-context-unbound = Dafür ist noch nichts gewählt: wähle oder erstelle es zuerst auf dieser Seite
 host-reason-conflict = Jemand hat das inzwischen geändert; sieh bitte noch einmal nach

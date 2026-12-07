@@ -10,6 +10,8 @@
 //! a named empty reference (a place without neighbour) is no value, and a place is never in the record; a channel that has neither is left out. A channel the
 //! gesture must deliver (`!`) without a value ends the call BEFORE it is sent (`form-write-missing`): the module is never asked.
 //!
+//! A parameter the module binds to a choice of the page (`context`) is no channel of the form: [`bound`] adds it to the arguments.
+//!
 //! Pattern: Port (`Writer`: invoke and read again) + pure functions (the rule); a refusal is a code, never a panic.
 
 use fs_interfaces::forms::{Art, Form, catalog};
@@ -186,6 +188,7 @@ pub fn allowed_command(data: &FormData, key: &str, record: Option<&str>, creates
     }
 }
 
+pub(crate) mod bound;
 pub(crate) mod log;
 
 #[cfg(test)]

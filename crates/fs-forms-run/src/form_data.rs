@@ -190,7 +190,10 @@ impl Records for FormRecords {
             return refused("form-write-unmapped");
         };
         let args = match args {
-            Ok(args) => args,
+            Ok(args) => {
+                let params = self.command_params(at.source, command);
+                crate::write::bound::with_context(args, values, &params)
+            }
             Err(c) => return refused(&c.code),
         };
         let call = Invocation {

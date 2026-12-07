@@ -31,6 +31,18 @@ fn there_are_four_calendar_descriptions() {
     assert_eq!(files().len(), 4, "{:?}", files());
 }
 
+/// The id a description extends is the `AppStream` id of the program `calendars`, as the manifest of its frontend package says it.
+#[test]
+fn every_description_extends_the_program_calendars() {
+    for name in files() {
+        assert_eq!(
+            read(&name).key.extends,
+            "net.freesynergy.Calendars",
+            "{name}"
+        );
+    }
+}
+
 #[test]
 fn every_description_names_the_module_event_as_its_source() {
     for name in files() {

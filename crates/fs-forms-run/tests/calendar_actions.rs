@@ -174,7 +174,7 @@ fn the_side_month_is_compact_and_the_main_one_is_not() {
 fn a_command_entry_of_the_menu_says_the_words_of_the_description_not_the_command_name() {
     let dir = format!("{}/../../forms/calendar", env!("CARGO_MANIFEST_DIR"));
     let loaded = fs_forms_run::FileLink::new(dir, "de")
-        .load("net.freesynergy.Calendar", "calendar-month")
+        .load("net.freesynergy.Calendars", "calendar-month")
         .expect("the month description loads");
     let labels: Vec<&str> = loaded.view.menu.iter().map(|m| m.label.as_str()).collect();
     assert!(labels.contains(&"Neu"), "{labels:?}");

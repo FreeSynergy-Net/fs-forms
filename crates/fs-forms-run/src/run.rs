@@ -3,6 +3,7 @@
 //!
 //! Pattern: Facade over link, catalog, composition and window.
 
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use fs_components_app::{WindowOptions, launch};
@@ -52,6 +53,13 @@ pub fn run_code(args: &[String]) -> i32 {
 /// [`run_code`] with the data sources the host offers.
 #[must_use]
 pub fn run_code_with(args: &[String], sources: &dyn Sources) -> i32 {
+    run_code_in(args, sources, &[])
+}
+
+/// [`run_code_with`] with the frontend places of the program ([`FileLink::with_frontend_places`]), read beside the
+/// `--description` folder. They come from the host, never from the command line: the host has checked that they may be trusted.
+#[must_use]
+pub fn run_code_in(args: &[String], sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32 {
     match parse(args) {
         Err(message) => {
             eprintln!("fs-forms-run: {message}\nTry `fs-forms-run --help`.");
@@ -71,7 +79,7 @@ pub fn run_code_with(args: &[String], sources: &dyn Sources) -> i32 {
             }
             CODE_SUCCESS
         }
-        Ok(Command::Check(c)) => match fetch(&c) {
+        Ok(Command::Check(c)) => match fetch(&c, frontend_places) {
             Ok(got) => {
                 if let Some(line) = got.line {
                     println!("fs-forms-run: {line}");
@@ -84,7 +92,7 @@ pub fn run_code_with(args: &[String], sources: &dyn Sources) -> i32 {
             }
             Err(e) => end(&e),
         },
-        Ok(Command::Window(c)) => window(&c, sources),
+        Ok(Command::Window(c)) => window(&c, sources, frontend_places),
     }
 }
 
@@ -96,10 +104,11 @@ pub(crate) struct Fetched {
     pub(crate) line: Option<String>,
 }
 
-pub(crate) fn fetch(c: &Config) -> Result<Fetched, HostError> {
+pub(crate) fn fetch(c: &Config, frontend_places: &[PathBuf]) -> Result<Fetched, HostError> {
     if let Some(path) = &c.description {
         let lang = session_locale().primary().to_owned();
-        let loaded = FileLink::new(path, lang).load(&c.extends, &c.frontend)?;
+        let files = FileLink::new(path, lang).with_frontend_places(frontend_places.to_vec());
+        let loaded = files.load(&c.extends, &c.frontend)?;
         let line = loaded.line();
         return Ok(Fetched {
             view: loaded.view,
@@ -124,7 +133,7 @@ fn end(e: &HostError) -> i32 {
     }
 }
 
-fn window(c: &Config, sources: &dyn Sources) -> i32 {
+fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32 {
     // the input is read first: a file that cannot be played ends the run before anything is built or drawn
     let plan = match c.steps.as_deref().map(crate::steps::read).transpose() {
         Ok(plan) => plan,
@@ -139,7 +148,7 @@ fn window(c: &Config, sources: &dyn Sources) -> i32 {
     let mut shown: Option<HostError> = None;
     // a block whose module does not fit its form is locked with the codes of the match: a picture run ends with 3 as well
     let mut misfit = false;
-    let (view, comp, records, clock) = match fetch(c) {
+    let (view, comp, records, clock) = match fetch(c, frontend_places) {
         Ok(Fetched {
             mut view, layout, ..
         }) => {

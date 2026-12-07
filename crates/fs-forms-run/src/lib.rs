@@ -36,6 +36,7 @@ mod error;
 mod feed;
 mod file;
 mod file_io;
+mod file_places;
 mod form_at;
 mod form_check;
 mod form_data;
@@ -128,7 +129,7 @@ pub use record_hub::{ChangeSink, Link, Module, RecordGrip, RecordHub, RecordKey}
 pub use records::{NoRecords, Records, SideItem, Unavailable, refused};
 pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;
-pub use run::{run, run_code, run_code_with, run_with};
+pub use run::{run, run_code, run_code_in, run_code_with, run_with};
 pub use settings_list::{
     CONTRACT as SETTINGS_CONTRACT, SettingsAsk, SettingsSources, form_for as settings_form_for,
     form_of as settings_form, words_of as description_words,

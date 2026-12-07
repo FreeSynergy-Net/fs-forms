@@ -5,6 +5,8 @@ Version = tag; all crates of the workspace carry the same version.
 ## Unreleased
 - r3 (branch `unreviewed/r3`), refactoring, no behaviour change: `fs-layouts-rpc` asks for the administrator capability in one function (`admin_of`) instead of three copies. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch (r3): Umbau ohne Verhaltensänderung: die Verwalter-Fähigkeit wird in `fs-layouts-rpc` an einer Stelle erfragt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+Written with AI help (Claude Sonnet 5.5).
+- Several layout places (N3, package 2 of "frontend one source"; Composite, `file_places.rs`): `FileLink::with_frontend_places` and `run_code_in(args, sources, places)` read the frontend places (`frontends/<program>/`) beside the program folder. A frontend place wins; `layout =` of the program's `scaffold.toml` is looked up in each place; nothing found anywhere is `layout-missing` naming every place. No link inside a place is followed; whether a place may be trusted is the caller's check. Additive: without places nothing changes. `Loaded::file` of a file out of a frontend place is its full path. The starter does not pass places yet.
 
 ## 0.2.0
 Written with AI help (Claude Sonnet 5.5).

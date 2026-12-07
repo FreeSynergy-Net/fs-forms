@@ -2,7 +2,7 @@
 //! the Board rows, also where another `rows` source stands before them (`list.toml`: Task; `board-swimlanes.toml`: Lane). The
 //! question of a gate takes the source to the options of its fields, and two placements of one block are fed each by their source.
 //!
-//! Pattern: none (tests). Mutants (by hand, red): `from_layout` drops the source of a menu line; `bound_to` leaves the scope as it is.
+//! Pattern: none (tests). Mutants (by hand, red): `from_layout` drops the source of a menu line; `bound_to` sets no token.
 
 use std::sync::{Arc, Mutex};
 
@@ -148,6 +148,7 @@ fn the_options_of_a_field_are_asked_of_the_source_whose_gate_built_the_question(
     let choices = RecordChoices(pages.clone());
     for source in [SourceId::from_layout(2), SourceId::UNSAID] {
         let ask = bound_to(source, plain.clone());
+        assert_eq!(ask.scope, plain.scope, "nothing is coded into the scope");
         assert_eq!(choices.choices(&ask, &args), Ok(None));
     }
     let scope = "lanes:column:b1".to_owned();

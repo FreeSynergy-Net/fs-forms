@@ -116,7 +116,7 @@ impl Records for FormRecords {
         let Some(data) = FormData::at(&forms, at) else {
             return Vec::new();
         };
-        // the rows are by channel: the channel the module maps `field` to
+        // the rows are by channel: the channel the module maps `field` to; the value is the one of the FIELD, never another field's
         let Some((channel, _)) = data
             .declared
             .map
@@ -128,10 +128,13 @@ impl Records for FormRecords {
         data.rows
             .iter()
             .find(|r| r.key == record)
-            .and_then(|r| r.get(channel))
-            .map(str::to_owned)
-            .into_iter()
-            .collect()
+            .map_or_else(Vec::new, |r| {
+                r.field(channel, field)
+                    .into_iter()
+                    .filter(|v| !v.is_empty())
+                    .map(str::to_owned)
+                    .collect()
+            })
     }
     fn side(&self) -> Vec<SideItem> {
         Vec::new()

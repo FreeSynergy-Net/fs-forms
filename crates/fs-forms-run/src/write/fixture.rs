@@ -63,6 +63,7 @@ pub(crate) fn declared() -> ModuleForm {
 pub(crate) fn data() -> FormData {
     let set = set();
     let slice = &set.slices[0];
+    let declared = declared();
     let mut rows: Vec<FormRow> = set
         .rows(&slice.form)
         .expect("the form is in the set")
@@ -73,7 +74,14 @@ pub(crate) fn data() -> FormData {
                 .values
                 .into_iter()
                 .map(|(c, texts)| {
-                    let values = texts.iter().map(|t| FieldValue::new(&c, t)).collect();
+                    // as on the wire: the path of a value is the FIELD of the module, not the channel
+                    let path = declared
+                        .map
+                        .iter()
+                        .find(|(channel, _)| *channel == c)
+                        .and_then(|(_, fields)| fields.first())
+                        .map_or(c.as_str(), String::as_str);
+                    let values = texts.iter().map(|t| FieldValue::new(path, t)).collect();
                     (c, values)
                 })
                 .collect(),
@@ -85,7 +93,7 @@ pub(crate) fn data() -> FormData {
     FormData {
         source: 0,
         data_type: String::new(),
-        declared: declared(),
+        declared,
         rows,
         may: vec![CREATE.to_owned()],
         commands: vec![MOVE.to_owned(), CREATE.to_owned()],
@@ -159,7 +167,10 @@ pub(crate) fn field(d: &FormData, channel: &str) -> String {
 pub(crate) fn moved(of: &FormRow, column: &str) -> FormRow {
     let mut row = of.clone();
     if let Some((_, v)) = row.values.iter_mut().find(|(c, _)| c == "column") {
-        *v = vec![FieldValue::new("column", column)];
+        let path = v
+            .first()
+            .map_or_else(|| "column".to_owned(), |x| x.path.clone());
+        *v = vec![FieldValue::new(&path, column)];
     }
     row
 }

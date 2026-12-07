@@ -36,7 +36,7 @@ fn titled(title: &str) -> WriteGate {
     let row = d.rows.iter_mut().find(|r| r.key == key).expect("the row");
     row.values.retain(|(c, _)| *c != channel);
     row.values
-        .push((channel.clone(), vec![FieldValue::new(&channel, title)]));
+        .push((channel.clone(), vec![FieldValue::new(&field, title)]));
     gate_over(&Arc::new(FakeWriter::default()), commands(), d)
 }
 

@@ -93,3 +93,52 @@ fn the_block_of_a_field_is_the_choice_of_the_catalog_and_empty_when_the_catalog_
     assert_eq!(block("preview"), "");
     assert_eq!(block("facts"), "field-email");
 }
+
+/// The records of one form with this map; the one row is built as the host builds it from the wire.
+fn one_row(channel: &str, fields: &[&str], values: &[(&str, &str)]) -> FormRecords {
+    let mut declared = declared();
+    declared.map = vec![(
+        channel.to_owned(),
+        fields.iter().map(|f| (*f).to_owned()).collect(),
+    )];
+    let row = FormRow::from_values("a", Vec::new(), &declared.map, values.iter().copied());
+    FormRecords {
+        forms: vec![FormData::read_only(declared, vec![row])],
+        ..FormRecords::default()
+    }
+}
+
+#[test]
+fn the_prefill_of_a_field_is_never_the_value_of_another_field_of_its_channel() {
+    let r = one_row(
+        "facts",
+        &["due", "participants", "keywords"],
+        &[
+            ("keywords", "home"),
+            ("keywords", ""),
+            ("keywords", "garden"),
+        ],
+    );
+    let of = |f| r.prefill(FormAt::unsaid("cards-in-columns"), "a", f);
+    assert!(of("due").is_empty(), "{:?}", of("due"));
+    assert!(of("participants").is_empty(), "{:?}", of("participants"));
+    assert_eq!(
+        of("keywords"),
+        ["home", "garden"],
+        "all values, no empty one"
+    );
+}
+
+#[test]
+fn a_bare_task_in_a_list_has_no_due_and_no_priority_to_prefill() {
+    let r = one_row(
+        "columns",
+        &["due", "timeZone", "priority", "progress"],
+        &[("progress", "needs-action")],
+    );
+    let of = |f| r.prefill(FormAt::unsaid("cards-in-columns"), "a", f);
+    for field in ["due", "timeZone", "priority"] {
+        assert!(of(field).is_empty(), "{field}: {:?}", of(field));
+    }
+    assert_eq!(of("progress"), ["needs-action"]);
+}

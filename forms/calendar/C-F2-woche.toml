@@ -7,7 +7,7 @@
 schema = 4
 kind = "frontend"
 id = "calendar-week"
-extends = "net.freesynergy.Calendar"
+extends = "net.freesynergy.Calendars"
 exec = "fs-forms-run"
 title = "calendar-week-title"
 style = "default"

@@ -15,6 +15,7 @@ use fs_module::CommandKind;
 use super::{Ctx, draw_ctx, input_for};
 use crate::SourceId;
 use crate::after_write::AfterWrite;
+use crate::command_params::param;
 use crate::form_data::FormRecords;
 use crate::place_info::PlaceInfo;
 use crate::view::{ActionView, View};
@@ -25,11 +26,18 @@ const BOARD_2: &str = "urn:uuid:board-2";
 
 fn window(writer: &Arc<FakeWriter>, lang: &str) -> Ctx {
     let text = include_str!("../../tests/fixtures/b8/planning-0.3.0-commands.json");
+    let mut declared =
+        fs_module::read_commands(text, |_| CommandKind::Set).expect("planning commands");
+    // the fake module names its fields itself: its `task.create` declares those names, as a real module does with its own
+    let fields = ["title", "column"].map(|c| param(&field(&data(), c), false));
+    for command in declared.iter_mut().filter(|c| c.key == CREATE) {
+        command.params.extend(fields.clone());
+    }
     let records = FormRecords {
         provider: "planning".into(),
         forms: vec![data()],
         writer: Some(writer.clone()),
-        declared: fs_module::read_commands(text, |_| CommandKind::Set).expect("planning commands"),
+        declared,
         ..FormRecords::default()
     };
     let view = View {

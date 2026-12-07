@@ -1,5 +1,6 @@
 //! The path of a dragged appointment: the month and week descriptions as shipped, the gesture `drop` (what the grid fires with the
-//! new `start` and `end`) over the write port of the main block, and a spy as the module.
+//! new `start` and `end`) over the write port of the main block, and a spy as the module. The module also binds a DISPLAY field
+//! (the lane of the form) its update command does not declare.
 //!
 //! Pattern: none (tests).
 
@@ -12,6 +13,7 @@ use fs_forms_bind::Basic;
 use super::calendar_add_tests::{records, window_over};
 use super::draw_ctx;
 use crate::SourceId;
+use crate::command_params::{declared, param};
 use crate::form_data::FormRow;
 use crate::place_info::PlaceInfo;
 use crate::write::fixture::FakeWriter;
@@ -38,9 +40,18 @@ fn dragged(
         .fields
         .push(("start".into(), Basic::DateTime));
     events.commands.push("event.update".into());
-    let mut row = FormRow::of(KEY, &[("label", "Dentist")]);
+    events
+        .declared
+        .map
+        .push(("lane".into(), vec!["calendar".into()]));
+    let mut row = FormRow::of(KEY, &[("label", "Dentist"), ("lane", "Private")]);
     row.may = vec!["event.update".into()];
     events.rows = vec![row];
+    records.declared.retain(|c| c.key != "event.update");
+    let params = ["id", "title", "start", "end"].map(|n| param(n, n == "id"));
+    records
+        .declared
+        .push(declared("event.update", params.to_vec()));
     let (ctx, _) = window_over(records, &format!("calendar-{page}"));
     let drawn = draw_ctx(
         &ctx,
@@ -88,4 +99,47 @@ fn without_a_move_channel_a_drag_is_locked_and_sends_nothing() {
     assert!(drawn.write.may_fire(drop, Some(KEY)).is_err());
     assert!(drawn.write.fire(drop, Some(KEY), &new_times()).is_err());
     assert!(writer.calls.lock().unwrap().is_empty());
+}
+
+fn with_lane(lane: &str) -> Vec<WriteArg> {
+    let mut args = new_times();
+    args.push(WriteArg {
+        name: "lane".to_owned(),
+        value: WriteValue::Text(lane.to_owned()),
+    });
+    args
+}
+
+#[test]
+fn a_drop_within_the_same_lane_sends_the_times_only() {
+    let writer = Arc::new(FakeWriter::default());
+    let (drawn, drop) = dragged(&writer, "week", true);
+    drawn
+        .write
+        .fire(drop, Some(KEY), &with_lane("Private"))
+        .unwrap_or_else(|e| panic!("{e:?}"));
+    let calls = writer.calls.lock().unwrap();
+    let names: Vec<&str> = calls[0].args.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(names, ["start", "end"]);
+}
+
+/// A drop that would change what the command does not declare is refused as a whole, with a sentence: never the times alone.
+#[test]
+fn a_drop_into_another_lane_is_refused_and_nothing_is_sent() {
+    for lane in ["Work", ""] {
+        let writer = Arc::new(FakeWriter::default());
+        let (drawn, drop) = dragged(&writer, "week", true);
+        let refused = drawn
+            .write
+            .fire(drop, Some(KEY), &with_lane(lane))
+            .expect_err(lane);
+        assert_eq!(refused.code, "form-write-undeclared", "{lane}");
+        assert!(writer.calls.lock().unwrap().is_empty(), "{lane}");
+        // the grid shows `say(code)` as its toast
+        assert_eq!(
+            (drawn.say)(&refused.code),
+            "This cannot be changed by dragging; nothing was changed",
+            "{lane}"
+        );
+    }
 }

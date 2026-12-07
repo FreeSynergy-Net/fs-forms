@@ -1,5 +1,5 @@
-//! Tests: `slot-args-not-params` -- an argument of the slot an action binds that is not a parameter the module declares for the command
-//! is red; when every argument is a parameter (or the module declares none) there is no finding.
+//! Tests: `slot-args-not-params` -- red only when the command declares NONE of the values the gesture of the action carries; one
+//! declared value (the others are bound for display) or no declaration is no finding.
 //!
 //! Pattern: none (tests).
 
@@ -30,13 +30,20 @@ fn said(params: Vec<Param>) -> Vec<String> {
 }
 
 #[test]
-fn an_argument_of_the_slot_that_is_no_parameter_is_red_and_named() {
+fn a_gesture_whose_command_declares_none_of_its_values_is_red_and_named() {
+    // a typo: the module declares nothing the gesture can change
+    let found = said(vec![param("mistyped", true)]);
+    for arg in ["title", "column"] {
+        assert!(found.contains(&arg.to_owned()), "{found:?}");
+    }
+}
+
+#[test]
+fn a_value_bound_for_display_only_is_not_red() {
     let d = data();
-    // the module takes only the column: `title` (and `lane`, if the slot carries it) could never be written
+    // the module takes the column: what else the gesture carries is shown, not written
     let only_column = vec![param(&field(&d, "column"), true)];
-    let found = said(only_column);
-    assert!(found.contains(&"title".to_owned()), "{found:?}");
-    assert!(!found.contains(&"column".to_owned()), "{found:?}");
+    assert_eq!(said(only_column), Vec::<String>::new());
 }
 
 #[test]

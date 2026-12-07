@@ -19,7 +19,7 @@ use crate::clock::{Clock, SystemClock};
 use crate::form_at::{FormAt, SourceId};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
-use crate::write::{Invocation, Writer, allowed, allowed_command, args_of, command_key};
+use crate::write::{Invocation, Writer, allowed, allowed_command, args_of, command_key, declared};
 
 pub use fs_components_core::form_read::FormRow;
 
@@ -189,11 +189,9 @@ impl Records for FormRecords {
         ) else {
             return refused("form-write-unmapped");
         };
-        let args = match args {
-            Ok(args) => {
-                let params = self.command_params(at.source, command);
-                crate::write::bound::with_context(args, values, &params)
-            }
+        let params = self.command_params(at.source, command);
+        let args = match args.and_then(|a| declared::only(data, channel, row, a, &params)) {
+            Ok(args) => crate::write::bound::with_context(args, values, &params),
             Err(c) => return refused(&c.code),
         };
         let call = Invocation {

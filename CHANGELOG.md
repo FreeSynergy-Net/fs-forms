@@ -3,6 +3,7 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Calendars, the new appointment goes into the calendar the page shows: the four calendar descriptions choose the first calendar at the start (`at-start = "first"`, a plain dropdown as the board select of tasks), so `calendar` of `event.create` (`context = "calendars"`) is bound by the mechanism that was already there. Click-path test `draw/calendar_add_tests.rs` (double click on a day, dialog, spy). NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).
 - r3 (branch `unreviewed/r3`), refactoring, no behaviour change: `fs-layouts-rpc` asks for the administrator capability in one function (`admin_of`) instead of three copies. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch (r3): Umbau ohne Verhaltensänderung: die Verwalter-Fähigkeit wird in `fs-layouts-rpc` an einer Stelle erfragt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 Written with AI help (Claude Sonnet 5.5).

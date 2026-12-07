@@ -2417,6 +2417,7 @@ dependencies = [
  "chrono",
  "fs-components",
  "fs-components-app",
+ "fs-components-calendar-grid",
  "fs-components-catalog",
  "fs-components-commands",
  "fs-components-core",

@@ -3,6 +3,10 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+
+## 0.2.1
+- v0.2.0 has no release page (GitHub length limit of release text); its text is in the CHANGELOG: https://github.com/FreeSynergy-Net/fs-kernel-forms/blob/v0.2.1/CHANGELOG.md
+- Auf Deutsch: v0.2.0 hat keine release-Seite (GitHub-Längengrenze); sein Text steht im CHANGELOG (Link oben).
 - r3 (branch `unreviewed/r3`), refactoring, no behaviour change: `fs-layouts-rpc` asks for the administrator capability in one function (`admin_of`) instead of three copies. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch (r3): Umbau ohne Verhaltensänderung: die Verwalter-Fähigkeit wird in `fs-layouts-rpc` an einer Stelle erfragt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 Written with AI help (Claude Sonnet 5.5).

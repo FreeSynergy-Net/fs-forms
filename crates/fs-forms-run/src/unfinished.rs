@@ -9,6 +9,7 @@ use fs_components_widgets::disabled::{Disabled, Labels, Why};
 use fs_components_widgets::states::Skeleton;
 use fs_components_words::{Locale, Localized as _};
 
+use crate::form_at::SourceId;
 use crate::records::Records;
 
 /// What an "empty" slot may show.
@@ -23,6 +24,17 @@ pub(crate) enum Slot {
 /// Whether any form of `records` has a row.
 pub(crate) fn has_data(records: &dyn Records) -> bool {
     records.forms().iter().any(|f| !f.rows.is_empty())
+}
+
+/// Whether a form of the source `source` has a row; an unsaid source = any form. Rows that say no source serve every source.
+pub(crate) fn has_rows(records: &dyn Records, source: SourceId) -> bool {
+    if source == SourceId::UNSAID {
+        return has_data(records);
+    }
+    records
+        .forms()
+        .iter()
+        .any(|f| (f.source == 0 || f.source == source.number()) && !f.rows.is_empty())
 }
 
 /// What an empty slot shows when `data` says whether records are there.

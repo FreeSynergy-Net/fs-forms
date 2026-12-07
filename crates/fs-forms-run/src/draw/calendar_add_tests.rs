@@ -127,12 +127,12 @@ fn answer(items: &[AskItem]) -> Vec<WriteArg> {
     out
 }
 
-fn window(writer: &Arc<FakeWriter>) -> (Ctx, crate::compose::Composition) {
+fn window(writer: &Arc<FakeWriter>, frontend: &str) -> (Ctx, crate::compose::Composition) {
     let dir = format!("{}/../../forms/calendar", env!("CARGO_MANIFEST_DIR"));
     // an unsaid program: the id the description extends is not what this path is about
     let loaded = FileLink::new(dir, "en")
-        .load("", "calendar-month")
-        .expect("the month description");
+        .load("", frontend)
+        .expect("the description");
     let locale = Locale::from_posix("en").expect("a locale");
     let ctx = crate::window::ctx_of(
         &crate::words::words(&locale),
@@ -152,7 +152,7 @@ fn window(writer: &Arc<FakeWriter>) -> (Ctx, crate::compose::Composition) {
 #[test]
 fn a_double_click_on_a_day_creates_the_appointment_in_the_calendar_the_page_shows() {
     let writer = Arc::new(FakeWriter::default());
-    let (ctx, comp) = window(&writer);
+    let (ctx, comp) = window(&writer, "calendar-month");
     let texts = crate::words::words(&ctx.locale);
     // the page draws its blocks: the select makes the choice at its start
     for part in crate::parts::parts_with(
@@ -201,4 +201,44 @@ fn a_double_click_on_a_day_creates_the_appointment_in_the_calendar_the_page_show
         .map(|(_, v)| v.as_str())
         .collect();
     assert_eq!(sent, [WORK], "{:?}", calls[0].args);
+}
+
+/// With a calendar and no appointment the page IS empty, keeps the calendar choice and offers the first appointment.
+#[test]
+fn every_calendar_page_without_an_appointment_offers_the_first_one() {
+    for (frontend, page) in [
+        ("calendar-month", "month"),
+        ("calendar-week", "week"),
+        ("calendar-agenda", "agenda"),
+        ("calendar-gantt", "gantt"),
+    ] {
+        let writer = Arc::new(FakeWriter::default());
+        let (ctx, comp) = window(&writer, frontend);
+        let texts = crate::words::words(&ctx.locale);
+        let parts = crate::parts::parts_with(
+            &texts,
+            &comp.screens[0].nodes,
+            &crate::panel::Panels::default(),
+        );
+        let has = |s| crate::unfinished::has_rows(&*ctx.records, s);
+        let shown = crate::empty_page::shown(&parts, &ctx.actions, &has);
+        let has_block = |want: &str| {
+            shown
+                .iter()
+                .any(|p| matches!(p, crate::parts::Part::Block { block, .. } if block == want))
+        };
+        assert!(has_block("empty-state"), "{frontend}");
+        assert!(has_block("select"), "{frontend}: the choice stays");
+        let elem = format!("block:{page}/empty");
+        let offers = crate::create_ask::offers(&ctx, "bars-in-time", &elem);
+        let said: Vec<_> = offers
+            .iter()
+            .map(|o| (o.name.as_str(), o.needs.as_deref(), o.unaskable))
+            .collect();
+        assert_eq!(
+            said,
+            [("event-create", Some("calendars"), false)],
+            "{frontend}"
+        );
+    }
 }

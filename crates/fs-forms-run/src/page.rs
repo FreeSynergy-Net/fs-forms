@@ -87,7 +87,9 @@ impl Page {
     fn column(&self, parts: &[Part], width: f32, height: f32) -> Div {
         let inner = (width - 2.0 * PAD).max(0.0);
         let mut column = div().flex_col().gap_px(16.0).p_px(PAD).w(width);
-        let state = empty_page::shown(parts, unfinished::has_data(&*self.ctx.records));
+        let state = empty_page::shown(parts, &self.ctx.actions, &|source| {
+            unfinished::has_rows(&*self.ctx.records, source)
+        });
         for part in &state {
             column = match part {
                 Part::Locked { name, lines } => {
@@ -136,7 +138,10 @@ impl Page {
     /// An empty slot: the sentence only when nothing is there; with records present the slot is not bound yet and says so as a
     /// tooltip ("not finished yet"), never "empty".
     fn empty_slot(&self, place: &str, elem: &str, sentence: &str, parts: &[Part]) -> Div {
-        match unfinished::slot(unfinished::has_data(&*self.ctx.records)) {
+        let missing = empty_page::is_missing(&self.ctx.actions, elem, &|source| {
+            unfinished::has_rows(&*self.ctx.records, source)
+        });
+        match unfinished::slot(!missing) {
             unfinished::Slot::Empty => {
                 div().child(create_ask::empty_state(&self.ctx, parts, elem, sentence).build())
             }

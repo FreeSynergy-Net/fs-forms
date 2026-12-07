@@ -5,6 +5,7 @@
 //! Pattern: none (tests). Mutants (by hand, red): the fall-back to `source_scope` out of `chosen_record` -> `the_source_scope_opens_the_line_of_a_command_without_context`
 //! fails; the record dropped from the call -> `the_call_carries_the_record_and_only_the_declared_argument` fails.
 
+use crate::{FormAt, SourceId};
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::form_write::WriteArg;
@@ -32,13 +33,13 @@ impl Records for Plain {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _form: &str, _command: &str, record: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _command: &str, record: Option<&str>) -> bool {
         record.is_some()
     }
-    fn command_decl(&self, command: &str) -> Option<DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
         (command == RENAME).then(|| declared(RENAME, vec![param("name", true)]))
     }
-    fn naming_field(&self, _form: &str) -> Option<String> {
+    fn naming_field(&self, _: FormAt<'_>) -> Option<String> {
         Some("name".to_owned())
     }
     fn forms(&self) -> Arc<Vec<FormData>> {
@@ -46,7 +47,7 @@ impl Records for Plain {
     }
     fn invoke_command(
         &self,
-        _form: &str,
+        _: FormAt<'_>,
         _command: &str,
         record: Option<&str>,
         args: &[(String, String)],

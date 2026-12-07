@@ -129,7 +129,7 @@ impl FakeWindows {
     #[must_use]
     pub fn invoke(&self, id: &WindowId, form: &str, channel: &str) -> Option<Answer> {
         let records = self.lock().get(id).map(|e| e.grip.records())?;
-        Some(records.invoke(form, channel, None, &[]))
+        Some(records.invoke(crate::FormAt::unsaid(form), channel, None, &[]))
     }
 
     /// How often an open of this id found it already open (it is brought to the front, the mode stays).

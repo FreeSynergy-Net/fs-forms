@@ -14,6 +14,7 @@ use super::port::{ChangeSink, Link};
 use super::shared::Shared;
 use crate::changes::ChangeCounter;
 use crate::clock::Clock;
+use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
 use crate::records::{Records, SideItem};
 use crate::repaint::Repaint;
@@ -109,44 +110,48 @@ impl Records for Inner {
         self.seen.fetch_max(shared.rev(), Ordering::SeqCst);
         shared.forms()
     }
-    fn command_of(&self, form: &str, channel: &str) -> Option<String> {
-        self.shared().command_of(form, channel)
+    fn command_of(&self, at: FormAt<'_>, channel: &str) -> Option<String> {
+        self.shared().command_of(at, channel)
     }
-    fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
-        self.shared().can_channel(form, channel, record)
+    fn can_channel(&self, at: FormAt<'_>, channel: &str, record: Option<&str>) -> bool {
+        self.shared().can_channel(at, channel, record)
     }
-    fn channel_of(&self, form: &str, command: &str) -> Option<String> {
-        self.shared().channel_of(form, command)
+    fn channel_of(&self, at: FormAt<'_>, command: &str) -> Option<String> {
+        self.shared().channel_of(at, command)
     }
-    fn command_decl(&self, command: &str) -> Option<crate::command_params::DeclaredCommand> {
-        self.shared().command_decl(command)
+    fn command_decl(
+        &self,
+        source: SourceId,
+        command: &str,
+    ) -> Option<crate::command_params::DeclaredCommand> {
+        self.shared().command_decl(source, command)
     }
-    fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
-        self.shared().prefill(form, record, field)
+    fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
+        self.shared().prefill(at, record, field)
     }
-    fn naming_field(&self, form: &str) -> Option<String> {
-        self.shared().naming_field(form)
+    fn naming_field(&self, at: FormAt<'_>) -> Option<String> {
+        self.shared().naming_field(at)
     }
-    fn can_command(&self, form: &str, command: &str, record: Option<&str>) -> bool {
-        self.shared().can_command(form, command, record)
+    fn can_command(&self, at: FormAt<'_>, command: &str, record: Option<&str>) -> bool {
+        self.shared().can_command(at, command, record)
     }
     fn invoke_command(
         &self,
-        form: &str,
+        at: FormAt<'_>,
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
     ) -> Answer {
-        self.write(|w| w.invoke_command(form, command, record, args))
+        self.write(|w| w.invoke_command(at, command, record, args))
     }
     fn invoke(
         &self,
-        form: &str,
+        at: FormAt<'_>,
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
     ) -> Answer {
-        self.write(|w| w.invoke(form, channel, record, values))
+        self.write(|w| w.invoke(at, channel, record, values))
     }
     fn clock(&self) -> Arc<dyn Clock> {
         self.shared().clock()
@@ -170,10 +175,10 @@ impl Records for Inner {
     /// One page of rows of a form for a scope is a read: it comes from the cache (the choices of a parameter with a `source`).
     fn page(
         &self,
-        form: &str,
+        at: FormAt<'_>,
         scope: &str,
     ) -> Result<Option<Vec<crate::form_data::FormRow>>, crate::view::Coded> {
-        self.shared().page(form, scope)
+        self.shared().page(at, scope)
     }
     /// A step back or forward is a write: it goes through the own connection with the seen revision (a conflict is refused, never
     /// overwritten).

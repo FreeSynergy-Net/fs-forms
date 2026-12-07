@@ -6,6 +6,7 @@
 //! Pattern: none (tests). Mutants (by hand, red): the first action taken when several; the twin line kept; `open` filtered out; the
 //! check only when `answered`.
 
+use crate::{FormAt, SourceId};
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
@@ -32,10 +33,10 @@ impl Records for Fake {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _form: &str, _command: &str, _record: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _command: &str, _record: Option<&str>) -> bool {
         self.allow
     }
-    fn command_decl(&self, command: &str) -> Option<DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
         let mut decl = declared(
             command,
             if self.params {
@@ -49,7 +50,7 @@ impl Records for Fake {
     }
     fn invoke_command(
         &self,
-        _form: &str,
+        _: FormAt<'_>,
         _command: &str,
         _record: Option<&str>,
         _args: &[(String, String)],

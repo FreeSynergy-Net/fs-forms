@@ -3,6 +3,7 @@
 //!
 //! Test: example-based. Mutant (by hand, red): `Shared::page` or `Inner::page` removed -> the default `form-source-unknown` comes back.
 
+use fs_forms_run::FormAt;
 use std::sync::Arc;
 
 use fs_forms_run::{
@@ -15,7 +16,8 @@ impl Records for Pages {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+    fn page(&self, form_at: FormAt<'_>, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        let form = form_at.form;
         assert_eq!((form, scope), ("rows@1.0.0", "lanes:column:b1"));
         Ok(Some(vec![FormRow::of("todo", &[("label", "To do")])]))
     }
@@ -36,7 +38,7 @@ fn the_page_of_the_records_reaches_the_view_through_the_hub() {
 
     for (name, records) in [("grip", grip.records()), ("cache", grip.cache())] {
         let rows = records
-            .page("rows@1.0.0", "lanes:column:b1")
+            .page(FormAt::unsaid("rows@1.0.0"), "lanes:column:b1")
             .unwrap_or_else(|e| panic!("{name}: {}", e.code))
             .expect("rows");
         assert_eq!(rows.len(), 1, "{name}");

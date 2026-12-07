@@ -24,6 +24,7 @@ use fs_components_core::page_scope::PageScope;
 
 use crate::create_ask::{Question, needs_of};
 use crate::draw::Ctx;
+use crate::form_at::FormAt;
 use crate::records::Records;
 use crate::view::{ActionView, MenuItem, MenuState, View};
 use crate::write_gate::WriteGate;
@@ -64,7 +65,7 @@ fn form_for(records: &dyn Records, command: &str, record: Option<&str>) -> Optio
         .forms()
         .iter()
         .map(|d| d.declared.form.name.clone())
-        .find(|f| records.can_command(f, command, record))
+        .find(|f| records.can_command(FormAt::unsaid(f), command, record))
 }
 
 /// The record a line of a selection works on: the one chosen in the scope its command binds (`context` of its parameter, as
@@ -108,7 +109,10 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
     gate.may_fire(Gesture::new("activate"), record.as_deref())
         .ok()?;
     let declared = matches!(gate.ask_of(Gesture::new("activate"), record.as_deref()), Ok(Some(a)) if !a.items.is_empty() || a.confirm.is_some());
-    let field = ctx.records.naming_field(&form).unwrap_or_default();
+    let field = ctx
+        .records
+        .naming_field(FormAt::unsaid(&form))
+        .unwrap_or_default();
     (declared || !field.is_empty()).then(|| Question {
         overlays: Arc::clone(&click.overlays),
         gate,

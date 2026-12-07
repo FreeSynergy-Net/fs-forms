@@ -6,6 +6,7 @@
 //! Pattern: none (tests). Mutant (by hand, red): the arm `WriteValue::Clear` of `text_of` removed (the call is refused as an unknown
 //! kind of value).
 
+use crate::FormAt;
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteValue};
@@ -54,12 +55,12 @@ impl Records for Keeps {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _form: &str, _command: &str, _record: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _command: &str, _record: Option<&str>) -> bool {
         true
     }
     fn invoke_command(
         &self,
-        _form: &str,
+        _: FormAt<'_>,
         _command: &str,
         _record: Option<&str>,
         args: &[(String, String)],

@@ -57,8 +57,8 @@ impl Way {
     /// `may` of the record, or of the page when there is no record (a create is a command of the page).
     fn allowed(&self, gate: &WriteGate, record: Option<&str>) -> bool {
         match self {
-            Self::Channel(channel) => gate.records.can_channel(&gate.form, channel, record),
-            Self::Command(command) => gate.records.can_command(&gate.form, command, record),
+            Self::Channel(channel) => gate.records.can_channel(gate.at(), channel, record),
+            Self::Command(command) => gate.records.can_command(gate.at(), command, record),
         }
     }
 }
@@ -102,12 +102,17 @@ impl WriteGate {
         }
         // the reader answered the dialog of the command: its values are named as the module DECLARES the parameters (`commands.json`),
         // not as the channels of the slot (`label`): they go to the command as they are, never through the names of the channels
-        if gesture.answered && !self.records.command_params(&action.command).is_empty() {
+        if gesture.answered
+            && !self
+                .records
+                .command_params(self.source(), &action.command)
+                .is_empty()
+        {
             return Ok(Way::Command(action.command.clone()));
         }
         let channel = self
             .records
-            .channel_of(&self.form, &action.command)
+            .channel_of(self.at(), &action.command)
             .ok_or_else(|| unbound(trigger, "no-channel"))?;
         Ok(Way::Channel(channel))
     }
@@ -180,7 +185,7 @@ impl WriteGate {
                 Way::Channel(channel) => {
                     let values = texts_of(args)?;
                     *sent = true;
-                    self.records.invoke(&self.form, &channel, record, &values)
+                    self.records.invoke(self.at(), &channel, record, &values)
                 }
                 Way::Command(command) => {
                     // values given (a dialog answered, or a caller that fills fields itself): a required parameter without a value and a
@@ -193,7 +198,7 @@ impl WriteGate {
                     let values = texts_of(args)?;
                     *sent = true;
                     self.records
-                        .invoke_command(&self.form, &command, record, &values)
+                        .invoke_command(self.at(), &command, record, &values)
                 }
             };
             self.answer(answer)?;

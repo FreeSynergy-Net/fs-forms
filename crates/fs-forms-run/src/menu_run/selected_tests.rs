@@ -5,6 +5,7 @@
 //! `a_choice_opens_the_line_and_clearing_it_locks_it` fails; `chosen_record` that ignores the choice (the line never opens) -> the same test
 //! fails; `Question::submit` without the record (`create_ask`) -> `the_submitted_question_carries_the_chosen_record` fails.
 
+use crate::{FormAt, SourceId};
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::form_write::WriteArg;
@@ -30,14 +31,14 @@ impl Records for Planning {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _form: &str, _command: &str, record: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _command: &str, record: Option<&str>) -> bool {
         record.is_some()
     }
-    fn command_decl(&self, command: &str) -> Option<DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
         (command == RENAME)
             .then(|| declared(RENAME, vec![param("board", true).with_context("boards")]))
     }
-    fn naming_field(&self, _form: &str) -> Option<String> {
+    fn naming_field(&self, _: FormAt<'_>) -> Option<String> {
         Some("name".to_owned())
     }
     fn forms(&self) -> Arc<Vec<FormData>> {
@@ -45,7 +46,7 @@ impl Records for Planning {
     }
     fn invoke_command(
         &self,
-        _form: &str,
+        _: FormAt<'_>,
         _command: &str,
         record: Option<&str>,
         _args: &[(String, String)],

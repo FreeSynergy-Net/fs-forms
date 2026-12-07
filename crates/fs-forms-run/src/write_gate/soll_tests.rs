@@ -6,6 +6,8 @@
 //! of `said == id` removed (the raw word id is asked); the early return of `require` back (the id of a command without parameters is
 //! sent); `answered` alone choosing the command way (the not answered gesture leaves the channel).
 
+use crate::SourceId;
+
 use std::sync::Arc;
 
 use fs_components_core::form_read::FieldValue;
@@ -41,7 +43,7 @@ fn titled(title: &str) -> WriteGate {
 #[test]
 fn a_title_that_holds_a_placeholder_is_text_and_the_question_stays() {
     let g = titled("Kosten {$x}");
-    let decl = g.records.command_decl(REMOVE);
+    let decl = g.records.command_decl(SourceId::UNSAID, REMOVE);
     assert_eq!(
         g.question_text(decl.as_ref(), Some(&first())).as_deref(),
         Some("Delete the card \u{201c}Kosten {$x}\u{201d}?")
@@ -58,7 +60,7 @@ fn a_placeholder_the_message_itself_leaves_open_is_never_shown() {
             k.to_owned()
         }
     });
-    let decl = g.records.command_decl(REMOVE);
+    let decl = g.records.command_decl(SourceId::UNSAID, REMOVE);
     assert_eq!(g.question_text(decl.as_ref(), Some(&first())), None);
 }
 
@@ -66,7 +68,7 @@ fn a_placeholder_the_message_itself_leaves_open_is_never_shown() {
 fn a_word_id_the_words_do_not_know_is_no_question_the_word_of_the_command_comes() {
     let mut g = gate(&Arc::new(FakeWriter::default()), commands());
     g.say = Arc::new(|k: &str| k.to_owned()); // every id comes back as itself
-    let decl = g.records.command_decl(REMOVE);
+    let decl = g.records.command_decl(SourceId::UNSAID, REMOVE);
     assert_eq!(g.question_text(decl.as_ref(), Some(&first())), None);
     assert_eq!(g.question_text(decl.as_ref(), None), None);
     let ask = g

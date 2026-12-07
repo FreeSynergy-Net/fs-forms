@@ -12,6 +12,7 @@ use fs_components_core::ask::AskSource;
 use fs_components_core::choice_source::{ChoiceRefused, ChoiceSource};
 use fs_module::ParamSource;
 
+use crate::form_at::FormAt;
 use crate::records::Records;
 
 /// The channel of a row that holds its word (a column's name, a board's title).
@@ -34,7 +35,7 @@ impl ChoiceSource for RecordChoices {
         let scope = ParamSource::new(&source.form, &source.scope)
             .expand(value)
             .ok_or_else(|| ChoiceRefused::new("scope"))?;
-        match self.0.page(&source.form, &scope) {
+        match self.0.page(FormAt::unsaid(&source.form), &scope) {
             Ok(rows) => Ok(rows.map(|rows| {
                 rows.iter()
                     .map(|r| (r.key.clone(), r.get(LABEL).unwrap_or(&r.key).to_owned()))

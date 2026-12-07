@@ -16,6 +16,7 @@ use fs_components_core::form_write::{
 };
 
 use crate::after_write::AfterWrite;
+use crate::form_at::{FormAt, SourceId};
 use crate::records::Records;
 use crate::view::ActionView;
 
@@ -51,9 +52,20 @@ pub(crate) fn identity_say() -> Arc<dyn crate::module_words::SayWith> {
 }
 
 impl WriteGate {
+    /// The address of the form of this gate.
+    fn at(&self) -> FormAt<'_> {
+        FormAt::new(self.source(), &self.form)
+    }
+
+    /// The source the questions of this gate are about.
+    #[allow(clippy::unused_self)]
+    fn source(&self) -> SourceId {
+        SourceId::UNSAID
+    }
+
     /// The command the module binds to the channel (the key of the contract, `card.move`); none = not bound.
     fn bound(&self, channel: &str) -> Option<String> {
-        self.records.command_of(&self.form, channel)
+        self.records.command_of(self.at(), channel)
     }
 
     /// Whether the description connects the channel to a button of the page (the dialogs on a column). The gestures of a place never
@@ -102,7 +114,7 @@ impl FormWrite for WriteGate {
             return false;
         }
         // records that bind no command for the channel leave it locked
-        self.bound(channel).is_some() && self.records.can_channel(&self.form, channel, record)
+        self.bound(channel).is_some() && self.records.can_channel(self.at(), channel, record)
     }
 
     fn send(
@@ -116,7 +128,7 @@ impl FormWrite for WriteGate {
             return Err(WriteRefused::new("locked"));
         }
         let values = texts_of(args)?;
-        self.answer(self.records.invoke(&self.form, channel, record, &values))
+        self.answer(self.records.invoke(self.at(), channel, record, &values))
     }
 
     fn may_fire(&self, gesture: Gesture<'_>, record: Option<&str>) -> Result<(), WriteRefused> {

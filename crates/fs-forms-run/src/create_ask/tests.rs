@@ -6,6 +6,7 @@
 //! Pattern: none (tests). Mutants (by hand, red): only the first action offered; `needs` always `None`; the gate of a button built over
 //! all actions of the place (ambiguous gesture, no button at all).
 
+use crate::{FormAt, SourceId};
 use std::sync::Arc;
 
 use fs_components_core::page_scope::PageScope;
@@ -35,13 +36,13 @@ impl Records for Planning {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _f: &str, _c: &str, _r: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _c: &str, _r: Option<&str>) -> bool {
         true
     }
-    fn command_decl(&self, command: &str) -> Option<DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
         self.0.iter().find(|c| c.key == command).cloned()
     }
-    fn naming_field(&self, _form: &str) -> Option<String> {
+    fn naming_field(&self, _: FormAt<'_>) -> Option<String> {
         self.1.clone()
     }
     fn forms(&self) -> Arc<Vec<FormData>> {

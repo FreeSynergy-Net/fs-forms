@@ -10,6 +10,7 @@ use fs_objects::UndoState;
 
 use super::RecordKey;
 use crate::clock::Clock;
+use crate::form_at::{FormAt, SourceId};
 use crate::form_data::{FormData, FormRow};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
@@ -55,26 +56,30 @@ impl Records for Shared {
     fn forms(&self) -> Arc<Vec<FormData>> {
         self.cache.forms()
     }
-    fn command_of(&self, form: &str, channel: &str) -> Option<String> {
-        self.cache.command_of(form, channel)
+    fn command_of(&self, at: FormAt<'_>, channel: &str) -> Option<String> {
+        self.cache.command_of(at, channel)
     }
-    fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
-        self.cache.can_channel(form, channel, record)
+    fn can_channel(&self, at: FormAt<'_>, channel: &str, record: Option<&str>) -> bool {
+        self.cache.can_channel(at, channel, record)
     }
-    fn channel_of(&self, form: &str, command: &str) -> Option<String> {
-        self.cache.channel_of(form, command)
+    fn channel_of(&self, at: FormAt<'_>, command: &str) -> Option<String> {
+        self.cache.channel_of(at, command)
     }
-    fn command_decl(&self, command: &str) -> Option<crate::command_params::DeclaredCommand> {
-        self.cache.command_decl(command)
+    fn command_decl(
+        &self,
+        source: SourceId,
+        command: &str,
+    ) -> Option<crate::command_params::DeclaredCommand> {
+        self.cache.command_decl(source, command)
     }
-    fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
-        self.cache.prefill(form, record, field)
+    fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
+        self.cache.prefill(at, record, field)
     }
-    fn naming_field(&self, form: &str) -> Option<String> {
-        self.cache.naming_field(form)
+    fn naming_field(&self, at: FormAt<'_>) -> Option<String> {
+        self.cache.naming_field(at)
     }
-    fn can_command(&self, form: &str, command: &str, record: Option<&str>) -> bool {
-        self.cache.can_command(form, command, record)
+    fn can_command(&self, at: FormAt<'_>, command: &str, record: Option<&str>) -> bool {
+        self.cache.can_command(at, command, record)
     }
     fn clock(&self) -> Arc<dyn Clock> {
         self.cache.clock()
@@ -94,7 +99,7 @@ impl Records for Shared {
     fn history(&self) -> UndoState {
         self.cache.history()
     }
-    fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
-        self.cache.page(form, scope)
+    fn page(&self, at: FormAt<'_>, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        self.cache.page(at, scope)
     }
 }

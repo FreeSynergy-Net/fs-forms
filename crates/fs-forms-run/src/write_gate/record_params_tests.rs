@@ -5,6 +5,8 @@
 //! Pattern: none (tests). Mutants (by hand, red): `supplied_by_record` returning nothing (the id is a field again, the delete dialog
 //! has a field and a plain confirmation turns into the dialog "Save"); the question not filled (a raw `{$name}` or the bare word).
 
+use crate::{FormAt, SourceId};
+
 use std::sync::Arc;
 
 use fs_components_core::form_write::{FormWrite, Gesture};
@@ -116,10 +118,10 @@ fn the_delete_dialog_is_the_question_of_the_module_with_the_name_of_the_record_a
     let name = g
         .records
         .prefill(
-            "cards-in-columns",
+            FormAt::unsaid("cards-in-columns"),
             &first(),
             &g.records
-                .naming_field("cards-in-columns")
+                .naming_field(FormAt::unsaid("cards-in-columns"))
                 .expect("a naming field"),
         )
         .remove(0);
@@ -136,7 +138,7 @@ fn the_delete_dialog_is_the_question_of_the_module_with_the_name_of_the_record_a
 #[test]
 fn a_question_the_records_cannot_name_is_the_question_without_the_title_never_a_raw_placeholder() {
     let g = gate(&Arc::new(FakeWriter::default()), commands());
-    let decl = g.records.command_decl(REMOVE);
+    let decl = g.records.command_decl(SourceId::UNSAID, REMOVE);
     for record in [Some("no-such-record"), None] {
         let said = g.question_text(decl.as_ref(), record).expect("a question");
         assert!(!said.contains("{$"), "{said}");

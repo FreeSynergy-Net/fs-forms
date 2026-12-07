@@ -10,6 +10,8 @@ use fs_forms_bind::{
 use fs_interfaces::forms::{Art, Count as Cnt, catalog};
 use fs_types::interface::InterfaceVersion;
 
+use crate::form_at::FormAt;
+use crate::form_data::FormData;
 use crate::records::Records;
 use crate::view::{Coded, View};
 
@@ -141,9 +143,9 @@ pub fn problems(block: &str, records: &dyn Records) -> Vec<Coded> {
     // the forms the block draws, from the component; the module offers one of them or there is nothing to match
     let drawn = crate::blocks::forms_of(block);
     let forms_of_module = records.forms();
-    let Some(data) = forms_of_module
+    let Some(data) = drawn
         .iter()
-        .find(|d| drawn.iter().any(|f| f.name() == d.declared.form.name))
+        .find_map(|f| FormData::at(&forms_of_module, FormAt::unsaid(f.name())))
     else {
         return Vec::new();
     };

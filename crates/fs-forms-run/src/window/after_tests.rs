@@ -7,6 +7,7 @@
 //!
 //! Pattern: none (tests).
 
+use crate::FormAt;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -55,13 +56,13 @@ impl Records for Moving {
             redoable: 0,
         }
     }
-    fn channel_of(&self, _form: &str, command: &str) -> Option<String> {
+    fn channel_of(&self, _: FormAt<'_>, command: &str) -> Option<String> {
         (command == "card.move").then(|| "move".to_owned())
     }
-    fn can_channel(&self, _form: &str, _channel: &str, _record: Option<&str>) -> bool {
+    fn can_channel(&self, _: FormAt<'_>, _channel: &str, _record: Option<&str>) -> bool {
         true
     }
-    fn invoke(&self, _: &str, _: &str, _: Option<&str>, _: &[(String, String)]) -> Answer {
+    fn invoke(&self, _: FormAt<'_>, _: &str, _: Option<&str>, _: &[(String, String)]) -> Answer {
         if self.reply == Answer::Accepted {
             *self.undoable.lock().unwrap() += 1;
         }

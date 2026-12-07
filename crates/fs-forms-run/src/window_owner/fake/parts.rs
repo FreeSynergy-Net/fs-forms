@@ -2,6 +2,7 @@
 //!
 //! Pattern: Fake (test double) – counting parts of the double, held in memory.
 
+use crate::FormAt;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fs_components_kanban::Answer;
@@ -37,7 +38,7 @@ impl Records for CountingRecords {
 
     fn invoke(
         &self,
-        _form: &str,
+        _: FormAt<'_>,
         _channel: &str,
         _record: Option<&str>,
         _values: &[(String, String)],

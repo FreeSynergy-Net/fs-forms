@@ -3,6 +3,7 @@
 //!
 //! Pattern: Fake (test double) – the same contract as the real module (revision, `conflict`, `watch` to every connection), in memory.
 
+use crate::FormAt;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
@@ -249,21 +250,21 @@ impl Records for LinkWriter {
     }
     fn invoke(
         &self,
-        form: &str,
+        form_at: FormAt<'_>,
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
     ) -> Answer {
-        self.guarded(|s| s.invoke(form, channel, record, values))
+        self.guarded(|s| s.invoke(form_at, channel, record, values))
     }
     fn invoke_command(
         &self,
-        form: &str,
+        form_at: FormAt<'_>,
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
     ) -> Answer {
-        self.guarded(|s| s.invoke_command(form, command, record, args))
+        self.guarded(|s| s.invoke_command(form_at, command, record, args))
     }
     fn history(&self) -> UndoState {
         self.store.history()

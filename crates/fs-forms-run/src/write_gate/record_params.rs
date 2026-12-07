@@ -28,10 +28,12 @@ impl WriteGate {
 
     /// The parameters the dialog of `command` asks for `record`: all the module declares except those the record supplies.
     pub(super) fn asked_params(&self, command: &str, record: Option<&str>) -> Vec<Param> {
-        let supplied =
-            Self::supplied_by_record(self.records.command_decl(command).as_ref(), record);
+        let supplied = Self::supplied_by_record(
+            self.records.command_decl(self.source(), command).as_ref(),
+            record,
+        );
         self.records
-            .command_params(command)
+            .command_params(self.source(), command)
             .into_iter()
             .filter(|p| !supplied.contains(&p.name))
             .collect()
@@ -48,11 +50,11 @@ impl WriteGate {
         let id = decl?.question.as_deref()?;
         let name = self
             .records
-            .naming_field(&self.form)
+            .naming_field(self.at())
             .zip(record)
             .and_then(|(field, r)| {
                 self.records
-                    .prefill(&self.form, r, &field)
+                    .prefill(self.at(), r, &field)
                     .into_iter()
                     .next()
             })

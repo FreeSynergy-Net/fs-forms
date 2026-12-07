@@ -5,6 +5,7 @@
 //!
 //! Pattern: Strategy (the port `Sources`, here with the sample module behind it) over the Adapter of `records_of`.
 
+use fs_forms_run::{FormAt, SourceId};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -251,7 +252,7 @@ impl Records for Editable {
     fn forms(&self) -> Arc<Vec<FormData>> {
         self.inner.forms()
     }
-    fn can_command(&self, _form: &str, command: &str, record: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, command: &str, record: Option<&str>) -> bool {
         // a set command (create) has no record, a record command (update, delete) has one
         match command {
             "person.profile.create" => record.is_none(),
@@ -259,15 +260,15 @@ impl Records for Editable {
             _ => false,
         }
     }
-    fn command_decl(&self, command: &str) -> Option<fs_forms_run::DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, command: &str) -> Option<fs_forms_run::DeclaredCommand> {
         self.declared.iter().find(|c| c.key == command).cloned()
     }
-    fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
-        self.inner.prefill(form, record, field)
+    fn prefill(&self, form_at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
+        self.inner.prefill(form_at, record, field)
     }
     fn invoke_command(
         &self,
-        _form: &str,
+        _: FormAt<'_>,
         _command: &str,
         _record: Option<&str>,
         _args: &[(String, String)],
@@ -283,10 +284,10 @@ impl Records for Editable {
     fn module_words(&self) -> Option<Arc<dyn fs_forms_run::ModuleWords>> {
         Some(Arc::new(PersonWords))
     }
-    fn channel_of(&self, form: &str, command: &str) -> Option<String> {
-        self.inner.channel_of(form, command)
+    fn channel_of(&self, form_at: FormAt<'_>, command: &str) -> Option<String> {
+        self.inner.channel_of(form_at, command)
     }
-    fn command_of(&self, form: &str, channel: &str) -> Option<String> {
-        self.inner.command_of(form, channel)
+    fn command_of(&self, form_at: FormAt<'_>, channel: &str) -> Option<String> {
+        self.inner.command_of(form_at, channel)
     }
 }

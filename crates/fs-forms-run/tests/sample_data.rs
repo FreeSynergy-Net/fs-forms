@@ -38,7 +38,11 @@ fn shape_of(records: &dyn Records) -> Shape {
         is_sample: records.is_sample(),
         gestures: ["move", "create"]
             .into_iter()
-            .filter(|c| records.command_of(FORM, c).is_some())
+            .filter(|c| {
+                records
+                    .command_of(fs_forms_run::FormAt::unsaid(FORM), c)
+                    .is_some()
+            })
             .collect(),
     }
 }

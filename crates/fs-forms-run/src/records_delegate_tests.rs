@@ -4,6 +4,7 @@
 //!
 //! Pattern: none (tests). Mutant (by hand, red): one forwarded method left out of the macro.
 
+use crate::FormAt;
 use std::sync::Arc;
 
 use crate::form_data::FormRecords;
@@ -42,21 +43,35 @@ fn a_wrapper_with_the_macro_answers_the_gesture_side_like_the_records_inside() {
     let wrapped = fresh();
 
     assert_eq!(
-        wrapped.channel_of(form, MOVE).as_deref(),
+        wrapped.channel_of(FormAt::unsaid(form), MOVE).as_deref(),
         Some("move"),
         "the drop finds its channel"
     );
-    assert_eq!(wrapped.command_of(form, "move").as_deref(), Some(MOVE));
-    assert!(wrapped.can_command(form, MAKE, None), "the page may create");
-    assert_eq!(wrapped.naming_field(form), Some(title.clone()));
+    assert_eq!(
+        wrapped.command_of(FormAt::unsaid(form), "move").as_deref(),
+        Some(MOVE)
+    );
+    assert!(
+        wrapped.can_command(FormAt::unsaid(form), MAKE, None),
+        "the page may create"
+    );
+    assert_eq!(
+        wrapped.naming_field(FormAt::unsaid(form)),
+        Some(title.clone())
+    );
     // the drop way: the channel may be used on the card, and the call by channel reaches the module
     let (card, to) = (first(), other_column(&data(), &first()));
     assert!(
-        wrapped.can_channel(form, "move", Some(&card)),
+        wrapped.can_channel(FormAt::unsaid(form), "move", Some(&card)),
         "the card may be moved"
     );
     assert_eq!(
-        wrapped.invoke(form, "move", Some(&card), &[("column".to_owned(), to)]),
+        wrapped.invoke(
+            FormAt::unsaid(form),
+            "move",
+            Some(&card),
+            &[("column".to_owned(), to)]
+        ),
         fs_components_kanban::Answer::Accepted
     );
     assert_eq!(
@@ -64,7 +79,8 @@ fn a_wrapper_with_the_macro_answers_the_gesture_side_like_the_records_inside() {
         1,
         "the drop reached the module"
     );
-    let answer = fresh().invoke_command(form, MAKE, None, &[(title, "T".to_owned())]);
+    let answer =
+        fresh().invoke_command(FormAt::unsaid(form), MAKE, None, &[(title, "T".to_owned())]);
     assert_eq!(answer, fs_components_kanban::Answer::Accepted);
     assert_eq!(
         w.calls.lock().unwrap().len(),
@@ -86,11 +102,11 @@ impl Records for Held {
     fn forms(&self) -> Arc<Vec<crate::form_data::FormData>> {
         self.records.forms()
     }
-    fn command_of(&self, form: &str, channel: &str) -> Option<String> {
-        self.records.command_of(form, channel)
+    fn command_of(&self, form_at: FormAt<'_>, channel: &str) -> Option<String> {
+        self.records.command_of(form_at, channel)
     }
-    fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
-        self.records.can_channel(form, channel, record)
+    fn can_channel(&self, form_at: FormAt<'_>, channel: &str, record: Option<&str>) -> bool {
+        self.records.can_channel(form_at, channel, record)
     }
 }
 

@@ -82,6 +82,7 @@ host-notice-lanes-missing = The list of lanes is missing; the board shows its co
 host-notice-columns-missing = The list of columns is missing; the board shows the columns of its cards
 host-notice-lanes-form-undeclared = The block {$block} names no form for its lane list; the board shows its columns without lanes
 host-notice-lanes-source-absent = The source of the lane list is not there (source {$source}); the board shows its columns without lanes
+host-notice-source-ambiguous = Several sources serve the form {$form} (sources {$sources}) and it is not said which one is meant; what needs it is locked
 form-source-unknown-scope = The module does not know the scope of the lane list; the board shows its columns without lanes
 bind-error-heads-form-missing = The module declares no entry of the right form and type for the lane list; the board shows its columns without lanes
 accepts-error-contract-missing = The module that gives the lane list is not installed; the board shows its columns without lanes

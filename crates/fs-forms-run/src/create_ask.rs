@@ -17,6 +17,7 @@ use fs_components_core::page_scope::PageScope;
 use fs_components_widgets::states::EmptyState;
 
 use crate::draw::Ctx;
+use crate::form_at::{FormAt, SourceId};
 use crate::parts::Part;
 use crate::view::ActionView;
 use crate::word_key::word_key;
@@ -138,7 +139,7 @@ impl Question {
 /// `context` parameter is always offered. Nothing here knows a command; the module says it.
 pub(crate) fn needs_of(ctx: &Ctx, command: &str) -> Option<String> {
     ctx.records
-        .command_decl(command)?
+        .command_decl(SourceId::UNSAID, command)?
         .params
         .iter()
         .find_map(crate::command_params::context_of)
@@ -172,7 +173,10 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
         };
         // everything below comes from the form the gate chose (the call goes there), not from the form the page draws
         let gate_form = gate.form.clone();
-        let field = ctx.records.naming_field(&gate_form).unwrap_or_default();
+        let field = ctx
+            .records
+            .naming_field(FormAt::unsaid(&gate_form))
+            .unwrap_or_default();
         let gate = Arc::new(gate);
         // the module declares the fields of the command (a dialog with groups), or the form has a naming channel (one line); with
         // neither, the person may but nothing can be asked

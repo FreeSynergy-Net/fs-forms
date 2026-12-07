@@ -5,6 +5,7 @@
 //!
 //! Pattern: none (tests).
 
+use crate::{FormAt, SourceId};
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::ask::{AskItem, AskKind};
@@ -30,13 +31,13 @@ impl Records for Declares {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _f: &str, _c: &str, _r: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _c: &str, _r: Option<&str>) -> bool {
         true
     }
-    fn command_decl(&self, command: &str) -> Option<DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
         self.decl.iter().find(|c| c.key == command).cloned()
     }
-    fn prefill(&self, _form: &str, _record: &str, field: &str) -> Vec<String> {
+    fn prefill(&self, _: FormAt<'_>, _record: &str, field: &str) -> Vec<String> {
         self.row
             .iter()
             .filter(|(k, _)| k == field)
@@ -45,7 +46,7 @@ impl Records for Declares {
     }
     fn invoke_command(
         &self,
-        _f: &str,
+        _: FormAt<'_>,
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],

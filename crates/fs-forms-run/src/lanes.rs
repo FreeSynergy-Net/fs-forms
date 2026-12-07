@@ -19,6 +19,7 @@ use fs_components_kanban::{LaneHead, LanePlan};
 use fs_forms_bind::SlotRole;
 
 use crate::feed::{Feed, HeadsRef};
+use crate::form_at::{FormAt, SourceId};
 use crate::form_data::{FormData, empty_input, input_of};
 use crate::heads_use::{Got, HEADS_USES};
 use crate::records::Records;
@@ -37,8 +38,8 @@ pub struct Placed {
     pub notices: Vec<Coded>,
 }
 
-/// The data for (`source`, `form`, `data_type`): the one declared for exactly that, else one that does not say (source 0, no type: old
-/// callers). `None` = the module offers nothing for it.
+/// The data for (`source`, `form`, `data_type`): [`FormData::at`] narrowed to the type. `None` = the module offers nothing for it, or
+/// no source is said and several serve the form.
 #[must_use]
 pub fn pick<'a>(
     forms: &'a [FormData],
@@ -46,12 +47,8 @@ pub fn pick<'a>(
     source: u32,
     data_type: &str,
 ) -> Option<&'a FormData> {
-    forms
-        .iter()
-        .filter(|d| d.declared.form.name == form)
-        .filter(|d| source == 0 || d.source == 0 || d.source == source)
-        .filter(|d| data_type.is_empty() || d.data_type.is_empty() || d.data_type == data_type)
-        .min_by_key(|d| u8::from(d.source != source) + u8::from(d.data_type != data_type))
+    let at = FormAt::new(SourceId::from_layout(source), form);
+    FormData::at_typed(forms, at, data_type)
 }
 
 /// The codes of a lock of the plan that are about the heads of the slot `slot` (a lock of another slot says nothing about it): the

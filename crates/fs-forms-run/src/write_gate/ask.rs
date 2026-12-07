@@ -5,6 +5,7 @@
 //!
 //! Pattern: none (tests).
 
+use crate::FormAt;
 use std::sync::Arc;
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteValue};
@@ -21,15 +22,15 @@ impl Records for Asking {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn channel_of(&self, _form: &str, command: &str) -> Option<String> {
+    fn channel_of(&self, _: FormAt<'_>, command: &str) -> Option<String> {
         (command == "card.move").then(|| "move".to_owned())
     }
-    fn can_channel(&self, _form: &str, _channel: &str, _record: Option<&str>) -> bool {
+    fn can_channel(&self, _: FormAt<'_>, _channel: &str, _record: Option<&str>) -> bool {
         true
     }
     fn invoke(
         &self,
-        _form: &str,
+        _: FormAt<'_>,
         _channel: &str,
         _record: Option<&str>,
         _values: &[(String, String)],

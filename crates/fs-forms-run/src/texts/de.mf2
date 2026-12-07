@@ -82,6 +82,7 @@ host-notice-lanes-missing = Die Bahnliste fehlt; die Tafel zeigt ihre Spalten oh
 host-notice-columns-missing = Die Spaltenliste fehlt; die Tafel zeigt die Spalten ihrer Karten
 host-notice-lanes-form-undeclared = Der Baustein {$block} nennt keine Form für seine Bahnliste; die Tafel zeigt ihre Spalten ohne Bahnen
 host-notice-lanes-source-absent = Die Quelle der Bahnliste ist nicht da (Quelle {$source}); die Tafel zeigt ihre Spalten ohne Bahnen
+host-notice-source-ambiguous = Mehrere Quellen liefern die Form {$form} (Quellen {$sources}) und es ist nicht gesagt, welche gemeint ist; was sie braucht, ist gesperrt
 form-source-unknown-scope = Das Modul kennt den Bereich der Bahnliste nicht; die Tafel zeigt ihre Spalten ohne Bahnen
 bind-error-heads-form-missing = Das Modul erklärt keinen Eintrag mit der richtigen Form und dem Typ für die Bahnliste; die Tafel zeigt ihre Spalten ohne Bahnen
 accepts-error-contract-missing = Das Modul, das die Bahnliste gibt, ist nicht installiert; die Tafel zeigt ihre Spalten ohne Bahnen

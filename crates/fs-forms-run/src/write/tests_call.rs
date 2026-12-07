@@ -4,6 +4,8 @@
 //!
 //! Pattern: none (tests).
 
+use crate::FormAt;
+
 use std::sync::Arc;
 
 use super::allowed;
@@ -36,7 +38,7 @@ fn an_accepted_call_reads_the_form_again_and_the_board_shows_the_new_state() {
     after.rows[at] = moved(&after.rows[at], &to);
     *w.after.lock().unwrap() = vec![after];
     let answer = r.invoke(
-        "cards-in-columns",
+        FormAt::unsaid("cards-in-columns"),
         "move",
         Some(&a),
         &gesture(&[("column", &to), ("before", "c")]),
@@ -73,7 +75,7 @@ fn a_refused_call_changes_nothing_and_is_not_read_again() {
     let d = data();
     let (a, from, to) = (first(), column_of(&d, &first()), other_column(&d, &first()));
     let answer = r.invoke(
-        "cards-in-columns",
+        FormAt::unsaid("cards-in-columns"),
         "move",
         Some(&a),
         &gesture(&[("column", &to)]),
@@ -100,7 +102,7 @@ fn a_locked_gesture_never_reaches_the_module_and_records_without_a_writer_cannot
     let (key, other) = (first(), second());
     let to = other_column(&d, &other);
     let answer = rec.invoke(
-        "cards-in-columns",
+        FormAt::unsaid("cards-in-columns"),
         "move",
         Some(&other),
         &gesture(&[("column", &to)]),
@@ -111,9 +113,9 @@ fn a_locked_gesture_never_reaches_the_module_and_records_without_a_writer_cannot
         forms: vec![data()],
         ..FormRecords::default()
     };
-    assert!(!none.can_channel("cards-in-columns", "move", Some(&key)));
+    assert!(!none.can_channel(FormAt::unsaid("cards-in-columns"), "move", Some(&key)));
     assert_eq!(
-        none.invoke("cards-in-columns", "move", Some(&key), &[]),
+        none.invoke(FormAt::unsaid("cards-in-columns"), "move", Some(&key), &[]),
         crate::records::refused("unsupported")
     );
 }
@@ -128,7 +130,7 @@ fn a_failed_reading_after_an_accepted_call_is_no_refusal_and_says_so() {
     let (a, to) = (first(), other_column(&d, &first()));
     super::log::SAID.with(|s| s.borrow_mut().clear());
     let answer = r.invoke(
-        "cards-in-columns",
+        FormAt::unsaid("cards-in-columns"),
         "move",
         Some(&a),
         &gesture(&[("column", &to)]),
@@ -145,7 +147,7 @@ fn a_failed_reading_after_an_accepted_call_is_no_refusal_and_says_so() {
     assert_eq!(r.forms().len(), 1, "the old state stays");
     *w.reload_fails.lock().unwrap() = false;
     r.invoke(
-        "cards-in-columns",
+        FormAt::unsaid("cards-in-columns"),
         "move",
         Some(&a),
         &gesture(&[("column", &to)]),

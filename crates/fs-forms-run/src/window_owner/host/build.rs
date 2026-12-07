@@ -59,7 +59,7 @@ impl Core {
                 .with("frontend", req.key.frontend.clone())
                 .with("cause", cause.code.clone())
         };
-        let view = connected(self.descriptions.view(&req.key)?);
+        let mut view = connected(self.descriptions.view(&req.key)?);
         let module = self
             .modules
             .module(&req.key.extends)
@@ -69,6 +69,7 @@ impl Core {
             scope: req.scope.clone(),
         };
         let grip = self.hub.attach(&key, &module).map_err(|c| refused(&c))?;
+        crate::unsaid::show_notices(&mut view, &*grip.records());
         let comp = compose(&view, &*self.catalog);
         let texts = words(&self.locale);
         let mut above = chain.to_vec();

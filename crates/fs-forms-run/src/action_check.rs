@@ -9,7 +9,9 @@
 
 use fs_forms_layout::CatalogRules;
 
+use crate::form_at::{FormAt, SourceId};
 use crate::form_check::Finding;
+use crate::form_data::FormData;
 use crate::records::Records;
 use crate::view::{ActionView, Coded, View};
 
@@ -43,7 +45,12 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
         let twin = view.actions[..n]
             .iter()
             .any(|b| (&b.at, &b.trigger, &b.command) == (&a.at, &a.trigger, &a.command));
-        if twin && (a.confirm || !records.command_params(&a.command).is_empty()) {
+        if twin
+            && (a.confirm
+                || !records
+                    .command_params(SourceId::UNSAID, &a.command)
+                    .is_empty())
+        {
             out.push(finding(
                 "action-ask-ambiguous",
                 a,
@@ -64,12 +71,12 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
         };
         let Some(data) = crate::blocks::forms_of(block)
             .iter()
-            .find_map(|f| offered.iter().find(|d| d.declared.form.name == f.name()))
+            .find_map(|f| FormData::at(&offered, FormAt::unsaid(f.name())))
         else {
             continue;
         };
         let form = &data.declared.form.name;
-        let Some(channel) = records.channel_of(form, &a.command) else {
+        let Some(channel) = records.channel_of(FormAt::unsaid(form), &a.command) else {
             out.push(finding("action-channel-mismatch", a, false, ("form", form)));
             continue;
         };
@@ -80,7 +87,7 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
             out.push(finding("action-arg-unknown", a, true, ("arg", arg)));
         }
         // an argument of the slot that is no parameter of the command could never be written: red (the parameters are the module's)
-        let params = records.command_params(&a.command);
+        let params = records.command_params(SourceId::UNSAID, &a.command);
         if !params.is_empty() {
             for arg in &args {
                 let field = crate::write::field_of(data, arg);

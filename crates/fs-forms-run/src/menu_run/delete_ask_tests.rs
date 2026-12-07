@@ -5,6 +5,7 @@
 //! Pattern: none (tests). Mutants (by hand, red): the `confirm` branch out of `Question::ask` -> `the_dialog_is_the_question_only_without_a_text_field`
 //! fails; the `confirm` check out of `menu_run::question` -> `the_line_is_open_without_a_naming_field` fails.
 
+use crate::{FormAt, SourceId};
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::ask::AskItem;
@@ -32,17 +33,17 @@ impl Records for Deleting {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _form: &str, _command: &str, record: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _command: &str, record: Option<&str>) -> bool {
         record.is_some()
     }
-    fn command_decl(&self, command: &str) -> Option<DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
         (command == DELETE).then(|| {
             let mut d = declared(DELETE, Vec::new());
             d.access = Some(Access::Delete);
             d
         })
     }
-    fn naming_field(&self, _form: &str) -> Option<String> {
+    fn naming_field(&self, _: FormAt<'_>) -> Option<String> {
         self.2.clone()
     }
     fn forms(&self) -> Arc<Vec<FormData>> {
@@ -50,7 +51,7 @@ impl Records for Deleting {
     }
     fn invoke_command(
         &self,
-        _form: &str,
+        _: FormAt<'_>,
         _command: &str,
         record: Option<&str>,
         args: &[(String, String)],

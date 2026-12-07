@@ -4,6 +4,7 @@
 //! Pattern: none (tests; a Test Double stands for the records). Mutant (by hand, red): the `page` arm removed from the macro -> the
 //! wrapper answers the default, the first test fails.
 
+use crate::FormAt;
 use std::sync::{Arc, Mutex};
 
 use crate::form_data::FormRow;
@@ -22,7 +23,8 @@ impl Records for PageFake {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+    fn page(&self, form_at: FormAt<'_>, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        let form = form_at.form;
         self.asked
             .lock()
             .unwrap()
@@ -50,7 +52,7 @@ fn a_wrapper_with_the_macro_forwards_page_to_the_records_inside() {
     };
 
     let rows = wrapper
-        .page("rows@1.0.0", "lanes:column:b1")
+        .page(FormAt::unsaid("rows@1.0.0"), "lanes:column:b1")
         .expect("no refusal")
         .expect("rows");
 
@@ -70,6 +72,6 @@ fn records_without_page_answer_the_default_so_the_test_above_proves_the_forwardi
             Vec::new()
         }
     }
-    let refused = Plain.page("rows@1.0.0", "s").unwrap_err();
+    let refused = Plain.page(FormAt::unsaid("rows@1.0.0"), "s").unwrap_err();
     assert_eq!(refused.code, "form-source-unknown");
 }

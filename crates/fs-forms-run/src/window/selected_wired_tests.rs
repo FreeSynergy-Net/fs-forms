@@ -4,6 +4,7 @@
 //! Pattern: none (tests). Mutant (by hand, red): the page scope not signed up (`menus_on_change` out of `screens_of`) -> the line stays
 //! `Coming` after the choice and the first test fails.
 
+use crate::{FormAt, SourceId};
 use std::sync::Arc;
 
 use fs_components_app::{AppWidget, MenuEntry};
@@ -29,10 +30,10 @@ impl Records for Planning {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _form: &str, _command: &str, record: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _command: &str, record: Option<&str>) -> bool {
         record.is_some()
     }
-    fn command_decl(&self, command: &str) -> Option<DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
         // `bound`: the command names the scope itself; else (planning 0.1.4) only a `name`, the scope is the one of the source of the entry
         let board = if self.1 {
             param("board", true).with_context("boards")
@@ -41,7 +42,7 @@ impl Records for Planning {
         };
         (command == RENAME).then(|| declared(RENAME, vec![board]))
     }
-    fn naming_field(&self, _form: &str) -> Option<String> {
+    fn naming_field(&self, _: FormAt<'_>) -> Option<String> {
         Some("name".to_owned())
     }
     fn forms(&self) -> Arc<Vec<FormData>> {

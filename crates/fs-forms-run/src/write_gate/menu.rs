@@ -106,7 +106,7 @@ impl WriteGate {
         a.confirm
             || self
                 .records
-                .command_decl(&a.command)
+                .command_decl(self.source(), &a.command)
                 .is_some_and(|d| d.access == Some(Access::Delete) && d.revert.is_none())
     }
 
@@ -115,7 +115,7 @@ impl WriteGate {
         self.menu_actions()
             .into_iter()
             .map(|a| {
-                let decl = self.records.command_decl(&a.command);
+                let decl = self.records.command_decl(self.source(), &a.command);
                 let danger = decl
                     .as_ref()
                     .is_some_and(|d| d.access == Some(Access::Delete));
@@ -158,7 +158,7 @@ impl WriteGate {
         field.hint = p.hint.as_deref().map(say);
         field.default = p.default.iter().cloned().map(WriteValue::Text).collect();
         let row: Vec<WriteValue> = record
-            .map(|r| self.records.prefill(&self.form, r, &p.name))
+            .map(|r| self.records.prefill(self.at(), r, &p.name))
             .unwrap_or_default()
             .into_iter()
             .map(WriteValue::Text)
@@ -215,7 +215,7 @@ impl WriteGate {
             return Err(WriteRefused::ambiguous(gesture.trigger));
         };
         self.may_gesture(gesture, record)?;
-        let decl = self.records.command_decl(&action.command);
+        let decl = self.records.command_decl(self.source(), &action.command);
         let items = self.items_of(&self.asked_params(&action.command, record), record);
         let word = self.word_of(action, decl.as_ref());
         let confirm = self.asks_first(action).then(|| ConfirmAsk {

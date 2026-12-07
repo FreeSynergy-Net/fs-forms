@@ -14,12 +14,15 @@
 
 use fs_interfaces::forms::{Art, Form, catalog};
 
+use crate::form_at::SourceId;
 use crate::form_data::{FormData, FormRow};
 use crate::view::Coded;
 
 /// One call of a command of a module: what the port [`Writer`] sends.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Invocation {
+    /// The source of the description the call is about ([`SourceId::UNSAID`] only where the data say none).
+    pub source: SourceId,
     /// The form the gesture is on (`cards-in-columns`).
     pub form: String,
     /// The key of the command in the contract (`card.move`), as the module declares it in its `map`.

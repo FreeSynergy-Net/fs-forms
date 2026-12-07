@@ -6,6 +6,8 @@
 //! Pattern: none (tests). Mutants (by hand, red): `question_text` giving `None` for a missing title (the bare word comes back);
 //! the variable not replaced; a replaced `{$name}` left in the text.
 
+use crate::{FormAt, SourceId};
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -81,9 +83,15 @@ fn the_real_words_make_the_question_with_the_title_in_english_and_german() {
 
 /// The title the records name the first record with.
 fn fill_title(g: &WriteGate) -> String {
-    let decl = g.records.command_decl(REMOVE);
-    let field = g.records.naming_field(&g.form).expect("a naming field");
-    let name = g.records.prefill(&g.form, &first(), &field).remove(0);
+    let decl = g.records.command_decl(SourceId::UNSAID, REMOVE);
+    let field = g
+        .records
+        .naming_field(FormAt::unsaid(&g.form))
+        .expect("a naming field");
+    let name = g
+        .records
+        .prefill(FormAt::unsaid(&g.form), &first(), &field)
+        .remove(0);
     assert!(g.question_text(decl.as_ref(), Some(&first())).is_some());
     name
 }
@@ -92,7 +100,7 @@ fn fill_title(g: &WriteGate) -> String {
 fn without_a_title_the_question_of_the_module_is_shown_not_the_bare_word() {
     for (tag, start) in [("en", "Delete the appointment"), ("de", "Termin")] {
         let g = gate_in(tag);
-        let decl = g.records.command_decl(REMOVE);
+        let decl = g.records.command_decl(SourceId::UNSAID, REMOVE);
         let m = g.question_text(decl.as_ref(), None).expect("the question");
         assert!(!m.contains("{$"), "no raw placeholder: {m}");
         assert!(m.starts_with(start), "{m}");

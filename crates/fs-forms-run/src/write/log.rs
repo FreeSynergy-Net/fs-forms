@@ -97,9 +97,11 @@ pub fn unsent(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::SourceId;
 
     fn call() -> Invocation {
         Invocation {
+            source: SourceId::UNSAID,
             form: "cards-in-columns".into(),
             command: "card.move".into(),
             record: Some("a".into()),

@@ -18,6 +18,7 @@ pub use crate::records_refusal::{field_of, refused, refused_field};
 use fs_objects::UndoState;
 
 use crate::clock::{Clock, SystemClock};
+use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
 use crate::view::Coded;
 
@@ -28,90 +29,6 @@ pub struct SideItem {
     pub key: String,
     /// What is shown.
     pub label: String,
-}
-
-/// The gesture side of [`Records`] forwarded to an inner `Records`: a host that WRAPS records (the starter holds them with a session)
-/// writes `delegate_gestures!(me => me.records);` inside its `impl Records for ..` and gets every method a gesture, a menu or a create
-/// needs. A method left to its default answers "locked" or "no channel" -- the board then says "No action is bound to this gesture
-/// here" and the empty state shows no "New" button, with nothing wrong in the description (found in the starter: `HeldRecords` forwarded
-/// `command_of` and `can_channel` but not `channel_of`, `can_command`, `invoke_command`).
-///
-/// `me` names the wrapper in the expression of the inner records.
-///
-/// Pattern: Delegation (Decorator without a change: the wrapper forwards, the inner records answer); one macro so that the list of
-/// forwarded methods stands once. Deviation: a method added to the trait must be added here by hand (the trait keeps its defaults).
-#[macro_export]
-macro_rules! delegate_gestures {
-    ($me:ident => $inner:expr) => {
-        fn command_of(&self, form: &str, channel: &str) -> Option<String> {
-            let $me = self;
-            $inner.command_of(form, channel)
-        }
-        fn channel_of(&self, form: &str, command: &str) -> Option<String> {
-            let $me = self;
-            $inner.channel_of(form, command)
-        }
-        fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
-            let $me = self;
-            $inner.can_channel(form, channel, record)
-        }
-        fn invoke(
-            &self,
-            form: &str,
-            channel: &str,
-            record: Option<&str>,
-            values: &[(String, String)],
-        ) -> $crate::Answer {
-            let $me = self;
-            $inner.invoke(form, channel, record, values)
-        }
-        fn can_command(&self, form: &str, command: &str, record: Option<&str>) -> bool {
-            let $me = self;
-            $inner.can_command(form, command, record)
-        }
-        fn invoke_command(
-            &self,
-            form: &str,
-            command: &str,
-            record: Option<&str>,
-            args: &[(String, String)],
-        ) -> $crate::Answer {
-            let $me = self;
-            $inner.invoke_command(form, command, record, args)
-        }
-        fn naming_field(&self, form: &str) -> Option<String> {
-            let $me = self;
-            $inner.naming_field(form)
-        }
-        fn can_revert(&self, command: &str) -> bool {
-            let $me = self;
-            $inner.can_revert(command)
-        }
-        fn command_decl(&self, command: &str) -> Option<$crate::DeclaredCommand> {
-            let $me = self;
-            $inner.command_decl(command)
-        }
-        fn command_params(&self, command: &str) -> Vec<$crate::Param> {
-            let $me = self;
-            $inner.command_params(command)
-        }
-        fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
-            let $me = self;
-            $inner.prefill(form, record, field)
-        }
-        fn rescope(&self, scope: &str, chosen: Option<&str>) -> bool {
-            let $me = self;
-            $inner.rescope(scope, chosen)
-        }
-        fn page(
-            &self,
-            form: &str,
-            scope: &str,
-        ) -> Result<Option<Vec<$crate::FormRow>>, $crate::Coded> {
-            let $me = self;
-            $inner.page(form, scope)
-        }
-    };
 }
 
 /// What the blocks of the host draw their records from, and which changes they take.
@@ -128,28 +45,28 @@ pub trait Records: Send + Sync {
     fn forms(&self) -> Arc<Vec<FormData>> {
         Arc::default()
     }
-    /// The key of the command the channel `channel` of the form `form` is bound to by the module (`move` is `card.move`); `None`
+    /// The key of the command the channel `channel` of the form `at` is bound to by the module (`move` is `card.move`); `None`
     /// = not bound. The description's `[[action]]` names a command by this key.
-    fn command_of(&self, _form: &str, _channel: &str) -> Option<String> {
+    fn command_of(&self, _at: FormAt<'_>, _channel: &str) -> Option<String> {
         None
     }
-    /// The channel of the form `form` the module binds the command key `command` to (`card.move` is `move`): the way BACK of
+    /// The channel of the form `at` the module binds the command key `command` to (`card.move` is `move`): the way BACK of
     /// [`Records::command_of`], the one a gesture with arguments takes (the arguments are named as the channels). `None` = no channel of
     /// the form is bound to it. No fixed channel name anywhere in the host.
-    fn channel_of(&self, _form: &str, _command: &str) -> Option<String> {
+    fn channel_of(&self, _at: FormAt<'_>, _command: &str) -> Option<String> {
         None
     }
-    /// Whether the channel `channel` of the form `form` may be used now on `record` (`None` = without a record, or on any: see
+    /// Whether the channel `channel` of the form `at` may be used now on `record` (`None` = without a record, or on any: see
     /// [`crate::write::allowed`]). Default `false`: what is not said is locked.
-    fn can_channel(&self, _form: &str, _channel: &str, _record: Option<&str>) -> bool {
+    fn can_channel(&self, _at: FormAt<'_>, _channel: &str, _record: Option<&str>) -> bool {
         false
     }
-    /// A gesture on the channel `channel` of the form `form`, `values` by channel name (what the gesture carries: `column`, `order`);
+    /// A gesture on the channel `channel` of the form `at`, `values` by channel name (what the gesture carries: `column`, `order`);
     /// the arguments are made by the rule of [`crate::write::args_of`], the module is asked, and after an accepted call the form is
     /// read again.
     fn invoke(
         &self,
-        _form: &str,
+        _at: FormAt<'_>,
         _channel: &str,
         _record: Option<&str>,
         _values: &[(String, String)],
@@ -158,14 +75,14 @@ pub trait Records: Send + Sync {
     }
     /// May the command `command` (a key of the contract) be called now on `record`, with no channel and no arguments (a gesture slot
     /// without `args`: `activate`, `menu`)? The module's command set and the `may` of the record decide. Default `false`.
-    fn can_command(&self, _form: &str, _command: &str, _record: Option<&str>) -> bool {
+    fn can_command(&self, _at: FormAt<'_>, _command: &str, _record: Option<&str>) -> bool {
         false
     }
     /// The call of the command `command` with the record (none = a command of the page: create) and `args` as the module names them
     /// (all text); after an accepted call the form is read again.
     fn invoke_command(
         &self,
-        _form: &str,
+        _at: FormAt<'_>,
         _command: &str,
         _record: Option<&str>,
         _args: &[(String, String)],
@@ -174,25 +91,29 @@ pub trait Records: Send + Sync {
     }
     /// The declaration of the command `command` (`commands.json`: title, parameters, access, revert, `one_of`); `None` = the records know
     /// none. Everything the host asks of a command below comes from here (one source).
-    fn command_decl(&self, _command: &str) -> Option<crate::command_params::DeclaredCommand> {
+    fn command_decl(
+        &self,
+        _source: SourceId,
+        _command: &str,
+    ) -> Option<crate::command_params::DeclaredCommand> {
         None
     }
     /// The parameters of the command `command` as the module declares them, in order; empty = it declares none: a command without
     /// parameters asks nothing.
-    fn command_params(&self, command: &str) -> Vec<crate::command_params::Param> {
-        self.command_decl(command)
+    fn command_params(&self, source: SourceId, command: &str) -> Vec<crate::command_params::Param> {
+        self.command_decl(source, command)
             .map(|c| c.params)
             .unwrap_or_default()
     }
     /// Whether the module can take the command `command` back (`revert` of its declaration): such a command runs at once and the window
     /// offers "Undo" afterwards, instead of asking first. Default `false`: what is not said asks.
-    fn can_revert(&self, command: &str) -> bool {
-        self.command_decl(command)
+    fn can_revert(&self, source: SourceId, command: &str) -> bool {
+        self.command_decl(source, command)
             .is_some_and(|c| c.revert.is_some())
     }
-    /// The values the record `record` of the form `form` has now in the module field `field` (the one a parameter of that name
+    /// The values the record `record` of the form `at` has now in the module field `field` (the one a parameter of that name
     /// writes), to fill a dialog that edits it; empty = none.
-    fn prefill(&self, _form: &str, _record: &str, _field: &str) -> Vec<String> {
+    fn prefill(&self, _at: FormAt<'_>, _record: &str, _field: &str) -> Vec<String> {
         Vec::new()
     }
     /// The reader chose the record `chosen` (`None` = cleared) in the page scope `scope`: read the sources with `scope=selected-list`
@@ -204,19 +125,19 @@ pub trait Records: Send + Sync {
     fn rescope(&self, _scope: &str, _chosen: Option<&str>) -> bool {
         false
     }
-    /// One page of the form `form` (`rows@1.0.0`, as the module names it) for `scope` (`lanes:column:<board>`): the rows by channel, read
+    /// One page of the form `at` (`rows@1.0.0`, as the module names it) for `scope` (`lanes:column:<board>`): the rows by channel, read
     /// from the module NOW, for the options of a parameter with a `source` (the columns of the chosen board). `Ok(None)` = not there yet
     /// (the dialog asks again at its next draw, the interface thread never waits); an error leaves the field as declared (free text).
     /// Default: no module to ask (`form-source-unknown`).
     ///
     /// # Errors
     /// The code of the refusal or of the failure of the module.
-    fn page(&self, _form: &str, _scope: &str) -> Result<Option<Vec<crate::FormRow>>, Coded> {
+    fn page(&self, _at: FormAt<'_>, _scope: &str) -> Result<Option<Vec<crate::FormRow>>, Coded> {
         Err(Coded::new("form-source-unknown"))
     }
-    /// The field of the module that names a record of the form `form`, as the one thing a person types to make a new one (the last
+    /// The field of the module that names a record of the form `at`, as the one thing a person types to make a new one (the last
     /// required text channel of the form, mapped by the module): `None` = the form has none or the module maps none.
-    fn naming_field(&self, _form: &str) -> Option<String> {
+    fn naming_field(&self, _at: FormAt<'_>) -> Option<String> {
         None
     }
     /// How many undo and redo steps the person has on these records. Default: none (what is not said is locked, like

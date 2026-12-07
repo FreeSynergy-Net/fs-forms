@@ -2,6 +2,8 @@
 //!
 //! Pattern: Command (a gesture is an invocation of a channel of the form), over the `Records` port.
 
+use fs_forms_run::FormAt;
+
 use fs_components_kanban::Answer;
 use fs_forms_run::Records;
 
@@ -14,14 +16,19 @@ fn pair(name: &str, value: &str) -> (String, String) {
 /// The card `key` dropped into column `to` (the gesture on the channel `move`).
 #[must_use]
 pub fn move_card(records: &dyn Records, key: &str, to: &str) -> Answer {
-    records.invoke(FORM, "move", Some(key), &[pair("column", to)])
+    records.invoke(
+        FormAt::unsaid(FORM),
+        "move",
+        Some(key),
+        &[pair("column", to)],
+    )
 }
 
 /// A card titled `title` quick-added to `column` (the gesture on the channel `create`).
 #[must_use]
 pub fn add_card(records: &dyn Records, column: &str, title: &str) -> Answer {
     records.invoke(
-        FORM,
+        FormAt::unsaid(FORM),
         "create",
         None,
         &[pair("column", column), pair("title", title)],

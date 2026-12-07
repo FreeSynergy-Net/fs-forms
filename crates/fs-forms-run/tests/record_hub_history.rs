@@ -13,6 +13,7 @@
 
 mod sample_source;
 
+use fs_forms_run::FormAt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -46,12 +47,15 @@ impl Records for Undoable {
     }
     fn invoke(
         &self,
-        form: &str,
+        form_at: FormAt<'_>,
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
     ) -> Answer {
-        let a = self.board.invoke(form, channel, record, values);
+        let form = form_at.form;
+        let a = self
+            .board
+            .invoke(FormAt::unsaid(form), channel, record, values);
         if a == Answer::Accepted {
             self.steps.fetch_add(1, Ordering::SeqCst);
         }

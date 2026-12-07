@@ -6,6 +6,7 @@
 //! Pattern: none (tests). Mutants (by hand, red): the gate always of the form of the page (no button); the call made on the form of the
 //! page (the module gets the wrong form).
 
+use crate::{FormAt, SourceId};
 use std::sync::{Arc, Mutex};
 
 use fs_components_kanban::Answer;
@@ -31,25 +32,28 @@ impl Records for TwoForms {
     fn forms(&self) -> Arc<Vec<FormData>> {
         self.forms.clone()
     }
-    fn can_command(&self, form: &str, _c: &str, _r: Option<&str>) -> bool {
+    fn can_command(&self, form_at: FormAt<'_>, _c: &str, _r: Option<&str>) -> bool {
+        let form = form_at.form;
         form == "rows"
     }
-    fn naming_field(&self, form: &str) -> Option<String> {
+    fn naming_field(&self, form_at: FormAt<'_>) -> Option<String> {
+        let form = form_at.form;
         match form {
             "cards" => Some("title".to_owned()),
             _ => self.rows_field.clone(),
         }
     }
-    fn command_decl(&self, _c: &str) -> Option<DeclaredCommand> {
+    fn command_decl(&self, _: SourceId, _c: &str) -> Option<DeclaredCommand> {
         None
     }
     fn invoke_command(
         &self,
-        form: &str,
+        form_at: FormAt<'_>,
         _c: &str,
         _r: Option<&str>,
         _a: &[(String, String)],
     ) -> Answer {
+        let form = form_at.form;
         self.called_on.lock().unwrap().push(form.to_owned());
         Answer::Accepted
     }

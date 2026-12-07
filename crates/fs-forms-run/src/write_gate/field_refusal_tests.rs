@@ -2,6 +2,7 @@
 //!
 //! Pattern: none (tests).
 
+use crate::FormAt;
 use std::sync::Arc;
 
 use fs_components_core::form_write::{FormWrite, Gesture};
@@ -19,12 +20,12 @@ impl Records for Names {
     fn side(&self) -> Vec<SideItem> {
         Vec::new()
     }
-    fn can_command(&self, _f: &str, _c: &str, _r: Option<&str>) -> bool {
+    fn can_command(&self, _: FormAt<'_>, _c: &str, _r: Option<&str>) -> bool {
         true
     }
     fn invoke_command(
         &self,
-        _f: &str,
+        _: FormAt<'_>,
         _c: &str,
         _r: Option<&str>,
         _a: &[(String, String)],

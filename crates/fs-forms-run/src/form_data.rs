@@ -16,6 +16,7 @@ use fs_components_kanban::Answer;
 use fs_forms_bind::ModuleForm;
 
 use crate::clock::{Clock, SystemClock};
+use crate::form_at::{FormAt, SourceId};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
 use crate::write::{Invocation, Writer, allowed, allowed_command, args_of, command_key};
@@ -97,18 +98,22 @@ pub struct FormRecords {
 }
 
 impl Records for FormRecords {
-    fn command_decl(&self, command: &str) -> Option<crate::command_params::DeclaredCommand> {
+    fn command_decl(
+        &self,
+        _source: SourceId,
+        command: &str,
+    ) -> Option<crate::command_params::DeclaredCommand> {
         self.declared.iter().find(|c| c.key == command).cloned()
     }
-    fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+    fn page(&self, at: FormAt<'_>, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
         self.writer.as_ref().map_or_else(
             || Err(Coded::new("form-source-unknown")),
-            |w| w.page(form, scope),
+            |w| w.page(at.form, scope),
         )
     }
-    fn prefill(&self, form: &str, record: &str, field: &str) -> Vec<String> {
+    fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         let forms = self.forms();
-        let Some(data) = forms.iter().find(|f| f.declared.form.name == form) else {
+        let Some(data) = FormData::at(&forms, at) else {
             return Vec::new();
         };
         // the rows are by channel: the channel the module maps `field` to
@@ -147,22 +152,18 @@ impl Records for FormRecords {
             .clone()
             .unwrap_or_else(|| Arc::new(self.forms.clone()))
     }
-    fn command_of(&self, form: &str, channel: &str) -> Option<String> {
+    fn command_of(&self, at: FormAt<'_>, channel: &str) -> Option<String> {
         let forms = self.forms();
-        let data = forms.iter().find(|f| f.declared.form.name == form)?;
+        let data = FormData::at(&forms, at)?;
         command_key(data, channel).map(str::to_owned)
     }
-    fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
+    fn can_channel(&self, at: FormAt<'_>, channel: &str, record: Option<&str>) -> bool {
         self.writer.is_some()
-            && self
-                .forms()
-                .iter()
-                .find(|f| f.declared.form.name == form)
-                .is_some_and(|d| allowed(d, channel, record))
+            && FormData::at(&self.forms(), at).is_some_and(|d| allowed(d, channel, record))
     }
     fn invoke(
         &self,
-        form: &str,
+        at: FormAt<'_>,
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
@@ -171,11 +172,11 @@ impl Records for FormRecords {
         let Some(writer) = &self.writer else {
             return refused("unsupported");
         };
-        if !self.can_channel(form, channel, record) {
+        if !self.can_channel(at, channel, record) {
             return refused("locked");
         }
         let forms = self.forms();
-        let Some(data) = forms.iter().find(|f| f.declared.form.name == form) else {
+        let Some(data) = FormData::at(&forms, at) else {
             return refused("locked");
         };
         let row = record.and_then(|r| data.rows.iter().find(|row| row.key == r));
@@ -190,16 +191,17 @@ impl Records for FormRecords {
             Err(c) => return refused(&c.code),
         };
         let call = Invocation {
-            form: form.to_owned(),
+            source: data.called(at.source),
+            form: at.form.to_owned(),
             command: command.to_owned(),
             record: record.map(str::to_owned),
             args,
         };
         self.commit(writer, &call)
     }
-    fn channel_of(&self, form: &str, command: &str) -> Option<String> {
+    fn channel_of(&self, at: FormAt<'_>, command: &str) -> Option<String> {
         let forms = self.forms();
-        let data = forms.iter().find(|f| f.declared.form.name == form)?;
+        let data = FormData::at(&forms, at)?;
         data.declared
             .map
             .iter()
@@ -207,23 +209,20 @@ impl Records for FormRecords {
             .find(|c| command_key(data, c) == Some(command))
             .map(str::to_owned)
     }
-    fn can_command(&self, form: &str, command: &str, record: Option<&str>) -> bool {
+    fn can_command(&self, at: FormAt<'_>, command: &str, record: Option<&str>) -> bool {
         self.writer.is_some()
-            && self
-                .forms()
-                .iter()
-                .find(|f| f.declared.form.name == form)
+            && FormData::at(&self.forms(), at)
                 // a command without a record is a command of the page (create): only the `may` of the page lets it through
                 .is_some_and(|d| allowed_command(d, command, record, record.is_none()))
     }
-    fn naming_field(&self, form: &str) -> Option<String> {
+    fn naming_field(&self, at: FormAt<'_>) -> Option<String> {
         let forms = self.forms();
-        let data = forms.iter().find(|f| f.declared.form.name == form)?;
+        let data = FormData::at(&forms, at)?;
         crate::write::naming_field(data)
     }
     fn invoke_command(
         &self,
-        form: &str,
+        at: FormAt<'_>,
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
@@ -232,11 +231,13 @@ impl Records for FormRecords {
         let Some(writer) = &self.writer else {
             return refused("unsupported");
         };
-        if !self.can_command(form, command, record) {
+        if !self.can_command(at, command, record) {
             return refused("locked");
         }
+        let forms = self.forms();
         let call = Invocation {
-            form: form.to_owned(),
+            source: FormData::at(&forms, at).map_or(at.source, |d| d.called(at.source)),
+            form: at.form.to_owned(),
             command: command.to_owned(),
             record: record.map(str::to_owned),
             args: args.to_vec(),

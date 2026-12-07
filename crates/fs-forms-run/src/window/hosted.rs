@@ -24,7 +24,7 @@ pub(crate) type Around = (
     Arc<PanelSlot>,
 );
 
-/// [`super::app`] whose line `app.settings` opens the settings window with `settings`; `None` keeps it locked.
+/// [`super::app`] whose line `app.settings` opens the settings with `settings`; `None` keeps it locked.
 ///
 /// # Errors
 /// The shell could not be made.

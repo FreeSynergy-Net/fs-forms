@@ -187,6 +187,14 @@ key = "event-delete"
 lang = "en"
 text = "Delete"
 
+# With no appointment the page says so and offers the first one (as the month).
+[[action]]
+elem = "action:create-first"
+at = "block:agenda/empty"
+trigger = "activate"
+source = 1
+command = "event.create"
+
 [[view]]
 elem = "view:agenda"
 view = "agenda"
@@ -343,6 +351,18 @@ elem = "message:calendar-empty-text/en"
 key = "calendar-empty-text"
 lang = "en"
 text = "Create one with Event, New."
+
+[[message]]
+elem = "message:event-create/de"
+key = "event-create"
+lang = "de"
+text = "Termin anlegen"
+
+[[message]]
+elem = "message:event-create/en"
+key = "event-create"
+lang = "en"
+text = "Create event"
 
 # Sample data for pictures and development (--sample-data), never real entries and never written out: the fixed events of the sample of the contract events (fixed source `events.sample`), for November 2026 (the list starts at the fixed now of the data, 16 November, once the host takes it from the set). No count, no seed: the data are the same on every run.
 [sample]

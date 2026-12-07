@@ -63,8 +63,12 @@ fn the_grid_descriptions_bind_menu_activate_and_quick_add_to_the_event_commands(
 }
 
 #[test]
-fn the_timeline_names_no_action_because_its_block_has_no_command_slot() {
-    assert_eq!(actions("C-F4-zeitleiste.toml"), []);
+fn the_timeline_names_no_action_at_its_block_only_the_one_of_the_empty_state() {
+    // the block `timeline` has no command slot; the empty state of the page offers the first appointment
+    assert_eq!(
+        actions("C-F4-zeitleiste.toml"),
+        [("Activate".to_owned(), "event.create".to_owned(), false)]
+    );
 }
 
 #[test]

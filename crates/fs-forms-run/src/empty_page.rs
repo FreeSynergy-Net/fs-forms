@@ -1,6 +1,10 @@
 //! The place `empty` of a description (block `empty-state`) is a STATE of the page, not a part that is always there: it is drawn when
-//! the records of the page have no row, and then it takes the place of the parts that draw those records (a board without cards is
-//! no board, a list without rows is no list); with records present it is not drawn at all. Without a place `empty` nothing changes.
+//! records it stands for have no row, and then it takes the place of the parts that draw nothing (a board without cards is no board,
+//! a list without rows is no list); with such records present it is not drawn at all. Without a place `empty` nothing changes.
+//!
+//! The records it stands for are the ones its actions make (`[[action]] trigger = "activate"` at the place, their `source`): a
+//! calendar that has calendars but no appointment IS empty. A state without an action stands for all records of the page. A part whose
+//! own source has rows keeps standing (the `select` of the calendars, without which nothing could be chosen).
 //!
 //! Before this rule the place was drawn under a records block that fills the whole height of the window, so with no record the
 //! sentence stood below the fold of the scroll area, and with records the state block showed a "not finished yet" placeholder.
@@ -8,7 +12,9 @@
 //! Pattern: Specification (one predicate "this part is shown for this state of the data") over the parts of a region; pure, so the
 //! rule is testable without a window.
 
+use crate::form_at::SourceId;
 use crate::parts::Part;
+use crate::view::ActionView;
 
 /// The block of the state this module decides on.
 const EMPTY_STATE: &str = "empty-state";
@@ -28,27 +34,61 @@ fn is_kept(part: &Part) -> bool {
     matches!(part, Part::Block { block, .. } if crate::blocks::keeps_when_empty(block))
 }
 
-/// The parts of a region for the state of the data: `has_data` = some form has a row.
+/// The sources whose records the empty state `elem` stands for: those of the actions bound to `activate` there.
+fn stands_for(actions: &[ActionView], elem: &str) -> Vec<SourceId> {
+    actions
+        .iter()
+        .filter(|a| a.trigger == "activate" && a.at.as_deref() == Some(elem))
+        .map(|a| a.source)
+        .collect()
+}
+
+/// Whether the records the empty state `elem` stands for are missing; `has` says whether a source has a row (unsaid = any source).
+pub(crate) fn is_missing(
+    actions: &[ActionView],
+    elem: &str,
+    has: &dyn Fn(SourceId) -> bool,
+) -> bool {
+    let sources = stands_for(actions, elem);
+    if sources.is_empty() {
+        !has(SourceId::UNSAID)
+    } else {
+        !sources.into_iter().any(has)
+    }
+}
+
+/// The parts of a region for the state of the data.
 ///
 /// - no part `empty-state` in the region: all parts, unchanged;
-/// - records are there: every part but the `empty-state`;
-/// - no record: the `empty-state` and the parts that do not draw records (a notice, a side strip) and the blocks with `empty = "keep"` (a month grid stays); the `empty-state` comes first (stable sort), the others keep their order.
-pub(crate) fn shown(parts: &[Part], has_data: bool) -> Vec<Part> {
-    if !parts.iter().any(is_empty_state) {
+/// - its records are there: every part but the `empty-state`;
+/// - its records are missing: the `empty-state`, the parts that do not draw records (a notice, a side strip), the parts whose own source
+///   has rows and the blocks with `empty = "keep"` (a month grid stays); the `empty-state` comes first (stable sort), the others keep
+///   their order.
+pub(crate) fn shown(
+    parts: &[Part],
+    actions: &[ActionView],
+    has: &dyn Fn(SourceId) -> bool,
+) -> Vec<Part> {
+    let Some(elem) = parts.iter().find_map(|p| match p {
+        Part::Block { block, elem, .. } if block == EMPTY_STATE => Some(elem.as_str()),
+        _ => None,
+    }) else {
         return parts.to_vec();
-    }
+    };
+    let missing = is_missing(actions, elem, has);
+    let own = |p: &Part| matches!(p, Part::Block { source, .. } if *source != SourceId::UNSAID && has(*source));
     let mut out: Vec<Part> = parts
         .iter()
         .filter(|p| {
-            if has_data {
-                !is_empty_state(p)
+            if missing {
+                !draws_records(p) || is_kept(p) || own(p)
             } else {
-                !draws_records(p) || is_kept(p)
+                !is_empty_state(p)
             }
         })
         .cloned()
         .collect();
-    if !has_data {
+    if missing {
         // a kept block fills the height of the window: the notice stands ABOVE it, or it would sit below the fold of the scroll area
         out.sort_by_key(|p| !is_empty_state(p));
     }
@@ -57,9 +97,62 @@ pub(crate) fn shown(parts: &[Part], has_data: bool) -> Vec<Part> {
 
 #[cfg(test)]
 mod tests {
-    use super::shown;
+    use crate::form_at::SourceId;
     use crate::parts::Part;
     use crate::place_info::PlaceInfo;
+    use crate::view::ActionView;
+
+    /// A page whose empty state has no action: it stands for all records.
+    fn shown(parts: &[Part], has_data: bool) -> Vec<Part> {
+        super::shown(parts, &[], &|_| has_data)
+    }
+
+    /// A calendar: appointments (source 1) are what the empty state makes, calendars (source 2) are there.
+    #[test]
+    fn the_state_stands_for_the_records_its_action_makes_and_the_choice_stays() {
+        let of = |place: &str, name: &str, n: u32| match block(place, name) {
+            Part::Block {
+                place,
+                elem,
+                block,
+                title,
+                info,
+                ..
+            } => Part::Block {
+                source: SourceId::from_layout(n),
+                place,
+                elem,
+                block,
+                title,
+                info,
+            },
+            other => other,
+        };
+        let parts = [
+            of("panel", "select", 2),
+            of("main", "table", 1),
+            of("empty", "empty-state", 0),
+        ];
+        let create = [ActionView {
+            source: SourceId::from_layout(1),
+            trigger: "activate".into(),
+            at: Some("block:x/empty".into()),
+            command: "event.create".into(),
+            open: None,
+            confirm: false,
+            label: String::new(),
+            hint: String::new(),
+        }];
+        let has = |s: SourceId| s != SourceId::from_layout(1);
+        assert_eq!(
+            places(&super::shown(&parts, &create, &has)),
+            vec!["empty", "panel"]
+        );
+        assert_eq!(
+            places(&super::shown(&parts, &create, &|_| true)),
+            vec!["panel", "main"]
+        );
+    }
 
     fn block(place: &str, block: &str) -> Part {
         Part::Block {

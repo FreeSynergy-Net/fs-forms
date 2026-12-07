@@ -105,7 +105,7 @@ impl FileLink {
             Err(_) => file,
         };
         let mut view = view_of(&layout, &self.lang);
-        view.title = crate::title_word::fill_program(&view.title, extends);
+        view.title = crate::title_word::fill_program(&view.title, &layout.doc().key.extends);
         Ok(Loaded { view, layout, file })
     }
 }
@@ -126,7 +126,7 @@ impl LayoutLink for FileLink {
     fn resolve(&self, extends: &str, frontend: &str) -> Result<View, HostError> {
         let (_file, layout) = self.locate(extends, frontend)?;
         let mut view = view_of(&layout, &self.lang);
-        view.title = crate::title_word::fill_program(&view.title, extends);
+        view.title = crate::title_word::fill_program(&view.title, &layout.doc().key.extends);
         Ok(view)
     }
 }

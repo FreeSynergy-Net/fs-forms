@@ -86,6 +86,8 @@ mod standard;
 mod status;
 mod steps;
 mod style;
+#[cfg(test)]
+mod title_start_tests;
 mod title_word;
 mod unfinished;
 mod unsaid;

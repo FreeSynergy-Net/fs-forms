@@ -15,10 +15,13 @@
 //! synchronously on the thread that chose (the UI thread), which sets ALL menu lines again, so every choice costs one query to the
 //! module per menu line (`can_command`, `may_fire`, `ask_of`). The choice itself is read through `chosen` outside of any lock of this file.
 //!
+//! At the start of a page the host makes the first choice of a `select` (`start.rs`).
+//!
 //! A choice also tells the records ([`HostScope::rescope_on_change`], port [`Records::rescope`]): they read the `selected-list` sources again.
 //!
 //! Pattern: Observer (Port `PageScope`) with a Decorator (`ScopedWrite` over `FormWrite`); the memory is the `MemoryScope` of the port.
 
+use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -42,6 +45,8 @@ pub struct HostScope {
     subscriptions: Mutex<Vec<Subscription>>,
     /// How often a choice made the records read their `selected-list` sources again ([`HostScope::rescope_on_change`]).
     rescopes: ChangeCounter,
+    /// The scopes that had their first choice ([`HostScope::start_choice`]).
+    started: Mutex<BTreeSet<String>>,
 }
 
 impl std::fmt::Debug for HostScope {
@@ -260,6 +265,8 @@ impl FormWrite for ScopedWrite {
         self.inner.fire(gesture, record, args)
     }
 }
+
+mod start;
 
 #[cfg(test)]
 pub(crate) mod rescope_tests;

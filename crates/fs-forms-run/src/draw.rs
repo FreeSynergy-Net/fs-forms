@@ -184,18 +184,37 @@ impl ViewFor {
     }
 }
 
-/// The component of the placement: the kept one for (block, look, info), else a new one.
+/// The component of the placement: the kept one for (block, look, info), else a new one. A `select` then gets the first choice of its
+/// page: AFTER it has the records (before, it would not know the option) and outside the lock of the mounts (the choice wakes).
 fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn BlincMounted>> {
     let view = view_for(ctx, name)?;
-    let look = ((ctx.style)(), dark());
     let input = input_for(&*ctx.records, name, &ctx.feeds);
+    // a view of the page's own is the `select`
+    let select = matches!(view, ViewFor::Own(_)).then(|| input.clone());
+    let mounted = kept_or_new(ctx, &view, input, name, elem, info);
+    if let Some(input) = select {
+        ctx.scope.start_choice(info, &input);
+    }
+    Some(mounted)
+}
+
+/// The kept component of the placement, given the records of now, or a new one.
+fn kept_or_new(
+    ctx: &Ctx,
+    view: &ViewFor,
+    input: FormInput,
+    name: &str,
+    elem: &str,
+    info: &PlaceInfo,
+) -> Arc<dyn BlincMounted> {
+    let look = ((ctx.style)(), dark());
     let mut slots = ctx.mounts.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(slot) = slots
         .iter()
         .find(|s| s.block == name && s.look == look && s.info == *info && s.elem == elem)
     {
         slot.mounted.refresh(input);
-        return Some(slot.mounted.clone());
+        return slot.mounted.clone();
     }
     let mounted: Arc<dyn BlincMounted> =
         Arc::from(view.mount(input, draw_ctx(ctx, name, elem, look, info)));
@@ -207,7 +226,7 @@ fn mount(ctx: &Ctx, name: &str, elem: &str, info: &PlaceInfo) -> Option<Arc<dyn 
         look,
         mounted: mounted.clone(),
     });
-    Some(mounted)
+    mounted
 }
 
 /// The block as an element, or `None` when this host has no drawing for it (the caller says so).
@@ -247,3 +266,6 @@ mod place_tests;
 
 #[cfg(test)]
 mod reread_tests;
+
+#[cfg(test)]
+mod start_choice_tests;

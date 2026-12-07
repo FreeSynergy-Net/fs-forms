@@ -19,10 +19,8 @@ use crate::draw::Ctx;
 use crate::history::{Edit, edit_menu_for};
 use crate::menu_run::Click;
 use crate::menus::{program_menus, with_edit};
-use crate::panel_slot::PanelSlot;
 use crate::records::{NoRecords, Records};
 use crate::repaint::BlincRepaint;
-use crate::settings_open::SettingsOpener;
 use crate::standard::Host;
 use crate::style::{StyleCell, StyleSource, resolve};
 use crate::view::View;
@@ -209,7 +207,7 @@ pub(crate) fn window_parts(
     )
 }
 
-/// [`window_parts`] of a host that may open the settings window.
+/// [`window_parts`] of a host that may open the settings.
 pub(crate) fn window_hosted(
     texts: &Mf2Texts,
     locale: &Locale,

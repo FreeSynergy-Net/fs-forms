@@ -13,13 +13,12 @@ use crate::blocks::Blocks;
 use crate::compose::compose;
 use crate::error::{EXIT_CONTRACT, HostError};
 use crate::file::FileLink;
-use crate::form_place::WindowPlace;
 use crate::link::{LayoutLink, SocketLink};
+use crate::panel_place::PanelPlace;
 use crate::settings_open::SettingsOpener;
 use crate::sources::{NoSources, Sources};
 use crate::view::View;
 use crate::window::failure;
-use crate::window_owner::host::BlincSurfaces;
 use crate::words::{session_locale, words};
 use fs_forms_layout::Layout;
 
@@ -199,9 +198,12 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
     let program_style = std::sync::Arc::new(crate::style::StyleCell::new(
         c.style.unwrap_or(fs_components_styles::StyleId::Admin),
     ));
+    // the settings open as a panel of this window (a second window of one process gets no style sheet, no keys, no scrolling)
+    let mut panels = std::sync::Arc::default();
     let settings = sources.settings_port().map(|port| {
-        let surfaces = std::sync::Arc::new(BlincSurfaces::default());
-        let place = std::sync::Arc::new(WindowPlace::new(locale.clone(), surfaces));
+        let place = PanelPlace::of_window(&locale, program_style.clone());
+        panels = std::sync::Arc::clone(&place.slot);
+        let place = std::sync::Arc::new(place);
         std::sync::Arc::new(SettingsOpener::new(program, locale.clone(), port, place))
     });
     let widget = match crate::window::window_hosted(
@@ -211,7 +213,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
         &comp,
         records,
         program_style,
-        (clock, sources.dates(), settings, std::sync::Arc::default()),
+        (clock, sources.dates(), settings, panels),
     ) {
         Ok((w, ..)) => w,
         Err(e) => {

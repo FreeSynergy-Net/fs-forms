@@ -167,3 +167,24 @@ fn what_is_not_said_is_locked() {
     assert!(command_key(&data(), "title").is_none() && command_key(&data(), "column").is_none());
     assert_eq!(command_key(&data(), "move"), Some(MOVE));
 }
+
+#[test]
+fn a_required_channel_named_empty_is_missing_and_never_filled_from_the_record() {
+    let d = data();
+    let key = first();
+    let a = d.rows.iter().find(|r| r.key == key);
+    // `column` is required and the record has one: a gesture that names it empty does not take the old one
+    let e = args_of(&d, "move", a, &gesture(&[("column", "")])).unwrap_err();
+    assert_eq!(
+        (e.code.as_str(), e.params[0].1.as_str()),
+        ("form-write-missing", "column")
+    );
+    // a required TEXT named empty is missing too, never sent as an empty text
+    let column = column_of(&d, &key);
+    let values = gesture(&[("column", &column), ("title", "")]);
+    let e = args_of(&d, "create", None, &values).unwrap_err();
+    assert_eq!(
+        (e.code.as_str(), e.params[0].1.as_str()),
+        ("form-write-missing", "title")
+    );
+}

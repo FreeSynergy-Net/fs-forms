@@ -9,7 +9,7 @@ use fs_components_kanban::Answer;
 use super::{FormData, FormRecords};
 use crate::form_at::FormAt;
 use crate::records::{Records, refused, refused_field};
-use crate::write::{Invocation, Writer, args_of, command_key, declared};
+use crate::write::{Invocation, Writer, declared};
 
 /// A call that may be sent, with the connection it goes to; or the refusal.
 pub(super) type Prepared<'a> = Result<(&'a Arc<dyn Writer>, Invocation), Answer>;
@@ -35,8 +35,8 @@ impl FormRecords {
         };
         let row = record.and_then(|r| data.rows.iter().find(|row| row.key == r));
         let (Some(command), args) = (
-            command_key(data, channel),
-            args_of(data, channel, row, values),
+            data.command_key(channel),
+            data.args_of(channel, row, values),
         ) else {
             return Err(refused("form-write-unmapped"));
         };

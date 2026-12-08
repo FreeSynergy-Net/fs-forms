@@ -151,7 +151,7 @@ pub fn open(
     match asked {
         Ok(records) => Opened {
             clock: clock_of(c, &*records),
-            records,
+            records: crate::settings_records::of_window(records, &view.sources, described.layout()),
             notice: None,
             connected: !sample,
         },

@@ -3,11 +3,11 @@
 //! they are global and belong in fs-settings. The filter stays a parameter, [`crate::SettingsReach`] builds it.
 //!
 //! The owner is read from the KEY: `fs_settings` writes every key as `<prefix>.<owner>.<local>` and its catalog check refuses a key outside
-//! its owner (`catalog-invalid`, cause `owner`), so the key carries the owner; `EntryView` has no owner field of its own.
+//! its owner (`catalog-invalid`, cause `owner`), so the key carries the owner; a row has no owner field of its own.
 //!
 //! Pattern: Specification (a value that says "this entry belongs to the list"); the variants are the strategies, `Many` composes them.
 
-use fs_settings::{EntryView, Owner};
+use fs_settings::Owner;
 
 /// Whose settings the list shows. Default: everyone's (`All`, the list of fs-settings).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -22,13 +22,13 @@ pub enum OwnerFilter {
 }
 
 impl OwnerFilter {
-    /// Whether the entry belongs to the list.
+    /// Whether the setting with this key belongs to the list.
     #[must_use]
-    pub fn admits(&self, entry: &EntryView) -> bool {
+    pub fn admits(&self, key: &str) -> bool {
         match self {
             Self::All => true,
-            Self::Owner(o) => owns(o, &entry.key),
-            Self::Many(list) => list.iter().any(|o| owns(o, &entry.key)),
+            Self::Owner(o) => owns(o, key),
+            Self::Many(list) => list.iter().any(|o| owns(o, key)),
         }
     }
 

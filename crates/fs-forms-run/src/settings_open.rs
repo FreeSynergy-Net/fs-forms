@@ -1,14 +1,14 @@
 //! The settings page: the description `net.freesynergy.Settings/settings` (installed by the host, never a copy
-//! built in) drawn READ ONLY with the settings its [`SettingsReach`] covers. This crate filters by the owners itself, whatever the host
-//! answers.
+//! built in) with the records of the settings module, read and written like every module form, showing the settings its [`SettingsReach`]
+//! covers. This crate filters by the owners itself, whatever the host serves; inside a program nothing can be changed.
 //!
 //! What only the host knows comes through [`SettingsPort`]: the reach of the page, where the installed description is, who answers
-//! `app.settings`. Where the form appears is the injected [`FormPlace`]; one per opener, never a second one while it is open: choosing
+//! the contract of the description ([`Sources`]). Where the form appears is the injected [`FormPlace`]; one per opener, never a second one while it is open: choosing
 //! it again closes it where the place can (a panel; a window of its own stays, the person closes it).
 //!
 //! Pattern: Port (`SettingsPort`) with a Factory ([`SettingsOpener`]: parts in, opened form out).
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -21,8 +21,8 @@ use crate::compose::compose;
 use crate::file::FileLink;
 use crate::form_place::{FormPlace, OpenedForm};
 use crate::records::Records;
-use crate::settings_list::{SettingsAsk, SettingsSources, words_of};
 use crate::settings_reach::SettingsReach;
+use crate::settings_records::SettingsRecords;
 use crate::sources::Sources;
 use crate::view::{Coded, View};
 use crate::window_owner::WindowId;
@@ -41,8 +41,8 @@ pub struct SettingsParts {
     pub description: PathBuf,
     /// The frontend places beside it ([`FileLink::with_frontend_places`]), checked by the host.
     pub frontend_places: Vec<PathBuf>,
-    /// Who answers `app.settings`.
-    pub ask: Arc<dyn SettingsAsk>,
+    /// Who connects the contract `settings` of the description to the settings module.
+    pub sources: Arc<dyn Sources>,
 }
 
 impl SettingsParts {
@@ -50,13 +50,13 @@ impl SettingsParts {
     pub fn new(
         reach: SettingsReach,
         description: impl Into<PathBuf>,
-        ask: Arc<dyn SettingsAsk>,
+        sources: Arc<dyn Sources>,
     ) -> Self {
         Self {
             reach,
             description: description.into(),
             frontend_places: Vec::new(),
-            ask,
+            sources,
         }
     }
 }
@@ -121,13 +121,14 @@ impl SettingsOpener {
             .reach
             .word(&mut view, &loaded.layout, &lang, &self.caller);
         view.menu.retain(|m| m.id != SETTINGS); // no settings inside the settings
+        parts.reach.rule().keep(&mut view.actions);
         view.providers_connected();
-        let ask = parts.ask;
-        let sources = SettingsSources::new(move || ask.ask(), words_of(&loaded.layout, &lang))
-            .only(parts.reach.owners().clone());
-        let range = view.sources.first().cloned().unwrap_or_default();
-        let records = sources.connect(&range, None, Path::new(""))?;
-        Ok((view, records))
+        let running = std::env::current_exe().unwrap_or_default();
+        let records = parts
+            .sources
+            .connect_wanted(&view.wants_or_ranges(), None, &running)?;
+        let records = SettingsRecords::new(records, parts.reach, &loaded.layout, &lang);
+        Ok((view, Arc::new(records)))
     }
 
     fn opened(&self) -> Result<OpenedForm, Coded> {

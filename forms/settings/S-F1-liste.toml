@@ -1,5 +1,5 @@
-# forms description of the frontend "settings": the settings of the program as a READ-ONLY list (block `table`, rows@^1.0.0, type Setting), grouped by the column `columns` (group, key, default). Window `settings`. ONE form, two calls (E3): inside a program the host serves only the settings of that program and its modules and the copy of the description has `title = "settings-title-program"` ("Settings – {$program}", the host fills the program name from `extends`); in fs-settings no filter (all settings) and the general title. Whose settings are shown, with which words, is `SettingsReach` of fs-forms-run: everything, or a program with its modules. The standard line `app.settings` of every program opens it as a panel of the main window, with `settings-title-program` and `settings-empty-text-program` (`settings_open` of fs-forms-run), when the host answers the port `SettingsPort` (forms/settings/KARTEN.md, card 1).
-# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 02.12.2026 (workflow form-neu, step bau, E2; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection; the source is the answer of `app.settings` (fs-settings `SettingsView`), served as the contract `settings@>=0.1, <0.2` by the host (adapter `settings_list` of fs-forms-run). First stage: reading only, every row says "not changeable yet". Sample data generic (generator of fs-forms-testdata).
+# forms description of the frontend "settings": the settings as a list (block `table`, rows@^1.0.0, type Setting), read from and written by the settings module (contract `settings`) like every module form. A click on a row changes it (`value.set`, a closed choice of the module's list), the row menu resets it (`value.reset`). ONE form, two calls: in fs-settings all owners and changes are made here; inside a program (a panel of its main window, `settings_open` of fs-forms-run) only that program and its modules, read only. Whose settings are shown and whether they change is `SettingsReach` of fs-forms-run.
+# IMPORT FORM ONLY (ADR 0096 point 6), Format 4. Written 02.12.2026, writing added 08.12.2026 (workflow components-bau, step bauen, W-3; AI help: Claude Sonnet 5.5). Layout as data only: no code, no connection. Sample data generic (generator of fs-forms-testdata).
 schema = 4
 kind = "frontend"
 id = "settings"
@@ -45,6 +45,21 @@ at = "empty"
 block = "empty-state"
 title = "settings-empty-title"
 text = "settings-empty-text"
+
+[[action]]
+elem = "action:set"
+at = "block:settings/main"
+trigger = "activate"
+source = 1
+command = "value.set"
+
+[[action]]
+elem = "action:reset"
+at = "block:settings/main"
+trigger = "menu"
+source = 1
+command = "value.reset"
+confirm = "confirm"
 
 [[view]]
 elem = "view:settings"
@@ -195,54 +210,6 @@ lang = "en"
 text = "Key"
 
 [[message]]
-elem = "message:field-default/de"
-key = "field-default"
-lang = "de"
-text = "Vorgabe"
-
-[[message]]
-elem = "message:field-default/en"
-key = "field-default"
-lang = "en"
-text = "Default"
-
-[[message]]
-elem = "message:setting-state-readonly/de"
-key = "setting-state-readonly"
-lang = "de"
-text = "noch nicht änderbar"
-
-[[message]]
-elem = "message:setting-state-readonly/en"
-key = "setting-state-readonly"
-lang = "en"
-text = "not changeable yet"
-
-[[message]]
-elem = "message:setting-yes/de"
-key = "setting-yes"
-lang = "de"
-text = "ja"
-
-[[message]]
-elem = "message:setting-yes/en"
-key = "setting-yes"
-lang = "en"
-text = "yes"
-
-[[message]]
-elem = "message:setting-no/de"
-key = "setting-no"
-lang = "de"
-text = "nein"
-
-[[message]]
-elem = "message:setting-no/en"
-key = "setting-no"
-lang = "en"
-text = "no"
-
-[[message]]
 elem = "message:field-state/de"
 key = "field-state"
 lang = "de"
@@ -265,3 +232,99 @@ elem = "message:channel-label/en"
 key = "channel-label"
 lang = "en"
 text = "Setting"
+
+[[message]]
+elem = "message:value-set/de"
+key = "value-set"
+lang = "de"
+text = "Ändern"
+
+[[message]]
+elem = "message:value-set/en"
+key = "value-set"
+lang = "en"
+text = "Change"
+
+[[message]]
+elem = "message:value-reset/de"
+key = "value-reset"
+lang = "de"
+text = "Zurücksetzen: auf die Vorgabe für alle Programme"
+
+[[message]]
+elem = "message:value-reset/en"
+key = "value-reset"
+lang = "en"
+text = "Reset: back to the default for all programs"
+
+[[message]]
+elem = "message:setting-reason-settings-locked/de"
+key = "setting-reason-settings-locked"
+lang = "de"
+text = "gesperrt"
+
+[[message]]
+elem = "message:setting-reason-settings-locked/en"
+key = "setting-reason-settings-locked"
+lang = "en"
+text = "locked"
+
+[[message]]
+elem = "message:setting-reason-settings-global-only/de"
+key = "setting-reason-settings-global-only"
+lang = "de"
+text = "gilt für alle Programme: in FreeSynergy Einstellungen öffnen"
+
+[[message]]
+elem = "message:setting-reason-settings-global-only/en"
+key = "setting-reason-settings-global-only"
+lang = "en"
+text = "the same for all programs: open it in FreeSynergy Settings"
+
+[[message]]
+elem = "message:setting-reason-settings-no-right/de"
+key = "setting-reason-settings-no-right"
+lang = "de"
+text = "keine Berechtigung"
+
+[[message]]
+elem = "message:setting-reason-settings-no-right/en"
+key = "setting-reason-settings-no-right"
+lang = "en"
+text = "no right to change it"
+
+[[message]]
+elem = "message:setting-reason-owner-not-known-yet/de"
+key = "setting-reason-owner-not-known-yet"
+lang = "de"
+text = "Besitzer noch nicht bekannt"
+
+[[message]]
+elem = "message:setting-reason-owner-not-known-yet/en"
+key = "setting-reason-owner-not-known-yet"
+lang = "en"
+text = "owner not known yet"
+
+[[message]]
+elem = "message:setting-reason-in-settings/de"
+key = "setting-reason-in-settings"
+lang = "de"
+text = "in FreeSynergy Einstellungen änderbar"
+
+[[message]]
+elem = "message:setting-reason-in-settings/en"
+key = "setting-reason-in-settings"
+lang = "en"
+text = "change it in FreeSynergy Settings"
+
+[[message]]
+elem = "message:field-value/de"
+key = "field-value"
+lang = "de"
+text = "Wert"
+
+[[message]]
+elem = "message:field-value/en"
+key = "field-value"
+lang = "en"
+text = "Value"

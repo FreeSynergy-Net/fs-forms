@@ -183,11 +183,12 @@ impl WriteGate {
         if items.is_empty() && confirm.is_none() {
             return Ok(None);
         }
-        Ok(Some(CommandAsk {
+        let ask = CommandAsk {
             title: word,
             items,
             confirm,
-        }))
+        };
+        self.records.asked(self.at(), record, ask).map(Some)
     }
 }
 

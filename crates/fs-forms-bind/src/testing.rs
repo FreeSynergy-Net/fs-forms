@@ -78,7 +78,6 @@ impl Catalog for TestCatalog {
 
     fn choose(&self, f: &FieldDesc, role: Role) -> String {
         let name = match (f.basic, f.target.as_deref(), role) {
-            (Basic::Reference, Some("Person"), _) => "person-picker",
             (Basic::Reference, _, _) => "field-reference",
             (Basic::Email, _, _) => "field-email",
             (Basic::Phone, _, _) => "field-phone",

@@ -76,7 +76,8 @@ fn table_per_basic_and_role() {
         (Basic::Date, None, "field-date"),
         (Basic::Choice, None, "field-choice"),
         (Basic::Keywords, None, "field-keywords"),
-        (Basic::Reference, Some("Person"), "person-picker"),
+        // one block for every target: no special for persons
+        (Basic::Reference, Some("Person"), "field-reference"),
         (Basic::Reference, Some("Task"), "field-reference"),
         (Basic::Unknown, None, "field-text"),
     ];
@@ -119,7 +120,7 @@ fn tasks_board_choices() {
             "field-text",
             "field-date-time",
             "field-choice",
-            "person-picker",
+            "field-reference",
             "field-keywords"
         ]
     );

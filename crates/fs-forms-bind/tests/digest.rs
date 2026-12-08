@@ -41,10 +41,10 @@ fn rich() -> Plan {
 
 #[test]
 fn golden_digest_of_the_tasks_plan() {
-    // Source numbers count from 1 now: the fixture input changed (source 0 -> 1), the canon encoding did not. A5 F6: the digest changed ON PURPOSE (a node is a variant `block`/`frame`, `set` is a field); tests/tree.rs holds the counter-proofs.
+    // Source numbers count from 1 now: the fixture input changed (source 0 -> 1), the canon encoding did not. A5 F6: the digest changed ON PURPOSE (a node is a variant `block`/`frame`, `set` is a field); tests/tree.rs holds the counter-proofs. RN-3: the assignee of the fixture is drawn by `field-reference` like every reference (the block name is part of the plan).
     assert_eq!(
         hex(tasks_plan().digest_without_style()),
-        "76b6800491b1a33e81d9d754eccf1fa01e56094ab2e2b7d065cd22d88f657c4e"
+        "20bca0bad5a3216ff0eecbfaf0e29131b01f1eddb92e31e8e6e1e84abd391a54"
     );
 }
 

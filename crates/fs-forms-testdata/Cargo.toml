@@ -40,7 +40,7 @@ uuid = "1"
 [dev-dependencies]
 # Tests read the real descriptions with the exchange reader.
 fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.2.2" }
-fs-module = { version = "0.5", registry = "freesynergy" }
+fs-module = { version = "0.5", registry = "freesynergy", features = ["fake"] }
 fs-rpc = { version = "0.5", registry = "freesynergy" }
 capnp = "0.27"
 fs-interfaces = { version = "0.5", registry = "freesynergy", features = ["fake"] }

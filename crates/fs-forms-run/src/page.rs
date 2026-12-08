@@ -17,7 +17,7 @@ use crate::block_styles;
 use crate::create_ask;
 use crate::draw::{self, Ctx};
 use crate::empty_page;
-use crate::frame_run::FramePart;
+use crate::frame_run::{DrawChild, FramePart};
 use crate::panel;
 use crate::parts::{Part, notice};
 use crate::source_state;
@@ -132,9 +132,12 @@ impl Page {
                     children,
                 };
                 match self.ctx.mounts.frame(frame, &part, &self.ctx) {
-                    Some(mounted) => mounted.draw(&part, &self.ctx, (width, height), &|c, w, h| {
-                        self.child(c, (w, h), parts)
-                    }),
+                    Some(mounted) => {
+                        let (page, region) = (self.clone(), parts.to_vec());
+                        let child: DrawChild =
+                            Arc::new(move |c, w, h| page.child(c, (w, h), &region));
+                        mounted.draw(&part, &self.ctx, (width, height), &child)
+                    }
                     None => skeleton(place, frame),
                 }
             }

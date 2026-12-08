@@ -16,6 +16,7 @@ use crate::place_info::PlaceInfo;
 use crate::view::Coded;
 
 mod names_from;
+mod split;
 mod tabs;
 
 /// A frame as it is drawn: its element id, its settings and its children as parts.
@@ -25,8 +26,9 @@ pub(crate) struct FramePart<'a> {
     pub children: &'a [Part],
 }
 
-/// Draws a child of a frame into the given width and height, as the page draws a part.
-pub(crate) type DrawChild<'a> = dyn Fn(&Part, f32, f32) -> Div + 'a;
+/// Draws a child of a frame into the given width and height, as the page draws a part. Owned: a frame whose panes are drawn again
+/// by themselves (a moved divider) keeps it.
+pub(crate) type DrawChild = Arc<dyn Fn(&Part, f32, f32) -> Div + Send + Sync>;
 
 /// Pattern: Strategy in a Registry - how the host runs one frame of the contract; [`Keyed::key`] is the frame name.
 pub(crate) trait FrameRun: Keyed + Send + Sync {
@@ -55,13 +57,7 @@ pub(crate) trait FrameRun: Keyed + Send + Sync {
 /// Pattern: Strategy - the mounted half of a [`FrameRun`]; it is kept over a rebuild of the page.
 pub(crate) trait MountedFrame: Send + Sync {
     /// The frame in `width` x `height`; `child` draws one of its parts.
-    fn draw(
-        &self,
-        frame: &FramePart<'_>,
-        ctx: &Ctx,
-        size: (f32, f32),
-        child: &DrawChild<'_>,
-    ) -> Div;
+    fn draw(&self, frame: &FramePart<'_>, ctx: &Ctx, size: (f32, f32), child: &DrawChild) -> Div;
 }
 
 /// The Null Object: a frame this host has no object for.
@@ -94,6 +90,7 @@ fn all() -> &'static Registry<dyn FrameRun> {
         let mut all: Registry<dyn FrameRun> = Registry::new();
         // a refusal (a key taken twice) would be a mistake of this list; the tests see it
         let _ = all.register(Box::new(tabs::TabsRun));
+        let _ = all.register(Box::new(split::SplitRun));
         all
     })
 }

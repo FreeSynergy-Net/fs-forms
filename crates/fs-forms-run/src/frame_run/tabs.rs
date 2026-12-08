@@ -96,7 +96,7 @@ impl MountedFrame for MountedTabs {
         frame: &FramePart<'_>,
         ctx: &Ctx,
         (width, height): (f32, f32),
-        child: &DrawChild<'_>,
+        child: &DrawChild,
     ) -> Div {
         self.names.refresh(frame, ctx);
         let set = self.names.set();

@@ -65,10 +65,7 @@ impl HeadsUse for LanesUse {
             LanePlan::On { heads, .. } => Some(Heads::Rows(
                 heads
                     .iter()
-                    .map(|h| HeadRow {
-                        key: h.key.clone(),
-                        label: h.label.clone(),
-                    })
+                    .map(|h| HeadRow::new(h.key.clone(), h.label.clone()))
                     .collect(),
             )),
         };

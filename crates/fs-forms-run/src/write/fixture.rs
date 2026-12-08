@@ -68,12 +68,10 @@ pub(crate) fn data() -> FormData {
         .rows(&slice.form)
         .expect("the form is in the set")
         .into_iter()
-        .map(|r| FormRow {
-            key: r.key,
-            values: r
-                .values
+        .map(|r| {
+            r.values
                 .into_iter()
-                .map(|(c, texts)| {
+                .fold(FormRow::of(&r.key, &[]), |row, (c, texts)| {
                     // as on the wire: the path of a value is the FIELD of the module, not the channel
                     let path = declared
                         .map
@@ -81,11 +79,10 @@ pub(crate) fn data() -> FormData {
                         .find(|(channel, _)| *channel == c)
                         .and_then(|(_, fields)| fields.first())
                         .map_or(c.as_str(), String::as_str);
-                    let values = texts.iter().map(|t| FieldValue::new(path, t)).collect();
-                    (c, values)
+                    let values: Vec<(&str, &str)> =
+                        texts.iter().map(|t| (path, t.as_str())).collect();
+                    row.with_values(&c, &values)
                 })
-                .collect(),
-            may: Vec::new(),
         })
         .collect();
     let at = movable_at(&rows);

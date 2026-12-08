@@ -82,10 +82,8 @@ impl WriteGate {
                 } else {
                     Asks::None
                 };
-                let line = MenuLine {
-                    label: self.word_of(a, decl.as_ref()),
-                    ..MenuLine::plain(a.command.clone()).asking(asks)
-                };
+                let mut line = MenuLine::plain(a.command.clone()).asking(asks);
+                line.label = self.word_of(a, decl.as_ref());
                 match self.may_gesture(Gesture::menu_entry(&a.command), record) {
                     Ok(()) => line,
                     Err(why) => line.locked(why),

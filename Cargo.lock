@@ -2005,8 +2005,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_animation",
  "blinc_app",
@@ -2027,8 +2027,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-app"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2054,8 +2054,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-calendar-grid"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2068,13 +2068,15 @@ dependencies = [
  "fs-components-styles",
  "fs-components-widgets",
  "fs-components-words",
+ "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-components-catalog"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
+ "fs-components-contract",
  "fs-records",
  "fs-types",
  "semver",
@@ -2083,13 +2085,21 @@ dependencies = [
 
 [[package]]
 name = "fs-components-commands"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
+dependencies = [
+ "fs-types",
+]
+
+[[package]]
+name = "fs-components-contract"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 
 [[package]]
 name = "fs-components-core"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2100,18 +2110,19 @@ dependencies = [
  "fs-components-mf2",
  "fs-components-styles",
  "fs-components-words",
+ "fs-kernel-registry",
  "image",
 ]
 
 [[package]]
 name = "fs-components-editor"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 
 [[package]]
 name = "fs-components-fields"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_core",
  "blinc_layout",
@@ -2127,8 +2138,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-form"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "fs-components-mf2",
  "fs-components-styles",
@@ -2137,8 +2148,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-kanban"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2155,8 +2166,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-lists"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2171,8 +2182,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-measures"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2186,8 +2197,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-mf2"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "fs-components-words",
  "icu_calendar",
@@ -2201,8 +2212,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-overlays"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2217,8 +2228,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-primitives"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2230,8 +2241,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-render"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2249,8 +2260,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-replay"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_core",
  "blinc_recorder",
@@ -2260,8 +2271,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-styles"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_css",
  "csscolorparser",
@@ -2271,8 +2282,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-timeline"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2285,12 +2296,13 @@ dependencies = [
  "fs-components-styles",
  "fs-components-widgets",
  "fs-components-words",
+ "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-components-widgets"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2307,6 +2319,7 @@ dependencies = [
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-words",
+ "fs-kernel-registry",
  "fs-types",
  "image",
  "ttf-parser 0.24.1",
@@ -2314,13 +2327,13 @@ dependencies = [
 
 [[package]]
 name = "fs-components-words"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 
 [[package]]
 name = "fs-components-workbenches"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2356,7 +2369,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-bind"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "fs-components-commands",
  "fs-forms-bind",
@@ -2365,7 +2378,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-client"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2379,7 +2392,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2396,7 +2409,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-exchange"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "fs-forms-layout",
  "serde_json",
@@ -2405,7 +2418,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-layout"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "fs-module",
  "semver",
@@ -2414,7 +2427,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-run"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "blinc_recorder",
  "chrono",
@@ -2452,7 +2465,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-server"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2463,7 +2476,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-simple"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "fs-components",
  "fs-components-app",
@@ -2478,7 +2491,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-store"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "fs-forms-exchange",
  "fs-forms-layout",
@@ -2489,7 +2502,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-testdata"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "capnp",
  "chrono",
@@ -2516,9 +2529,9 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.5.5"
+version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "b842ac1b07ade10487f5c7e8922bcd39ca90d898199ae6d22e51877e13bfbf19"
+checksum = "b548755a44a742a14925c9746e6d1c31a1d0f4385c28f9dc2ed954d34145b75c"
 dependencies = [
  "capnp",
  "fs-kernel-formats",
@@ -2546,22 +2559,22 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.5.5"
+version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "b9fb730af080a6c15912b4730fef611ce66f1b38f9dd7b0bb00c3fe70e63001a"
+checksum = "33c8b9344362aa0b5701766748fd1408ce7db5402428b720e59d6e4f928cae27"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.5.5"
+version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "34127cee5bd7d5d8b7d56d3a2d42f554c657091da755075878b72c4ad53569be"
+checksum = "e7b736faae07d561616e02ea29e67e3672c48fe0a4950ccb592fd962491b4306"
 
 [[package]]
 name = "fs-layouts-rpc"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2576,9 +2589,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.5.1"
+version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "9019c43da620c29887d969c47dd7dc20ac6b286372ece1c7811b2bbe00dbccf5"
+checksum = "7c457fbb185f93170d5d67d6d00163b72466920f0c23c1787464805a2fd75153"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2587,12 +2600,13 @@ dependencies = [
  "fs-types",
  "serde_json",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
 name = "fs-notification"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "fs-components-commands",
  "fs-components-words",
@@ -2602,9 +2616,9 @@ dependencies = [
 
 [[package]]
 name = "fs-object-model"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e7358c30dee52fcdfbffffdc5afa2637c90c933ad51ed837d2801d496e58e3cb"
+checksum = "c77e92c82579d6db1a58e573d391ad6741f74d3c44c4f0a99555b5aafc852fd5"
 dependencies = [
  "chrono",
  "serde",
@@ -2613,9 +2627,9 @@ dependencies = [
 
 [[package]]
 name = "fs-objects"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "3a7a95c2ddf80ae7495f7cacf562628ce8a286a537bf3ea53fff0c4a5deefa9e"
+checksum = "e9b7fcffa0b8ac5088c923853134157b9ee777a43eb4f764815ede726fb6097d"
 dependencies = [
  "async-trait",
  "base64",
@@ -2655,9 +2669,9 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "f78ff9e032ccf8106a869fdb6887ec639059af0b2706130486745dc3cccfc1aa"
+checksum = "fb68c1491a03ae3ae0c127992a63e5f8cbb7847372b54dc73272ccc554fb2cf3"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2667,7 +2681,10 @@ dependencies = [
  "fs-trusted-path",
  "fs-types",
  "futures",
+ "getrandom 0.4.3",
+ "hex",
  "rustix 1.1.6",
+ "sha2 0.11.1",
  "tokio",
  "tokio-util",
  "uuid",
@@ -2676,8 +2693,8 @@ dependencies = [
 
 [[package]]
 name = "fs-settings"
-version = "0.3.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
 dependencies = [
  "fs-components-words",
  "fs-interfaces",
@@ -2696,9 +2713,9 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "457dfa6223576a823c44be9f9eb10f814323eac9be96083c0288c5a756fd4809"
+checksum = "01b2fefa9a38f4e69a787cf0670926e8e6707397a0a13f93b4f1c892bef9410a"
 dependencies = [
  "rustix 1.1.6",
  "same-file",
@@ -2707,9 +2724,9 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.0"
+version = "0.1.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c4c53fba765eca584bada7147b3fdd1777d4ee4fcd757b0af97ecfde095db312"
+checksum = "5bc1d1931e29c0c6f044fa95bca612572523f6a0ec8904ebf5e0da4d3128a98c"
 dependencies = [
  "capnp",
  "chrono",
@@ -2718,9 +2735,11 @@ dependencies = [
  "iri-string",
  "jiff-tzdb",
  "oxilangtag",
+ "rust_decimal",
  "semver",
  "strum 0.28.0",
  "unicode-normalization",
+ "uuid",
  "zeroize",
 ]
 
@@ -3219,7 +3238,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.58.0",
+ "windows-core 0.62.2",
 ]
 
 [[package]]
@@ -5710,6 +5729,23 @@ dependencies = [
  "quote",
  "russl_compiler",
  "russl_expand",
+]
+
+[[package]]
+name = "rust_decimal"
+version = "1.43.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7653272e75dcac41dc199fbea6f5797633994fafd339943c06c9af16bf29cd3a"
+dependencies = [
+ "arrayvec",
+ "borsh",
+ "bytes",
+ "num-traits",
+ "rand 0.8.8",
+ "rand 0.9.5",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
 ]
 
 [[package]]

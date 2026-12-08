@@ -35,10 +35,7 @@ fn plan_of(input: FormInput) -> LanePlan {
 }
 
 fn head(key: &str, label: &str) -> HeadRow {
-    HeadRow {
-        key: key.into(),
-        label: label.into(),
-    }
+    HeadRow::new(key, label)
 }
 
 #[test]

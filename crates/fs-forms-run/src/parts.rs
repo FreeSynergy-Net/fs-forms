@@ -9,6 +9,7 @@ use std::fmt::Write as _;
 
 use fs_components_mf2::Mf2Texts;
 use fs_components_widgets::states::{self, PartialNotice};
+use fs_components_words::{Args, TextId, Words};
 
 use crate::compose::Node;
 use crate::panel::{Embedded, Panels};
@@ -70,9 +71,20 @@ impl Part {
     }
 }
 
-/// The sentence of a code, with the code and its parameters behind it; a code without a sentence is shown as itself.
+/// The sentence of a code. A sentence that names parameters of the code is written for a reader and stands alone (it says nothing without
+/// them); any other one has the code and its parameters behind it, and a code without a sentence is shown as itself.
 pub(crate) fn line(texts: &Mf2Texts, c: &Coded) -> String {
     let said = texts.plain(&c.code);
+    if said == c.code {
+        let args = c
+            .params
+            .iter()
+            .fold(Args::new(), |a, (k, v)| a.text(k, v.as_str()));
+        let filled = texts.say(&TextId::new(c.code.as_str()), &args);
+        if filled.text() != c.code {
+            return filled.text().to_owned();
+        }
+    }
     let mut out = if said.is_empty() || said == c.code {
         c.code.clone()
     } else {
@@ -239,6 +251,37 @@ mod tests {
         match &parts(&t, &[node])[0] {
             Part::Locked { name, lines } => assert_eq!((name.as_str(), lines.len()), ("board", 2)),
             other => panic!("{other:?}"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod line_tests {
+    use fs_components_words::Locale;
+
+    use super::*;
+    use crate::words::words;
+
+    #[test]
+    fn a_missing_or_old_module_is_said_in_plain_words_with_its_name_in_both_languages() {
+        for lang in ["en", "de"] {
+            let texts = words(&Locale::from_posix(lang).expect("a locale"));
+            for code in [
+                "host-notice-module-not-installed",
+                "host-notice-module-too-old",
+                "host-notice-source-module-not-declared",
+            ] {
+                let notice = Coded::new(code)
+                    .with("contract", "person")
+                    .with("package", "fs-module-person");
+                let said = line(&texts, &notice);
+                assert!(said.contains("person"), "{lang}: {said}");
+                assert!(!said.contains("host-notice"), "{lang}: {said}");
+                assert!(
+                    !said.contains("contract=") && !said.contains("{$"),
+                    "{lang}: {said}"
+                );
+            }
         }
     }
 }

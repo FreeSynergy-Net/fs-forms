@@ -4,50 +4,24 @@
 
 use std::num::NonZeroU32;
 
-use fs_interfaces::module::Named;
+use fs_interfaces::module::{CandidatePage, Named, TargetType};
 
 use crate::view::Coded;
 
-/// The type a reference points to: `target` of the type field, the same word as `kinds[].object` of the owner. Compared exactly
-/// (no case folding). A field without one points anywhere and cannot be routed.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub struct TargetType(String);
-
-impl TargetType {
-    /// The target as a type description says it.
-    ///
-    /// # Errors
-    /// `ref-kind-unknown` for an empty one.
-    pub fn parse(target: &str) -> Result<Self, Coded> {
-        if target.is_empty() {
-            return Err(Coded::new("ref-kind-unknown"));
-        }
-        Ok(Self(target.to_owned()))
-    }
-
-    /// The word, for the wire and for texts.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
+/// The target as a type description says it, read at the edge of the host.
+///
+/// # Errors
+/// `ref-kind-unknown` for an empty one: the field points anywhere and cannot be routed.
+pub fn target_of(target: &str) -> Result<TargetType, Coded> {
+    TargetType::parse(target).ok_or_else(|| Coded::new("ref-kind-unknown"))
 }
 
-/// The identity of a record as the owner gave it (an AS2 id): opaque, never shown as a name.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub struct RecordId(String);
-
-impl RecordId {
-    /// The id as a row or a field value holds it; `None` for an empty value (nothing is referred to).
-    #[must_use]
-    pub fn parse(id: &str) -> Option<Self> {
-        (!id.is_empty()).then(|| Self(id.to_owned()))
-    }
-
-    /// The id, for the wire and for the command that writes the reference.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
+/// What the picker says when these are the unfiltered list of an owner without search: `ref-search-absent` with the owner's
+/// reason; `None` for a searched page.
+#[must_use]
+pub fn listed_notice(page: &CandidatePage) -> Option<Coded> {
+    let why = page.listed.as_ref()?;
+    Some(Coded::new("ref-search-absent").with("reason", why.as_str()))
 }
 
 /// What one reference field may show for one id. Drawn in exactly one place.
@@ -110,74 +84,6 @@ impl Sought {
     #[must_use]
     pub const fn limit(&self) -> NonZeroU32 {
         self.limit
-    }
-}
-
-/// A record that may be chosen: its id and the name the person is given. Only a shown name makes a candidate.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Candidate {
-    id: RecordId,
-    named: Named,
-}
-
-impl Candidate {
-    /// `None` unless `named` is a shown name: what is gone or not shown is never offered.
-    #[must_use]
-    pub fn new(id: RecordId, named: Named) -> Option<Self> {
-        matches!(named, Named::Shown { .. }).then_some(Self { id, named })
-    }
-
-    /// The id the command writes.
-    #[must_use]
-    pub const fn id(&self) -> &RecordId {
-        &self.id
-    }
-
-    /// The name, always `Named::Shown` (with `detail` and the `asker` mark, "choose me").
-    #[must_use]
-    pub const fn named(&self) -> &Named {
-        &self.named
-    }
-}
-
-/// Whether a page of candidates is all of them.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Rest {
-    /// Nobody else fits.
-    Complete,
-    /// More fit than were asked for.
-    More,
-}
-
-/// One answer of the owner to a [`Sought`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct CandidatePage {
-    /// In the rank of the owner.
-    pub items: Vec<Candidate>,
-    /// Whether there are more.
-    pub rest: Rest,
-    /// Set when the owner has no search for the type and these are its list, unfiltered: `ref-search-absent` with the owner's
-    /// reason. The picker says it.
-    pub listed: Option<Coded>,
-}
-
-impl CandidatePage {
-    /// A searched page.
-    #[must_use]
-    pub fn new(items: Vec<Candidate>, rest: Rest) -> Self {
-        Self {
-            items,
-            rest,
-            listed: None,
-        }
-    }
-
-    /// The same page, as the list of an owner without search.
-    #[must_use]
-    pub fn listed_because(mut self, why: Coded) -> Self {
-        self.listed = Some(why);
-        self
     }
 }
 

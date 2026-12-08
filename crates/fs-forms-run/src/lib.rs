@@ -118,7 +118,7 @@ pub use compose::{Composition, HostState, Node, ScreenTree, compose};
 pub use composite::{CompositeRecords, RecordsPart};
 pub use described::{Described, open_described, package_dir};
 pub use error::{EXIT_CONTRACT, HostError};
-pub use feed::{Feed, HeadsRef, SELECTED_LIST, Want, feeds_of, wants_of};
+pub use feed::{Feed, HeadsRef, OPENED, SELECTED_LIST, Want, feeds_of, wants_of};
 pub use file::{FileLink, Loaded};
 pub use form_at::{FormAt, SourceId};
 pub use form_check::{Finding, problems as form_problems, report as form_report};

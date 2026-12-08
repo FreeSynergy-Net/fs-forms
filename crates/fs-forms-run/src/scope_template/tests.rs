@@ -3,8 +3,9 @@
 //!
 //! Pattern: none (tests). Mutants (by hand, red): `fill` returning the template unchanged -> `scoped_puts_the_choice_into_the_template`; `reads_nothing` always `false` -> `reads_nothing_tells_a_template_without_scope_from_all`.
 
-use super::{fill, is_valid, slip};
+use super::{fill, is_of, slip};
 use crate::feed::Want;
+use crate::feed::{OPENED, SELECTED_LIST};
 use crate::page_scope::HostScope;
 use fs_components_core::page_scope::PageScope;
 
@@ -25,9 +26,20 @@ fn want(template: Option<&str>) -> Want {
 
 #[test]
 fn only_the_host_word_makes_a_template() {
-    assert!(is_valid("lanes:column:{selected-list}"));
-    assert!(!is_valid("lanes:column"), "no word: no template");
-    assert!(!is_valid("lanes:{board}:{selected-list}"));
+    assert!(is_of("one:{opened}", OPENED));
+    assert!(!is_of("one:{opened}", SELECTED_LIST));
+    assert!(!is_of("one:{selected-list}", OPENED));
+    assert_eq!(
+        slip("{selected-list}:{opened}").as_deref(),
+        Some("{opened}"),
+        "two host words in one text: no template"
+    );
+    assert!(is_of("lanes:column:{selected-list}", SELECTED_LIST));
+    assert!(
+        !is_of("lanes:column", SELECTED_LIST),
+        "no word: no template"
+    );
+    assert!(!is_of("lanes:{board}:{selected-list}", SELECTED_LIST));
     assert_eq!(
         slip("lanes:{board}:{selected-list}").as_deref(),
         Some("{board}")
@@ -60,7 +72,7 @@ fn scoped_puts_the_choice_into_the_template() {
     );
     s.choose("boards", None);
     assert_eq!(w.scoped(&*s).scope, "");
-    assert_eq!(fill("x:{selected-list}", "i"), "x:i");
+    assert_eq!(fill("x:{selected-list}", SELECTED_LIST, "i"), "x:i");
 }
 
 #[test]
@@ -93,4 +105,31 @@ fn reads_nothing_tells_a_template_without_scope_from_all() {
         !want(None).scoped(&*HostScope::new()).reads_nothing(),
         "plain selected-list, nothing chosen"
     );
+}
+
+#[test]
+fn the_id_of_the_window_goes_into_opened_sources_only() {
+    let mut plain = want(Some("opened"));
+    plain.follows = None;
+    assert!(plain.opened_with(None).reads_nothing(), "no id: never all");
+    assert!(plain.opened_with(Some("")).reads_nothing());
+    let bound = plain.opened_with(Some(A));
+    assert_eq!(bound.scope, A);
+    assert!(!bound.reads_nothing());
+    assert_eq!(
+        bound.scoped(&*HostScope::new()).scope,
+        A,
+        "a later choice does not move it"
+    );
+
+    let mut inside = want(Some("one:{opened}"));
+    inside.follows = None;
+    let bound = inside.opened_with(Some("x1"));
+    assert_eq!(bound.scope, "one:x1");
+    assert!(bound.template.is_none());
+
+    let followed = want(Some("lanes:column:{selected-list}"));
+    assert_eq!(followed.opened_with(Some(A)), followed);
+    let broken = want(Some("{open"));
+    assert_eq!(broken.opened_with(Some(A)), broken);
 }

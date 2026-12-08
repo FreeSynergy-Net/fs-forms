@@ -139,7 +139,7 @@ fn heads_data<'a>(
 }
 
 /// The feed of the placement of `block` that is fed by `source`; with no source said only when all feeds of the block name one.
-fn feed_of<'a>(feeds: &'a [Feed], block: &str, source: SourceId) -> Option<&'a Feed> {
+pub(crate) fn feed_of<'a>(feeds: &'a [Feed], block: &str, source: SourceId) -> Option<&'a Feed> {
     let mut of_block = feeds.iter().filter(|f| f.block == block);
     if source == SourceId::UNSAID {
         let first = of_block.next()?;

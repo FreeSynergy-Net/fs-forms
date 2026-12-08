@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run: a block whose source is missing or failed is never drawn empty any more: a notice stands in its place (with rows still there: above the block), and the `empty-state` does not appear for such a source. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Fehlt die Datenquelle eines Teils, steht dort ein Hinweis statt einer leeren Tabelle oder Auswahl. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: `CompositeRecords` and `RecordsPart`, ONE `Records` for a window over several modules: routed by the source number, rows/problems/change counter merged, one undo/redo history of the window, a part that connects again without mounting anything anew. No host uses it yet (the starter step follows). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Ein Fenster kann jetzt Daten mehrerer Module über eine Stelle lesen und schreiben, mit einer gemeinsamen Rückgängig-Reihenfolge; noch von keinem Programm benutzt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - `fs-forms-testdata` follows the module contract of the 0.6.0 line: `SampleModule` is split into `ModuleRead` and `ModuleCore`, declares every command channel of its forms (`declared()`), `apply` takes the stamp of the wrapper (`Stamped`) and a change carries its instant (before: a logical clock); the dev-dependency `fs-rpc` is `0.5`. This does not build in CI before the 0.6.0 pin. Written with AI help (Claude Sonnet 5.5).

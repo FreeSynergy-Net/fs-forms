@@ -19,6 +19,7 @@ use crate::draw::{self, Ctx};
 use crate::empty_page;
 use crate::panel;
 use crate::parts::{Part, notice};
+use crate::source_state;
 use crate::unfinished;
 
 /// The frame whose page has a strip beside the main area.
@@ -84,12 +85,14 @@ pub(crate) struct Page {
 
 impl Page {
     /// The elements of `parts`, each as wide as `width` allows.
-    fn column(&self, parts: &[Part], width: f32, height: f32) -> Div {
+    pub(crate) fn column(&self, parts: &[Part], width: f32, height: f32) -> Div {
         let inner = (width - 2.0 * PAD).max(0.0);
         let mut column = div().flex_col().gap_px(16.0).p_px(PAD).w(width);
-        let state = empty_page::shown(parts, &self.ctx.actions, &|source| {
-            unfinished::has_rows(&*self.ctx.records, source)
-        });
+        let state = source_state::shown(
+            parts,
+            &*self.ctx.records,
+            (&self.ctx.actions, &self.ctx.feeds, &self.ctx.locale),
+        );
         for part in &state {
             column = match part {
                 Part::Locked { name, lines } => {

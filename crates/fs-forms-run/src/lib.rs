@@ -83,6 +83,7 @@ mod scope_template;
 mod screens;
 mod settings_list;
 mod settings_open;
+mod source_state;
 mod sources;
 mod standard;
 mod status;

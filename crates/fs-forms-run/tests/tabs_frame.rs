@@ -153,7 +153,7 @@ fn undrawn() -> [String; 3] {
     [
         TEXT.replace(SET, "set = { from = \"places\" }"),
         TEXT.replace("at = \"names\"", "at = \"tab\""),
-        TEXT.replace("frame = \"tabs\"", "frame = \"split\""),
+        TEXT.replace("frame = \"tabs\"", "frame = \"dock\""),
     ]
 }
 

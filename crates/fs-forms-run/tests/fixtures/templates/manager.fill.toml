@@ -24,6 +24,12 @@ form = "rows@^1.0.0"
 type = "Profile"
 fixed = "person-directory.sample"
 
+[[sample.set]]
+source = 2
+form = "single-record@^1.0.0"
+type = "Profile"
+fixed = "person-directory.sample"
+
 [[message]]
 elem = "message:manager-test-title/en"
 key = "manager-test-title"

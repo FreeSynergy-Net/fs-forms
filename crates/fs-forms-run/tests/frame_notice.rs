@@ -12,7 +12,7 @@ const TAIL: &str =
 
 const BLOCK: &str =
     "\n[[page.place]]\nelem = \"block:board/main\"\nat = \"main\"\nblock = \"board\"\n";
-const FRAME: &str = "\n[[page.place]]\nelem = \"frame:board/side\"\nat = \"side\"\nframe = \"split\"\nset = { axis = \"row\" }\n\n[[page.place.place]]\nelem = \"block:board/side/one\"\nat = \"pane\"\nblock = \"table\"\n";
+const FRAME: &str = "\n[[page.place]]\nelem = \"frame:board/side\"\nat = \"side\"\nframe = \"dock\"\n\n[[page.place.place]]\nelem = \"block:board/side/one\"\nat = \"pane\"\nblock = \"table\"\n";
 
 fn layout(places: &str) -> Layout {
     let text = format!("{HEAD}{places}{TAIL}");
@@ -37,7 +37,7 @@ fn a_frame_at_depth_one_is_a_partial_notice_with_its_name() {
     let said = nodes.iter().any(|n| {
         matches!(n, Node::Locked { place: Some(p), codes }
             if p == "side" && codes[0].code == "host-notice-frame-not-built"
-                && codes[0].params == [("frame".to_owned(), "split".to_owned())])
+                && codes[0].params == [("frame".to_owned(), "dock".to_owned())])
     });
     assert!(said, "{nodes:?}");
     // the block at depth one is drawn as before; the block INSIDE the frame is not drawn (the frame says so)

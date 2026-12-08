@@ -3,7 +3,6 @@
 //!
 //! Pattern: none (tests; the real frame, `select` choice and page scope over `FormRecords` with rows of the test).
 
-use std::cell::RefCell;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, Once, PoisonError};
 
@@ -16,7 +15,7 @@ use crate::SourceId;
 use crate::draw::Ctx;
 use crate::draw::place_tests::ctx as tests_ctx;
 use crate::form_data::{FormData, FormRecords};
-use crate::frame_run::{FramePart, MountedFrame};
+use crate::frame_run::{DrawChild, FramePart, MountedFrame};
 use crate::made::MadeScope;
 use crate::page_scope::HostScope;
 use crate::parts::Part;
@@ -125,17 +124,22 @@ impl Tabs {
 
     /// Draws the frame; the places of the children it drew.
     fn draw(&self) -> Vec<String> {
-        let drawn = RefCell::new(Vec::new());
+        let drawn = Arc::new(Mutex::new(Vec::new()));
+        let seen = drawn.clone();
+        let child: DrawChild = Arc::new(move |child, _, _| {
+            seen.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(child.place().to_owned());
+            div()
+        });
         let _ = self.mounted(ELEM, &self.info).draw(
             &self.part(ELEM, &self.info),
             &self.ctx,
             (800.0, 600.0),
-            &|child, _, _| {
-                drawn.borrow_mut().push(child.place().to_owned());
-                div()
-            },
+            &child,
         );
-        drawn.into_inner()
+        let drawn = drawn.lock().unwrap_or_else(PoisonError::into_inner);
+        drawn.clone()
     }
 
     fn chosen(&self) -> Option<String> {

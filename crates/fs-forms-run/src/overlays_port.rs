@@ -13,7 +13,7 @@ use fs_components_core::overlays::Overlays as _;
 use fs_components_fields::Look;
 use fs_components_mf2::Mf2Texts;
 use fs_components_styles::StyleId;
-use fs_components_words::{Locale, Localized};
+use fs_components_words::{DateNames, Locale, Localized};
 
 use crate::after_write::AfterWrite;
 use crate::choice_records::RecordChoices;
@@ -77,6 +77,7 @@ pub(crate) fn overlays(
     actions: &[ActionView],
     style: Arc<dyn Fn() -> StyleId + Send + Sync>,
     (records, after): (Arc<dyn Records>, AfterWrite),
+    dates: Arc<dyn DateNames>,
 ) -> Arc<BlincOverlays> {
     let (texts, actions) = (crate::words::words(locale), actions.to_vec());
     let say =
@@ -95,6 +96,7 @@ pub(crate) fn overlays(
             .with_dialogs(
                 AskEnv::new(first)
                     .words(AskWords::for_locale(&locale))
+                    .dates(dates)
                     .choices(Arc::new(RecordChoices(records.clone()))),
             )
             .with_style(Arc::new(move || look_now(&style, crate::draw::dark)))

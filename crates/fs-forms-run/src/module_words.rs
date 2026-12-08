@@ -4,6 +4,12 @@
 //! existing `fs_components_words::Fallback`) behind the Port [`ModuleWords`]. The host never reads a module's files (the starter
 //! does, `Mf2Texts::from_packed`), it is handed the words.
 
+// `Fallback` is deprecated since fs-components 0.5.4; its replacement (text objects, `Readable::read`) is a port of its own, not this pin.
+#![expect(
+    deprecated,
+    reason = "Fallback until the module words are text objects"
+)]
+
 use std::collections::HashMap;
 use std::fmt::Debug;
 use std::sync::Arc;

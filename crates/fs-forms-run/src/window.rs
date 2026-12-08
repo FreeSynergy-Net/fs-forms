@@ -56,6 +56,9 @@ pub(crate) fn ctx_of(
         records.module_words().map(|m| m.in_locale(locale)),
     );
     let named = view.style.clone();
+    // the date data are injected at the port (`Sources::dates`, default `NoDates`: the neutral names, ISO forms, the first day of
+    // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here
+    let dates = date_names(&*dates, locale);
     let overlays = crate::overlays_port::overlays(
         locale,
         &view.actions,
@@ -64,6 +67,7 @@ pub(crate) fn ctx_of(
             Arc::new(move || resolve(named.as_deref(), program_style.current()))
         },
         (Arc::clone(&records), after_write.clone()),
+        Arc::clone(&dates),
     );
     Ctx {
         overlays,
@@ -77,9 +81,7 @@ pub(crate) fn ctx_of(
         after_write,
         feeds: Arc::new(view.feeds_now()),
         clock,
-        // the date data are injected at the port (`Sources::dates`, default `NoDates`: the neutral names, ISO forms, the first day of
-        // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here
-        dates: date_names(&*dates, locale),
+        dates,
         scope: crate::page_scope::HostScope::for_page(),
     }
 }

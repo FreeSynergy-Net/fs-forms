@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+
+## 0.5.0
 - BREAK (0.5.0): `SettingsParts` has the field `reach` (`SettingsReach`) instead of `program`; `SettingsOpener::new` takes a `FormPlace`. The reach says whose settings the page shows, where a change would go (`fs_settings::WriteScope`) and which words name it: `SettingsReach::everything()` for the settings program, `SettingsReach::program(name, modules)` inside a program (its own settings and those of its modules). The sentence of the reach stands below the title of the empty state. The page is still read only. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Die Einstellungsseite weiß jetzt, was sie umfasst: im Einstellungsprogramm alles, in einem Programm dessen eigene Einstellungen und die seiner Module. Ändern kann man dort noch nichts. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - `app.settings` (menu, head button, Ctrl+,) now opens the settings as a panel INSIDE the main window instead of a second window (which got no style sheet, no keys and no scrolling); choosing it again closes it. The port `SettingsPort` is unchanged. Click-path test `panel_tests.rs` (offscreen). NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).

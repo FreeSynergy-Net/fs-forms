@@ -139,7 +139,15 @@ impl Content for JsEvent {
             if let Some(d) = event.duration.as_deref() {
                 let end = Dur::parse(d)
                     .ok()
-                    .map(|dur| zone.to_local(dur.end_utc(zone, start)));
+                    .map(|dur| zone.to_local(dur.end_utc(zone, start)))
+                    // JSCalendar ends after the last day; `bars-in-time` (forms.txt) names the last day itself with `all-day`.
+                    .map(|end| {
+                        if whole {
+                            (end - Duration::days(1)).max(start)
+                        } else {
+                            end
+                        }
+                    });
                 out.push((
                     order.to.clone(),
                     vec![end.map_or_else(|| d.to_owned(), shown)],

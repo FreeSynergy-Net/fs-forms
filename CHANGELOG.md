@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-testdata: a whole-day row of `bars-in-time` ends on its last day, as the form says (it named the day after, so a one-day holiday was drawn over two days). fs-forms-run: a block that stays and fills the page (month, week) gets the height left below what stands above it; the last week of the month is no longer cut off.
+- Auf Deutsch: Ein ganztägiger Termin der Beispieldaten geht nur über seinen Tag; der Monat passt ganz ins Fenster. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: a menu "Edit" of a description and the host's menu with undo and redo are ONE menu. The switch `columns` of a placement chooses the columns a `rows` block shows beside the name. A records block with a `text` of its own says it while its source has no row. Manager template: new word `list-columns` (a fill must give it) and a hint in the detail before anything is chosen. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Nur noch ein Menü "Bearbeiten"; die Liste neben dem Eintrag zeigt wenige, gewählte Spalten; ohne Auswahl steht rechts, was zu tun ist. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: the frame `split` is drawn (a second object in the frame registry beside `tabs`): its panes beside or above each other with the movable divider of `fs-components`, each pane scrolling by itself, `sizes` as one number per pane. A split with fewer than two panes, an unknown `axis` and unreadable `sizes` are said. The manager template gives its list 40 percent. Written with AI help (Claude Sonnet 5.5).

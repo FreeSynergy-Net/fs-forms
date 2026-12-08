@@ -24,6 +24,7 @@ use crate::write::fixture::FakeWriter;
 use crate::{FileLink, SourceId};
 
 mod empty_month;
+mod month_fits;
 
 const PLACE: &str = "block:month/main";
 const WORK: &str = "urn:uuid:calendar-work";

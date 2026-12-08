@@ -78,6 +78,7 @@ mod records_refusal;
 #[cfg(test)]
 mod records_rescope_delegate_tests;
 mod repaint;
+mod room;
 mod rules_adapter;
 mod run;
 #[cfg(test)]

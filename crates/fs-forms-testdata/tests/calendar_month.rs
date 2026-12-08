@@ -91,7 +91,11 @@ fn times_carry_the_offset_of_the_zone_and_whole_days_are_dates() {
         if row.get("all-day") == Some("true") {
             whole += 1;
             let (a, b) = (day(start).expect("full-date"), day(end).expect("full-date"));
-            assert_eq!((b - a).num_days(), 1, "half open: the end is the next day");
+            assert_eq!(
+                (b - a).num_days(),
+                0,
+                "one day: the end is the last day (forms.txt)"
+            );
         } else if let (Some(a), Some(b)) = (instant(start), instant(end)) {
             assert_eq!(
                 a.offset().local_minus_utc(),

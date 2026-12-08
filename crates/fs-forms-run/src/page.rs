@@ -20,6 +20,7 @@ use crate::empty_page;
 use crate::frame_run::{DrawChild, FramePart};
 use crate::panel;
 use crate::parts::{Part, notice};
+use crate::room;
 use crate::source_state;
 use crate::unfinished;
 use crate::view::PlaceText;
@@ -86,15 +87,14 @@ impl Page {
     /// The elements of `parts`, each as wide as `width` allows.
     pub(crate) fn column(&self, parts: &[Part], width: f32, height: f32) -> Div {
         let inner = (width - 2.0 * PAD).max(0.0);
-        let column = div().flex_col().gap_px(16.0).p_px(PAD).w(width);
+        let column = div().flex_col().gap_px(room::GAP).p_px(PAD).w(width);
         let state = source_state::shown(
             parts,
             &*self.ctx.records,
             (&self.ctx.actions, &self.ctx.feeds, &self.ctx.locale),
         );
         let height = (height - 2.0 * PAD).max(draw::MIN_H);
-        let built =
-            empty_page::state_built_last(&state, |part| self.element(part, (inner, height), parts));
+        let built = room::column(&state, (inner, height), |p, s| self.element(p, s, parts));
         built.into_iter().fold(column, Div::child)
     }
 

@@ -49,6 +49,17 @@ fn is_kept(part: &Part) -> bool {
         .any(|p| matches!(p, Part::Block { block, .. } if crate::blocks::keeps_when_empty(block)))
 }
 
+/// Whether a block that stays and fills the page follows `part` (a part of `parts`): then `part` takes from its height. The empty
+/// state is not counted, it is drawn after the block.
+pub(crate) fn stands_above_a_kept_block(parts: &[Part], part: &Part) -> bool {
+    !is_empty_state(part)
+        && parts
+            .iter()
+            .skip_while(|p| !std::ptr::eq(*p, part))
+            .skip(1)
+            .any(is_kept)
+}
+
 /// Whether a block that says a `text` of its own stands as that sentence now: it draws records, is not kept when empty, and its
 /// source has no row (the detail beside a list before anything is chosen).
 pub(crate) fn speaks_for_itself(

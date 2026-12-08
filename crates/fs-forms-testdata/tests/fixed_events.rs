@@ -124,7 +124,8 @@ async fn from_contract(period: Period) -> Vec<Shown> {
             let (start, end, whole) = match &i.when {
                 When::AllDay { first, days } => {
                     let first = fs_events::zone::naive_date(*first).expect("date");
-                    let end = first + chrono::Duration::days(i64::from(*days));
+                    // `bars-in-time` (forms.txt): with `all-day`, `end` is the LAST day, inclusive.
+                    let end = first + chrono::Duration::days(i64::from(*days) - 1);
                     (first.to_string(), end.to_string(), true)
                 }
                 _ => (

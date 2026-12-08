@@ -1,6 +1,6 @@
 //! The forms of the settings module as it really declares them, through the same match the program uses. The fixture
 //! `fixtures/settings/module-forms.json` is a copy of `catalog/forms.json` of fs-module-setting at
-//! `bd61635d049fdb3e17590ec5325efeed88be812f`.
+//! `88de15179ad2765629fdd7db7edec493a4a72fce`.
 //!
 //! Pattern: Specification (the real declaration is the input, no hand-built map).
 
@@ -14,12 +14,13 @@ fn word(value: &Value) -> String {
     value.as_str().expect("a word").to_owned()
 }
 
-fn basic(value: &Value) -> Basic {
-    match value.as_str().expect("a type") {
-        "text" => Basic::Text,
-        "number" => Basic::Number,
-        "flag" => Basic::Bool,
-        other => panic!("unknown field type {other}"),
+/// The type words the module writes; any other word is refused.
+fn basic(word: &str) -> Option<Basic> {
+    match word {
+        "text" => Some(Basic::Text),
+        "number" => Some(Basic::Number),
+        "bool" => Some(Basic::Bool),
+        _ => None,
     }
 }
 
@@ -47,7 +48,10 @@ fn declared(entry: &Value) -> FormData {
                 (channel.clone(), to)
             })
             .collect(),
-        fields: fields.iter().map(|(f, t)| (f.clone(), basic(t))).collect(),
+        fields: fields
+            .iter()
+            .map(|(f, t)| (f.clone(), basic(&word(t)).expect("a known field type")))
+            .collect(),
     };
     let data_type = form.data_type.clone();
     let mut data = FormData::read_only(form, Vec::new());
@@ -87,6 +91,13 @@ fn the_real_forms_of_the_module_fit() {
         .filter(|f| f.red)
         .collect();
     assert_eq!(red, Vec::new());
+}
+
+/// Yes/no is written `bool`; `flag` is not a word of the declaration.
+#[test]
+fn yes_no_is_written_bool() {
+    assert_eq!(basic("bool"), Some(Basic::Bool));
+    assert_eq!(basic("flag"), None);
 }
 
 /// The counter-check: `state` takes one field, a second one is refused.

@@ -2,6 +2,7 @@
 //!
 //! Tests: example-based. Mutant: a missing `--extends` is accepted -> `frontend_and_extends_are_needed` red.
 
+use fs_types::BasicValue;
 use std::path::PathBuf;
 
 use fs_forms_run::{Command, parse};
@@ -106,7 +107,10 @@ fn scope_is_one_record_per_start_and_never_empty() {
     else {
         panic!("not a window");
     };
-    assert_eq!(c.scope.as_deref(), Some("urn:uuid:7"));
+    assert_eq!(
+        c.scope.map(|r| r.canonical()).as_deref(),
+        Some("urn:uuid:7")
+    );
     let Ok(Command::Window(c)) = parse(&words("--frontend a --extends b")) else {
         panic!();
     };
@@ -119,9 +123,16 @@ fn scope_is_one_record_per_start_and_never_empty() {
     let empty = ["--frontend", "a", "--extends", "b", "--scope", " "].map(str::to_owned);
     assert!(parse(&empty).unwrap_err().contains("empty"));
     assert!(
-        parse(&words("--frontend a --extends b --scope x --scope y"))
+        parse(&words(
+            "--frontend a --extends b --scope urn:x:1 --scope urn:x:2"
+        ))
+        .unwrap_err()
+        .contains("twice")
+    );
+    assert!(
+        parse(&words("--frontend a --extends b --scope all"))
             .unwrap_err()
-            .contains("twice")
+            .contains("absolute IRI")
     );
     assert!(fs_forms_run::HELP.contains("--scope AS2-ID"));
 }

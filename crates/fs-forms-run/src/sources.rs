@@ -126,7 +126,7 @@ pub fn open(
     let wants: Vec<Want> = view
         .wants_or_ranges()
         .iter()
-        .map(|w| w.opened_with(c.scope.as_deref()))
+        .map(|w| w.opened_with(c.scope.as_ref()))
         .collect();
     let sample = c.sample_data;
     if !sample && view.sources.is_empty() {

@@ -54,18 +54,22 @@ impl CompositeRecords {
         self.history.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Runs a write on `part` and notes it as a step of the window when the part made one.
-    pub(super) fn noted<T>(&self, part: &Held, write: impl FnOnce(&dyn Records) -> T) -> T {
+    /// Runs a write on `part` and notes it as a step of the window when the part made one. `None` = the part connected again
+    /// since it was looked up: nothing is sent, the old connection never gets a write.
+    pub(super) fn noted<T>(&self, part: &Held, write: impl FnOnce(&dyn Records) -> T) -> Option<T> {
         let _one = self.writing.lock().unwrap_or_else(PoisonError::into_inner);
+        // under the lock no part can be swapped until the write is over
+        if !self.held().iter().any(|h| h.id == part.id) {
+            return None;
+        }
         let before = part.records.history().undoable;
         let out = write(&*part.records);
-        // a part that was replaced meanwhile has no way back any more
-        if part.records.history().undoable > before && self.held().iter().any(|h| h.id == part.id) {
+        if part.records.history().undoable > before {
             let mut stacks = self.stacks();
             stacks.done.push(part.id);
             stacks.undone.clear();
         }
-        out
+        Some(out)
     }
 
     /// One step back or forward, taken by the part that made the newest one.

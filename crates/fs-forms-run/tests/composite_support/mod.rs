@@ -26,6 +26,8 @@ pub struct Spy {
     pub undone: AtomicUsize,
     pub counter: AtomicU64,
     pub reads: AtomicUsize,
+    /// Run once while the rows are asked for (between the routing of a call and its sending).
+    pub on_forms: Mutex<Option<Box<dyn FnOnce() + Send>>>,
 }
 
 impl Spy {
@@ -81,6 +83,10 @@ impl Records for Spy {
         }]
     }
     fn forms(&self) -> Arc<Vec<FormData>> {
+        let hook = self.on_forms.lock().unwrap().take();
+        if let Some(hook) = hook {
+            hook();
+        }
         Arc::new(vec![rows(self.source, self.name)])
     }
     fn command_of(&self, _at: FormAt<'_>, _channel: &str) -> Option<String> {

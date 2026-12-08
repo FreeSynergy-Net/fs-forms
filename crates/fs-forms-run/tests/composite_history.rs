@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use composite_support::{Spy, at, pair, s, taken, window};
-use fs_forms_run::{Answer, CompositeRecords, Records, refused};
+use fs_forms_run::{Answer, Coded, CompositeRecords, FormAt, Records, RecordsPart, refused};
 
 fn write(w: &CompositeRecords, source: u32) {
     assert_eq!(w.invoke(at(source), "c", None, &[]), Answer::Accepted);
@@ -109,4 +109,29 @@ fn a_part_that_connects_again_keeps_the_object_drops_its_steps_and_learns_the_ch
     w.reread().unwrap();
     assert_eq!(again.reads.load(Ordering::SeqCst), 1);
     assert_eq!(planning.reads.load(Ordering::SeqCst), planning_reads);
+}
+
+#[test]
+fn a_write_routed_before_a_new_connection_never_reaches_the_old_one() {
+    let (log, _, board) = pair();
+    let w = Arc::new(
+        CompositeRecords::new(vec![
+            RecordsPart::failed([s(1)], Coded::new("host-notice-data-unreachable")),
+            RecordsPart::new([s(2)], board.clone()),
+        ])
+        .unwrap(),
+    );
+    let (window, again) = (w.clone(), Arc::new(Spy::new("board2", 2, &log)));
+    // an unsaid source is routed by asking for the rows: the part connects again right there, before the call is sent
+    *board.on_forms.lock().unwrap() = Some(Box::new(move || {
+        assert!(window.reconnect(s(2), again));
+    }));
+    assert_eq!(
+        w.invoke(FormAt::unsaid("rows"), "c", None, &[]),
+        refused("host-notice-data-reconnected")
+    );
+    assert_eq!(taken(&log), Vec::<String>::new());
+    assert_eq!(depth(&w), (0, 0));
+    write(&w, 2);
+    assert_eq!(taken(&log), ["board2 write"]);
 }

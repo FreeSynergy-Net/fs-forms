@@ -19,6 +19,24 @@ use crate::view::Coded;
 
 /// The code of a question no part serves.
 const NOBODY: &str = "form-source-unknown";
+/// The code of a write whose part connected again before it could be sent.
+const RECONNECTED: &str = "host-notice-data-reconnected";
+
+impl CompositeRecords {
+    /// A write routed to the part of `at`; `no` turns a refusal into the answer of the method.
+    fn written<T>(
+        &self,
+        at: FormAt<'_>,
+        no: impl Fn(Answer) -> T,
+        write: impl FnOnce(&dyn Records) -> T,
+    ) -> T {
+        let Some(part) = self.of_form(at) else {
+            return no(refused(NOBODY));
+        };
+        self.noted(&part, write)
+            .unwrap_or_else(|| no(refused(RECONNECTED)))
+    }
+}
 
 impl Records for CompositeRecords {
     fn side(&self) -> Vec<SideItem> {
@@ -145,10 +163,7 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         values: &[(String, String)],
     ) -> Answer {
-        self.of_form(at).map_or_else(
-            || refused(NOBODY),
-            |h| self.noted(&h, |r| r.invoke(at, channel, record, values)),
-        )
+        self.written(at, |a| a, |r| r.invoke(at, channel, record, values))
     }
     fn invoke_made(
         &self,
@@ -157,9 +172,10 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         values: &[(String, String)],
     ) -> (Answer, Option<String>) {
-        self.of_form(at).map_or_else(
-            || (refused(NOBODY), None),
-            |h| self.noted(&h, |r| r.invoke_made(at, channel, record, values)),
+        self.written(
+            at,
+            |a| (a, None),
+            |r| r.invoke_made(at, channel, record, values),
         )
     }
     fn invoke_command(
@@ -169,10 +185,7 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         args: &[(String, String)],
     ) -> Answer {
-        self.of_form(at).map_or_else(
-            || refused(NOBODY),
-            |h| self.noted(&h, |r| r.invoke_command(at, command, record, args)),
-        )
+        self.written(at, |a| a, |r| r.invoke_command(at, command, record, args))
     }
     fn invoke_command_made(
         &self,
@@ -181,9 +194,10 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         args: &[(String, String)],
     ) -> (Answer, Option<String>) {
-        self.of_form(at).map_or_else(
-            || (refused(NOBODY), None),
-            |h| self.noted(&h, |r| r.invoke_command_made(at, command, record, args)),
+        self.written(
+            at,
+            |a| (a, None),
+            |r| r.invoke_command_made(at, command, record, args),
         )
     }
 

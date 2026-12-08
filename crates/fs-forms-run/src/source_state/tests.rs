@@ -165,3 +165,52 @@ fn the_page_never_mounts_a_component_for_a_source_that_is_not_there() {
     // drawn unguarded, the select would be mounted (and this headless test could not even build it)
     assert_eq!(mounted(Arc::new(missing())), 0);
 }
+
+/// A module for the hub whose read side is the missing one.
+struct Gone;
+
+impl crate::record_hub::Module for Gone {
+    fn records(&self, _: Option<&str>) -> Arc<dyn Records> {
+        Arc::new(missing())
+    }
+    fn connect(
+        &self,
+        _: Arc<dyn crate::record_hub::ChangeSink>,
+    ) -> Result<Arc<dyn crate::record_hub::Link>, Coded> {
+        Ok(Arc::new(Gone))
+    }
+}
+
+impl crate::record_hub::Link for Gone {
+    fn watch(&self, _: Option<&str>) {}
+    fn rev(&self, _: Option<&str>) -> u64 {
+        0
+    }
+    fn writer(&self, _: Option<&str>, _: u64) -> Arc<dyn Records> {
+        Arc::new(crate::records::NoRecords)
+    }
+    fn write(
+        &self,
+        _: Option<&str>,
+        _: u64,
+        _: &mut dyn FnMut(&dyn Records) -> fs_components_kanban::Answer,
+    ) -> (fs_components_kanban::Answer, Option<u64>) {
+        (crate::records_refusal::refused("gone"), None)
+    }
+}
+
+#[test]
+fn the_problem_of_a_source_reaches_a_window_through_the_hub() {
+    let key = crate::record_hub::RecordKey {
+        range: "planning".to_owned(),
+        scope: None,
+    };
+    let module: Arc<dyn crate::record_hub::Module> = Arc::new(Gone);
+    let grip = crate::record_hub::RecordHub::new()
+        .attach(&key, &module)
+        .expect("attached");
+    for records in [grip.records(), grip.cache()] {
+        let out = drawn(&[block("main", "table", 1)], &*records, &Locale::english());
+        assert!(said(&out, "main").contains("host-notice-data-unreachable"));
+    }
+}

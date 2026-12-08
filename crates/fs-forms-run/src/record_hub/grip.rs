@@ -198,6 +198,9 @@ impl Records for Inner {
     fn unavailable(&self) -> Option<String> {
         self.shared().unavailable()
     }
+    fn source_problems(&self) -> Vec<(u32, crate::view::Coded)> {
+        self.shared().source_problems()
+    }
     /// The depth of the history of the module (read through the cache, like everything that is read).
     fn history(&self) -> UndoState {
         self.shared().history()

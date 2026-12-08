@@ -13,7 +13,6 @@ use std::sync::Arc;
 use fs_components_core::ask::{AskField, AskItem, AskKind, AskRefused, CommandAsk};
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
 use fs_components_core::overlays::{AskRequest, Overlays};
-use fs_components_core::page_scope::PageScope;
 use fs_components_widgets::states::EmptyState;
 
 use crate::draw::Ctx;
@@ -83,7 +82,7 @@ pub(crate) struct Question {
     /// The id of the element that asks (the focus goes back there).
     pub origin: String,
     /// What the reader chose on the page: fills the `context-bound` parameters of the dialog (and hides them).
-    pub scope: Arc<dyn PageScope>,
+    pub scope: crate::made::Scope,
     /// The record the command works on (a line of a selection: the one chosen on the page); `None` = a command of the page (create).
     pub record: Option<String>,
 }
@@ -123,6 +122,7 @@ impl Question {
     }
 
     /// The reader confirmed `args`: the gesture goes through the gate once; the refusal is the dialog's, with the field when it has one.
+    /// A record the call made is told to the page, which chooses it where a `select` offers it.
     pub fn submit(&self, args: &[WriteArg]) -> Result<(), AskRefused> {
         self.gate
             .fire(
@@ -130,7 +130,11 @@ impl Question {
                 self.record.as_deref(),
                 args,
             )
-            .map(|_| ())
+            .map(|done| {
+                if let Some(record) = &done.record {
+                    self.scope.made(record);
+                }
+            })
             .map_err(|why| crate::write_gate::ask_refused(&why))
     }
 }

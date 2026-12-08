@@ -210,13 +210,17 @@ fn mount(
     let view = view_for(ctx, name)?;
     let look = ((ctx.style)(), dark());
     let input = input_for(&*ctx.records, (name, source), &ctx.feeds);
+    let made = crate::made::offered(&ctx.scope, name, info, &input);
     let mut slots = ctx.mounts.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(slot) = slots
         .iter()
         .find(|s| s.block == name && s.look == look && s.info == *info && s.elem == elem)
     {
         refresh_kept(&*slot.mounted, input);
-        return Some(slot.mounted.clone());
+        let mounted = slot.mounted.clone();
+        drop(slots);
+        crate::made::choose(&ctx.scope, made);
+        return Some(mounted);
     }
     let mounted: Arc<dyn BlincMounted> =
         Arc::from(view.mount(input, draw_ctx(ctx, name, (elem, source), look, info)));
@@ -228,6 +232,8 @@ fn mount(
         look,
         mounted: mounted.clone(),
     });
+    drop(slots);
+    crate::made::choose(&ctx.scope, made);
     Some(mounted)
 }
 
@@ -271,6 +277,9 @@ mod place_tests;
 
 #[cfg(test)]
 mod reread_tests;
+
+#[cfg(test)]
+mod made_tests;
 
 #[cfg(test)]
 mod calendar_add_tests;

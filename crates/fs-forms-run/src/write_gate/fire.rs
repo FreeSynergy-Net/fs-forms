@@ -184,13 +184,15 @@ impl WriteGate {
                 self.bound_by_page(&action.command, args)?;
             }
         }
+        let mut made = None;
         for way in self.ways(gesture)? {
             *sent = false;
-            let answer = match way {
+            let (answer, id) = match way {
                 Way::Channel(channel) => {
                     let values = texts_of(args)?;
                     *sent = true;
-                    self.records.invoke(self.at(), &channel, record, &values)
+                    self.records
+                        .invoke_made(self.at(), &channel, record, &values)
                 }
                 Way::Command(command) => {
                     // values given (a dialog answered, or a caller that fills fields itself): a required parameter without a value and a
@@ -203,12 +205,22 @@ impl WriteGate {
                     let values = texts_of(args)?;
                     *sent = true;
                     self.records
-                        .invoke_command(self.at(), &command, record, &values)
+                        .invoke_command_made(self.at(), &command, record, &values)
                 }
             };
             self.answer(answer)?;
+            made = id.or(made);
         }
-        Ok(WriteDone::default())
+        Ok(done(made, record))
+    }
+}
+
+/// What the caller of a gesture gets: the id of the record a call WITHOUT a record made (a create). A call on a record made nothing
+/// new, whatever the module names.
+pub(super) fn done(made: Option<String>, record: Option<&str>) -> WriteDone {
+    WriteDone {
+        record: made.filter(|_| record.is_none()),
+        ..WriteDone::default()
     }
 }
 

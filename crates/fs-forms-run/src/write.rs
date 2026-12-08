@@ -46,6 +46,15 @@ pub trait Writer: Send + Sync + std::fmt::Debug {
     /// The code of the refusal or of the failure (`host-notice-invoke-refused`, `form-source-bad-arguments`, ...).
     fn invoke(&self, call: &Invocation) -> Result<(), Coded>;
 
+    /// Pattern: Port, extended by a default method - like [`Writer::invoke`], and the id of the record the module says the call made
+    /// or changed (`result` of `FormSource.invoke`). Default: sends with `invoke` and knows no id.
+    ///
+    /// # Errors
+    /// As [`Writer::invoke`].
+    fn invoke_made(&self, call: &Invocation) -> Result<Option<String>, Coded> {
+        self.invoke(call).map(|()| None)
+    }
+
     /// Reads all forms of the module again (after an accepted call).
     ///
     /// # Errors

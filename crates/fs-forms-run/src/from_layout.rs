@@ -111,7 +111,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         .collect();
     let mut menu = Vec::new();
     menu_items(layout, &doc.menu, (lang, ""), &mut menu);
-    let mut notices = vec![Coded::new("host-notice-no-providers")];
+    let mut notices = vec![View::no_providers()];
     if let Some(name) = crate::style::unknown(doc.style.as_deref()) {
         // said, never silent: the window then uses the style set for the program
         notices.push(Coded::new("host-notice-style-unknown").with("style", name));

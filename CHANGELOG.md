@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run: the view is told what happened (`providers_connected`, `add_notice_once`, `place_at`, `lock_misfits`) instead of being searched by its callers; the code of the "not connected" notice stands once. Behaviour unchanged. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Innerer Umbau ohne neues Verhalten: die Ansicht des Fensters ändert sich selbst. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-layout: the words of an overlay op (`OpName`), an overlay scope, a binding source and the `kind`/`standard` pair of a menu line live on the model (`OpKind::name`, `OverlayScope::{word, owner, from_word}`, `BindFrom::{word, from_word}`, `MenuKind::{split, from_split}`); wire, store and exchange ask there. Behaviour unchanged. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Innerer Umbau ohne neues Verhalten: die gespeicherten Wörter der Beschreibung stehen an einer Stelle. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: which block reports the reader's choice is read from the block contract (key `reports`, contract 0.17.0), no longer from a list in the host; `lightbox` is followed too. Written with AI help (Claude Sonnet 5.5).

@@ -240,7 +240,7 @@ pub(crate) fn show_notices(view: &mut View, records: &dyn Records) -> bool {
         });
     }
     let mut any = false;
-    for place in view.pages.iter_mut().flat_map(|p| p.places.iter_mut()) {
+    for place in view.places_mut() {
         for c in placed_at(records, (&place.block, place.source), &feeds).notices {
             if !place.slot_locks.contains(&c) {
                 place.slot_locks.push(c);

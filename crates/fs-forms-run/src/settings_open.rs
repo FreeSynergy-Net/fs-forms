@@ -127,15 +127,14 @@ impl SettingsOpener {
             view.title = crate::title_word::fill_program(&title, &self.caller);
         }
         if let Some(none) = said(&loaded.layout, "settings-empty-text-program", &lang) {
-            for place in view.pages.iter_mut().flat_map(|p| &mut p.places) {
+            for place in view.places_mut() {
                 if place.block == "empty-state" {
                     place.title = Some(none.clone());
                 }
             }
         }
         view.menu.retain(|m| m.id != SETTINGS); // no settings inside the settings
-        view.notices
-            .retain(|n| n.code != "host-notice-no-providers");
+        view.providers_connected();
         let ask = parts.ask;
         let sources =
             SettingsSources::new(move || ask.ask(), words_of(&loaded.layout, &lang)).only(owner);

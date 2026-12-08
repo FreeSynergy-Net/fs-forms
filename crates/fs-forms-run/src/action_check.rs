@@ -27,11 +27,7 @@ fn finding(code: &str, a: &ActionView, red: bool, extra: (&str, &str)) -> Findin
 
 /// The block of the place `elem` in the view and the source that feeds it.
 fn block_at<'a>(view: &'a View, elem: &str) -> Option<(&'a str, SourceId)> {
-    view.pages
-        .iter()
-        .flat_map(|p| &p.places)
-        .find(|p| !p.elem.is_empty() && p.elem == elem)
-        .map(|p| (p.block.as_str(), p.source))
+    view.place_at(elem).map(|p| (p.block.as_str(), p.source))
 }
 
 /// The findings for the actions of `view` that bind a gesture with arguments. Records that offer no form of the block say nothing.

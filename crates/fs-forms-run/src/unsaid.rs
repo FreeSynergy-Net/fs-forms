@@ -15,7 +15,7 @@ pub(crate) const AMBIGUOUS: &str = "host-notice-source-ambiguous";
 /// Whether something of the view asks about the form `form` without saying the source: a placement that draws it, or a command (action,
 /// menu line) that may run on any form. A view made from a description always says the source.
 fn asked_unsaid(view: &View, form: &str) -> bool {
-    let placed = view.pages.iter().flat_map(|p| &p.places).any(|p| {
+    let placed = view.places().any(|p| {
         p.source == SourceId::UNSAID
             && crate::blocks::forms_of(&p.block)
                 .iter()
@@ -58,8 +58,6 @@ pub(crate) fn notices(view: &View, records: &dyn Records) -> Vec<Coded> {
 /// Puts the notices into the window, each once.
 pub(crate) fn show_notices(view: &mut View, records: &dyn Records) {
     for notice in notices(view, records) {
-        if !view.notices.contains(&notice) {
-            view.notices.push(notice);
-        }
+        view.add_notice_once(notice);
     }
 }

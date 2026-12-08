@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run: `grid`, `table`, `tree` and `tile-grid` report their choice to the page; `selected-list` and the menu lines of a selection follow them as they follow a `select` (which is asked first). The choice goes into the name of the place (`set = { scope = .. }`, `all` without one); a source never follows the place that shows it. The manager template still needs the frame `split` before it is usable. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Wer in einer Liste, Tabelle, einem Baum oder Kachelfeld etwas wählt, bekommt die Einzelansicht und "Ändern/Löschen" im Menü für genau diesen Eintrag. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: the notice for a missing or failed source also stands inside a frame (tabs): every child a frame draws is told about its source like a part of the page. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Der Hinweis auf eine fehlende Datenquelle erscheint jetzt auch in Reitern. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: a block whose source is missing or failed is never drawn empty any more: a notice stands in its place (with rows still there: above the block), and the `empty-state` does not appear for such a source. Written with AI help (Claude Sonnet 5.5).

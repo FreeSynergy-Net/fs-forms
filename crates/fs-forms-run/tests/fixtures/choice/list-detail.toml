@@ -1,0 +1,63 @@
+# The manager without its frame `split` (not built yet): a list, the chosen record beside it, change and delete in the Edit menu.
+schema = 3
+kind = "frontend"
+id = "list-detail"
+extends = "net.freesynergy.Test"
+exec = "fs-forms-run"
+title = "list-detail-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "person@>=0.0.1, <0.1.0"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "person@>=0.0.1, <0.1.0"
+type = "Profile"
+scope = "all"
+
+[[source]]
+elem = "source:2"
+n = 2
+contract = "person@>=0.0.1, <0.1.0"
+type = "Profile"
+scope = "{selected-list}"
+
+[[menu]]
+elem = "menu:edit"
+kind = "menu"
+label = "menu-edit"
+
+[[menu.entries]]
+elem = "menu:edit.update"
+kind = "command"
+source = 1
+command = "person.profile.update"
+on = "selected"
+
+[[menu.entries]]
+elem = "menu:edit.delete"
+kind = "command"
+source = 1
+command = "person.profile.delete"
+on = "selected"
+
+[[page]]
+elem = "page:records"
+page = "records"
+frame = "workbench"
+navigation = "list-detail"
+
+[[page.place]]
+elem = "block:records/list"
+at = "main"
+block = "grid"
+source = 1
+
+[[page.place]]
+elem = "block:records/detail"
+at = "detail"
+block = "detail-page"
+source = 2

@@ -1,10 +1,13 @@
-//! The declaration of a placement arrives in the `DrawCtx` the component is given.
+//! The declaration of a placement arrives in the `DrawCtx` the component is given, and what a list reports as chosen there reaches
+//! the scope of the page.
 //!
-//! Pattern: none (tests).
+//! Pattern: none (tests). Mutant (by hand, red): `with_page_scope` left out of `draw_ctx`.
 
 use crate::SourceId;
 use std::sync::Arc;
 
+use fs_components_core::page_scope::PageScope;
+use fs_components_core::row_commands::{ChoosingRows, RowEvents};
 use fs_components_mf2::{NoDates, date_names};
 use fs_components_styles::StyleId;
 use fs_components_words::Locale;
@@ -112,4 +115,21 @@ fn the_clock_of_the_host_arrives_at_the_component() {
     );
     // 2025-11-25 is day 20417 since 1970-01-01; the system clock would say another day
     assert_eq!(got.today_days(), 20_417);
+}
+
+#[test]
+fn the_choice_of_a_list_is_the_choice_of_the_page() {
+    let page = ctx();
+    for block in ["grid", "table", "tree", "tile-grid"] {
+        let given = draw_ctx(
+            &page,
+            block,
+            ("", SourceId::UNSAID),
+            (StyleId::Craft, false),
+            &from_set([("scope", block)]),
+        );
+        ChoosingRows::in_window(&given).choose("urn:x");
+        let chosen = page.scope.chosen(block);
+        assert_eq!(chosen.as_deref(), Some("urn:x"), "{block}");
+    }
 }

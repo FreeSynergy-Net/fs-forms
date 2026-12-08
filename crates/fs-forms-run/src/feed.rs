@@ -6,6 +6,8 @@
 
 use fs_forms_layout::{BlockDoc, Layout, PageDoc};
 
+use crate::choosers::Choosers;
+use crate::form_at::SourceId;
 use crate::view::Coded;
 
 /// One source of the description as the host reads it: the contract range, the data type and the scope. `all` and `selected-list` are
@@ -24,7 +26,7 @@ pub struct Want {
     /// offers several forms of one type with different scopes (a list takes `all`, one record takes an id): a source is read only in
     /// these, never in every form of its type. Empty = no block names the source (heads, sample), no restriction.
     pub forms: Vec<String>,
-    /// `selected-list`: the name of the scope the `select` of the page chooses in (the scope of the source that feeds it: `boards`); the
+    /// `selected-list`: the name the `select` or the list of the page chooses in (the switch `scope` of its place: `boards`); the
     /// host puts the IRI chosen there into `scope` ([`Want::scoped`]). `None` = the source does not follow a choice.
     pub follows: Option<String>,
     /// The raw scope text when it has braces: a template with the host word `{selected-list}` (`lanes:column:{selected-list}`, `scoped`
@@ -107,29 +109,14 @@ fn forms_fed_by(layout: &Layout, n: u32) -> Vec<String> {
     names
 }
 
-/// The scope the `select` of the page chooses in: the scope of the source that feeds it (`boards`); `None` = no select, or its source
-/// has no scope of its own.
-fn select_scope(layout: &Layout) -> Option<String> {
-    let doc = layout.doc();
-    doc.pages
-        .iter()
-        .flat_map(|p| blocks_of(&p.v))
-        .filter(|b| b.block == "select")
-        .find_map(|b| {
-            let s = doc
-                .sources
-                .get(usize::try_from(doc.source_of(b)).ok()?.checked_sub(1)?)?;
-            s.v.scope
-                .as_ref()
-                .map(|sc| sc.text().to_owned())
-                .filter(|t| !is_host_word(t))
-        })
-}
-
-/// The scope the source number `n` names (`boards`); `None` = no such source, no scope, a word of the host (`all`, `selected-list`) or a
-/// template (`lanes:column:{selected-list}`: the raw text is no scope of a menu).
+/// The name in which a record of source `n` is chosen: that of the `select` or list that shows the source; without one the scope the
+/// source names (`boards`). `None` = neither (no scope, a word of the host `all`, `selected-list`, or a template
+/// (`lanes:column:{selected-list}`: the raw text is no scope of a menu).
 #[must_use]
 pub fn source_scope(layout: &Layout, n: u32) -> Option<String> {
+    if let Some(name) = Choosers::of(layout).over(SourceId::from_layout(n)) {
+        return Some(name.to_owned());
+    }
     let s = layout
         .doc()
         .sources
@@ -143,7 +130,7 @@ pub fn source_scope(layout: &Layout, n: u32) -> Option<String> {
 /// What to read for every source of `layout`, in order.
 #[must_use]
 pub fn wants_of(layout: &Layout) -> Vec<Want> {
-    let chosen_in = select_scope(layout);
+    let choosers = Choosers::of(layout);
     layout
         .doc()
         .sources
@@ -163,12 +150,13 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
                 .filter(|sc| {
                     sc.text() == SELECTED_LIST || crate::scope_template::is_valid(sc.text())
                 })
-                .and(chosen_in.clone()),
+                .and(choosers.followed_by(SourceId::from_layout(n)))
+                .map(str::to_owned),
         })
         .collect()
 }
 
-/// The host word for "the record the reader chose in the `select` of the page".
+/// The host word for "the record the reader chose in the `select` or list of the page".
 pub const SELECTED_LIST: &str = "selected-list";
 
 fn is_host_word(text: &str) -> bool {

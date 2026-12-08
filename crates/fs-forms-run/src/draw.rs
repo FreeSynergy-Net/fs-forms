@@ -80,7 +80,7 @@ pub(crate) struct Ctx {
     pub dates: Arc<dyn DateNames>,
     /// The menus, dialogs and toasts of the window (one for all its places: at most one overlay is open).
     pub overlays: Arc<fs_components_app::BlincOverlays>,
-    /// What the reader chose on this page (one set per page): given to every `select`, read for `selected-list`, binds `context-bound`.
+    /// What the reader chose on this page (one set per page): given to every `select` and list, read for `selected-list`, binds `context-bound`.
     pub scope: Arc<HostScope>,
 }
 
@@ -167,6 +167,7 @@ pub(crate) fn draw_ctx(
     .with_overlays(ctx.overlays.clone())
     .with_dates(ctx.dates.clone())
     .with_clock(Arc::new(ClockPort(ctx.clock.clone())))
+    .with_page_scope(ctx.scope.clone())
 }
 
 /// The view of the block for THIS page: the `select` is given the scope of the page (the shared views hold none), every other block

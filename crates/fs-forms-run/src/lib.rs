@@ -23,6 +23,7 @@ mod blocks;
 mod catalog;
 mod changes;
 mod choice_records;
+mod choosers;
 mod clock;
 mod clock_port;
 mod columns_use;

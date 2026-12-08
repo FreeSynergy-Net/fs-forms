@@ -3,8 +3,8 @@
 # A template names no module, no program and has no sample data. Cut: shower template, section 2. The mode words come in 1.1.0.
 # The shapes: `many-block` tile-grid (grid), table (list), tree (page tree); `one-block` lightbox with `one-scope` all (slide),
 # text-view or detail-page with `one-scope` {selected-list} (page, one record), field-groups likewise (settings).
-# Not drawn yet: the frame `split` (the host shows its "frame not built" notice), the views of `lightbox` and `text-view`, and a
-# list that reports its choice (today only a `select` fills `{selected-list}`). No row menu: `table` and `tree` have no slot for it.
+# Not drawn yet: the frame `split` (the host shows its "frame not built" notice) and the view of `text-view`. A `table`, `tree` or
+# `tile-grid` fills `{selected-list}`. No row menu: the shower reads only.
 schema = 4
 kind = "template"
 id = "shower"

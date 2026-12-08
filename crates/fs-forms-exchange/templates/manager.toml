@@ -1,9 +1,9 @@
 # The manager template: the records of one type in a list, the chosen one beside it, create, change and delete.
 # Pattern: Prototype - a program's fill copies this file and gives the words of `[[param]]` their values; deviations are `[[op]]`.
 # A template names no module, no program and has no sample data. Cut: manager template, section 4.
-# Not drawn yet: the frame `split` (the host shows its "frame not built" notice); a list that reports its choice (today only a
-# `select` fills `{selected-list}`) and a row menu on the list (`grid`, `table`, `tree` have no `menu` slot yet), so the menu of the
-# record sits on the detail page. Order and search of the view come with their own package.
+# Not drawn yet: the frame `split` (the host shows its "frame not built" notice, so the list inside it is not there to choose in).
+# A `grid`, `table`, `tree` or `tile-grid` fills `{selected-list}`; the menu of the record sits on the detail page (a row menu on
+# the list is not described here yet). Order and search of the view come with their own package.
 # Delete asks first, said once at `action:delete`: the host asks for the same command in the Edit menu too (a menu line has no
 # `confirm` key of its own). A fill that removes `action:delete` but keeps the menu line leaves the question to the module.
 schema = 4

@@ -137,10 +137,7 @@ fn the_art_of_a_parameter_is_the_kind_of_its_field_and_what_is_not_known_is_a_te
         typed("g", None),
         {
             let mut h = typed("h", Some(ParamKind::Art(Art::Text)));
-            h.choices = vec![Choice {
-                value: "r".into(),
-                label: "m.choice.red".into(),
-            }];
+            h.choices = vec![Choice::new("r", "m.choice.red")];
             h
         },
     ];

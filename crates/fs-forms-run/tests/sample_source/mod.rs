@@ -33,9 +33,12 @@ use std::sync::{Arc, Mutex, PoisonError};
 use fs_forms_run::{Coded, FormData, FormRecords, FormRow, Invocation, Records, Writer};
 use fs_forms_testdata::{SampleModule, SourceSpec};
 use fs_interfaces::module::{
-    Actor, Caller, Claimed, Context, Invocation as Call, ModuleCore, Page, PageQuery, Value,
+    Actor, Caller, Claimed, Context, Invocation as Call, ModuleCore, ModuleRead, Page, PageQuery,
+    Value,
 };
+use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::person;
+use fs_types::Utc;
 
 /// The form of the board (the name the gestures are on).
 pub const FORM: &str = "cards-in-columns";
@@ -91,6 +94,18 @@ fn context() -> Context {
         "i1",
         "d1",
     ))
+}
+
+/// The stamp the wrapper `Guarded` makes for a call of this connection: kind and activity from the declaration of the module (a key
+/// that is not declared is stamped anyway, so the module itself refuses it). The instant is fixed: the same run, the same data.
+fn stamped(module: &SampleModule, cx: Context, call: Call) -> Stamped {
+    let (kind, activity) = module
+        .declared()
+        .get(&call.command)
+        .map_or(("-", "Activity"), |c| (&c.kind, &c.activity));
+    let mut command = Command::new(kind, activity, &call.command);
+    command.what = call;
+    command.stamped_by_connection(cx, Utc::from_millis(1_800_000_000_000))
 }
 
 /// The page of the module as the rows the host reads (the channels of the commands are bound by name: the module binds a command
@@ -168,7 +183,7 @@ fn serve(source: &SourceSpec, scope: &str, rx: Receiver<Ask>) {
             }
             Ask::Call(call, back) => {
                 let done = rt
-                    .block_on(module.apply(&cx, call))
+                    .block_on(module.apply(&stamped(&module, cx.clone(), call)))
                     .map(|_| ())
                     .map_err(|r| Coded::new(r.detail));
                 let _ = back.send(done);

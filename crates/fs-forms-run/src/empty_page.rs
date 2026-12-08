@@ -23,6 +23,17 @@ fn is_empty_state(part: &Part) -> bool {
     matches!(part, Part::Block { block, .. } if block == EMPTY_STATE)
 }
 
+/// The parts built, returned in the order of `parts`, with the empty state BUILT after all others: its buttons ask the choice of the
+/// page when they are built, and a `select` makes its start choice when IT is built. Built in the order of the page the state (which
+/// stands first) would ask before anything was chosen, and a first drawing would have no button.
+pub(crate) fn state_built_last<T>(parts: &[Part], mut build: impl FnMut(&Part) -> T) -> Vec<T> {
+    let mut order: Vec<(usize, &Part)> = parts.iter().enumerate().collect();
+    order.sort_by_key(|(_, p)| is_empty_state(p));
+    let mut done: Vec<(usize, T)> = order.into_iter().map(|(n, p)| (n, build(p))).collect();
+    done.sort_by_key(|(n, _)| *n);
+    done.into_iter().map(|(_, b)| b).collect()
+}
+
 /// Whether the part draws the records of the page (its block has a form in the contract): that is what the state replaces.
 fn draws_records(part: &Part) -> bool {
     part.walk().into_iter().any(
@@ -122,6 +133,7 @@ mod tests {
                 elem,
                 block,
                 title,
+                text,
                 info,
                 ..
             } => Part::Block {
@@ -130,6 +142,7 @@ mod tests {
                 elem,
                 block,
                 title,
+                text,
                 info,
             },
             other => other,
@@ -167,6 +180,7 @@ mod tests {
             elem: format!("block:x/{place}"),
             block: block.to_owned(),
             title: Some("t".to_owned()),
+            text: None,
             info: PlaceInfo::default(),
         }
     }
@@ -231,5 +245,21 @@ mod tests {
             block("empty", "empty-state"),
         ];
         assert_eq!(places(&shown(&parts, false)), vec!["empty", "partial"]);
+    }
+
+    #[test]
+    fn the_state_is_built_last_and_stays_where_it_stands() {
+        let parts = [
+            block("empty", "empty-state"),
+            block("panel", "select"),
+            block("main", "table"),
+        ];
+        let mut built = Vec::new();
+        let shown = super::state_built_last(&parts, |p| {
+            built.push(p.place().to_owned());
+            p.place().to_owned()
+        });
+        assert_eq!(built, ["panel", "main", "empty"]);
+        assert_eq!(shown, ["empty", "panel", "main"]);
     }
 }

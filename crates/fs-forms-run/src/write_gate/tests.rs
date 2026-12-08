@@ -226,6 +226,7 @@ pub(super) fn view_of(actions: Vec<ActionView>) -> crate::view::View {
                 seq: 0,
                 block: "board".into(),
                 title: None,
+                text: None,
                 locks: Vec::new(),
                 slot_locks: Vec::new(),
                 info: crate::place_info::PlaceInfo::default(),

@@ -12,6 +12,7 @@ use fs_forms_layout::{EmbedDoc, FrameDoc, Item, Layout, PageDoc, PlaceNode, Plac
 use crate::drawn_places;
 use crate::form_at::SourceId;
 use crate::place_info::PlaceInfo;
+use crate::view::PlaceText;
 use crate::view::{Coded, EmbedView, PlaceView};
 
 fn text(layout: &Layout, key: &str, lang: &str) -> String {
@@ -76,6 +77,7 @@ fn frame_view(
         seq,
         block: f.frame.clone(),
         title: None,
+        text: None,
         source: SourceId::UNSAID,
         locks,
         slot_locks: Vec::new(),
@@ -92,6 +94,7 @@ fn unknown_view(elem: Option<&str>, seq: u32) -> PlaceView {
         seq,
         block: String::new(),
         title: None,
+        text: None,
         source: SourceId::UNSAID,
         locks: vec![Coded::new("host-notice-frame-not-built").with("frame", "?")],
         slot_locks: Vec::new(),
@@ -116,6 +119,10 @@ fn block_view(
         seq,
         block: b.block.clone(),
         title: b.title_key.as_deref().map(|k| text(layout, k, lang)),
+        text: b
+            .text_key
+            .as_deref()
+            .map(|k| PlaceText::new(text(layout, k, lang))),
         locks: Vec::new(),
         slot_locks: Vec::new(),
         info: words_said(layout, crate::place_info::from_doc(&b.set), lang),
@@ -144,6 +151,7 @@ fn embed_view(e: &EmbedDoc, elem: Option<&str>, seq: u32) -> PlaceView {
         block: "frontend".to_owned(),
         source: SourceId::UNSAID,
         title: None,
+        text: None,
         locks: Vec::new(),
         slot_locks: Vec::new(),
         info: PlaceInfo::default(),

@@ -33,6 +33,7 @@ fn block(place: &str, name: &str, info: PlaceInfo) -> Part {
         block: name.to_owned(),
         source: SourceId::UNSAID,
         title: None,
+        text: None,
         info,
     }
 }

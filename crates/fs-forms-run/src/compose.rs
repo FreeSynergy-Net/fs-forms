@@ -9,6 +9,7 @@
 //! picks, it only asks whether the chosen block is built). Nothing is dropped: every lock of the plan is in the tree.
 
 use crate::form_at::SourceId;
+use crate::view::PlaceText;
 use fs_forms_bind::BindCode;
 
 use crate::catalog::Catalog;
@@ -44,6 +45,8 @@ pub enum Node {
         slot_locks: Vec<Coded>,
         /// The words of the placement's title, if there are any.
         title: Option<String>,
+        /// The words below the title.
+        text: Option<PlaceText>,
         /// `view=` and `variant=` of the placement.
         info: PlaceInfo,
     },
@@ -174,6 +177,7 @@ fn node_of(page: &PageView, p: &PlaceView, catalog: &dyn Catalog) -> Node {
             source: p.source,
             slot_locks: p.slot_locks.clone(),
             title: p.title.clone(),
+            text: p.text.clone(),
             info: p.info.clone(),
         }
     }

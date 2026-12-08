@@ -11,6 +11,7 @@ fn place(name: &str, seq: u32, locks: Vec<Coded>) -> PlaceView {
     PlaceView {
         source: fs_forms_run::SourceId::UNSAID,
         title: None,
+        text: None,
         place: name.into(),
         seq,
         block: "board".into(),

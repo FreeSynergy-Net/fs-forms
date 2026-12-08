@@ -36,9 +36,10 @@ fn state(c: &Ctx) -> EmptyState {
         elem: "e".into(),
         block,
         title: None,
+        text: None,
         info: crate::place_info::PlaceInfo::default(),
     };
-    empty_state(c, &[part], AT, "Nothing here")
+    empty_state(c, &[part], AT, ("Nothing here", None))
 }
 
 /// Whether the window has the element `id`; `None` = no graphics adapter here.

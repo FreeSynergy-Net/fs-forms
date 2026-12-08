@@ -22,6 +22,7 @@ use crate::panel;
 use crate::parts::{Part, notice};
 use crate::source_state;
 use crate::unfinished;
+use crate::view::PlaceText;
 
 /// The frame whose page has a strip beside the main area.
 const WORKBENCH: &str = "workbench";
@@ -85,17 +86,16 @@ impl Page {
     /// The elements of `parts`, each as wide as `width` allows.
     pub(crate) fn column(&self, parts: &[Part], width: f32, height: f32) -> Div {
         let inner = (width - 2.0 * PAD).max(0.0);
-        let mut column = div().flex_col().gap_px(16.0).p_px(PAD).w(width);
+        let column = div().flex_col().gap_px(16.0).p_px(PAD).w(width);
         let state = source_state::shown(
             parts,
             &*self.ctx.records,
             (&self.ctx.actions, &self.ctx.feeds, &self.ctx.locale),
         );
         let height = (height - 2.0 * PAD).max(draw::MIN_H);
-        for part in &state {
-            column = column.child(self.element(part, (inner, height), parts));
-        }
-        column
+        let built =
+            empty_page::state_built_last(&state, |part| self.element(part, (inner, height), parts));
+        built.into_iter().fold(column, Div::child)
     }
 
     /// A child of a frame: told about its source like a part of a region, then drawn.
@@ -118,7 +118,7 @@ impl Page {
         match part {
             Part::Locked { name, lines } => div().child(notice(&self.labels, name, lines).build()),
             Part::Panel { head, child, .. } => div().child(panel::draw(head, child, width)),
-            Part::Empty(sentence) => self.empty_slot("page", "", sentence, parts),
+            Part::Empty(sentence) => self.empty_slot("page", "", (sentence, None), parts),
             Part::Frame {
                 place,
                 elem,
@@ -143,9 +143,11 @@ impl Page {
                 elem,
                 block,
                 title,
+                text,
                 ..
             } if block == "empty-state" => {
-                self.empty_slot(place, elem, title.as_deref().unwrap_or(&self.empty), parts)
+                let title = title.as_deref().unwrap_or(&self.empty);
+                self.empty_slot(place, elem, (title, text.as_ref()), parts)
             }
             Part::Block {
                 place,
@@ -161,13 +163,19 @@ impl Page {
 
     /// An empty slot: the sentence only when nothing is there; with records present the slot is not bound yet and says so as a
     /// tooltip ("not finished yet"), never "empty".
-    fn empty_slot(&self, place: &str, elem: &str, sentence: &str, parts: &[Part]) -> Div {
+    fn empty_slot(
+        &self,
+        place: &str,
+        elem: &str,
+        words: (&str, Option<&PlaceText>),
+        parts: &[Part],
+    ) -> Div {
         let missing = empty_page::is_missing(&self.ctx.actions, elem, &|source| {
             unfinished::has_rows(&*self.ctx.records, source)
         });
         match unfinished::slot(!missing) {
             unfinished::Slot::Empty => {
-                div().child(create_ask::empty_state(&self.ctx, parts, elem, sentence).build())
+                div().child(create_ask::empty_state(&self.ctx, parts, elem, words).build())
             }
             unfinished::Slot::Unfinished => unfinished::unfinished(&self.ctx.locale, place, place),
         }
@@ -234,6 +242,7 @@ mod tests {
             place: place.to_owned(),
             block: "board".to_owned(),
             title: None,
+            text: None,
             elem: String::new(),
             info: crate::place_info::PlaceInfo::default(),
         }

@@ -149,7 +149,7 @@ pub use settings_list::{
 pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 pub use sources::{NoSources, Opened, Sources, name_of, open};
 pub use style::{DEFAULT_STYLE, StyleCell, StyleSource, resolve, unknown};
-pub use view::{ActionView, Coded, MenuItem, MenuState, PageView, PlaceView, View};
+pub use view::{ActionView, Coded, MenuItem, MenuState, PageView, PlaceText, PlaceView, View};
 pub use window::{app, app_clocked, app_hosted, app_styled, app_with};
 pub use window_owner::fake::{CountingRecords, FakeHold, FakeWindows};
 pub use window_owner::host::{

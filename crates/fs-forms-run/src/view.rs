@@ -4,6 +4,7 @@
 //!
 //! Pattern: Anti-corruption mirror (value objects). Replaced by `From<&fs_forms_bind::Plan>` when that crate is pinned.
 
+use fs_components_widgets::states::EmptyState;
 use fs_forms_layout::FrontendKey;
 
 use crate::form_at::SourceId;
@@ -70,6 +71,24 @@ pub struct EmbedView {
     pub scope_from: Option<String>,
 }
 
+/// Pattern: Value Object - the second sentence of a placement (its `text`: what to do about what the title says), already in the
+/// reader's language.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlaceText(String);
+
+impl PlaceText {
+    /// The sentence as it is said.
+    #[must_use]
+    pub fn new(said: impl Into<String>) -> Self {
+        Self(said.into())
+    }
+
+    /// `state` with this sentence below its title.
+    pub(crate) fn below(&self, state: EmptyState) -> EmptyState {
+        state.text(&self.0)
+    }
+}
+
 /// One placement of a page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlaceView {
@@ -83,6 +102,8 @@ pub struct PlaceView {
     pub source: SourceId,
     /// The words of the placement's title (already in the reader's language), if the description gives one.
     pub title: Option<String>,
+    /// The words below the title (`text` of the placement), if the description gives them.
+    pub text: Option<PlaceText>,
     /// Not drawn: every lock (the host draws a `partial-notice` with all of them). Empty = drawn.
     pub locks: Vec<Coded>,
     /// Locks of single slots (the block is still drawn).

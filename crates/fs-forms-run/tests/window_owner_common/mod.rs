@@ -38,6 +38,7 @@ pub fn view(title: &str, block: &str) -> View {
             places: vec![PlaceView {
                 source: fs_forms_run::SourceId::UNSAID,
                 title: None,
+                text: None,
                 place: "form".into(),
                 seq: 1,
                 block: block.into(),

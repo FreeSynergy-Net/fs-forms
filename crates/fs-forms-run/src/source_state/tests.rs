@@ -22,6 +22,7 @@ fn block(place: &str, name: &str, n: u32) -> Part {
         block: name.to_owned(),
         source: SourceId::from_layout(n),
         title: None,
+        text: None,
         info: PlaceInfo::default(),
     }
 }

@@ -18,7 +18,7 @@ use fs_components_widgets::states::EmptyState;
 use crate::draw::Ctx;
 use crate::form_at::{FormAt, SourceId};
 use crate::parts::Part;
-use crate::view::ActionView;
+use crate::view::{ActionView, PlaceText};
 use crate::word_key::word_key;
 use crate::write_gate::WriteGate;
 
@@ -212,10 +212,18 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
     out
 }
 
-/// The empty state of `place`: one button per offer (the first is the main one), each only while the page scope has a choice for what it
-/// `needs`; else the sentence only.
-pub(crate) fn empty_state(ctx: &Ctx, parts: &[Part], elem: &str, sentence: &str) -> EmptyState {
-    let plain = EmptyState::new(sentence).scope(ctx.scope.clone());
+/// The empty state of `place`: its title and the text of the placement, and one button per offer (the first is the main one), each only
+/// while the page scope has a choice for what it `needs`. The notice of an offer that cannot ask takes the place of the text.
+pub(crate) fn empty_state(
+    ctx: &Ctx,
+    parts: &[Part],
+    elem: &str,
+    (title, text): (&str, Option<&PlaceText>),
+) -> EmptyState {
+    let mut plain = EmptyState::new(title).scope(ctx.scope.clone());
+    if let Some(text) = text {
+        plain = text.below(plain);
+    }
     let Some(form) = form_of(ctx, parts) else {
         return plain;
     };

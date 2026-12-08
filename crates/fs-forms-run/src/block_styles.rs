@@ -54,6 +54,7 @@ mod tests {
             elem: "block:x/main".into(),
             block: name.into(),
             title: None,
+            text: None,
             info: PlaceInfo::default(),
         }
     }

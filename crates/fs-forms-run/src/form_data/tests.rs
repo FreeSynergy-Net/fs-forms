@@ -29,6 +29,7 @@ fn the_input_of_a_component_has_the_channels_with_their_fields_and_the_named_col
         commands: Vec::new(),
         columns: vec![("todo".into(), "To do".into())],
         type_description: None,
+        refs: crate::type_ref::RefFields::default(),
     };
     let input = input_of(&data);
     assert_eq!(input.form, "cards-in-columns@1.0.0");
@@ -82,6 +83,7 @@ fn the_block_of_a_field_is_the_choice_of_the_catalog_and_empty_when_the_catalog_
         commands: Vec::new(),
         columns: Vec::new(),
         type_description: None,
+        refs: crate::type_ref::RefFields::default(),
     };
     let input = input_of(&data);
     let block = |channel: &str| {

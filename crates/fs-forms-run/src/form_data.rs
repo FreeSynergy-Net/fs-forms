@@ -13,11 +13,12 @@ use fs_types::describe::TypeDescription;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use fs_components_kanban::Answer;
-use fs_forms_bind::ModuleForm;
+use fs_forms_bind::{Basic, ModuleForm};
 
 use crate::clock::{Clock, SystemClock};
 use crate::form_at::{FormAt, SourceId};
 use crate::records::{Records, SideItem};
+use crate::type_ref::{FieldName, RefFields, TypeRef};
 use crate::view::Coded;
 use crate::write::Writer;
 
@@ -45,6 +46,8 @@ pub struct FormData {
     /// What the module says of the TYPE of these records (`catalog/types.bin`, read by the starter): the word id of each field.
     /// `None` = it says nothing (as before: the head of a field is its name).
     pub type_description: Option<TypeDescription>,
+    /// The fields the module types `ref:<Type>` (`forms.json`), read by [`TypeRef::parse`](crate::type_ref::TypeRef::parse).
+    pub refs: RefFields,
 }
 
 impl FormData {
@@ -60,7 +63,18 @@ impl FormData {
             commands: Vec::new(),
             columns: Vec::new(),
             type_description: None,
+            refs: RefFields::default(),
         }
+    }
+
+    /// The same data with `field` typed `ref:<Type>`: a reference field for the match and the blocks, with its type kept.
+    #[must_use]
+    pub fn with_ref(mut self, field: FieldName, to: TypeRef) -> Self {
+        let declared = &mut self.declared.fields;
+        declared.retain(|(name, _)| name != field.as_str());
+        declared.push((field.as_str().to_owned(), Basic::Reference));
+        self.refs.set(field, to);
+        self
     }
 
     /// The same data with what the module says of their type.

@@ -32,6 +32,7 @@ pub fn cards_entry(rows: Vec<FormRow>) -> FormData {
         commands: Vec::new(),
         columns: Vec::new(),
         type_description: None,
+        refs: fs_forms_run::type_ref::RefFields::default(),
     }
 }
 
@@ -65,6 +66,7 @@ pub fn rows_entry(
         commands: Vec::new(),
         columns: Vec::new(),
         type_description: None,
+        refs: fs_forms_run::type_ref::RefFields::default(),
     }
 }
 

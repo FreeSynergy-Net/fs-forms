@@ -119,6 +119,7 @@ pub(super) fn data_of(page: &Page, declared: &fs_forms_bind::ModuleForm) -> Form
         commands,
         columns,
         type_description: None,
+        refs: fs_forms_run::type_ref::RefFields::default(),
     }
 }
 

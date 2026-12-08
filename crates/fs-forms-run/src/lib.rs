@@ -111,6 +111,7 @@ mod style;
 #[cfg(test)]
 mod title_start_tests;
 mod title_word;
+pub mod type_ref;
 mod unfinished;
 mod unsaid;
 mod view;

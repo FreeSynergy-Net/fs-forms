@@ -53,6 +53,7 @@ action-arg-from-record = Die Geste bringt einen Wert nicht mit, den der Befehl b
 mark-not-drawn = Diese Ansicht kann nicht zeigen, wer eine KI ist, deshalb zeigt sie diese Einträge nicht
 form-channel-unmapped = Das Modul lässt einen Pflichtkanal der Form unbelegt
 form-basic-mismatch = Ein Feld des Moduls passt nicht zur Art des Kanals
+ref-kind-unknown = Ein Feld des Moduls verweist auf eine Art Eintrag, die hier niemand kennt
 form-no-component = Kein Block zeichnet diese Form; der Rückfall wird gezeigt
 host-notice-frame-not-built = Dieser Rahmen kann noch nicht gezeichnet werden; was darin steht, zeigt diese Version nicht
 frame-records-one-child = Reiter mit einem Namen je Eintrag brauchen genau einen Platz für das, was zum gewählten Eintrag gezeigt wird

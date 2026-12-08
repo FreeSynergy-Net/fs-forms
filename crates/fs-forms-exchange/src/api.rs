@@ -8,7 +8,7 @@ use std::path::Path;
 use fs_forms_layout::{Coded, Layout, LayoutCode, LayoutDoc, Template, Templates};
 
 use crate::fields::{Ctx, finish};
-use crate::templates::{embedded_templates, expand_fill};
+use crate::templates::{Embedded, expand_fill};
 use crate::tree::{self, Tree};
 use crate::{emit, read, read_fill, write};
 
@@ -66,7 +66,7 @@ pub fn read_layout(
     file: &Path,
     format: Format,
 ) -> Result<LayoutDoc, Vec<Coded<LayoutCode>>> {
-    read_layout_with(src, file, format, &embedded_templates()?)
+    read_layout_with(src, file, format, Embedded::of_this_crate())
 }
 
 /// [`read_layout`] with the templates a fill may use.

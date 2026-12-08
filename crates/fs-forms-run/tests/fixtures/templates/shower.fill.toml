@@ -1,0 +1,30 @@
+# Test fill of the shower template: not a program. Records and sample data are the fixed people of `fs-forms-testdata`
+# (`person-directory.sample`).
+schema = 4
+kind = "fill"
+uses = "shower@>=1.0, <2.0"
+id = "shower-test"
+extends = "net.freesynergy.Test"
+
+[param]
+title = "shower-test-title"
+contract = "person@>=0.0.1, <0.1.0"
+type = "Profile"
+many-block = "tile-grid"
+one-block = "detail-page"
+one-scope = "{selected-list}"
+
+[sample]
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "tiles@^1.1.0"
+type = "Profile"
+fixed = "person-directory.sample"
+
+[[message]]
+elem = "message:shower-test-title/en"
+key = "shower-test-title"
+lang = "en"
+text = "Shower test"

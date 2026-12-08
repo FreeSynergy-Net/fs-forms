@@ -1,0 +1,215 @@
+# The manager template: the records of one type in a list, the chosen one beside it, create, change and delete.
+# Pattern: Prototype - a program's fill copies this file and gives the words of `[[param]]` their values; deviations are `[[op]]`.
+# A template names no module, no program and has no sample data. Cut: manager template, section 4.
+# Not drawn yet: the frame `split` (the host shows its "frame not built" notice); a list that reports its choice (today only a
+# `select` fills `{selected-list}`) and a row menu on the list (`grid`, `table`, `tree` have no `menu` slot yet), so the menu of the
+# record sits on the detail page. Order and search of the view come with their own package.
+# A menu line carries no confirmation of its own: the question comes from the command the module declares.
+schema = 4
+kind = "template"
+id = "manager"
+version = "1.0.0"
+exec = "fs-forms-run"
+title = "{title}"
+style = "default"
+
+[[param]]
+name = "title"
+doc = "message key of the window title"
+[[param]]
+name = "contract"
+doc = "contract range of the module, for example name@>=1.0, <2.0"
+[[param]]
+name = "type"
+doc = "data type of the records"
+[[param]]
+name = "list-block"
+doc = "block of the list: grid, table, tile-grid or tree (the module must serve its form)"
+[[param]]
+name = "create-command"
+doc = "command that makes a record"
+[[param]]
+name = "update-command"
+doc = "command that changes the chosen record"
+[[param]]
+name = "delete-command"
+doc = "command that deletes the chosen record"
+
+[[requires]]
+elem = "requires:1"
+contract = "{contract}"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "{contract}"
+type = "{type}"
+scope = "all"
+
+[[source]]
+elem = "source:2"
+n = 2
+contract = "{contract}"
+type = "{type}"
+scope = "{selected-list}"
+
+[[menu]]
+elem = "menu:program"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:edit"
+kind = "menu"
+label = "manager-menu-edit"
+
+[[menu.entries]]
+elem = "menu:edit.create"
+kind = "command"
+source = 1
+command = "{create-command}"
+
+[[menu.entries]]
+elem = "menu:edit.update"
+kind = "command"
+source = 1
+command = "{update-command}"
+on = "selected"
+
+[[menu.entries]]
+elem = "menu:edit.delete"
+kind = "command"
+source = 1
+command = "{delete-command}"
+on = "selected"
+
+[[menu]]
+elem = "menu:view"
+kind = "menu"
+label = "manager-menu-view"
+
+[[menu.entries]]
+elem = "menu:view.records"
+kind = "view"
+label = "manager-view-records"
+view = "records"
+
+[[menu]]
+elem = "menu:help"
+kind = "standard-help"
+
+[[page]]
+elem = "page:records"
+page = "records"
+frame = "workbench"
+navigation = "list-detail"
+
+[[page.place]]
+elem = "frame:records/split"
+at = "main"
+frame = "split"
+set = { axis = "row" }
+
+[[page.place.place]]
+elem = "block:records/list"
+at = "pane"
+block = "{list-block}"
+source = 1
+
+[[page.place.place]]
+elem = "block:records/detail"
+at = "pane"
+block = "detail-page"
+source = 2
+
+[[page.place]]
+elem = "block:records/empty"
+at = "empty"
+block = "empty-state"
+title = "manager-empty-title"
+text = "manager-empty-text"
+
+[[action]]
+elem = "action:create"
+at = "block:records/empty"
+trigger = "activate"
+source = 1
+command = "{create-command}"
+
+[[action]]
+elem = "action:update"
+at = "block:records/detail"
+trigger = "menu"
+source = 2
+command = "{update-command}"
+
+[[action]]
+elem = "action:delete"
+at = "block:records/detail"
+trigger = "menu"
+source = 2
+command = "{delete-command}"
+confirm = "confirm"
+
+[[view]]
+elem = "view:records"
+view = "records"
+
+[[message]]
+elem = "message:manager-menu-edit/de"
+key = "manager-menu-edit"
+lang = "de"
+text = "Bearbeiten"
+
+[[message]]
+elem = "message:manager-menu-edit/en"
+key = "manager-menu-edit"
+lang = "en"
+text = "Edit"
+
+[[message]]
+elem = "message:manager-menu-view/de"
+key = "manager-menu-view"
+lang = "de"
+text = "Ansicht"
+
+[[message]]
+elem = "message:manager-menu-view/en"
+key = "manager-menu-view"
+lang = "en"
+text = "View"
+
+[[message]]
+elem = "message:manager-view-records/de"
+key = "manager-view-records"
+lang = "de"
+text = "Liste"
+
+[[message]]
+elem = "message:manager-view-records/en"
+key = "manager-view-records"
+lang = "en"
+text = "List"
+
+[[message]]
+elem = "message:manager-empty-title/de"
+key = "manager-empty-title"
+lang = "de"
+text = "Noch nichts da"
+
+[[message]]
+elem = "message:manager-empty-title/en"
+key = "manager-empty-title"
+lang = "en"
+text = "Nothing here yet"
+
+[[message]]
+elem = "message:manager-empty-text/de"
+key = "manager-empty-text"
+lang = "de"
+text = "Lege den ersten Eintrag an."
+
+[[message]]
+elem = "message:manager-empty-text/en"
+key = "manager-empty-text"
+lang = "en"
+text = "Create the first entry."

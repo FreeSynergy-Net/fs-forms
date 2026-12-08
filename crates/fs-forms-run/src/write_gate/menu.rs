@@ -11,63 +11,17 @@
 //!
 //! Pattern: Builder (the question is built from the module's declaration and the action) over Value Objects (`MenuLine`, `CommandAsk`).
 
-use fs_components_core::ask::{
-    AskField, AskGroup, AskItem, AskKind, AskRefused, CommandAsk, ConfirmAsk,
-};
+use fs_components_core::ask::{AskField, AskGroup, AskItem, AskRefused, CommandAsk, ConfirmAsk};
 use fs_components_core::form_write::{Gesture, WriteRefused, WriteValue, trigger};
 use fs_components_core::menu::{Asks, MenuLine};
-use fs_interfaces::forms::Art;
 
 use super::WriteGate;
 use super::choices_of::{ChoicesOf, Declared};
+use super::field_kind::AskedAs;
 use crate::choice_records::bound_to;
-use crate::command_params::{Access, DeclaredCommand, Param, ParamKind};
+use crate::command_params::{CommandRisk, DeclaredCommand, Param};
 use crate::view::ActionView;
 use crate::word_key::word_key;
-
-/// The kind of field a parameter is drawn as: the declared art (a time is a day and a time; a reference, whose kind of record is not
-/// declared, and every word the host does not know are a text), or a choice when the module lists answers.
-fn kind_of(p: &Param, say: &dyn Fn(&str) -> String) -> AskKind {
-    let options = || -> Vec<(String, String)> {
-        p.choices
-            .iter()
-            .map(|c| (c.value.clone(), say(&c.label)))
-            .collect()
-    };
-    if is_colour(p) {
-        return AskKind::Color { palette: options() };
-    }
-    if !p.choices.is_empty() {
-        return AskKind::Choice { options: options() };
-    }
-    match &p.kind {
-        Some(ParamKind::Art(Art::Number)) => AskKind::Number,
-        Some(ParamKind::Art(Art::Flag)) => AskKind::Flag,
-        Some(ParamKind::Art(Art::Time)) => AskKind::DateTime,
-        // Words outside the art list that a module may write in `"type"`; title, location and every unknown word stay a text.
-        Some(ParamKind::Other(word)) => match word.as_str() {
-            "date" => AskKind::Date,
-            "time-of-day" => AskKind::Time,
-            "multiline" => AskKind::Multiline,
-            "bool" => AskKind::Flag,
-            _ => AskKind::Text,
-        },
-        _ => AskKind::Text,
-    }
-}
-
-/// A colour parameter: it is named `color` (RFC 8984 `color`; no choices = the default palette of the dialog), or its art is the word
-/// `color`, or every choice it lists is a colour (a palette name `color-0`..`color-6` of the theme, or a CSS hex colour).
-fn is_colour(p: &Param) -> bool {
-    let colourish = |v: &str| {
-        v.starts_with('#')
-            || v.strip_prefix("color-")
-                .is_some_and(|n| n.parse::<u8>().is_ok())
-    };
-    p.name == "color"
-        || matches!(&p.kind, Some(ParamKind::Other(w)) if w == "color")
-        || (!p.choices.is_empty() && p.choices.iter().all(|c| colourish(&c.value)))
-}
 
 impl WriteGate {
     fn say_of(&self, id: &str) -> String {
@@ -108,7 +62,7 @@ impl WriteGate {
             || self
                 .records
                 .command_decl(self.source, &a.command)
-                .is_some_and(|d| d.access == Some(Access::Delete) && d.revert.is_none())
+                .is_some_and(|d| d.asks_first())
     }
 
     /// The lines of the menu of `record`: a locked line says why, nothing is left out because it is locked.
@@ -117,9 +71,7 @@ impl WriteGate {
             .into_iter()
             .map(|a| {
                 let decl = self.records.command_decl(self.source, &a.command);
-                let danger = decl
-                    .as_ref()
-                    .is_some_and(|d| d.access == Some(Access::Delete));
+                let danger = decl.as_ref().is_some_and(CommandRisk::destroys);
                 let asks = if !self.asked_params(&a.command, record).is_empty() {
                     Asks::Fields
                 } else if self.asks_first(a) {
@@ -148,7 +100,7 @@ impl WriteGate {
         let say = |id: &str| self.say_of(id);
         // the word of the field: the label the module declares (`"label"`, a word id), else the name of the parameter
         let label = p.label.as_deref().map_or_else(|| p.name.clone(), say);
-        let mut field = AskField::new(&p.name, kind_of(p, &say), &label);
+        let mut field = AskField::new(&p.name, p.ask_kind(&say), &label);
         field.required = p.required;
         field.repeats = p.repeats;
         field.context = crate::command_params::context_of(p);
@@ -228,9 +180,7 @@ impl WriteGate {
             message: self
                 .question_text(decl.as_ref(), record)
                 .unwrap_or_else(|| word.clone()),
-            danger: decl
-                .as_ref()
-                .is_some_and(|d| d.access == Some(Access::Delete)),
+            danger: decl.as_ref().is_some_and(CommandRisk::destroys),
         });
         if items.is_empty() && confirm.is_none() {
             return Ok(None);

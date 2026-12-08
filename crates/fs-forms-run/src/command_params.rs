@@ -3,9 +3,30 @@
 //! alternatives among the parameters (`one_of`). The ONE reader and the types are those of the contract (`fs_module`); the host holds no
 //! copy of them and invents nothing: what the module does not say stays unsaid (no art = a text, no group, no limit).
 //!
+//! What the host concludes from a declaration is asked of it ([`CommandRisk`]).
+//!
 //! Pattern: Value Objects of the contract, read through the port `Records::command_decl`.
 
 pub use fs_module::{Access, Choice, DeclaredCommand, Param, ParamKind};
+
+/// Pattern: Adapter - what the host asks a command of the contract (`fs_module::DeclaredCommand`) about its danger.
+pub(crate) trait CommandRisk {
+    /// Whether it removes data (`access = delete`): its question is marked `danger`.
+    fn destroys(&self) -> bool;
+
+    /// Whether the declaration alone makes it ask before it runs: it destroys and the module cannot take it back (`revert`).
+    fn asks_first(&self) -> bool;
+}
+
+impl CommandRisk for DeclaredCommand {
+    fn destroys(&self) -> bool {
+        self.access == Some(Access::Delete)
+    }
+
+    fn asks_first(&self) -> bool {
+        self.destroys() && self.revert.is_none()
+    }
+}
 
 /// A parameter with a name and "required" and nothing else declared (what a test or a module that says only that declares).
 #[must_use]

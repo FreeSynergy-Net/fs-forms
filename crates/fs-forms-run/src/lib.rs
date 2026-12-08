@@ -62,6 +62,7 @@ mod made;
 mod menu_run;
 mod menus;
 mod module_words;
+mod names;
 mod other_views;
 mod overlays_port;
 mod owner_filter;
@@ -156,6 +157,10 @@ pub use host_word::HostFill;
 pub use lanes::{Placed, pick, placed};
 pub use link::{FixtureLink, LayoutLink, SocketLink};
 pub use module_words::ModuleWords;
+pub use names::{
+    Candidate, CandidatePage, Candidates, Names, NamesFault, NamesSample, NoNames, RecordId,
+    Referred, Rest, Sought, TargetType, check_names,
+};
 pub use owner_filter::OwnerFilter;
 pub use page_scope::HostScope;
 pub use place_info::PlaceInfo;

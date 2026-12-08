@@ -4,7 +4,6 @@
 //! There is no name of a block here except `sidebar`, the one composition left (it needs `tree@1.1.0`); nothing is painted here and
 //! nothing is decided here. A control is unlocked only when the description has an action for it and the records can do it (see
 //! `write_gate`); every other one is drawn locked with its hint, never silently.
-//!
 //! A mounted component outlives the build that made or fed it, and Blinc (3.4 on) disposes what a merged build owns at once or at the
 //! next merge. So `mount` and `refresh` run owned by NO build (`Owner::detached`): a signal made there lives as long as the program
 //! (bounded by the re-mounts of a page: another style, scheme or placement). `build` stays owned by the build.

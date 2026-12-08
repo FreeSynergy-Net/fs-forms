@@ -31,7 +31,7 @@ pub struct Template {
     pub doc: LayoutDoc,
     /// Its version.
     pub version: Version,
-    /// The declared words; every one must get a value.
+    /// The declared words; one that is still there after the ops of a fill must get a value.
     pub params: Vec<ParamDecl>,
 }
 

@@ -1,7 +1,9 @@
 //! Template plus fill gives an ordinary description. Pure: no store, no catalog; the result goes through the same
 //! [`LayoutDoc::check`] as every description.
 //!
-//! Pattern: Prototype – the template is copied, the words are filled in, the ops of the fill change the copy.
+//! Pattern: Prototype – the template is copied, the ops of the fill change the copy, then the words that are left are filled in.
+
+use std::collections::BTreeSet;
 
 use crate::apply::mutate;
 use crate::codes::LayoutCode;
@@ -14,17 +16,17 @@ use crate::template::{Fill, Template};
 
 type Problems = Vec<Coded<LayoutCode>>;
 
-/// Copies the template and fills it: words, then the texts of the fill, then its ops in order. The `expect` of a `set` op is
-/// taken from the copy (a fill never states it).
+/// Copies the template and fills it: the texts of the fill, then its ops in order, then the words. A word is required exactly
+/// when it is still there after the ops; there is no default and no optional word. The `expect` of a `set` op is taken from the
+/// copy (a fill never states it).
 ///
 /// # Errors
-/// All problems at once: `fill-param-missing` (no or an empty value), `fill-param-unknown`, `fill-word-unknown`,
+/// All problems at once: `fill-param-missing` (no or an empty value), `fill-param-unused` (a value for a declared word that is
+/// gone), `fill-param-unknown`, `fill-word-unknown`,
 /// `fill-op-conflict` (the op does not act; `insert` and `move` do not act yet), `import-invalid` cause `scope-invalid`.
 pub fn expand(t: &Template, f: &Fill) -> Result<LayoutDoc, Vec<Coded<LayoutCode>>> {
     let mut out: Problems = Vec::new();
-    check_values(t, f, &mut out);
     let mut doc = t.doc.clone();
-    fill_words(&mut doc, t, f, &mut out);
     doc.key = f.key.clone();
     doc.sample.clone_from(&f.sample);
     // a template text of the same key and language gives way; twice inside the fill stays for the check
@@ -44,26 +46,29 @@ pub fn expand(t: &Template, f: &Fill) -> Result<LayoutDoc, Vec<Coded<LayoutCode>
             );
         }
     }
+    let left = fill_words(&mut doc, t, f, &mut out);
+    check_values(t, f, &left, &mut out);
     if out.is_empty() { Ok(doc) } else { Err(out) }
 }
 
-fn check_values(t: &Template, f: &Fill, out: &mut Problems) {
+/// The values against the declared words; `left` are the words found in the copy after the ops.
+fn check_values(t: &Template, f: &Fill, left: &BTreeSet<String>, out: &mut Problems) {
+    let mut problem = |code, name: &str| {
+        out.push(Coded::new(code).with("param", name).with("line", 0));
+    };
     for p in &t.params {
-        if f.values.get(&p.name).is_none_or(String::is_empty) {
-            out.push(
-                Coded::new(LayoutCode::FillParamMissing)
-                    .with("param", &p.name)
-                    .with("line", 0),
-            );
+        let value = f.values.get(&p.name);
+        if !left.contains(&p.name) {
+            if value.is_some() {
+                problem(LayoutCode::FillParamUnused, &p.name);
+            }
+        } else if value.is_none_or(String::is_empty) {
+            problem(LayoutCode::FillParamMissing, &p.name);
         }
     }
     for name in f.values.keys() {
         if !t.params.iter().any(|p| &p.name == name) {
-            out.push(
-                Coded::new(LayoutCode::FillParamUnknown)
-                    .with("param", name)
-                    .with("line", 0),
-            );
+            problem(LayoutCode::FillParamUnknown, name);
         }
     }
 }

@@ -53,12 +53,13 @@ fn the_shower_fill_is_an_ordinary_description() {
 }
 
 #[test]
-fn a_shower_takes_the_four_shapes() {
+fn a_shower_takes_every_shape() {
     for (many, one, scope) in [
         ("tile-grid", "lightbox", "all"),
         ("table", "text-view", "{selected-list}"),
         ("tree", "text-view", "{selected-list}"),
         ("tile-grid", "detail-page", "{selected-list}"),
+        ("table", "field-groups", "{selected-list}"),
     ] {
         let fill = SHOWER
             .replace(

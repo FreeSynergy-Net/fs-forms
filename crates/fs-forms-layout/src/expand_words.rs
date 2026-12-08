@@ -2,6 +2,8 @@
 //!
 //! Pattern: Visitor over the strings; the grammar is read by `fs_module::ParamSource` (Interpreter, RFC 6570 level 1).
 
+use std::collections::BTreeSet;
+
 use fs_module::ParamSource;
 
 use crate::codes::LayoutCode;
@@ -20,6 +22,8 @@ struct Words<'a> {
     template: &'a Template,
     fill: &'a Fill,
     out: &'a mut Vec<Coded<LayoutCode>>,
+    /// The words met so far.
+    seen: BTreeSet<String>,
 }
 
 impl Words<'_> {
@@ -29,6 +33,10 @@ impl Words<'_> {
             return;
         }
         let source = ParamSource::new("word", text.as_str());
+        if source.is_valid() {
+            self.seen
+                .extend(source.vars().into_iter().map(str::to_owned));
+        }
         let declared = |n: &str| self.template.params.iter().any(|p| p.name == n);
         let unknown: Vec<String> = if source.is_valid() {
             source
@@ -178,17 +186,18 @@ impl Words<'_> {
     }
 }
 
-/// Fills every word of `doc`; problems are appended to `out`.
+/// Fills every word of `doc` and returns the words it met (filled or not); problems are appended to `out`.
 pub(crate) fn fill_words(
     doc: &mut LayoutDoc,
     template: &Template,
     fill: &Fill,
     out: &mut Vec<Coded<LayoutCode>>,
-) {
+) -> BTreeSet<String> {
     let mut w = Words {
         template,
         fill,
         out,
+        seen: BTreeSet::new(),
     };
     w.text(&mut doc.exec, 0);
     w.text(&mut doc.title_key, 0);
@@ -231,4 +240,5 @@ pub(crate) fn fill_words(
             w.filter(f);
         }
     }
+    w.seen
 }

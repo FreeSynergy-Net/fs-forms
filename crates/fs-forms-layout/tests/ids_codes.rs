@@ -28,7 +28,7 @@ fn natural_ids_are_deterministic_and_valid() {
 
 #[test]
 fn k59_codes_are_unique_kebab_and_round_trip() {
-    assert_eq!(LayoutCode::ALL.len(), 58);
+    assert_eq!(LayoutCode::ALL.len(), 59);
     let mut seen = std::collections::HashSet::new();
     for c in LayoutCode::ALL {
         let name = c.as_str();
@@ -91,6 +91,7 @@ fn k59_every_code_has_a_german_and_an_english_text() {
         "fill-param-unknown",
         "fill-word-unknown",
         "fill-op-conflict",
+        "fill-param-unused",
     ];
     assert_eq!(last, want); // append only
 }

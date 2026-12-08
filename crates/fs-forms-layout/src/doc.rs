@@ -142,6 +142,31 @@ pub struct ActionDoc {
     /// Confirmation.
     pub confirm: Option<Confirm>,
 }
+impl ActionDoc {
+    /// Does the action ask the reader first: `confirm` and `choice` do, `none` and no word do not.
+    #[must_use]
+    pub fn asks(&self) -> bool {
+        matches!(self.confirm, Some(Confirm::Confirm | Confirm::Choice))
+    }
+}
+impl LayoutDoc {
+    /// Does the description ask before `command` of the source number `source`: an action that asks says it once, and it holds
+    /// for that command of the same contract wherever else the description calls it (a line of the program menu).
+    #[must_use]
+    pub fn command_asks(&self, source: u32, command: &str) -> bool {
+        let contract = |n: u32| {
+            let i = usize::try_from(n).ok()?.checked_sub(1)?;
+            self.sources.get(i).map(|s| s.v.range.as_str())
+        };
+        self.actions.iter().any(|a| match &a.v.target {
+            ActionTarget::Command {
+                source: of,
+                command: called,
+            } => a.v.asks() && called == command && contract(*of) == contract(source),
+            ActionTarget::Workflow(_) | ActionTarget::Open { .. } => false,
+        })
+    }
+}
 /// A view.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ViewDoc {

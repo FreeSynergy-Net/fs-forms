@@ -4,7 +4,7 @@
 //!
 //! Pattern: Anti-corruption mirror (the model of the layout in, the narrow view out).
 
-use fs_forms_layout::{ActionTarget, Confirm, Item, Layout, MenuDoc, MenuKind, OnWhat, Words};
+use fs_forms_layout::{ActionTarget, Item, Layout, MenuDoc, MenuKind, OnWhat, Words};
 
 use crate::form_at::SourceId;
 use crate::view::{ActionView, Coded, MenuItem, MenuState, PageView, View};
@@ -56,6 +56,9 @@ fn menu_items(
             needs_record: matches!(e.v.on, Some(OnWhat::Selected)),
             source_scope: n.and_then(|n| crate::feed::source_scope(layout, n)),
             source: n.map_or(SourceId::UNSAID, SourceId::from_layout),
+            confirm: n
+                .zip(command)
+                .is_some_and(|(n, c)| layout.doc().command_asks(n, c)),
         };
         let mut inner = group.to_owned();
         match e.v.kind {
@@ -129,7 +132,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
                     at: a.v.at.as_ref().map(|e| e.as_str().to_owned()),
                     command: command.clone(),
                     open: None,
-                    confirm: confirms(a.v.confirm.as_ref()),
+                    confirm: a.v.asks(),
                     label: text(layout, &key, lang),
                     hint: text(layout, &format!("{key}-placeholder"), lang),
                 })
@@ -141,7 +144,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
                 at: a.v.at.as_ref().map(|e| e.as_str().to_owned()),
                 command: "open".to_owned(),
                 open: Some(elem.as_str().to_owned()),
-                confirm: confirms(a.v.confirm.as_ref()),
+                confirm: a.v.asks(),
                 label: String::new(),
                 hint: String::new(),
             }),
@@ -165,9 +168,4 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         notices,
         heads: crate::head_words::of(layout, lang),
     }
-}
-
-/// Does the action ask the reader first: `confirm` and `choice` do, `none` and no word do not.
-fn confirms(word: Option<&Confirm>) -> bool {
-    matches!(word, Some(Confirm::Confirm | Confirm::Choice))
 }

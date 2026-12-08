@@ -57,3 +57,4 @@ layout-error-fill-param-missing = Line {$line}: the template needs a value for {
 layout-error-fill-param-unknown = Line {$line}: the template has no parameter {$param}.
 layout-error-fill-word-unknown = Template {$template}, line {$line}: the word {$word} is not declared.
 layout-error-fill-op-conflict = Line {$line}: change {$op} of the fill cannot be applied ({$cause}).
+layout-error-fill-param-unused = Line {$line}: the value for {$param} is not used: the word is gone after the changes of the fill.

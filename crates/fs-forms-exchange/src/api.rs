@@ -5,11 +5,12 @@
 use std::io::{Read, Write};
 use std::path::Path;
 
-use fs_forms_layout::{Coded, Layout, LayoutCode, LayoutDoc};
+use fs_forms_layout::{Coded, Layout, LayoutCode, LayoutDoc, Template, Templates};
 
-use crate::fields::Ctx;
+use crate::fields::{Ctx, finish};
+use crate::templates::{embedded_templates, expand_fill};
 use crate::tree::{self, Tree};
-use crate::{emit, read, write};
+use crate::{emit, read, read_fill, write};
 
 /// The file format.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,6 +56,8 @@ pub const LAYOUT_BYTES_MAX: u64 = 1 << 20;
 
 /// Reads a description of at most [`LAYOUT_BYTES_MAX`] bytes. Problems: `import-invalid{file,line,cause}` with cause `toml`, `json`, `type`, `key-unknown`,
 /// `key-missing`, `utf8`, `too-big`, `read`; ALL problems of the file, never only the first. Unknown keys are errors. CRLF is accepted, a BOM is not.
+/// A file with `kind = "fill"` is expanded with its embedded template, the result is an ordinary description (`fill-*` codes);
+/// a `kind = "template"` file is refused (cause `template-alone`).
 ///
 /// # Errors
 /// Every problem found.
@@ -63,6 +66,73 @@ pub fn read_layout(
     file: &Path,
     format: Format,
 ) -> Result<LayoutDoc, Vec<Coded<LayoutCode>>> {
+    read_layout_with(src, file, format, &embedded_templates()?)
+}
+
+/// [`read_layout`] with the templates a fill may use.
+///
+/// # Errors
+/// Every problem found.
+pub fn read_layout_with(
+    src: &mut dyn Read,
+    file: &Path,
+    format: Format,
+    templates: &dyn Templates,
+) -> Result<LayoutDoc, Vec<Coded<LayoutCode>>> {
+    let (text, tree) = read_tree(src, file, format)?;
+    let name = file.display().to_string();
+    let mut cx = Ctx {
+        src: &text,
+        file: &name,
+        errs: Vec::new(),
+    };
+    // the one place that tells the three kinds of file apart
+    match kind_of(&tree) {
+        Some("fill") => expand_fill(&tree, &mut cx, templates),
+        Some("template") => Err(vec![problem(file, 0, "template-alone")]),
+        _ => {
+            let doc = read::layout_doc(&tree, &mut cx);
+            finish(doc, cx)
+        }
+    }
+}
+
+/// Reads a `kind = "template"` file; the same limits and problems as [`read_layout`].
+///
+/// # Errors
+/// Every problem found.
+pub fn read_template(
+    src: &mut dyn Read,
+    file: &Path,
+    format: Format,
+) -> Result<Template, Vec<Coded<LayoutCode>>> {
+    let (text, tree) = read_tree(src, file, format)?;
+    let name = file.display().to_string();
+    let mut cx = Ctx {
+        src: &text,
+        file: &name,
+        errs: Vec::new(),
+    };
+    let template = read_fill::template(&tree, &mut cx);
+    finish(template, cx)
+}
+
+fn kind_of(tree: &Tree) -> Option<&str> {
+    let Tree::Obj(items, _) = tree else {
+        return None;
+    };
+    items.iter().find_map(|(k, v)| match v {
+        Tree::Str(s) if k == "kind" => Some(s.as_str()),
+        _ => None,
+    })
+}
+
+/// Bytes to text and tree, with the size limit.
+fn read_tree(
+    src: &mut dyn Read,
+    file: &Path,
+    format: Format,
+) -> Result<(String, Tree), Vec<Coded<LayoutCode>>> {
     let mut bytes = Vec::new();
     (&mut *src)
         .take(LAYOUT_BYTES_MAX + 1)
@@ -76,16 +146,7 @@ pub fn read_layout(
         return Err(vec![problem(file, 1, "utf8")]);
     }
     let tree = parse(&text, file, format).map_err(|e| vec![e])?;
-    let mut cx = Ctx {
-        src: &text,
-        file: &file.display().to_string(),
-        errs: Vec::new(),
-    };
-    let doc = read::layout_doc(&tree, &mut cx);
-    match (doc, cx.errs.is_empty()) {
-        (Some(d), true) => Ok(d),
-        _ => Err(cx.errs),
-    }
+    Ok((text, tree))
 }
 
 /// Writes a layout, always format 2 and canonical. `own_views`: include the views of a person (default off: they are the

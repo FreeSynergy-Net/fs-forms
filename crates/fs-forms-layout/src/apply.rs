@@ -106,7 +106,20 @@ fn apply_op(
         return Err(Cause::Locked);
     }
     let before = doc.clone();
-    match &op.kind {
+    mutate(doc, &op.kind, person)?;
+    if let Some(checked) = result_checked(doc, rules) {
+        *doc = checked;
+        Ok(())
+    } else {
+        *doc = before;
+        Err(Cause::ResultInvalid)
+    }
+}
+
+/// The change of one op, without lock and without the check of the result; also the applier of the ops of a fill
+/// ([`expand`](crate::expand)). A refused op leaves the description as it was.
+pub(crate) fn mutate(doc: &mut LayoutDoc, kind: &OpKind, person: bool) -> Result<(), Cause> {
+    match kind {
         OpKind::Set {
             target,
             field,
@@ -134,6 +147,9 @@ fn apply_op(
             }
         }
         OpKind::Remove { target } => {
+            if find(doc, target).is_none() {
+                return Err(Cause::TargetRemoved);
+            }
             let last_source = doc.sources.last().and_then(|s| s.elem.as_ref());
             if target.kind == ElemKind::Source && last_source != Some(&target.elem) {
                 return Err(Cause::ResultInvalid); // would renumber the sources
@@ -144,13 +160,7 @@ fn apply_op(
         }
         OpKind::Insert { .. } | OpKind::Move { .. } => return Err(Cause::FieldUnknown), // not applied yet in this cut
     }
-    if let Some(checked) = result_checked(doc, rules) {
-        *doc = checked;
-        Ok(())
-    } else {
-        *doc = before;
-        Err(Cause::ResultInvalid)
-    }
+    Ok(())
 }
 
 /// D9: the result of every op goes through `check` again (local rules, catalog, limits); it comes back in canonical order.

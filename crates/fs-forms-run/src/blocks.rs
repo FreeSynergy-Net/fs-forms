@@ -50,6 +50,13 @@ pub(crate) fn keeps_when_empty(block: &str) -> bool {
         .is_some_and(|b| b.empty == Some(fs_components_catalog::Empty::Keep))
 }
 
+/// Whether the contract says the component of `block` reports the record the reader chose (key `reports`, block contract 0.17.0).
+pub(crate) fn reports_choice(block: &str) -> bool {
+    catalog()
+        .block(block)
+        .is_some_and(fs_components_catalog::BlockSpec::reports_choice)
+}
+
 /// The widget or crate the contract names for `block` (`widget` of its block file); none for a general block or an unknown one.
 pub(crate) fn widget_of(block: &str) -> Option<String> {
     catalog().block(block).and_then(|b| b.widget.clone())

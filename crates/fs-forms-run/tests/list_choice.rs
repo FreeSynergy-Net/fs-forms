@@ -26,7 +26,7 @@ fn with_list(list: &str) -> Layout {
 
 #[test]
 fn the_detail_reads_the_record_chosen_in_the_list() {
-    for list in ["grid", "table", "tree", "tile-grid"] {
+    for list in ["grid", "table", "tree", "tile-grid", "lightbox"] {
         let detail = wants_of(&with_list(list)).remove(1);
         assert_eq!(detail.follows.as_deref(), Some("all"), "{list}");
         let page = MemoryScope::default();
@@ -38,7 +38,7 @@ fn the_detail_reads_the_record_chosen_in_the_list() {
 
 #[test]
 fn change_and_delete_work_on_the_record_chosen_in_the_list() {
-    for list in ["grid", "table", "tree", "tile-grid"] {
+    for list in ["grid", "table", "tree", "tile-grid", "lightbox"] {
         let view = view_of(&with_list(list), "en");
         let of_selection: Vec<Option<&str>> = view
             .menu

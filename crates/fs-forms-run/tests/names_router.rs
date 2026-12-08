@@ -1,5 +1,5 @@
 //! What the router of the composite holds and what it does not: only answers, only missing ids are asked, nothing for
-//! candidates, nothing guessed when an owner answers short or cannot be reached; and the wrappers of the hub hand the port on.
+//! candidates, nothing guessed when an owner answers short or cannot be reached; and the hub gives no view the port of its shared cache.
 //!
 //! Test: example-based.
 
@@ -144,7 +144,7 @@ fn unreachable_and_no_owner_are_never_held() {
 }
 
 #[test]
-fn the_names_of_the_records_reach_the_view_through_the_hub() {
+fn a_view_of_the_hub_never_gets_the_port_of_the_shared_cache() {
     let asked = Arc::new(AtomicUsize::new(0));
     let owner = Owner::new(Flaw::None, &asked);
     let module: Arc<dyn Module> = FakeModule::new(
@@ -158,9 +158,26 @@ fn the_names_of_the_records_reach_the_view_through_the_hub() {
         range: "net.freesynergy.People".into(),
         scope: None,
     };
-    let grip = hub.attach(&key, &module).expect("attached");
+    let first = hub.attach(&key, &module).expect("attached");
+    let second = hub.attach(&key, &module).expect("attached");
+    let person = kind("Person");
+    assert!(
+        module.records(None).names_port().owns(&person),
+        "the records behind the cache own the type, else this proves nothing"
+    );
 
-    for (name, records) in [("grip", grip.records()), ("cache", grip.cache())] {
-        assert!(records.names_port().owns(&kind("Person")), "{name}");
+    for (name, records) in [
+        ("first grip", first.records()),
+        ("second grip", second.records()),
+        ("cache", first.cache()),
+    ] {
+        let names = records.names_port();
+        assert!(!names.owns(&person), "{name}");
+        assert_eq!(
+            names.names(&person, &[id("urn:ann")]),
+            vec![Referred::NoOwner],
+            "{name}"
+        );
     }
+    assert_eq!(asked.load(Ordering::SeqCst), 0, "the owner was never asked");
 }

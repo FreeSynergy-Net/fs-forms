@@ -9,7 +9,7 @@ mod kit;
 mod none;
 mod values;
 
-pub use kit::{NamesFault, NamesSample, check_names};
+pub use kit::{NamesFault, NamesSample, NamesStage, Questions, check_names};
 pub use none::NoNames;
 pub use values::{Candidates, Referred, Sought, listed_notice, target_of};
 

@@ -1,14 +1,22 @@
-//! The conformance rows every [`Names`] runs. Skeleton: the rows that need no driving of the implementation.
+//! The conformance rows every [`super::Names`] runs. The implementation under test comes as a [`NamesStage`]: records whose
+//! [`crate::Records::names_port`] is the subject, and the few things the kit makes their owner do.
 //!
-//! Rows still to add with the implementations (they need a subject that can be driven): `Pending` settles without the change
-//! counter moving; after the counter moved the new name is given; hidden and unknown ids answer alike; two owners of one type
-//! give `OwnerTwice` and ask neither; an unreachable owner answers `Unreachable`.
+//! An answer is judged only once it settled: the kit asks again, at most [`NamesSample::polls`] times, so "still loading" for
+//! ever never passes a row.
 //!
-//! Pattern: Template Method (the fixed checks, the implementation under test given in).
+//! Pattern: Template Method (the fixed rows in one order, the stage gives the steps that differ).
 
-use fs_interfaces::module::{Named, RecordId, TargetType};
+mod rows;
+mod stage;
 
-use super::{Candidates, Names, Referred, Sought};
+pub use rows::check_names;
+pub use stage::{NamesStage, Questions};
+
+use std::num::NonZeroU32;
+
+use fs_interfaces::module::{RecordId, TargetType};
+
+use super::Sought;
 
 /// What the implementation under test knows.
 pub struct NamesSample {
@@ -16,12 +24,16 @@ pub struct NamesSample {
     pub owned: TargetType,
     /// A type nobody owns.
     pub foreign: TargetType,
-    /// Ids of the owned type that exist.
+    /// At least two ids of the owned type that exist, with different names the asker may see.
     pub known: Vec<RecordId>,
+    /// An id of the owned type that exists and that the asker may not see.
+    pub hidden: RecordId,
     /// An id of the owned type that never existed.
     pub unknown: RecordId,
     /// A search that finds at least one more record than its limit.
     pub crowded: Sought,
+    /// How often an answer that is not there yet is asked again.
+    pub polls: NonZeroU32,
 }
 
 /// A row that did not hold.
@@ -32,44 +44,32 @@ pub enum NamesFault {
     Ownership,
     /// Not one answer per id.
     AnswerCount,
+    /// An answer stayed `Pending` through all polls.
+    NeverSettles,
+    /// The change counter moved because an answer arrived.
+    MovedByArrival,
+    /// A known record was not given a name.
+    KnownNotNamed,
+    /// The answers do not follow the order of the ids.
+    Order,
+    /// An unknown id was answered with something else than "not shown".
+    UnknownTold,
+    /// A hidden record answers differently from an unknown one.
+    HiddenTold,
+    /// An id was given out as a name.
+    IdAsName,
     /// A foreign type was answered.
     ForeignAnswered,
-    /// An unknown id was given a name or called deleted.
-    UnknownTold,
+    /// The candidates never came.
+    CandidatesMissing,
     /// More candidates than asked for.
     OverLimit,
-}
-
-/// Every row that does not hold for `subject`; empty = conforming as far as checked.
-#[must_use]
-pub fn check_names(subject: &dyn Names, sample: &NamesSample) -> Vec<NamesFault> {
-    let mut faults = Vec::new();
-    let mut ids = sample.known.clone();
-    ids.push(sample.unknown.clone());
-
-    if !subject.owns(&sample.owned) || subject.owns(&sample.foreign) {
-        faults.push(NamesFault::Ownership);
-    }
-    let own = subject.names(&sample.owned, &ids);
-    if own.len() != ids.len() {
-        faults.push(NamesFault::AnswerCount);
-    }
-    if !matches!(
-        own.last(),
-        Some(Referred::Pending | Referred::Answer(Named::NotShown))
-    ) {
-        faults.push(NamesFault::UnknownTold);
-    }
-    let foreign = subject.names(&sample.foreign, &ids);
-    if foreign.iter().any(|r| *r != Referred::NoOwner)
-        || subject.candidates(&sample.foreign, &sample.crowded).is_ok()
-    {
-        faults.push(NamesFault::ForeignAnswered);
-    }
-    if let Ok(Candidates::Found(page)) = subject.candidates(&sample.owned, &sample.crowded)
-        && u32::try_from(page.items.len()).map_or(true, |n| n > sample.crowded.limit().get())
-    {
-        faults.push(NamesFault::OverLimit);
-    }
-    faults
+    /// The owner changed a name and the change counter stayed.
+    CounterStayed,
+    /// After the change counter moved the old name is still given.
+    StaleName,
+    /// A new connection of the owner was given what the old one had answered.
+    HeldAfterReconnect,
+    /// With two owners of a type one of them was asked or believed.
+    TwiceGuessed,
 }

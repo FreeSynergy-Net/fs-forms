@@ -141,8 +141,8 @@ pub use lanes::{Placed, pick, placed};
 pub use link::{FixtureLink, LayoutLink, SocketLink};
 pub use module_words::ModuleWords;
 pub use names::{
-    Candidates, Names, NamesFault, NamesSample, NoNames, Referred, Sought, check_names,
-    listed_notice, target_of,
+    Candidates, Names, NamesFault, NamesSample, NamesStage, NoNames, Questions, Referred, Sought,
+    check_names, listed_notice, target_of,
 };
 pub use owner_filter::OwnerFilter;
 pub use page_scope::HostScope;

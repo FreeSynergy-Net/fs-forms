@@ -56,6 +56,9 @@ impl Records for Shared {
     fn forms(&self) -> Arc<Vec<FormData>> {
         self.cache.forms()
     }
+    fn names_port(&self) -> Arc<dyn crate::names::Names> {
+        self.cache.names_port()
+    }
     fn command_of(&self, at: FormAt<'_>, channel: &str) -> Option<String> {
         self.cache.command_of(at, channel)
     }

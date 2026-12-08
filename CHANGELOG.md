@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run (RN-3, interface only): the port `Names` (name and candidates of a record of another type, asked of its owner) with its values, the Null Object `NoNames`, the conformance rows `check_names` and `Records::names_port` (default: nobody). Nothing is routed or drawn yet. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Schnittstelle, um bei Verweisen den Namen statt der Kennung zu zeigen; noch ohne Wirkung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.5.0
 - Pins: all fs-components lines (with fs-settings and fs-notification) tag v0.6.0 (was v0.5.6); fs-kernel-decision 0.6.3 and fs-kernel-registry 0.6.3 from the registry in the lock. Written with AI help (Claude Sonnet 5.5).

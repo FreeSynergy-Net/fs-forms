@@ -8,7 +8,7 @@ use fs_forms_run::{FormData, FormRow};
 use fs_forms_testdata::{Relation, SourceSpec};
 use fs_interfaces::module::{ModuleRead, PageQuery};
 
-use super::{context, data_of};
+use super::served::{context, data_of};
 
 const WISH: &str = include_str!("../fixtures/sample/groups-parity.toml");
 

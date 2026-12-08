@@ -200,3 +200,14 @@ pub fn bars_declared(set: &SampleSet) -> impl Iterator<Item = &fs_forms_bind::Mo
             && u64::from(d.form.minor) == v.minor
     })
 }
+
+/// The calendar with the commands of the bars declared.
+pub fn calendar_module(forbid: Vec<Forbid>) -> SampleModule {
+    module(&calendar(true, 1, forbid)).declare(&bars_with_writes())
+}
+
+pub const MOVE: [(&str, &str); 3] = [
+    ("start", "2026-05-12T10:00:00+02:00"),
+    ("end", "2026-05-12T11:00:00+02:00"),
+    (LANE, "moved"),
+];

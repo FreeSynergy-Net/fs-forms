@@ -71,6 +71,7 @@ pub(crate) fn ctx_of(
         records,
         say: Arc::new(said),
         actions: Arc::new(view.actions.clone()),
+        selections: Arc::new(crate::selection::Selections::of(&view.menu)),
         locale: locale.clone(),
         mounts: Arc::default(),
         after_write,

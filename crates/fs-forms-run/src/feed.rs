@@ -119,7 +119,7 @@ fn forms_fed_by(layout: &Layout, n: u32) -> Vec<String> {
         .iter()
         .flat_map(|p| blocks_of(&p.v))
         .filter(|b| doc.source_of(b) == n)
-        .flat_map(|b| crate::blocks::forms_of(&b.block))
+        .flat_map(|b| crate::blocks::forms_shown(&b.block))
         .map(|f| f.name().to_owned())
         .collect();
     names.sort();

@@ -6,7 +6,7 @@
 use fs_forms_bind::{BlockForms, BlockSpec, FormRef};
 
 use crate::bind_spec::block_spec;
-use crate::blocks::forms_of;
+use crate::blocks::forms_shown;
 use crate::form_check::drawn;
 
 /// Pattern: Adapter – the block contract this host is built with, answered as the port `fs_forms_bind::BlockForms`.
@@ -15,7 +15,7 @@ pub struct CatalogBlockForms;
 
 impl BlockForms for CatalogBlockForms {
     fn forms(&self, block: &str) -> Vec<FormRef> {
-        forms_of(block).iter().filter_map(drawn).collect()
+        forms_shown(block).iter().filter_map(drawn).collect()
     }
 
     fn spec(&self, block: &str) -> Option<BlockSpec> {

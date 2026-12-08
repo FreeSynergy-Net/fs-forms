@@ -28,6 +28,7 @@ use crate::create_ask::{Question, needs_of};
 use crate::draw::Ctx;
 use crate::form_at::{FormAt, SourceId};
 use crate::records::Records;
+use crate::selection::Selection;
 use crate::view::{ActionView, MenuItem, MenuState, View};
 use crate::write_gate::WriteGate;
 
@@ -78,9 +79,8 @@ fn form_for(
 /// The record a line of a selection works on: the one chosen in the scope its command binds (`context` of its parameter, as
 /// `task.create` takes the board); a command that binds none (`board.rename` takes only a name) falls back to the scope of the SOURCE
 /// the entry calls (`item.source_scope`). `None` = nothing chosen yet (or no scope at all), so the line cannot run.
-fn chosen_record(click: &Click, item: &MenuItem, command: &str) -> Option<String> {
-    let scope = needs_of(&click.ctx, item.source, command).or_else(|| item.source_scope.clone())?;
-    click.scope.chosen(&scope)
+fn chosen_record(click: &Click, item: &MenuItem) -> Option<String> {
+    Selection::of(item)?.chosen(&*click.ctx.records, &*click.scope)
 }
 
 /// What a locked line waits for: a choice that a select of this page offers and that is not made yet.
@@ -129,7 +129,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
     let command = item.command.as_deref()?;
     // a command of the page (create) has no record; a line of a selection runs on the record chosen now
     let record = if item.needs_record {
-        Some(chosen_record(click, item, command)?)
+        Some(chosen_record(click, item)?)
     } else {
         None
     };

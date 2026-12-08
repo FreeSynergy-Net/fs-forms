@@ -3,6 +3,8 @@
 # A template names no module, no program and has no sample data. Cut: manager template, section 4.
 # A `grid`, `table`, `tree` or `tile-grid` fills `{selected-list}`; the menu of the record sits on the detail page (a row menu on
 # the list is not described here yet). Order and search of the view come with their own package.
+# The buttons above the page are the same three commands; change and delete take the chosen record because their menu lines say
+# `on = "selected"` (a fill that removes such a line removes its button too).
 # Delete asks first, said once at `action:delete`: the host asks for the same command in the Edit menu too (a menu line has no
 # `confirm` key of its own). A fill that removes `action:delete` but keeps the menu line leaves the question to the module.
 schema = 4
@@ -107,6 +109,12 @@ frame = "workbench"
 navigation = "list-detail"
 
 [[page.place]]
+elem = "block:records/toolbar"
+at = "toolbar"
+block = "toolbar"
+source = 1
+
+[[page.place]]
 elem = "frame:records/split"
 at = "main"
 frame = "split"
@@ -153,6 +161,28 @@ elem = "action:delete"
 at = "block:records/detail"
 trigger = "menu"
 source = 2
+command = "{delete-command}"
+confirm = "confirm"
+
+[[action]]
+elem = "action:toolbar.create"
+at = "block:records/toolbar"
+trigger = "menu"
+source = 1
+command = "{create-command}"
+
+[[action]]
+elem = "action:toolbar.update"
+at = "block:records/toolbar"
+trigger = "menu"
+source = 1
+command = "{update-command}"
+
+[[action]]
+elem = "action:toolbar.delete"
+at = "block:records/toolbar"
+trigger = "menu"
+source = 1
 command = "{delete-command}"
 confirm = "confirm"
 

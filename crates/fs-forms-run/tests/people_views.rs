@@ -8,7 +8,12 @@
 
 mod sample_source;
 
+use std::sync::Arc;
+
 use fs_components_core::form_read::FormInput;
+use fs_components_core::form_view::{DrawCtx, PlaceInfo};
+use fs_components_core::form_write::NoWrite;
+use fs_components_styles::StyleId;
 use fs_components_widgets::detail_page::form_view::sheet;
 use fs_components_widgets::tile_grid::form_view::tiles;
 use fs_components_words::{Args, Locale, TextId};
@@ -26,6 +31,29 @@ fn input(text: &str) -> FormInput {
 fn say(key: &str) -> String {
     let words = PersonWords.in_locale(&Locale::parse("en").expect("a locale"));
     words.say(&TextId::new(key), &Args::new()).text().to_owned()
+}
+
+/// What the page view is given besides the data.
+fn page_ctx(input: &FormInput) -> DrawCtx {
+    let held = input.clone();
+    DrawCtx::new(
+        PlaceInfo::default(),
+        (StyleId::Admin, false),
+        Arc::new(say),
+        Locale::english(),
+        Arc::new(NoWrite),
+        Arc::new(move || held.clone()),
+    )
+}
+
+#[test]
+fn only_the_page_of_the_ai_account_carries_a_mark() {
+    // one description shows one person: the scope is the id of the entry (1 Amara, a person; 4 Assistent Sol, the AI account)
+    for (entry, marked) in [("000000000001\"", false), ("000000000004\"", true)] {
+        let input = input(&SINGLE.replace("000000000001\"", entry));
+        let page = sheet(&input, &input.rows[0], &page_ctx(&input));
+        assert_eq!(!page.marks.is_empty(), marked, "{}", page.title);
+    }
 }
 
 #[test]
@@ -73,7 +101,7 @@ fn the_sheet_of_a_person_carries_the_name_and_every_value_under_its_field() {
         .iter()
         .find(|r| r.get("label") == Some("Amara Zolenko"))
         .expect("Amara");
-    let sheet = sheet(&input, amara, &say);
+    let sheet = sheet(&input, amara, &page_ctx(&input));
     assert_eq!(sheet.title, "Amara Zolenko");
     let fields: Vec<_> = sheet.sections.iter().flat_map(|s| &s.fields).collect();
     let emails = fields

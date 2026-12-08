@@ -62,7 +62,7 @@ pub(crate) fn told(
     else {
         return vec![part];
     };
-    if crate::blocks::forms_of(block).is_empty() {
+    if crate::blocks::forms_shown(block).is_empty() {
         return vec![part];
     }
     let read_from = crate::lanes::feed_of(feeds, block, *source)

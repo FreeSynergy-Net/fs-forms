@@ -23,6 +23,7 @@ pub(super) fn ctx() -> Ctx {
         records: Arc::new(NoRecords),
         say: Arc::new(|key: &str| key.to_owned()),
         actions: Arc::default(),
+        selections: Arc::default(),
         locale: Locale::english(),
         mounts: Arc::default(),
         after_write: AfterWrite::default(),

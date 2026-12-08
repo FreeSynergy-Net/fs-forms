@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Manager template: a toolbar with add, change and delete above the page (block contract 0.18.0 of fs-components). The bar has no record of its own: the host gives it the chosen one for the commands whose menu line says `on = "selected"`, and refuses them with nothing chosen. A fill that removes delete must also remove `action:toolbar.delete`. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Knöpfe für Neu, Bearbeiten und Löschen über der Liste; ohne Auswahl sind Bearbeiten und Löschen gesperrt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-bind: the basic type `Phone` (`field-phone`, so a phone number gets the phone sign). fs-forms-testdata: the sample people carry the channel `mark` (`rows@1.1.0`, `single-record@1.3.0`) with `core.ai` where the sample directory says the account is an AI; no generator makes up a mark. The blocks of fs-components do not draw the mark yet. Needs fs-interfaces 0.6.1. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Telefonnummern sind ein eigener Feldtyp mit Telefonzeichen; die Beispielpersonen sagen, welches Konto eine KI ist. Angezeigt wird die Kennzeichnung noch nicht. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-testdata: a whole-day row of `bars-in-time` ends on its last day, as the form says (it named the day after, so a one-day holiday was drawn over two days). fs-forms-run: a block that stays and fills the page (month, week) gets the height left below what stands above it; the last week of the month is no longer cut off.

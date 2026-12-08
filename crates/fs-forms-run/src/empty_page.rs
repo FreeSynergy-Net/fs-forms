@@ -37,7 +37,7 @@ pub(crate) fn state_built_last<T>(parts: &[Part], mut build: impl FnMut(&Part) -
 /// Whether the part draws the records of the page (its block has a form in the contract): that is what the state replaces.
 fn draws_records(part: &Part) -> bool {
     part.walk().into_iter().any(
-        |p| matches!(p, Part::Block { block, .. } if !crate::blocks::forms_of(block).is_empty()),
+        |p| matches!(p, Part::Block { block, .. } if !crate::blocks::forms_shown(block).is_empty()),
     )
 }
 
@@ -57,7 +57,7 @@ pub(crate) fn stands_above_a_kept_block(parts: &[Part], part: &Part) -> bool {
             .iter()
             .skip_while(|p| !std::ptr::eq(*p, part))
             .skip(1)
-            .any(is_kept)
+            .any(|p| is_kept(p) || crate::frame_run::fills(p))
 }
 
 /// Whether a block that says a `text` of its own stands as that sentence now: it draws records, is not kept when empty, and its
@@ -67,7 +67,7 @@ pub(crate) fn speaks_for_itself(
     source: SourceId,
     has: &dyn Fn(SourceId) -> bool,
 ) -> bool {
-    !crate::blocks::forms_of(block).is_empty()
+    !crate::blocks::forms_shown(block).is_empty()
         && !crate::blocks::keeps_when_empty(block)
         && !has(source)
 }

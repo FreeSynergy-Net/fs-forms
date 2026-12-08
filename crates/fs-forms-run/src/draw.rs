@@ -12,6 +12,7 @@
 //! Pattern: Abstract Factory over `fs-components` (block name in, element out), data through the port `Records`.
 
 use crate::form_at::SourceId;
+use crate::selection::{SelectionWrite, Selections};
 use std::sync::{Arc, OnceLock, PoisonError};
 
 use crate::module_words::SayWith;
@@ -67,6 +68,8 @@ pub(crate) struct Ctx {
     pub say: Arc<dyn SayWith>,
     /// The `[[action]]`s of the description: only what they name is unlocked.
     pub actions: Arc<Vec<ActionView>>,
+    /// The commands that work on a selection (`on = "selected"` of the menu lines).
+    pub selections: Arc<Selections>,
     /// The language of the reader.
     pub locale: Locale,
     /// The components of this page (one set per page).
@@ -142,17 +145,22 @@ pub(crate) fn draw_ctx(
         look,
         crate::place_words::says(say, info),
         ctx.locale.clone(),
-        Arc::new(ScopedWrite {
-            inner: Arc::new(WriteGate {
-                records: ctx.records.clone(),
-                actions: ctx.actions.clone(),
-                form,
-                block: block.clone(),
-                source,
-                place: elem.to_owned(),
-                after: ctx.after_write.clone(),
-                say: ctx.say.clone(),
+        Arc::new(SelectionWrite {
+            inner: Arc::new(ScopedWrite {
+                inner: Arc::new(WriteGate {
+                    records: ctx.records.clone(),
+                    actions: ctx.actions.clone(),
+                    form,
+                    block: block.clone(),
+                    source,
+                    place: elem.to_owned(),
+                    after: ctx.after_write.clone(),
+                    say: ctx.say.clone(),
+                }),
+                scope: ctx.scope.clone(),
             }),
+            selections: ctx.selections.clone(),
+            records: ctx.records.clone(),
             scope: ctx.scope.clone(),
         }),
         Arc::new(move || narrowed(input_for(&*records, (&block, source), &feeds), &shown)),

@@ -42,6 +42,23 @@ pub(crate) fn forms_of(block: &str) -> Vec<FormRef> {
         .map_or_else(Vec::new, |b| b.forms.clone())
 }
 
+/// The forms a place of the block SHOWS records of: what its source is read for. A bar of commands shows none: every slot of it is a
+/// command and it names forms of different shapes (a list and one record), so it binds to what its source has anyway and asks for
+/// nothing (a list source has no single record to answer with). The block contract has no key for this yet.
+pub(crate) fn forms_shown(block: &str) -> Vec<FormRef> {
+    let bar = catalog().block(block).is_some_and(|b| {
+        let commands = b
+            .accepts
+            .iter()
+            .all(|s| s.kind == fs_components_catalog::SlotKind::Command);
+        commands
+            && b.forms
+                .iter()
+                .any(|f| Some(f.name()) != b.forms.first().map(FormRef::name))
+    });
+    if bar { Vec::new() } else { forms_of(block) }
+}
+
 /// Whether the block of the contract says it stays when its page has no record (key `empty = "keep"`, block contract 0.7.0): a time
 /// grid with no item is where the first one is made. The host reads the key; it names no block.
 pub(crate) fn keeps_when_empty(block: &str) -> bool {

@@ -87,6 +87,7 @@ mod sample_clock_tests;
 mod sample_probe;
 mod scope_template;
 mod screens;
+mod selection;
 mod settings_list;
 mod settings_open;
 mod source_state;

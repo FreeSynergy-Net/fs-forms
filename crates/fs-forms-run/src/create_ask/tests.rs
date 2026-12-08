@@ -84,6 +84,7 @@ pub(super) fn ctx_with(skip: Option<&str>) -> Ctx {
             action("board.create", "New board"),
             action("task.create", "New task"),
         ]),
+        selections: Arc::default(),
         locale: Locale::english(),
         mounts: Arc::default(),
         after_write: AfterWrite::default(),

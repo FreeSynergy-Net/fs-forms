@@ -103,6 +103,10 @@ impl Keyed for SplitRun {
 }
 
 impl FrameRun for SplitRun {
+    fn fills(&self) -> bool {
+        true
+    }
+
     fn locks(&self, frame: &FrameDoc) -> Vec<Coded> {
         if frame.children.len() < 2 {
             return vec![Coded::new(TWO_PANES)];

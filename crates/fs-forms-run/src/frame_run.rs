@@ -37,6 +37,11 @@ pub(crate) trait FrameRun: Keyed + Send + Sync {
         true
     }
 
+    /// Whether the frame fills what is left of the page (its panes scroll by themselves): what stands above takes from its height.
+    fn fills(&self) -> bool {
+        false
+    }
+
     /// Why this frame as described cannot be run; with a lock its children are not placed.
     fn locks(&self, frame: &FrameDoc) -> Vec<Coded>;
 
@@ -98,6 +103,11 @@ fn all() -> &'static Registry<dyn FrameRun> {
 /// The object of the frame `name`, or the Null Object.
 pub(crate) fn run_of(name: &str) -> &'static dyn FrameRun {
     all().get(name).unwrap_or(&NotBuilt)
+}
+
+/// Whether the part is a frame that fills what is left of the page.
+pub(crate) fn fills(part: &Part) -> bool {
+    matches!(part, Part::Frame { frame, .. } if run_of(frame).fills())
 }
 
 /// What the frames of `layout` say about their settings.

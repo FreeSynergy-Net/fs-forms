@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- A reference field of the module's type description (`FieldDescription::target`) can be read and checked: `FormData::target_of` and `FormData::unknown_targets` (`ref-kind-unknown{field, type}`, also for a reference that names no type), trait `fs_forms_run::known_types::KnownTypes` with kit `known_types::kit`. fs-forms-run needs fs-interfaces 0.6.3 (`TargetType`). No host reads it yet and nothing is drawn for it. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Es kann geprüft werden, auf welche Art Eintrag ein Feld verweist; eine unbekannte oder fehlende Art wird abgelehnt. Gezeichnet wird dafür noch nichts. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - Pins: fs-forms-run and fs-forms-testdata require fs-interfaces 0.6.3 (the reference values of RN-3); lock with fs-kernel-formats, -registry and the new -decision at 0.6.3. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: fs-interfaces 0.6.3 aus dem Verzeichnis. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run (RN-3, build): `CompositeRecords` routes `Names` to the one part that owns the type (nobody: `ref-no-owner`; two: `ref-owner-twice`, neither asked) and holds what that connection answered while its change counter stays. The hub's grip and shared cache give NO names (`NoNames`): the cache serves every connection of a key, and a view's own `Link` has no names port yet (follows with RN-5). `check_names` now takes a `NamesStage`, asks until an answer settled and covers hidden ids, ids as names, order, renames, new connections and two owners. Texts for the `ref-*` codes (en, de). Written with AI help (Claude Sonnet 5.5).

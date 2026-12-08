@@ -26,3 +26,28 @@ repository = "https://github.com/FreeSynergy/fs-forms"
 # fs-rpc and fs-components need 1.89.
 rust-version = "1.89"
 
+
+# DEV-ONLY (never in a tag): the fs-components heads of the settings chain, from a clone beside this one
+# (../components = fs-components unreviewed/settings-release 1e0629ddded99f119c95df59d371e48f05c7d721). Every crate that is
+# pinned here, so each type exists once. Goes when the pins move to the tag of that release.
+[patch."https://github.com/FreeSynergy-Net/fs-components"]
+fs-components = { path = "../components/crates/fs-components" }
+fs-components-app = { path = "../components/crates/fs-components-app" }
+fs-components-calendar-grid = { path = "../components/crates/fs-components-calendar-grid" }
+fs-components-catalog = { path = "../components/crates/fs-components-catalog" }
+fs-components-commands = { path = "../components/crates/fs-components-commands" }
+fs-components-core = { path = "../components/crates/fs-components-core" }
+fs-components-fields = { path = "../components/crates/fs-components-fields" }
+fs-components-kanban = { path = "../components/crates/fs-components-kanban" }
+fs-components-mf2 = { path = "../components/crates/fs-components-mf2" }
+fs-components-styles = { path = "../components/crates/fs-components-styles" }
+fs-components-widgets = { path = "../components/crates/fs-components-widgets" }
+fs-components-words = { path = "../components/crates/fs-components-words" }
+fs-components-workbenches = { path = "../components/crates/fs-components-workbenches" }
+fs-notification = { path = "../components/crates/fs-notification" }
+fs-settings = { path = "../components/crates/fs-settings" }
+
+# DEV-ONLY: as in the fs-components workspace, while fs-interfaces 0.6.3 is not in the registry.
+[patch.freesynergy]
+fs-kernel-decision = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "2a8aeab2f0bc730ed54f762c6f96f72fccaa2abb" }
+fs-kernel-registry = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "2a8aeab2f0bc730ed54f762c6f96f72fccaa2abb" }

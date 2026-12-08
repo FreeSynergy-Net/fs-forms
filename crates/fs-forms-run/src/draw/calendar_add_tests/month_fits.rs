@@ -1,4 +1,4 @@
-//! The month under the calendar `select` (`C-F1-monat.toml`): the six weeks end inside the page, the grid takes only the height
+//! The month under the calendar `select` (`calendar.toml`): the six weeks end inside the page, the grid takes only the height
 //! that is left below what stands above it.
 //!
 //! Pattern: none (tests).
@@ -31,7 +31,7 @@ fn the_six_weeks_of_the_month_end_inside_the_page() {
             ("end", "2026-12-08T10:00:00Z"),
         ],
     )];
-    let (ctx, comp) = window_over(data, "calendar-month");
+    let (ctx, comp) = window_over(data, "calendar");
     let parts = crate::parts::parts_with(
         &crate::words::words(&ctx.locale),
         &comp.screens[0].nodes,

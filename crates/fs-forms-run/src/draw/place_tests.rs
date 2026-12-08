@@ -19,6 +19,7 @@ use crate::records::NoRecords;
 
 pub(super) fn ctx() -> Ctx {
     Ctx {
+        views: crate::window_views::WindowViews::default(),
         style: Arc::new(|| StyleId::Craft),
         records: Arc::new(NoRecords),
         say: Arc::new(|key: &str| key.to_owned()),

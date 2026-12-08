@@ -1,4 +1,4 @@
-//! The four calendar descriptions (C-F1 month, C-F2 week, C-F3 agenda, C-F4 timeline) read with the exchange reader and checked against
+//! The one calendar description (views month, week, day, agenda, timeline) is read with the exchange reader and checked against
 //! the REAL block catalog of this build (places, takes, counts, slots), and the source they name is the MODULE `event` (the contract
 //! name is the module name, as `person` for the people descriptions), never the old contract name `events`.
 //!
@@ -27,8 +27,8 @@ fn files() -> Vec<String> {
 }
 
 #[test]
-fn there_are_four_calendar_descriptions() {
-    assert_eq!(files().len(), 4, "{:?}", files());
+fn there_is_one_calendar_description() {
+    assert_eq!(files().len(), 1, "{:?}", files());
 }
 
 /// The id a description extends is the `AppStream` id of the program `calendars`, as the manifest of its frontend package says it.

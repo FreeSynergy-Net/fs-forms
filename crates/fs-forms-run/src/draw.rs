@@ -89,6 +89,8 @@ pub(crate) struct Ctx {
     pub scope: Arc<HostScope>,
     /// The panels opened by a command in this window (one per window; a child page has an empty one that takes none).
     pub panels: Arc<PanelSlot>,
+    /// Which view of the description is shown (one per window).
+    pub views: crate::window_views::WindowViews,
 }
 
 /// Whether the reader of this window sees the dark scheme.
@@ -143,7 +145,7 @@ pub(crate) fn draw_ctx(
         ctx.feeds.clone(),
     );
     let shown = info.clone();
-    DrawCtx::new(
+    let made = DrawCtx::new(
         info.clone(),
         look,
         crate::place_words::says(say, info),
@@ -171,7 +173,8 @@ pub(crate) fn draw_ctx(
     .with_overlays(ctx.overlays.clone())
     .with_dates(ctx.dates.clone())
     .with_clock(Arc::new(ClockPort(ctx.clock.clone())))
-    .with_page_scope(ctx.scope.clone())
+    .with_page_scope(ctx.scope.clone());
+    ctx.views.lend(made)
 }
 
 /// The view of the block for THIS page: the `select` is given the scope of the page (the shared views hold none), every other block
@@ -255,6 +258,8 @@ pub(crate) fn block(
     if name == "sidebar" {
         return Some(sidebar(ctx, width, height));
     }
+    // the view of the window may draw another block at this place; each block keeps its own component
+    let name = ctx.views.drawn(name, info);
     let mounted = mount(ctx, name, (elem, source), info)?;
     Some(mounted.build(width, height))
 }

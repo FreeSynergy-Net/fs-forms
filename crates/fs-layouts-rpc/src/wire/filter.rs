@@ -97,6 +97,9 @@ pub(crate) fn read_view(e: w::view::Reader<'_>) -> R<ViewDoc> {
     };
     Ok(ViewDoc {
         view: txt(e.get_view())?,
+        // the wire schema (`layouts.capnp` of fs-interfaces) has no field for it yet: such a view arrives without its block and its
+        // menu line stays "coming"
+        block: None,
         owner: opt(e.get_owner())?.map(Reference),
         grouping: opt(e.get_grouping())?,
         orders,

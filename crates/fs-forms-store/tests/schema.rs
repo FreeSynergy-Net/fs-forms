@@ -6,9 +6,9 @@ use fs_forms_store::spec::Logical;
 use fs_forms_store::*;
 
 #[test]
-fn there_are_twenty_four_tables_and_four_steps() {
+fn there_are_twenty_four_tables_and_five_steps() {
     assert_eq!(ALL.len(), 24);
-    assert_eq!(STEPS.len(), 4);
+    assert_eq!(STEPS.len(), 5);
     let names: HashSet<_> = ALL.iter().map(|t| t.name).collect();
     assert_eq!(names.len(), 24);
     assert!(names.iter().all(|n| n.starts_with("forms_")));

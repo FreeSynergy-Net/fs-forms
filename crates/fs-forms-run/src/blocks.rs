@@ -74,6 +74,11 @@ pub(crate) fn reports_choice(block: &str) -> bool {
         .is_some_and(fs_components_catalog::BlockSpec::reports_choice)
 }
 
+/// The views the contract says the component of `block` can draw (key `views`); none for a block without views.
+pub(crate) fn views_of(block: &str) -> &'static [fs_types::KindKey] {
+    catalog().block(block).map_or(&[], |b| b.views.as_slice())
+}
+
 /// The widget or crate the contract names for `block` (`widget` of its block file); none for a general block or an unknown one.
 pub(crate) fn widget_of(block: &str) -> Option<String> {
     catalog().block(block).and_then(|b| b.widget.clone())

@@ -1,4 +1,4 @@
-//! The calendar descriptions (month, week, agenda, timeline) give the host rows whose column `label` holds the TITLE of the event,
+//! The calendar description (one frontend, its views) gives the host rows whose column `label` holds the TITLE of the event,
 //! never the key (`urn:fs-testdata:...`): the host reads the rows by the field the module declares, the same way for every frontend.
 //!
 //! Pattern: Characterization test (the facts of the fixed events, stated once) of an Adapter; the source is the `[sample]` section of
@@ -10,24 +10,10 @@ use fs_forms_testdata::SourceSpec;
 use sample_source::records_of;
 
 /// The shipped descriptions and their `[sample]` section, as text.
-const FILES: [(&str, &str); 4] = [
-    (
-        "C-F1",
-        include_str!("../../../forms/calendar/C-F1-monat.toml"),
-    ),
-    (
-        "C-F2",
-        include_str!("../../../forms/calendar/C-F2-woche.toml"),
-    ),
-    (
-        "C-F3",
-        include_str!("../../../forms/calendar/C-F3-agenda.toml"),
-    ),
-    (
-        "C-F4",
-        include_str!("../../../forms/calendar/C-F4-zeitleiste.toml"),
-    ),
-];
+const FILES: [(&str, &str); 1] = [(
+    "calendar",
+    include_str!("../../../forms/calendar/calendar.toml"),
+)];
 
 #[test]
 fn every_calendar_description_shows_titles_not_keys_in_the_label_column() {

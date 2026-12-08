@@ -284,6 +284,8 @@ pub struct View {
     pub menu: Vec<MenuItem>,
     /// The words the description gives to the heads of its tables, as `(key a component asks, sentence)` (`head_words`).
     pub heads: Vec<(String, String)>,
+    /// The views the description declares (`[[view]]`).
+    pub views: crate::window_views::DeclaredViews,
     /// Notices of the whole window.
     pub notices: Vec<Coded>,
 }

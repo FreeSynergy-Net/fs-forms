@@ -1,6 +1,6 @@
 //! The calendar descriptions bind the commands of the module `event` to the gestures of the grid: menu (Edit, Delete asking first),
-//! `activate` (= Edit) and `quick-add` (New). Only `event.create`, `event.update`, `event.delete` and (the move of a bar, C-F2) `event.update`
-//! by `drop` are named; C-F4 (`timeline` has no command slot yet) names none. Whether a running `event` module serves them is not tested here.
+//! `activate` (= Edit) and `quick-add` (New). Only `event.create`, `event.update`, `event.delete` and (the move of a bar) `event.update`
+//! by `drop` are named; the timeline view (`timeline` has no command slot yet) takes none. Whether a running `event` module serves them is not tested here.
 //!
 //! Pattern: none (tests). Mutants (by hand, red): `confirm` taken from the delete; activate bound to delete; a command outside the three;
 //! the quick-add left out of C-F1..C-F3; an action on C-F4 (the layout check says `slot-unknown`).
@@ -36,7 +36,8 @@ fn actions(name: &str) -> Vec<(String, String, bool)> {
 
 #[test]
 fn the_grid_descriptions_bind_menu_activate_and_quick_add_to_the_event_commands() {
-    for name in ["C-F1-monat.toml", "C-F2-woche.toml", "C-F3-agenda.toml"] {
+    {
+        let name = "calendar.toml";
         let got = actions(name);
         let has = |t: &str, c: &str, confirm: bool| {
             got.iter()
@@ -63,22 +64,21 @@ fn the_grid_descriptions_bind_menu_activate_and_quick_add_to_the_event_commands(
 }
 
 #[test]
-fn the_timeline_names_no_action_at_its_block_only_the_one_of_the_empty_state() {
-    // the block `timeline` has no command slot; the empty state of the page offers the first appointment
-    assert_eq!(
-        actions("C-F4-zeitleiste.toml"),
-        [("Activate".to_owned(), "event.create".to_owned(), false)]
-    );
+fn the_timeline_is_a_view_that_swaps_its_block_into_the_same_frontend() {
+    let d = doc("calendar.toml");
+    let blocks: Vec<(&str, Option<&str>)> = d
+        .views
+        .iter()
+        .map(|v| (v.v.view.as_str(), v.v.block.as_deref()))
+        .collect();
+    assert!(blocks.contains(&("gantt", Some("timeline"))), "{blocks:?}");
+    assert_eq!(blocks.iter().filter(|(_, b)| b.is_some()).count(), 1);
 }
 
 #[test]
 fn the_new_actions_pass_the_layout_check_of_the_real_catalog() {
-    for name in [
-        "C-F1-monat.toml",
-        "C-F2-woche.toml",
-        "C-F3-agenda.toml",
-        "C-F4-zeitleiste.toml",
-    ] {
+    {
+        let name = "calendar.toml";
         if let Err(p) = doc(name).check(&Blocks::rules(), &Limits::declared()) {
             panic!("{name}: {p:?}");
         }
@@ -87,7 +87,7 @@ fn the_new_actions_pass_the_layout_check_of_the_real_catalog() {
 
 #[test]
 fn every_menu_entry_of_the_grid_descriptions_has_its_word_in_german_and_in_english() {
-    for name in ["C-F1-monat.toml", "C-F2-woche.toml", "C-F3-agenda.toml"] {
+    for name in ["calendar.toml"] {
         let d = doc(name);
         let has = |key: &str, lang: &str| {
             d.messages
@@ -106,7 +106,7 @@ fn every_menu_entry_of_the_grid_descriptions_has_its_word_in_german_and_in_engli
 
 #[test]
 fn the_grid_of_each_description_gets_all_three_gestures_at_the_same_place() {
-    for name in ["C-F1-monat.toml", "C-F2-woche.toml", "C-F3-agenda.toml"] {
+    for name in ["calendar.toml"] {
         let d = doc(name);
         for trigger in ["QuickAdd", "Menu", "Activate"] {
             let ats: Vec<_> = d
@@ -134,11 +134,11 @@ fn the_grid_of_each_description_gets_all_three_gestures_at_the_same_place() {
 
 #[test]
 fn the_month_empty_state_has_the_create_button_and_its_words() {
-    let d = doc("C-F1-monat.toml");
+    let d = doc("calendar.toml");
     let at_empty: Vec<_> = d
         .actions
         .iter()
-        .filter(|a| a.v.at.as_ref().map(ElemId::as_str) == Some("block:month/empty"))
+        .filter(|a| a.v.at.as_ref().map(ElemId::as_str) == Some("block:calendar/empty"))
         .collect();
     assert_eq!(at_empty.len(), 1, "one button at the empty state");
     assert!(
@@ -157,7 +157,7 @@ fn the_month_empty_state_has_the_create_button_and_its_words() {
 
 #[test]
 fn the_side_month_is_compact_and_the_main_one_is_not() {
-    let d = doc("C-F1-monat.toml");
+    let d = doc("calendar.toml");
     let page = &d.pages[0].v;
     let variant = |place: &str| {
         let b = page.leaves().find(|b| b.v.place == place).expect("place");
@@ -174,7 +174,7 @@ fn the_side_month_is_compact_and_the_main_one_is_not() {
 fn a_command_entry_of_the_menu_says_the_words_of_the_description_not_the_command_name() {
     let dir = format!("{}/../../forms/calendar", env!("CARGO_MANIFEST_DIR"));
     let loaded = fs_forms_run::FileLink::new(dir, "de")
-        .load("net.freesynergy.Calendars", "calendar-month")
+        .load("net.freesynergy.Calendars", "calendar")
         .expect("the month description loads");
     let labels: Vec<&str> = loaded.view.menu.iter().map(|m| m.label.as_str()).collect();
     assert!(labels.contains(&"Neu"), "{labels:?}");

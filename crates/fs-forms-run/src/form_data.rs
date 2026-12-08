@@ -19,7 +19,7 @@ use crate::clock::{Clock, SystemClock};
 use crate::form_at::{FormAt, SourceId};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
-use crate::write::{Writer, allowed, allowed_command, command_key};
+use crate::write::Writer;
 
 pub use fs_components_core::form_read::FormRow;
 
@@ -158,11 +158,11 @@ impl Records for FormRecords {
     fn command_of(&self, at: FormAt<'_>, channel: &str) -> Option<String> {
         let forms = self.forms();
         let data = FormData::at(&forms, at)?;
-        command_key(data, channel).map(str::to_owned)
+        data.command_key(channel).map(str::to_owned)
     }
     fn can_channel(&self, at: FormAt<'_>, channel: &str, record: Option<&str>) -> bool {
         self.writer.is_some()
-            && FormData::at(&self.forms(), at).is_some_and(|d| allowed(d, channel, record))
+            && FormData::at(&self.forms(), at).is_some_and(|d| d.allows(channel, record))
     }
     fn invoke(
         &self,
@@ -190,19 +190,19 @@ impl Records for FormRecords {
             .iter()
             .map(|(c, _)| c.as_str())
             // a channel that writes nothing (`open`) cannot carry the values of a gesture, even when it names the same command
-            .find(|c| command_key(data, c) == Some(command) && crate::write::writes(data, c))
+            .find(|c| data.command_key(c) == Some(command) && data.writes(c))
             .map(str::to_owned)
     }
     fn can_command(&self, at: FormAt<'_>, command: &str, record: Option<&str>) -> bool {
         self.writer.is_some()
             && FormData::at(&self.forms(), at)
                 // a command without a record is a command of the page (create): only the `may` of the page lets it through
-                .is_some_and(|d| allowed_command(d, command, record, record.is_none()))
+                .is_some_and(|d| d.allows_command(command, record, record.is_none()))
     }
     fn naming_field(&self, at: FormAt<'_>) -> Option<String> {
         let forms = self.forms();
         let data = FormData::at(&forms, at)?;
-        crate::write::naming_field(data)
+        data.naming_field()
     }
     fn invoke_command(
         &self,

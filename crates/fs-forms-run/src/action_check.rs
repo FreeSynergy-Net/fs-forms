@@ -80,7 +80,7 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
             out.push(finding("action-channel-mismatch", a, false, ("form", form)));
             continue;
         };
-        let Some(def) = crate::write::definition(data) else {
+        let Some(def) = data.definition() else {
             continue;
         };
         for arg in args.iter().filter(|x| def.channel(x).is_none()) {
@@ -90,11 +90,12 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
         // declared one, an undeclared value is bound for display (`write::declared` leaves it out or refuses the change)
         let params = records.command_params(a.source, &a.command);
         let declared = |arg: &str| {
-            crate::write::field_of(data, arg).is_some_and(|f| params.iter().any(|p| p.name == f))
+            data.bound_field(arg)
+                .is_some_and(|f| params.iter().any(|p| p.name == f))
         };
         if !params.is_empty() && !args.iter().any(|arg| declared(arg)) {
             for arg in &args {
-                if crate::write::field_of(data, arg).is_some() {
+                if data.bound_field(arg).is_some() {
                     out.push(finding("slot-args-not-params", a, true, ("arg", arg)));
                 }
             }
@@ -103,7 +104,7 @@ pub fn action_report(view: &View, records: &dyn Records) -> Vec<Finding> {
         for p in params.iter().filter(|p| p.required) {
             let carried = args
                 .iter()
-                .any(|arg| crate::write::field_of(data, arg) == Some(p.name.as_str()));
+                .any(|arg| data.bound_field(arg) == Some(p.name.as_str()));
             if !carried {
                 out.push(finding(
                     "slot-params-not-args",

@@ -15,7 +15,6 @@ use fs_interfaces::forms::Relation;
 use super::WriteGate;
 use crate::command_params::Param;
 use crate::form_data::FormData;
-use crate::write::{definition, field_of};
 
 /// Strategy: what one relation of the form changes on the fields of the dialog.
 pub(super) trait FieldRule {
@@ -58,7 +57,7 @@ fn rule_of(data: &FormData, relation: &Relation) -> Option<Box<dyn FieldRule>> {
     else {
         return None;
     };
-    let field = |channel: &str| field_of(data, channel).map(str::to_owned);
+    let field = |channel: &str| data.bound_field(channel).map(str::to_owned);
     Some(Box::new(WholeDays {
         ends: [start, end].into_iter().filter_map(|c| field(c)).collect(),
         flag: field(flag)?,
@@ -72,7 +71,7 @@ impl WriteGate {
         let Some(data) = FormData::at(&forms, self.at()) else {
             return Vec::new();
         };
-        definition(data)
+        data.definition()
             .into_iter()
             .flat_map(|f| &f.relations)
             .filter_map(|r| rule_of(data, r))

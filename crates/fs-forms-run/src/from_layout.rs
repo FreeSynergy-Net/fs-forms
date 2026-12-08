@@ -56,9 +56,7 @@ fn menu_items(
             needs_record: matches!(e.v.on, Some(OnWhat::Selected)),
             source_scope: n.and_then(|n| crate::feed::source_scope(layout, n)),
             source: n.map_or(SourceId::UNSAID, SourceId::from_layout),
-            confirm: n
-                .zip(command)
-                .is_some_and(|(n, c)| layout.doc().command_asks(n, c)),
+            confirm: layout.doc().asks_before(&e.v),
         };
         let mut inner = group.to_owned();
         match e.v.kind {

@@ -7,7 +7,14 @@ use std::fmt;
 use crate::check_text::name_ok;
 
 /// The word that belongs to the host: no template declares it and it passes an expansion unchanged.
-const HOST_WORD: &str = "selected-list";
+macro_rules! host_word {
+    () => {
+        "selected-list"
+    };
+}
+const HOST_WORD: &str = host_word!();
+/// The word of the host as written in a description.
+pub(crate) const HOST_TEXT: &str = concat!("{", host_word!(), "}");
 
 /// The id of a template, as `uses` can name it.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]

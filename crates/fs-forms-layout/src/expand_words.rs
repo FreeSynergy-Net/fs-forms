@@ -13,10 +13,7 @@ use crate::doc::{
 use crate::place::{AttrDoc, PlaceNode};
 use crate::shim::Coded;
 use crate::template::{Fill, Template};
-use crate::template_names::ParamName;
-
-/// The word of the host as written: it passes through unchanged.
-const HOST_TEXT: &str = "{selected-list}";
+use crate::template_names::{HOST_TEXT, ParamName};
 
 struct Words<'a> {
     template: &'a Template,

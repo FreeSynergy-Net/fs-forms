@@ -145,7 +145,7 @@ pub struct MenuItem {
     pub source_scope: Option<String>,
     /// The source the entry calls (`source =` of the line); [`SourceId::UNSAID`] for a view line and a menu made by hand.
     pub source: SourceId,
-    /// The description asks before this command ([`fs_forms_layout::LayoutDoc::command_asks`]).
+    /// The description asks before this command ([`fs_forms_layout::LayoutDoc::asks_before`]).
     pub confirm: bool,
 }
 

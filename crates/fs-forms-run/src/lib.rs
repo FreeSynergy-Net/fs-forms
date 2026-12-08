@@ -32,6 +32,7 @@ mod composite;
 mod create_ask;
 mod described;
 mod draw;
+mod drawn_places;
 mod empty_page;
 mod error;
 mod feed;

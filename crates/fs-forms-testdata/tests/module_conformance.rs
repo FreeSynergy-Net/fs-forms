@@ -39,11 +39,8 @@ impl FormSourceFixture for Fx {
         Some(fs_forms_testdata::SAMPLE_PROVIDER)
     }
     fn forms(&self) -> Vec<DeclaredForm> {
-        vec![DeclaredForm {
-            key: BARS.into(),
-            scope: String::new(),
-            fields: self.fields.clone(),
-        }]
+        // `new` leaves the scope empty, which is what the sample serves
+        vec![DeclaredForm::new(BARS, self.fields.clone())]
     }
     fn commands(&self) -> Vec<DeclaredCommand> {
         let param = |name: &str, required| {
@@ -72,32 +69,26 @@ impl FormSourceFixture for Fx {
     }
     fn samples(&self) -> Vec<Sample> {
         let arg = |k: &str, v: &str| (k.to_owned(), v.to_owned());
-        let made = Sample {
-            command: "create".into(),
-            record: String::new(),
-            args: vec![
-                arg("start", "2026-05-30T09:00:00+02:00"),
-                arg("end", "2026-05-30T09:30:00+02:00"),
-                arg(TITLE, "Made by the suite"),
-            ],
-            makes_record: true,
-            verify: Verify::None,
-        };
-        let moved = Sample {
-            command: "move".into(),
-            record: self.keys[0].clone(),
-            args: vec![
-                arg("start", "2026-05-28T09:00:00+02:00"),
-                arg("end", "2026-05-28T10:30:00+02:00"),
-                arg(LANE, "moved"),
-            ],
-            makes_record: true,
-            verify: Verify::Value {
-                form: BARS.into(),
-                record: None,
-                path: "start".into(),
-                text: "2026-05-28T09:00:00+02:00".into(),
-            },
+        let mut made = Sample::new("create", "");
+        made.args = vec![
+            arg("start", "2026-05-30T09:00:00+02:00"),
+            arg("end", "2026-05-30T09:30:00+02:00"),
+            arg(TITLE, "Made by the suite"),
+        ];
+        made.makes_record = true;
+        made.verify = Verify::None;
+        let mut moved = Sample::new("move", &self.keys[0]);
+        moved.args = vec![
+            arg("start", "2026-05-28T09:00:00+02:00"),
+            arg("end", "2026-05-28T10:30:00+02:00"),
+            arg(LANE, "moved"),
+        ];
+        moved.makes_record = true;
+        moved.verify = Verify::Value {
+            form: BARS.into(),
+            record: None,
+            path: "start".into(),
+            text: "2026-05-28T09:00:00+02:00".into(),
         };
         vec![moved, made]
     }

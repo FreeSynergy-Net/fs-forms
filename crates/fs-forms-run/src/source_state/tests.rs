@@ -132,38 +132,79 @@ fn a_problem_of_another_source_changes_nothing() {
 
 #[test]
 fn the_page_never_mounts_a_component_for_a_source_that_is_not_there() {
+    // drawn unguarded, the select would be mounted (and this headless test could not even build it)
+    assert_eq!(
+        mounted_by(vec![block("main", "select", 1)], Arc::new(missing())),
+        0
+    );
+}
+
+/// How many block components a page mounts when it draws `parts` over `records`.
+fn mounted_by(parts: Vec<Part>, records: Arc<dyn Records>) -> usize {
     use crate::after_write::AfterWrite;
     use crate::page::Page;
     use fs_components_words::Localized as _;
 
     fs_components::blinc::theme::ThemeState::init_default();
+    crate::draw::mounts::tabs_tests::toolkit();
     let locale = Locale::english();
-    let mounted = |records: Arc<dyn Records>| {
-        let texts = crate::words::words(&locale);
-        let ctx = crate::window::ctx_of(
-            &texts,
-            &locale,
-            &crate::view::View::default(),
-            records,
-            Arc::new(crate::style::StyleCell::default()),
-            (
-                AfterWrite::default(),
-                Arc::new(crate::clock::SystemClock),
-                Arc::new(fs_components_mf2::NoDates),
-            ),
-        );
-        let page = Page {
-            ctx,
-            empty: String::new(),
-            frame: String::new(),
-            parts: vec![block("main", "select", 1)],
-            labels: fs_components_widgets::states::Labels::for_locale(&locale),
-        };
-        let _ = page.column(&page.parts, 600.0, 400.0);
-        page.ctx.mounts.lock().expect("mounts").len()
+    let texts = crate::words::words(&locale);
+    let ctx = crate::window::ctx_of(
+        &texts,
+        &locale,
+        &crate::view::View::default(),
+        records,
+        Arc::new(crate::style::StyleCell::default()),
+        (
+            AfterWrite::default(),
+            Arc::new(crate::clock::SystemClock),
+            Arc::new(fs_components_mf2::NoDates),
+        ),
+    );
+    let page = Page {
+        ctx,
+        empty: String::new(),
+        frame: String::new(),
+        parts,
+        labels: fs_components_widgets::states::Labels::for_locale(&locale),
     };
-    // drawn unguarded, the select would be mounted (and this headless test could not even build it)
-    assert_eq!(mounted(Arc::new(missing())), 0);
+    let _ = page.column(&page.parts, 600.0, 400.0);
+    page.ctx.mounts.lock().expect("mounts").len()
+}
+
+/// The child at `names`: a `select` that starts with its first record chosen, so a tab is shown.
+fn first_chosen(source: u32) -> Part {
+    let mut part = block("names", "select", source);
+    if let Part::Block { info, .. } = &mut part {
+        *info = crate::place_info::from_set([("scope", "boards"), ("at-start", "first")]);
+    }
+    part
+}
+
+/// A tabs frame: the names come from source `names`, the shown tab reads source 1.
+fn tabs(names: u32) -> Part {
+    Part::Frame {
+        place: "main".to_owned(),
+        elem: "frame:tabs".to_owned(),
+        frame: "tabs".to_owned(),
+        info: crate::place_info::from_set([("from", "records")]),
+        children: vec![first_chosen(names), block("tab", "board", 1)],
+    }
+}
+
+#[test]
+fn a_tab_of_a_missing_module_says_so_inside_the_frame() {
+    let mut names = data();
+    names.declared.form.name = "rows".to_owned();
+    names.source = 2;
+    let mut healthy = records(&Arc::new(FakeWriter::default()), names);
+    healthy.problems = vec![(1, Coded::new("host-notice-data-unreachable"))];
+    assert_eq!(mounted_by(vec![tabs(2)], Arc::new(healthy)), 0);
+}
+
+#[test]
+fn the_names_of_a_frame_whose_module_is_missing_say_so_too() {
+    assert_eq!(mounted_by(vec![tabs(1)], Arc::new(missing())), 0);
 }
 
 /// A module for the hub whose read side is the missing one.

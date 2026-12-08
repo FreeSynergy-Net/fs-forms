@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run: the notice for a missing or failed source also stands inside a frame (tabs): every child a frame draws is told about its source like a part of the page. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Der Hinweis auf eine fehlende Datenquelle erscheint jetzt auch in Reitern. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: a block whose source is missing or failed is never drawn empty any more: a notice stands in its place (with rows still there: above the block), and the `empty-state` does not appear for such a source. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Fehlt die Datenquelle eines Teils, steht dort ein Hinweis statt einer leeren Tabelle oder Auswahl. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - Templates and fills: a `kind = "fill"` description is expanded at import with an embedded template. Two templates ship in `fs-forms-exchange` (`manager`, `shower` 1.0.0), read only when a fill needs them. The host does not draw the frame `split` yet (it shows its notice), so a fill of these templates is not usable in a window yet. Written with AI help (Claude Sonnet 5.5).

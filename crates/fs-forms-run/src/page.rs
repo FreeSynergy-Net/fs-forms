@@ -98,6 +98,21 @@ impl Page {
         column
     }
 
+    /// A child of a frame: told about its source like a part of a region, then drawn.
+    fn child(&self, part: &Part, size: (f32, f32), parts: &[Part]) -> Div {
+        let told = source_state::told(
+            part.clone(),
+            &*self.ctx.records,
+            (&self.ctx.feeds, &self.ctx.locale),
+        );
+        if let [one] = told.as_slice() {
+            return self.element(one, size, parts);
+        }
+        let column = div().flex_col().gap_px(16.0).w(size.0);
+        told.iter()
+            .fold(column, |c, p| c.child(self.element(p, size, parts)))
+    }
+
     /// One part in a box of `width` x `height`; the children of a frame are drawn by this same function.
     fn element(&self, part: &Part, (width, height): (f32, f32), parts: &[Part]) -> Div {
         match part {
@@ -118,7 +133,7 @@ impl Page {
                 };
                 match self.ctx.mounts.frame(frame, &part, &self.ctx) {
                     Some(mounted) => mounted.draw(&part, &self.ctx, (width, height), &|c, w, h| {
-                        self.element(c, (w, h), parts)
+                        self.child(c, (w, h), parts)
                     }),
                     None => skeleton(place, frame),
                 }

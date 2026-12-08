@@ -51,4 +51,4 @@ impl Mounts {
 }
 
 #[cfg(test)]
-mod tabs_tests;
+pub(crate) mod tabs_tests;

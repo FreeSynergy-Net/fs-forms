@@ -6,8 +6,8 @@
 //!
 //! This is the ONE place for every block: no block is named here, only "does the contract give it a form" (it draws records).
 //!
-//! Pattern: Specification ([`why`]: what is wrong with a source) with a Decorator over the parts of a region (the notice in front of,
-//! or instead of, the block).
+//! Pattern: Specification ([`why`]: what is wrong with a source) with a Decorator over one part (the notice in front of, or instead
+//! of, the block). A region asks for all its parts ([`shown`]), a frame asks for each child it draws ([`told`]).
 
 use fs_components_words::Locale;
 
@@ -48,7 +48,11 @@ fn why(records: &dyn Records, source: SourceId) -> Option<Why> {
 }
 
 /// The part itself, or what stands there for a block whose source has a problem.
-fn told(part: Part, records: &dyn Records, feeds: &[Feed], locale: &Locale) -> Vec<Part> {
+pub(crate) fn told(
+    part: Part,
+    records: &dyn Records,
+    (feeds, locale): (&[Feed], &Locale),
+) -> Vec<Part> {
     let Part::Block {
         place,
         block,
@@ -100,7 +104,7 @@ pub(crate) fn shown(
         unfinished::has_rows(records, source) || why(records, source).is_some()
     })
     .into_iter()
-    .flat_map(|part| told(part, records, feeds, locale))
+    .flat_map(|part| told(part, records, (feeds, locale)))
     .collect()
 }
 

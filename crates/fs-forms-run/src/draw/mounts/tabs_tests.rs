@@ -38,7 +38,7 @@ fn block(place: &str, name: &str, info: PlaceInfo) -> Part {
 }
 
 /// The state of the toolkit a window sets up: the tabs keep what they show in it.
-fn toolkit() {
+pub(crate) fn toolkit() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
         if !BlincContextState::is_initialized() {

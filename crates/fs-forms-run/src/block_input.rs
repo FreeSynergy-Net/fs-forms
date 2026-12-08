@@ -6,11 +6,13 @@
 //! Pattern: Decorator (over the data of a block, before the component reads it).
 
 use fs_components_core::form_read::FormInput;
+use fs_components_kanban::LanePlan;
 
 use crate::feed::Feed;
 use crate::form_at::SourceId;
 use crate::place_info::PlaceInfo;
 use crate::records::Records;
+use crate::reference_fields::ReferenceFields;
 
 /// The switch of a placement that chooses the columns.
 pub(crate) const COLUMNS: &str = "columns";
@@ -19,13 +21,25 @@ pub(crate) const ROWS: &str = "rows";
 /// The channels of `rows` whose fields are columns.
 const SHOWN_AS_COLUMNS: [&str; 2] = ["columns", "state"];
 
-/// The form `block` is fed with (the first one its contract names), as the module gives it now.
+/// The form `block` is fed with (the first one its contract names), as the module gives it now, its references told their names.
 pub(crate) fn input_for(
     records: &dyn Records,
     (block, source): (&str, SourceId),
     feeds: &[Feed],
 ) -> FormInput {
-    crate::lanes::placed_at(records, (block, source), feeds).input
+    let placed = crate::lanes::placed_at(records, (block, source), feeds);
+    let mut input = placed.input;
+    let lanes = match &placed.plan {
+        LanePlan::On { grouping, .. } => Some(grouping.as_str()),
+        _ => None,
+    };
+    // the names of THIS window's connection, told to its own copy
+    ReferenceFields::placed(records, (block, source), feeds).tell(
+        &mut input,
+        lanes,
+        &*records.names_port(),
+    );
+    input
 }
 
 /// `input` as the placement `info` shows it.

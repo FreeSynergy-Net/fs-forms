@@ -7,6 +7,7 @@ use fs_components_catalog::Role;
 use fs_components_core::form_read::{ChannelInfo, FieldInfo, FormInput};
 use fs_components_core::states::Load;
 use fs_forms_bind::Basic;
+use fs_interfaces::module::TargetType;
 use fs_types::{BasicType, FieldDescription};
 
 use super::FormData;
@@ -15,8 +16,11 @@ use super::FormData;
 /// role only, no table in the host). The catalog has no block for a type (today `image`, which the tile and the sheet draw as the
 /// face themselves): the block is then EMPTY and the reader decides, never a guessed `field-text` (the tile reads an empty block of
 /// the channel `preview` as the face: a transition rule, card "remove special case").
-fn block_of(basic: Basic) -> String {
-    let field = FieldDescription::new("", basic_type(basic));
+fn block_of(basic: Basic, target: Option<&TargetType>) -> String {
+    let mut field = FieldDescription::new("", basic_type(basic));
+    if let Some(to) = target {
+        to.as_str().clone_into(&mut field.target);
+    }
     crate::blocks::contract()
         .choose(&field, Role::Display)
         .map_or_else(|_| String::new(), |c| c.block.name.clone())
@@ -61,6 +65,7 @@ pub fn input_of(data: &FormData) -> FormInput {
                             .iter()
                             .find(|(n, _)| n == name)
                             .map_or(Basic::Text, |(_, b)| *b),
+                        data.target_of(name).as_ref(),
                     ),
                     label: asked_label(data, name),
                 })

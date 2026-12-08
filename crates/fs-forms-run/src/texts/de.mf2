@@ -118,3 +118,4 @@ host-reason-form-write-undeclared = Das lässt sich nicht durch Ziehen ändern; 
 host-reason-form-write-unsupported-value = Diese Art von Wert kann nicht an das Modul geschickt werden
 host-reason-context-unbound = Dafür ist noch nichts gewählt: wähle oder erstelle es zuerst auf dieser Seite
 host-reason-conflict = Jemand hat das inzwischen geändert; sieh bitte noch einmal nach
+settings-not-changeable-yet = Diese Einstellung ist hier noch nicht änderbar.

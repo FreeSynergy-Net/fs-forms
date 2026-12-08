@@ -12,6 +12,9 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+#[cfg(test)]
+extern crate self as fs_forms_run;
+
 mod action_check;
 mod after_write;
 mod args;
@@ -93,9 +96,12 @@ mod sample_probe;
 mod scope_template;
 mod screens;
 mod selection;
-mod settings_list;
+#[cfg(test)]
+#[path = "../tests/settings_module/mod.rs"]
+mod settings_module;
 mod settings_open;
 mod settings_reach;
+mod settings_records;
 mod source_state;
 mod sources;
 mod standard;
@@ -138,6 +144,8 @@ pub use form_check::{Finding, problems as form_problems, report as form_report};
 pub use form_data::{FormData, FormRecords, FormRow, input_of};
 pub use form_place::{FormPlace, OpenedForm, WindowPlace};
 pub use from_layout::view_of;
+/// The question and the refusal [`Records::asked`] names (also in [`delegate_gestures`]).
+pub use fs_components_core::{ask::CommandAsk, form_write::WriteRefused};
 /// The answer of a call to the module (the macro [`delegate_gestures`] names it).
 pub use fs_components_kanban::Answer;
 pub use fs_module::CommandKind;
@@ -155,10 +163,6 @@ pub use records::{NoRecords, Records, SideItem, Unavailable, refused};
 pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;
 pub use run::{run, run_code, run_code_in, run_code_with, run_with};
-pub use settings_list::{
-    CONTRACT as SETTINGS_CONTRACT, SettingsAsk, SettingsSources, form_for as settings_form_for,
-    form_of as settings_form, words_of as description_words,
-};
 pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 pub use settings_reach::SettingsReach;
 pub use sources::{NoSources, Opened, Sources, name_of, open};

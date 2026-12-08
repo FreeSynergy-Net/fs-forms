@@ -12,12 +12,11 @@ use fs_components::blinc::theme::{ColorScheme, ThemeState};
 use fs_components_app::{AppWidget, Status};
 use fs_components_mf2::NoDates;
 use fs_components_words::Locale;
-use fs_settings::{CatalogFile, ProgramName, SettingsAnswer};
+use fs_settings::ProgramName;
 
 use crate::form_place::{FormPlace, OpenedForm};
 use crate::panel_place::PanelPlace;
 use crate::records::{NoRecords, Records};
-use crate::settings_list::SettingsAsk;
 use crate::settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 use crate::settings_reach::SettingsReach;
 use crate::style::StyleCell;
@@ -37,20 +36,10 @@ struct Host(Result<(), &'static str>);
 impl SettingsPort for Host {
     fn settings(&self) -> Result<SettingsParts, Coded> {
         self.0.map_err(Coded::new)?;
-        let ask: Arc<dyn SettingsAsk> = Arc::new(|| {
-            let file = CatalogFile::parse(
-                include_str!("../tests/fixtures/settings/catalog-programs.toml"),
-                "mixed",
-            )
-            .expect("parses");
-            SettingsAnswer::from_files(&[&file])
-                .expect("gathers")
-                .answer(None)
-        });
         Ok(SettingsParts::new(
             SettingsReach::program(ProgramName::new("tasks").expect("a name"), []),
             format!("{FORMS}/settings/S-F1-liste.toml"),
-            ask,
+            Arc::new(crate::settings_module::Host::default()),
         ))
     }
 }

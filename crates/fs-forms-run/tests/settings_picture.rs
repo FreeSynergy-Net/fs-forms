@@ -1,31 +1,30 @@
-//! E2: the form `settings` (`forms/settings/S-F1-liste.toml`) drawn from the answer of `app.settings` (the real `fs_settings` answer over a
-//! small starter catalog, `tests/fixtures/settings/catalog.toml`), through the port `SettingsAsk`. Checked: (1) the description passes the strict
-//! check of the real block catalog and carries `[sample]`; (2) every key of the four groups has its words de + en in the description (else the
-//! key would be shown); (3) the window draws and differs from the empty one; the same form for two programs (`extends` of tasks and of groups).
-//! Mutant: the rows are not drawn (the picture equals the empty one). `FS_PICTURE_OUT=<dir>` keeps the pictures.
+//! The form `settings` (`forms/settings/S-F1-liste.toml`): it passes the strict check of the real block catalog, has its words in both
+//! languages, names the program in its title, and the window of the settings program draws the rows of a settings module. `FS_PICTURE_OUT=<dir>`
+//! keeps the pictures.
 //!
-//! Pattern: Specification (checks of the read description) + Fake Object (the answer of the real `SettingsAnswer`).
+//! Pattern: Specification (checks of the read description) + Fake Object (the settings module).
 
+mod settings_module;
 mod support;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::Limits;
-use fs_forms_run::{Blocks, NoSources, SettingsSources, Sources, run_code_with};
-use fs_settings::{CatalogFile, SettingsAnswer, SettingsView};
+use fs_forms_run::{Blocks, FileLink, LayoutLink, NoSources, run_code_with};
+use settings_module::Host;
 use support::out_dir;
 
 const FORM: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../forms/settings/S-F1-liste.toml"
 );
-const CATALOG: &str = include_str!("fixtures/settings/catalog.toml");
 
-fn view() -> SettingsView {
-    let file = CatalogFile::parse(CATALOG, "fs-starter").expect("parses");
-    SettingsAnswer::from_files(&[&file])
-        .expect("gathers")
-        .answer(None)
+fn title(path: &Path, lang: &str, extends: &str) -> String {
+    FileLink::new(path, lang.to_owned())
+        .resolve(extends, "settings")
+        .expect("loads")
+        .title
 }
 
 fn text() -> String {
@@ -61,43 +60,50 @@ fn has_word(l: &fs_forms_layout::Layout, key: &str, lang: &str) -> bool {
 }
 
 #[test]
-fn every_key_of_the_four_groups_has_words_in_both_languages() {
+fn every_word_of_the_page_is_there_in_both_languages() {
     let l = layout(&text());
     for lang in ["de", "en"] {
-        for g in &view().groups {
-            assert!(has_word(&l, &g.label_key, lang), "{lang}: {}", g.label_key);
-        }
         for k in [
             "settings-title",
             "settings-title-program",
             "channel-label",
             "field-group",
             "field-key",
-            "field-default",
+            "field-value",
             "field-state",
-            "setting-state-readonly",
-            "setting-yes",
-            "setting-no",
+            "setting-group-ai",
+            "setting-group-look",
+            "setting-group-open",
+            "setting-group-system",
+            "value-set",
+            "value-reset",
+            "setting-reason-settings-locked",
+            "setting-reason-settings-global-only",
+            "setting-reason-settings-no-right",
+            "setting-reason-owner-not-known-yet",
+            "setting-reason-in-settings",
         ] {
             assert!(has_word(&l, k, lang), "{lang}: {k}");
         }
     }
-    let v = view();
-    let ids: Vec<&str> = v.groups.iter().map(|g| g.id.as_str()).collect();
-    assert_eq!(ids, ["ai", "look", "open", "system"]);
 }
 
 #[test]
-fn the_source_delivers_one_row_per_entry_of_the_answer() {
-    let l = layout(&text());
-    let host = SettingsSources::for_session(view, &l);
-    let records = host
-        .connect("settings@>=0.1, <0.2", None, Path::new("x"))
-        .expect("connects");
-    let forms = records.forms();
-    let want: usize = view().groups.iter().map(|g| g.entries.len()).sum();
-    assert!(want > 0);
-    assert_eq!(forms[0].rows.len(), want, "the rows of the answer");
+fn the_title_names_the_program_in_both_languages_and_the_general_one_has_none() {
+    let (_keep, dir) = out_dir();
+    let tasks = "net.freesynergy.Tasks";
+    let own = dir.join("settings-program.description.toml");
+    let program = text().replace("net.freesynergy.Settings", tasks).replace(
+        "title = \"settings-title\"",
+        "title = \"settings-title-program\"",
+    );
+    std::fs::write(&own, program).unwrap();
+    assert_eq!(title(&own, "de", tasks), "Einstellungen \u{2013} Tasks");
+    assert_eq!(title(&own, "en", tasks), "Settings \u{2013} Tasks");
+    assert_eq!(
+        title(Path::new(FORM), "de", "net.freesynergy.Settings"),
+        "FreeSynergy Einstellungen"
+    );
 }
 
 fn run(description: &Path, png: &Path, sources: &dyn fs_forms_run::Sources) -> i32 {
@@ -118,29 +124,18 @@ fn run(description: &Path, png: &Path, sources: &dyn fs_forms_run::Sources) -> i
     windows,
     ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
 )]
-fn the_window_lists_the_four_groups_for_two_programs() {
+fn the_window_of_the_settings_program_draws_the_rows_of_the_module() {
     let (_keep, dir) = out_dir();
-    let l = layout(&text());
-    let host = SettingsSources::for_session(view, &l);
     let nothing = dir.join("settings-empty.png");
     if run(Path::new(FORM), &nothing, &NoSources) == 1 {
         eprintln!("skipped: no graphics adapter");
         return;
     }
-    let size = |p: &Path| std::fs::read(p).expect("png").len();
-    for (program, name) in [
-        ("net.freesynergy.Tasks", "tasks"),
-        ("net.freesynergy.Groups", "groups"),
-    ] {
-        let own = dir.join(format!("settings-{name}.description.toml"));
-        std::fs::write(&own, text().replace("net.freesynergy.Settings", program)).unwrap();
-        let png = dir.join(format!("settings-{name}.png"));
-        assert_eq!(run(&own, &png, &host), 0, "{program}");
-        assert_ne!(
-            std::fs::read(&png).unwrap(),
-            std::fs::read(&nothing).unwrap(),
-            "{program}: the rows are drawn"
-        );
-        assert!(size(&png) > 0);
-    }
+    let png = dir.join("settings-all.png");
+    assert_eq!(run(Path::new(FORM), &png, &Host::default()), 0);
+    assert_ne!(
+        std::fs::read(&png).unwrap(),
+        std::fs::read(&nothing).unwrap(),
+        "the rows are drawn"
+    );
 }

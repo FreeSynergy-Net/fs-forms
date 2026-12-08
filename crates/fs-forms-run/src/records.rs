@@ -11,6 +11,8 @@
 
 use std::sync::Arc;
 
+use fs_components_core::ask::CommandAsk;
+use fs_components_core::form_write::WriteRefused;
 use fs_components_kanban::Answer;
 
 use crate::records_refusal::unsupported;
@@ -130,6 +132,19 @@ pub trait Records: Send + Sync {
     fn can_revert(&self, source: SourceId, command: &str) -> bool {
         self.command_decl(source, command)
             .is_some_and(|c| c.revert.is_some())
+    }
+    /// The last word of the records on a question before a command about `record`, as built from the declaration (a list that has to
+    /// stay closed, a field the record answers itself); a refusal means the command cannot be asked. Default: as it is.
+    ///
+    /// # Errors
+    /// Why there is no question.
+    fn asked(
+        &self,
+        _at: FormAt<'_>,
+        _record: Option<&str>,
+        ask: CommandAsk,
+    ) -> Result<CommandAsk, WriteRefused> {
+        Ok(ask)
     }
     /// The values the record `record` of the form `at` has now in the module field `field` (the one a parameter of that name
     /// writes), to fill a dialog that edits it; empty = none.

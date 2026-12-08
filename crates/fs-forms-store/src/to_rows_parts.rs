@@ -2,9 +2,7 @@
 //!
 //! Pattern: Adapter (model to rows), recursive for the menu tree.
 
-use fs_forms_layout::{
-    ActionTarget, BindFrom, Coded, Item, Layout, LayoutCode, MenuDoc, MenuKind, MenuStandard, Words,
-};
+use fs_forms_layout::{ActionTarget, Coded, Item, Layout, LayoutCode, MenuDoc, Words};
 
 use crate::rows::{Cell, RowBuilder, Rows, int, opt_int, opt_text, text};
 use crate::spec::Table;
@@ -22,11 +20,7 @@ pub(crate) fn menu_rows(
     for (seq, m) in items.iter().enumerate() {
         let me = *node;
         *node += 1;
-        let (kind, standard) = match m.v.kind {
-            MenuKind::Standard(MenuStandard::Program) => ("standard", text("program")),
-            MenuKind::Standard(MenuStandard::Help) => ("standard", text("help")),
-            other => (other.word(), Cell::Null),
-        };
+        let (kind, standard) = m.v.kind.split();
         RowBuilder::new(&t::MENU)
             .set("layout", id.clone())
             .set("node", int(me))
@@ -35,7 +29,7 @@ pub(crate) fn menu_rows(
             .set("seq", int(u32::try_from(seq).unwrap_or(0)))
             .set("kind", text(kind))
             .set("label_key", opt_text(m.v.label_key.as_ref()))
-            .set("standard", standard)
+            .set("standard", standard.map_or(Cell::Null, text))
             .set("command", opt_text(m.v.command.as_ref().map(|c| &c.1)))
             .set("source", opt_int(m.v.command.as_ref().map(|c| c.0)))
             .set("on_what", m.v.on.map_or(Cell::Null, |w| text(w.word())))
@@ -94,18 +88,14 @@ pub(crate) fn binding_rows(
     key: &dyn Fn(RowBuilder<'static>) -> RowBuilder<'static>,
     rows: &mut Rows,
 ) {
-    let (from, path, role, name) = match &bd.v.from {
-        BindFrom::Records => ("records", Cell::Null, Cell::Null, Cell::Null),
-        BindFrom::Field { path, role } => ("field", text(path), text(role), Cell::Null),
-        BindFrom::Grouping(n) => ("grouping", Cell::Null, Cell::Null, text(n)),
-        BindFrom::Order(n) => ("order", Cell::Null, Cell::Null, text(n)),
-        BindFrom::Command(n) => ("command", Cell::Null, Cell::Null, text(n)),
-        BindFrom::Lock => ("lock", Cell::Null, Cell::Null, Cell::Null),
-        BindFrom::Condition => ("condition", Cell::Null, Cell::Null, Cell::Null),
-    };
+    let from = &bd.v.from;
+    let (path, role) = from
+        .field()
+        .map_or((Cell::Null, Cell::Null), |(p, r)| (text(p), text(r)));
+    let name = from.name().map_or(Cell::Null, text);
     key(RowBuilder::new(tables.0))
         .set("elem", elem(bd))
-        .set("bind_from", text(from))
+        .set("bind_from", text(from.word()))
         .set("path", path)
         .set("role", role)
         .set("name", name)

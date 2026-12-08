@@ -3,7 +3,7 @@
 //!
 //! Pattern: Adapter (tree to model) with a collecting error list.
 
-use fs_forms_layout::{ElemId, ElemKind, ElemRef, Item, OpKind, Value, Words};
+use fs_forms_layout::{ElemId, ElemKind, ElemRef, Item, OpKind, OpName, Value, Words};
 
 use crate::fields::{Ctx, Fields};
 use crate::tree::Tree;
@@ -78,8 +78,9 @@ fn target(o: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Option<ElemRef> {
 fn one(o: &mut Fields<'_>, cx: &mut Ctx<'_>, value: Value) -> Option<OpKind> {
     let line = o.line();
     // the closed set of ops, told apart here only
-    match o.req_str(cx, "op").as_str() {
-        "set" => {
+    let op = o.req_str(cx, "op");
+    match OpName::from_word(&op) {
+        Some(OpName::Set) => {
             let target = target(o, cx);
             let field = word(o, cx, "field", Words::from_word);
             Some(OpKind::Set {
@@ -89,10 +90,10 @@ fn one(o: &mut Fields<'_>, cx: &mut Ctx<'_>, value: Value) -> Option<OpKind> {
                 expect: Value::None,
             })
         }
-        "remove" => Some(OpKind::Remove {
+        Some(OpName::Remove) => Some(OpKind::Remove {
             target: target(o, cx)?,
         }),
-        "insert" => {
+        Some(OpName::Insert) => {
             let kind = word(o, cx, "kind", ElemKind::parse);
             let new_elem = id(o, cx, "new");
             let anchor = id(o, cx, "anchor");
@@ -104,7 +105,7 @@ fn one(o: &mut Fields<'_>, cx: &mut Ctx<'_>, value: Value) -> Option<OpKind> {
                 position: position?,
             })
         }
-        "move" => {
+        Some(OpName::Move) => {
             let target = target(o, cx);
             let anchor = id(o, cx, "anchor");
             let position = word(o, cx, "position", Words::from_word);
@@ -114,8 +115,8 @@ fn one(o: &mut Fields<'_>, cx: &mut Ctx<'_>, value: Value) -> Option<OpKind> {
                 position: position?,
             })
         }
-        other => {
-            cx.bad_at(line, "type", other);
+        None => {
+            cx.bad_at(line, "type", &op);
             None
         }
     }

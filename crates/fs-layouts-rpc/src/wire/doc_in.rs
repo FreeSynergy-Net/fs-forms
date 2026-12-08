@@ -4,15 +4,14 @@
 //! Pattern: Adapter (wire -> model), one small function per struct.
 
 use fs_forms_layout::{
-    ActionDoc, ActionTarget, BindFrom, BindingDoc, FrontendKey, Item, LayoutDoc, MenuDoc,
-    MessageDoc, PageDoc, Reference, RequiresDoc, SourceDoc, SourceScope,
+    ActionDoc, ActionTarget, BindFrom, BindTexts, BindingDoc, FrontendKey, Item, LayoutDoc,
+    MenuDoc, MenuKind, MessageDoc, PageDoc, Reference, RequiresDoc, SourceDoc, SourceScope,
 };
 
 use super::filter::read_view;
 use super::text::{R, bad, elem, opt, txt, word};
 use super::tree_guard::{TreeLimits, guard};
 use super::tree_in::{read_block, read_places};
-use super::words::menu_from_words;
 use crate::layouts_capnp as w;
 
 /// The range as written: the text when given, else built from the fields (a reader that is no Rust program sends fields only), in
@@ -171,7 +170,7 @@ fn read_menu(m: w::menu_node::Reader<'_>) -> R<Item<MenuDoc>> {
     Ok(item(
         elem(m.get_elem())?,
         MenuDoc {
-            kind: menu_from_words(&kind, &standard).ok_or_else(|| bad(&kind))?,
+            kind: MenuKind::from_split(&kind, &standard).ok_or_else(|| bad(&kind))?,
             label_key: opt(m.get_label_key())?,
             command,
             on: opt(m.get_on_what())?.map(|t| word_of(&t)).transpose()?,
@@ -201,22 +200,25 @@ fn read_page(p: w::page::Reader<'_>) -> R<Item<PageDoc>> {
     ))
 }
 
+/// Pattern: Adapter - the texts of a binding on the wire.
+struct Texts<'a>(w::binding::Reader<'a>);
+
+impl BindTexts for Texts<'_> {
+    type Error = fs_forms_layout::Coded<fs_forms_layout::LayoutCode>;
+    fn path(&self) -> Result<String, Self::Error> {
+        txt(self.0.get_path())
+    }
+    fn role(&self) -> Result<String, Self::Error> {
+        txt(self.0.get_role())
+    }
+    fn name(&self) -> Result<String, Self::Error> {
+        txt(self.0.get_name())
+    }
+}
+
 pub(crate) fn read_binding(b: w::binding::Reader<'_>) -> R<Item<BindingDoc>> {
-    let name = || txt(b.get_name());
     let from = txt(b.get_from())?;
-    let from = match from.as_str() {
-        "records" => BindFrom::Records,
-        "field" => BindFrom::Field {
-            path: txt(b.get_path())?,
-            role: txt(b.get_role())?,
-        },
-        "grouping" => BindFrom::Grouping(name()?),
-        "order" => BindFrom::Order(name()?),
-        "command" => BindFrom::Command(name()?),
-        "lock" => BindFrom::Lock,
-        "condition" => BindFrom::Condition,
-        other => return Err(bad(other)),
-    };
+    let from = BindFrom::from_word(&from, &Texts(b))?.ok_or_else(|| bad(&from))?;
     let schemes = if b.get_has_schemes() {
         Some(
             b.get_schemes()

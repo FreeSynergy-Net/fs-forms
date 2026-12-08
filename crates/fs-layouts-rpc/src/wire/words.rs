@@ -4,8 +4,8 @@
 //! Pattern: Value Object with a 1:1 text form.
 
 use fs_forms_layout::{
-    BindFrom, Cause, Confirm, Field, FilterCond, FilterOp, LogAction, MenuKind, Navigation, OnWhat,
-    OrderBy, Origin, OverlayState, Position, Trigger,
+    Cause, Confirm, Field, FilterCond, FilterOp, LogAction, Navigation, OnWhat, OpName, OrderBy,
+    Origin, OverlayState, Position, Trigger,
 };
 
 /// A closed word list: every variant has exactly one word.
@@ -33,7 +33,7 @@ macro_rules! shared {
     )*};
 }
 shared!(
-    OnWhat, Navigation, Trigger, Confirm, OrderBy, Field, Position
+    OnWhat, Navigation, Trigger, Confirm, OrderBy, Field, Position, OpName
 );
 words!(FilterOp { And => "and", Or => "or", Not => "not", Xor => "xor", Is => "is" });
 words!(FilterCond { Equals => "equals", AnyOf => "any-of", Range => "range", IsEmpty => "is-empty", Term => "term" });
@@ -51,32 +51,3 @@ words!(LogAction {
     OverlayDelete => "overlay-delete", OverlayImport => "overlay-import", ConflictResolve => "conflict-resolve",
     Lock => "lock", Unlock => "unlock",
 });
-
-/// The wire has `kind` and `standard`; the model's file word is `standard-program`, `standard-help` or a plain kind.
-pub(crate) fn menu_words(k: MenuKind) -> (&'static str, &'static str) {
-    let word = fs_forms_layout::Words::word(k);
-    word.strip_prefix("standard-")
-        .map_or((word, ""), |std| ("standard", std))
-}
-
-pub(crate) fn menu_from_words(kind: &str, standard: &str) -> Option<MenuKind> {
-    let word = if kind == "standard" {
-        format!("standard-{standard}")
-    } else {
-        kind.to_owned()
-    };
-    <MenuKind as fs_forms_layout::Words>::from_word(&word)
-}
-
-/// `from` word of a binding source.
-pub(crate) fn from_word(b: &BindFrom) -> &'static str {
-    match b {
-        BindFrom::Records => "records",
-        BindFrom::Field { .. } => "field",
-        BindFrom::Grouping(_) => "grouping",
-        BindFrom::Order(_) => "order",
-        BindFrom::Command(_) => "command",
-        BindFrom::Lock => "lock",
-        BindFrom::Condition => "condition",
-    }
-}

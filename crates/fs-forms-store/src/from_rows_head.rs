@@ -87,12 +87,14 @@ pub(crate) fn menu(rows: &Rows, id: &str, parent: Option<i64>) -> Vec<Item<MenuD
     list.sort_by_key(|r| r.int("seq"));
     list.iter()
         .map(|r| {
-            let kind = match (r.text("kind").as_deref(), r.text("standard").as_deref()) {
-                (Some("standard"), Some("help")) => MenuKind::Standard(MenuStandard::Help),
-                (Some("standard"), _) => MenuKind::Standard(MenuStandard::Program),
-                (Some(w), _) => MenuKind::from_word(w).unwrap_or(MenuKind::Menu),
-                _ => MenuKind::Menu,
-            };
+            // Unknown words keep the reader's old fallbacks: a standard line is the program's, anything else a menu.
+            let word = r.text("kind").unwrap_or_default();
+            let standard = r.text("standard").unwrap_or_default();
+            let kind = MenuKind::from_split(&word, &standard).unwrap_or(if word == "standard" {
+                MenuKind::Standard(MenuStandard::Program)
+            } else {
+                MenuKind::Menu
+            });
             let command = r.text("command").zip(r.uint("source")).map(|(c, s)| (s, c));
             let node = r.int("node");
             let m = MenuDoc {

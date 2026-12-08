@@ -3,13 +3,13 @@
 //! Pattern: Adapter (model -> wire), one small function per struct.
 
 use fs_forms_layout::{
-    ActionDoc, ActionTarget, BindFrom, Coded, ElemId, Item, LayoutCode, LayoutDoc, MenuDoc,
-    PageDoc, SourceDoc, SourceScope,
+    ActionDoc, ActionTarget, Coded, ElemId, Item, LayoutCode, LayoutDoc, MenuDoc, PageDoc,
+    SourceDoc, SourceScope,
 };
 
 use super::text::{R, n};
 use super::tree_out::{write_block, write_places};
-use super::words::{Words, from_word, menu_words};
+use super::words::Words;
 use crate::layouts_capnp as w;
 
 pub(crate) fn elem_text<T>(i: &Item<T>) -> &str {
@@ -93,7 +93,8 @@ fn write_source(mut e: w::source::Builder<'_>, nth: u32, s: &Item<SourceDoc>) {
 }
 
 fn write_menu(mut e: w::menu_node::Builder<'_>, m: &Item<MenuDoc>) {
-    let (kind, standard) = menu_words(m.v.kind);
+    let (kind, standard) = m.v.kind.split();
+    let standard = standard.unwrap_or("");
     e.set_elem(elem_text(m));
     e.set_kind(kind);
     e.set_standard(standard);
@@ -127,16 +128,13 @@ pub(crate) fn write_binding(mut x: w::binding::Builder<'_>, b: &Item<fs_forms_la
     x.set_elem(elem_text(b));
     x.set_slot(&b.v.slot);
     x.set_nth(b.v.nth);
-    x.set_from(from_word(&b.v.from));
-    match &b.v.from {
-        BindFrom::Field { path, role } => {
-            x.set_path(path);
-            x.set_role(role);
-        }
-        BindFrom::Grouping(name) | BindFrom::Order(name) | BindFrom::Command(name) => {
-            x.set_name(name);
-        }
-        _ => {}
+    x.set_from(b.v.from.word());
+    if let Some((path, role)) = b.v.from.field() {
+        x.set_path(path);
+        x.set_role(role);
+    }
+    if let Some(name) = b.v.from.name() {
+        x.set_name(name);
     }
     x.set_has_schemes(b.v.schemes.is_some());
     x.set_has_source(b.v.source.is_some());

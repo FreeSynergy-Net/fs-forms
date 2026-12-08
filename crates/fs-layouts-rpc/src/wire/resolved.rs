@@ -71,12 +71,9 @@ fn write_layers(
         let mut entry = list.reborrow().get(i);
         write_id(entry.reborrow().init_id(), &layer.overlay.0)?;
         write_id(entry.reborrow().init_layout(), &resolved.id.0)?;
-        match &layer.scope {
-            OverlayScope::Instance => entry.set_scope("instance"),
-            OverlayScope::Person(person) => {
-                entry.set_scope("person");
-                entry.set_owner(&person.0);
-            }
+        entry.set_scope(layer.scope.word());
+        if let Some(owner) = layer.scope.owner() {
+            entry.set_owner(&owner.0);
         }
         entry.set_state(layer.state.word());
         entry.set_rev(layer.rev.0);
@@ -127,11 +124,8 @@ pub(crate) fn read_resolved(r: w::resolved::Reader<'_>, check: Check<'_>) -> R<R
         .iter()
         .map(|e| {
             let scope = txt(e.get_scope())?;
-            let scope = match scope.as_str() {
-                "instance" => OverlayScope::Instance,
-                "person" => OverlayScope::Person(Reference(txt(e.get_owner())?)),
-                other => return Err(bad(other)),
-            };
+            let scope = OverlayScope::from_word(&scope, || Ok(Reference(txt(e.get_owner())?)))?
+                .ok_or_else(|| bad(&scope))?;
             Ok(LayerInfo {
                 overlay: super::ids::overlay_id(e.get_id().map_err(|_| bad("id"))?),
                 scope,

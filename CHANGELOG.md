@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-layout: the words of an overlay op (`OpName`), an overlay scope, a binding source and the `kind`/`standard` pair of a menu line live on the model (`OpKind::name`, `OverlayScope::{word, owner, from_word}`, `BindFrom::{word, from_word}`, `MenuKind::{split, from_split}`); wire, store and exchange ask there. Behaviour unchanged. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Innerer Umbau ohne neues Verhalten: die gespeicherten Wörter der Beschreibung stehen an einer Stelle. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: which block reports the reader's choice is read from the block contract (key `reports`, contract 0.17.0), no longer from a list in the host; `lightbox` is followed too. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Welcher Baustein eine Auswahl meldet, steht jetzt im Baustein-Vertrag; auch der Wahl im Leuchtkasten folgen Einzelansicht und Menü. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: the field a parameter is asked with comes from one object per type word (a registry), and a declared command answers itself whether it destroys data and whether it asks first. Behaviour unchanged. Written with AI help (Claude Sonnet 5.5).

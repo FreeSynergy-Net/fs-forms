@@ -4,8 +4,8 @@
 //! Pattern: Adapter (model <-> wire).
 
 use fs_forms_layout::{
-    ElemId, ElemKind, ElemRef, Op, OpKind, Overlay, OverlayScope, PackageRef, Reference, Rev,
-    Value, Who,
+    ElemId, ElemKind, ElemRef, Op, OpKind, OpName, Overlay, OverlayScope, PackageRef, Reference,
+    Rev, Value, Who,
 };
 
 use super::ids::{layout_id, overlay_id, read_time, write_id, write_time};
@@ -36,6 +36,7 @@ pub(crate) fn write_op(mut e: w::op::Builder<'_>, o: &Op) {
     e.set_author(&o.who.author.0);
     e.set_actor(&o.who.actor.0);
     write_time(e.reborrow().init_at(), o.at);
+    e.set_op(o.kind.name().word());
     match &o.kind {
         OpKind::Set {
             target,
@@ -43,7 +44,6 @@ pub(crate) fn write_op(mut e: w::op::Builder<'_>, o: &Op) {
             value,
             expect,
         } => {
-            e.set_op("set");
             e.set_target_kind(target.kind.as_str());
             e.set_target_elem(target.elem.as_str());
             e.set_field(field.word());
@@ -51,7 +51,6 @@ pub(crate) fn write_op(mut e: w::op::Builder<'_>, o: &Op) {
             write_value(e.init_expect(), expect);
         }
         OpKind::Remove { target } => {
-            e.set_op("remove");
             e.set_target_kind(target.kind.as_str());
             e.set_target_elem(target.elem.as_str());
         }
@@ -61,7 +60,6 @@ pub(crate) fn write_op(mut e: w::op::Builder<'_>, o: &Op) {
             anchor,
             position,
         } => {
-            e.set_op("insert");
             e.set_target_kind(kind.as_str());
             e.set_new_elem(new_elem.as_str());
             e.set_anchor_elem(anchor.as_str());
@@ -72,7 +70,6 @@ pub(crate) fn write_op(mut e: w::op::Builder<'_>, o: &Op) {
             anchor,
             position,
         } => {
-            e.set_op("move");
             e.set_target_kind(target.kind.as_str());
             e.set_target_elem(target.elem.as_str());
             e.set_anchor_elem(anchor.as_str());
@@ -95,15 +92,15 @@ fn target(e: &w::op::Reader<'_>) -> R<ElemRef> {
 
 pub(crate) fn read_kind(e: &w::op::Reader<'_>) -> R<OpKind> {
     let op = txt(e.get_op())?;
-    Ok(match op.as_str() {
-        "set" => OpKind::Set {
+    Ok(match OpName::from_word(&op) {
+        Some(OpName::Set) => OpKind::Set {
             target: target(e)?,
             field: word(e.get_field())?,
             value: read_value(e.get_value().map_err(|_| bad("value"))?)?,
             expect: read_value(e.get_expect().map_err(|_| bad("expect"))?)?,
         },
-        "remove" => OpKind::Remove { target: target(e)? },
-        "insert" => {
+        Some(OpName::Remove) => OpKind::Remove { target: target(e)? },
+        Some(OpName::Insert) => {
             let kind = txt(e.get_target_kind())?;
             OpKind::Insert {
                 kind: ElemKind::parse(&kind).ok_or_else(|| bad(&kind))?,
@@ -112,12 +109,12 @@ pub(crate) fn read_kind(e: &w::op::Reader<'_>) -> R<OpKind> {
                 position: word(e.get_position())?,
             }
         }
-        "move" => OpKind::Move {
+        Some(OpName::Move) => OpKind::Move {
             target: target(e)?,
             anchor: need_elem(e.get_anchor_elem())?,
             position: word(e.get_position())?,
         },
-        other => return Err(bad(other)),
+        None => return Err(bad(&op)),
     })
 }
 
@@ -152,12 +149,9 @@ pub(crate) fn read_kinds(l: capnp::struct_list::Reader<'_, w::op::Owned>) -> R<V
 pub(crate) fn write_overlay(mut e: w::overlay::Builder<'_>, o: &Overlay, with_ops: bool) -> R<()> {
     write_id(e.reborrow().init_id(), &o.id.0)?;
     write_id(e.reborrow().init_layout(), &o.layout.0)?;
-    match &o.scope {
-        OverlayScope::Instance => e.set_scope("instance"),
-        OverlayScope::Person(r) => {
-            e.set_scope("person");
-            e.set_owner(&r.0);
-        }
+    e.set_scope(o.scope.word());
+    if let Some(owner) = o.scope.owner() {
+        e.set_owner(&owner.0);
     }
     e.set_title_key(o.title_key.as_deref().unwrap_or(""));
     e.set_lang(o.lang.as_deref().unwrap_or(""));
@@ -175,11 +169,8 @@ pub(crate) fn write_overlay(mut e: w::overlay::Builder<'_>, o: &Overlay, with_op
 
 pub(crate) fn read_overlay(e: w::overlay::Reader<'_>) -> R<Overlay> {
     let scope = txt(e.get_scope())?;
-    let scope = match scope.as_str() {
-        "instance" => OverlayScope::Instance,
-        "person" => OverlayScope::Person(Reference(txt(e.get_owner())?)),
-        other => return Err(bad(other)),
-    };
+    let scope = OverlayScope::from_word(&scope, || Ok(Reference(txt(e.get_owner())?)))?
+        .ok_or_else(|| bad(&scope))?;
     Ok(Overlay {
         id: overlay_id(e.get_id().map_err(|_| bad("id"))?),
         layout: layout_id(e.get_layout().map_err(|_| bad("layout"))?),

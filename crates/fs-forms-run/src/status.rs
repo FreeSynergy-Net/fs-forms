@@ -5,7 +5,9 @@
 
 use fs_components_app::{AppWidget, Status};
 use fs_components_mf2::Mf2Texts;
+use fs_components_words::{Args, TextId, Words};
 
+use crate::clock::Clock;
 use crate::compose::{Composition, HostState};
 use crate::records::Records;
 
@@ -17,11 +19,12 @@ pub(crate) fn set_status_line(
     records: &dyn Records,
 ) {
     let down = records.unavailable();
+    let sample = records.is_sample().then(|| records.clock());
     let line = status(
         texts,
         comp.state,
         &comp.lacking,
-        records.is_sample(),
+        sample.as_deref().map(|c| c as &dyn Clock),
         down.as_deref(),
     );
     app.set_status(Some(line));
@@ -61,13 +64,27 @@ fn named(texts: &Mf2Texts, lacking: &[String]) -> String {
         .join(", ")
 }
 
+/// That the data are made up, and the day they take as today when that day is pinned (else a reader takes it for the real one).
+fn sample_said(texts: &Mf2Texts, clock: &dyn Clock) -> String {
+    let Some(day) = clock.pinned() else {
+        return texts.plain("host-status-sample");
+    };
+    texts
+        .say(
+            &TextId::new("host-status-sample-pinned"),
+            &Args::new().date("day", day.timestamp()),
+        )
+        .text()
+        .to_owned()
+}
+
 /// How the host stands; sample data is said in the same line (a made-up record is never shown as a real one), and so is a data
 /// source that is not there (`down`: always a problem). `lacking` are the parts that really lack something: `Partial` names them.
 pub(crate) fn status(
     texts: &Mf2Texts,
     state: HostState,
     lacking: &[String],
-    sample: bool,
+    sample: Option<&dyn Clock>,
     down: Option<&str>,
 ) -> Status {
     if let Some(why) = down {
@@ -87,8 +104,8 @@ pub(crate) fn status(
         ),
         HostState::Refused => (true, texts.plain("host-status-refused")),
     };
-    if sample {
-        text = format!("{text} · {}", texts.plain("host-status-sample"));
+    if let Some(clock) = sample {
+        text = format!("{text} · {}", sample_said(texts, clock));
     }
     if problem {
         Status::Problem(text)
@@ -100,6 +117,7 @@ pub(crate) fn status(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::clock::{FixedClock, SystemClock};
     use crate::words::words;
     use fs_components_words::Locale;
 
@@ -116,16 +134,33 @@ mod tests {
             let locale = Locale::from_posix(lang).expect("a locale");
             let texts = words(&locale);
             let lack = ["board".to_owned()];
-            let with = status(&texts, HostState::Partial, &lack, true, None);
+            let with = status(&texts, HostState::Partial, &lack, Some(&SystemClock), None);
             assert!(info(&with).contains(said), "{lang}: {}", info(&with));
             assert!(
                 info(&with).contains("board"),
                 "the named part stays in the line"
             );
-            let without = status(&texts, HostState::Partial, &lack, false, None);
+            let without = status(&texts, HostState::Partial, &lack, None, None);
             assert!(!info(&without).contains(said), "{lang}: {}", info(&without));
-            let refused = status(&texts, HostState::Refused, &[], true, None);
+            let refused = status(&texts, HostState::Refused, &[], Some(&SystemClock), None);
             assert!(matches!(refused, Status::Problem(_)), "a problem stays one");
+        }
+    }
+
+    #[test]
+    fn a_pinned_day_of_sample_data_is_said_and_a_running_clock_says_no_day() {
+        let pinned = FixedClock::new("2026-11-16T08:00:00Z".parse().expect("rfc3339"));
+        for (lang, said) in [("en", "pinned"), ("de", "feste")] {
+            let texts = words(&Locale::from_posix(lang).expect("a locale"));
+            let line = status(&texts, HostState::Ready, &[], Some(&pinned), None);
+            assert!(info(&line).contains(said), "{lang}: {}", info(&line));
+            assert!(
+                info(&line).contains("2026-11-16"),
+                "{lang}: {}",
+                info(&line)
+            );
+            let running = status(&texts, HostState::Ready, &[], Some(&SystemClock), None);
+            assert!(!info(&running).contains(said), "{lang}: {}", info(&running));
         }
     }
 
@@ -136,7 +171,7 @@ mod tests {
             &texts,
             HostState::Ready,
             &[],
-            false,
+            None,
             Some("no answer: socket x"),
         );
         assert!(matches!(&down, Status::Problem(t) if t == "no answer: socket x"));
@@ -147,7 +182,7 @@ mod tests {
         for lang in ["en", "de"] {
             let texts = words(&Locale::from_posix(lang).expect("a locale"));
             let lack = ["side".to_owned(), String::new()];
-            let line = status(&texts, HostState::Partial, &lack, false, None);
+            let line = status(&texts, HostState::Partial, &lack, None, None);
             let said = info(&line);
             assert!(said.contains("side"), "{lang}: {said}");
             assert!(

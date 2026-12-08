@@ -274,7 +274,7 @@ pub(crate) fn window_hosted(
         texts,
         comp.state,
         &comp.lacking,
-        sample,
+        sample.then_some(&*ctx.clock),
         down.as_deref(),
     )));
     Ok((widget, edit.after, scopes))

@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use fs_events::draft::Appointment;
 use fs_events::ids::person;
 use fs_events::instances::in_window;
-use fs_events::sample::{CUSTOM_OFFSET, CUSTOM_ZONE, sample};
+use fs_events::sample::{CUSTOM_OFFSET, CUSTOM_ZONE, Sample, sample};
 use fs_interfaces::forms::Form;
 use fs_types::Zone;
 
@@ -22,12 +22,43 @@ use crate::error::{Failure, SampleCode, fail};
 use crate::spec::{Relation, Span};
 use crate::value::Moment;
 
-/// The name of this source.
-const NAME: &str = "events.sample";
+/// The slugs of the one busy day of the sample (30 appointments on 2026-11-24, its overflow case). fs-events names them in its data
+/// only; a test counts them, so a renamed slug is seen.
+const BUSY_DAY_SLUGS: &str = "busy-day-";
 
-/// The adapter on the fixed sample of the contract `events`.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct EventsSample;
+/// The sample as a normal calendar looks: without the busy day.
+fn everyday() -> Sample {
+    let mut data = sample();
+    data.appointments
+        .retain(|(slug, _)| !slug.starts_with(BUSY_DAY_SLUGS));
+    data
+}
+
+/// Pattern: Adapter on the fixed sample of the contract `events`; each named set is one object (its name and its cut of the sample).
+#[derive(Clone, Copy, Debug)]
+pub struct EventsSample {
+    name: &'static str,
+    data: fn() -> Sample,
+}
+
+impl EventsSample {
+    /// `events.sample`: a normal calendar, without the busy day.
+    pub const EVERYDAY: Self = Self {
+        name: "events.sample",
+        data: everyday,
+    };
+    /// `events.busy-day`: the same with the 30 appointments of one day, for the overflow of a view.
+    pub const BUSY_DAY: Self = Self {
+        name: "events.busy-day",
+        data: sample,
+    };
+}
+
+impl Default for EventsSample {
+    fn default() -> Self {
+        Self::EVERYDAY
+    }
+}
 
 fn unsupported(what: impl Into<String>) -> Failure {
     fail(SampleCode::Unsupported, "what", what)
@@ -46,7 +77,7 @@ fn order_of(form: &Form) -> Result<Order, Failure> {
 
 impl FixedSource for EventsSample {
     fn name(&self) -> &str {
-        NAME
+        self.name
     }
 
     #[allow(clippy::unnecessary_literal_bound)] // the port says `&str`: another source may build its type at run time
@@ -76,7 +107,7 @@ impl FixedSource for EventsSample {
         };
         let rule = content::zone_of(zone.id())?;
         let (from, to) = window_utc(window, &rule);
-        let data = sample();
+        let data = (self.data)();
         let customs = HashMap::from([(CUSTOM_ZONE.to_owned(), CUSTOM_OFFSET)]);
         let viewer = person(1);
         let mut found: Vec<Entry> = Vec::new();
@@ -127,5 +158,18 @@ impl FixedSource for EventsSample {
             ctx,
             names: names(&data),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_everyday_set_leaves_out_exactly_the_thirty_of_the_busy_day() {
+        assert_eq!(
+            sample().appointments.len() - everyday().appointments.len(),
+            30
+        );
     }
 }

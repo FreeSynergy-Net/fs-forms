@@ -2,7 +2,7 @@
 //!
 //! Pattern: Registry – name -> source; `standard_fixed()` like `standard_makers()`. An unknown name is `fixed-unknown`.
 
-use super::{EventsSample, FixedSource, PersonDirectorySample};
+use super::{CalendarsSample, EventsSample, FixedSource, PersonDirectorySample};
 use crate::error::{Failure, SampleCode, fail};
 
 /// Name -> fixed source.
@@ -58,6 +58,8 @@ impl Default for FixedRegistry {
 #[must_use]
 pub fn standard_fixed() -> FixedRegistry {
     FixedRegistry::new()
-        .with(Box::new(EventsSample))
+        .with(Box::new(EventsSample::EVERYDAY))
+        .with(Box::new(EventsSample::BUSY_DAY))
+        .with(Box::new(CalendarsSample))
         .with(Box::new(PersonDirectorySample))
 }

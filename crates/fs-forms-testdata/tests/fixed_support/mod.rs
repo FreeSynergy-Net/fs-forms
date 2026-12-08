@@ -18,8 +18,9 @@ pub fn anchor(period: Period) -> Anchor {
     }
 }
 
+/// The whole sample of the contract (with its busy day): these tests compare the adapter with the contract, appointment by appointment.
 pub fn wish() -> SetWish {
-    SetWish::new(FORM, "Event", 0).fixed("events.sample")
+    SetWish::new(FORM, "Event", 0).fixed("events.busy-day")
 }
 
 pub fn builder(period: Period, wish: SetWish) -> SampleBuilder {

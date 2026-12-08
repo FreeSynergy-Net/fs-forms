@@ -51,7 +51,7 @@ pub use defaults::{DEFAULT_COUNT, DEFAULT_DISTINCT};
 pub use described::{DEFAULT_SEED, SourceSpec};
 pub use error::{Failure, SampleCode};
 pub use fixed::{
-    EventsSample, FixedRegistry, FixedSlice, FixedSource, Names, PackageRecords,
+    CalendarsSample, EventsSample, FixedRegistry, FixedSlice, FixedSource, Names, PackageRecords,
     PersonDirectorySample, standard_fixed,
 };
 pub use fs_interfaces::module::{ProviderKind, SAMPLE_PROVIDER};

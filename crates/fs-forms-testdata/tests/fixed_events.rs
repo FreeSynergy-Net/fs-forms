@@ -249,13 +249,18 @@ fn an_iri_without_a_name_is_an_error_not_an_iri_on_the_screen() {
 fn the_registry_names_the_adapters_of_the_contracts() {
     assert_eq!(
         standard_fixed().names(),
-        vec!["events.sample", "person-directory.sample"]
+        vec![
+            "calendars.sample",
+            "events.busy-day",
+            "events.sample",
+            "person-directory.sample"
+        ]
     );
 }
 
 #[test]
 fn an_unknown_name_is_fixed_unknown() {
-    let err = builder(Period::Month(2026, 11), wish().fixed("calendars.sample"))
+    let err = builder(Period::Month(2026, 11), wish().fixed("no-such.sample"))
         .build()
         .expect_err("unknown");
     assert_eq!(err.code(), SampleCode::FixedUnknown);

@@ -18,6 +18,11 @@ pub type Moment = DateTime<Utc>;
 pub trait Clock: Send + Sync + Debug {
     /// The moment the view takes as now.
     fn now(&self) -> Moment;
+
+    /// The moment this clock always says; `None` for a clock that runs. A view of made-up data says a pinned day.
+    fn pinned(&self) -> Option<Moment> {
+        None
+    }
 }
 
 /// The real wall clock. The only place of the host that reads it.
@@ -47,6 +52,10 @@ impl FixedClock {
 impl Clock for FixedClock {
     fn now(&self) -> Moment {
         self.0
+    }
+
+    fn pinned(&self) -> Option<Moment> {
+        Some(self.0)
     }
 }
 

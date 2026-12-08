@@ -93,6 +93,8 @@ pub struct PlaceView {
     pub elem: String,
     /// The frontend placed here (`block` is then `frontend`); `None` for a block.
     pub embed: Option<EmbedView>,
+    /// The element id of the frame this place stands in; `None` = a place of the page.
+    pub inside: Option<String>,
 }
 
 /// One page.

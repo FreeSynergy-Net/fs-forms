@@ -10,28 +10,21 @@
 //!
 //! Pattern: Adapter (the binding of a slot in, the action view out), applied only where the description has no action yet.
 
-use fs_forms_layout::{BindFrom, BlockDoc, ElemId, Layout, PlaceNode};
+use fs_forms_layout::{BindFrom, BlockDoc, ElemId, Layout};
 
 use crate::form_at::SourceId;
 use crate::view::ActionView;
 use crate::word_key::word_key;
 
-/// One placed block with its element id.
+/// One placed block with its element id, also inside frames.
 fn blocks_of(layout: &Layout) -> Vec<(&ElemId, &BlockDoc)> {
-    let mut out = Vec::new();
-    for page in &layout.doc().pages {
-        for b in &page.v.blocks {
-            if let Some(e) = &b.elem {
-                out.push((e, &b.v));
-            }
-        }
-        for n in &page.v.places {
-            if let (PlaceNode::Block(b), Some(e)) = (&n.v, &n.elem) {
-                out.push((e, b));
-            }
-        }
-    }
-    out
+    layout
+        .doc()
+        .pages
+        .iter()
+        .flat_map(|p| p.v.leaves())
+        .filter_map(|l| l.elem.as_ref().map(|e| (e, l.v)))
+        .collect()
 }
 
 /// The actions the bindings of the placed blocks make that no `[[action]]` of `existing` already makes (same place, same trigger).

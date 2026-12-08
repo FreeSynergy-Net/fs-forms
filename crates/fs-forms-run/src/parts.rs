@@ -26,6 +26,14 @@ pub(crate) enum Part {
         title: Option<String>,
         info: PlaceInfo,
     },
+    /// A frame this host runs, with the parts of its places.
+    Frame {
+        place: String,
+        elem: String,
+        frame: String,
+        info: PlaceInfo,
+        children: Vec<Part>,
+    },
     /// Not drawn: the name of the part and one line per code.
     Locked { name: String, lines: Vec<String> },
     /// An empty page with its sentence.
@@ -36,6 +44,28 @@ pub(crate) enum Part {
         head: String,
         child: Embedded,
     },
+}
+
+impl Part {
+    /// The placement (the name of a locked part; `""` for an empty page).
+    pub(crate) fn place(&self) -> &str {
+        match self {
+            Self::Block { place, .. } | Self::Frame { place, .. } | Self::Panel { place, .. } => {
+                place
+            }
+            Self::Locked { name, .. } => name,
+            Self::Empty(_) => "",
+        }
+    }
+
+    /// This part and everything inside it, a frame before its children.
+    pub(crate) fn walk(&self) -> Vec<&Part> {
+        let mut out = vec![self];
+        if let Self::Frame { children, .. } = self {
+            out.extend(children.iter().flat_map(Part::walk));
+        }
+        out
+    }
 }
 
 /// The sentence of a code, with the code and its parameters behind it; a code without a sentence is shown as itself.
@@ -97,6 +127,19 @@ pub(crate) fn parts_with(texts: &Mf2Texts, nodes: &[Node], panels: &Panels) -> V
                     source: *source,
                     title: title.clone(),
                     info: info.clone(),
+                },
+                Node::Frame {
+                    place,
+                    elem,
+                    frame,
+                    info,
+                    children,
+                } => Part::Frame {
+                    place: place.clone(),
+                    elem: elem.clone(),
+                    frame: frame.clone(),
+                    info: info.clone(),
+                    children: parts_with(texts, children, panels),
                 },
                 Node::Locked { place, codes } => Part::Locked {
                     name: place.clone().unwrap_or_default(),

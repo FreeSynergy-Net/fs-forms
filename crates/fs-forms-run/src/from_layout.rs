@@ -116,6 +116,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         notices.push(Coded::new("host-notice-style-unknown").with("style", name));
     }
     notices.extend(crate::scope_template::notices(layout));
+    notices.extend(crate::frame_run::notices(layout));
     let mut actions: Vec<ActionView> = doc
         .actions
         .iter()

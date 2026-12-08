@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- The frame `tabs` inside a page is run: a set of named children shown by an exchangeable look (`look`), the names at `position` top, bottom, left or right. With `from = "records"` there is one tab per record of the `select` at `names`; choosing a tab is the choice of the page, and the one child at `tab` shows the chosen record. The host now walks the tree of places (blocks inside a frame are fed and bound), runs frames through one registry (`frame_run`; any other frame says it cannot be drawn yet, as before) and says unknown settings. `from = "places"` is not built. `PlaceView` has the new field `inside`, `Node` the variant `Frame`. Needs fs-components with the tabs frame (block contract 0.14.0), which is not tagged yet: the pins move with that tag. NOT seen in a real window (headless pictures only). Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Reiter (`tabs`) auf einer Seite werden gezeichnet, z. B. ein Reiter je Board; die Namen stehen oben, unten, links oder rechts. Unbekannte Einstellungen werden gemeldet. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.3.0
 - fs-rpc 0.5 and fs-components v0.3.1 (was fs-rpc 0.4 and v0.2.5). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: fs-rpc 0.5 und fs-components v0.3.1. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).

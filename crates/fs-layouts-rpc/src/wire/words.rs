@@ -32,23 +32,17 @@ macro_rules! shared {
         }
     )*};
 }
-shared!(OnWhat, Navigation, Trigger, Confirm, OrderBy);
+shared!(
+    OnWhat, Navigation, Trigger, Confirm, OrderBy, Field, Position
+);
 words!(FilterOp { And => "and", Or => "or", Not => "not", Xor => "xor", Is => "is" });
 words!(FilterCond { Equals => "equals", AnyOf => "any-of", Range => "range", IsEmpty => "is-empty", Term => "term" });
 words!(Origin { Package => "package", Person => "person", Import => "import" });
 words!(OverlayState { Applied => "applied", Conflict => "conflict", Orphaned => "orphaned", Off => "off" });
-words!(Position { Before => "before", After => "after", FirstChild => "first-child", LastChild => "last-child" });
 words!(Cause {
     TargetRemoved => "target-removed", TargetChanged => "target-changed", AnchorRemoved => "anchor-removed",
     FieldUnknown => "field-unknown", TypeMismatch => "type-mismatch", Locked => "locked", ResultInvalid => "result-invalid",
     AllowlistWidened => "allowlist-widened",
-});
-words!(Field {
-    TitleKey => "title-key", Style => "style", LabelKey => "label-key", Shortcut => "shortcut", OnWhat => "on-what",
-    Command => "command", View => "view", TextKey => "text-key", Frame => "frame", Navigation => "navigation", Block => "block",
-    Source => "source", Path => "path", Role => "role", Name => "name", Scheme => "scheme", Message => "message",
-    Grouping => "grouping", SearchKind => "search-kind", Descending => "descending", Value => "value", Low => "low", High => "high",
-    Trigger => "trigger", Confirm => "confirm", Workflow => "workflow", Range => "range", DataType => "data-type",
 });
 
 words!(LogAction {

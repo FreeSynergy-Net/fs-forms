@@ -140,7 +140,8 @@ pub fn form_for(view: &SettingsView, words: &Say, filter: &OwnerFilter) -> FormD
         })
         .collect();
     let mut data = FormData::read_only(declared, rows);
-    data.source = 1;
+    // no source number here: the host does not know which `[[source]]` of the window it serves (`source` 0 = every one of its own; a
+    // `CompositeRecords` gives the rows the numbers of their part)
     DATA_TYPE.clone_into(&mut data.data_type);
     // the heads are words of the description (`channel-label`, `field-<name>`, see `head_words`), not of this adapter
     data.columns = [

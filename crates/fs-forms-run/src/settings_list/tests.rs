@@ -178,3 +178,20 @@ fn the_source_serves_the_filter_it_was_given() {
         .expect("connects");
     assert_eq!(records.forms()[0].rows.len(), 2);
 }
+
+#[test]
+fn as_one_part_among_several_the_rows_stand_at_the_source_of_the_part() {
+    let host = SettingsSources::new(view, no_words());
+    let records = host
+        .connect("settings@>=0.1, <0.2", None, Path::new("x"))
+        .expect("connects");
+    let at = crate::SourceId::from_layout(3);
+    let window = crate::CompositeRecords::new(vec![crate::RecordsPart::new([at], records)])
+        .expect("one part");
+    let got: Vec<(u32, usize)> = window
+        .forms()
+        .iter()
+        .map(|d| (d.source, d.rows.len()))
+        .collect();
+    assert_eq!(got, [(3, 5)]);
+}

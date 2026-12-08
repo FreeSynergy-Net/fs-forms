@@ -13,9 +13,9 @@ use crate::doc::{
 use crate::place::{AttrDoc, PlaceNode};
 use crate::shim::Coded;
 use crate::template::{Fill, Template};
+use crate::template_names::ParamName;
 
-/// The word of the host: it passes through unchanged.
-const HOST_WORD: &str = "selected-list";
+/// The word of the host as written: it passes through unchanged.
 const HOST_TEXT: &str = "{selected-list}";
 
 struct Words<'a> {
@@ -23,7 +23,7 @@ struct Words<'a> {
     fill: &'a Fill,
     out: &'a mut Vec<Coded<LayoutCode>>,
     /// The words met so far.
-    seen: BTreeSet<String>,
+    seen: BTreeSet<ParamName>,
 }
 
 impl Words<'_> {
@@ -33,18 +33,20 @@ impl Words<'_> {
             return;
         }
         let source = ParamSource::new("word", text.as_str());
-        if source.is_valid() {
-            self.seen
-                .extend(source.vars().into_iter().map(str::to_owned));
-        }
-        let declared = |n: &str| self.template.params.iter().any(|p| p.name == n);
         let unknown: Vec<String> = if source.is_valid() {
-            source
+            // the grammar gives no empty name and none with a brace, so every one parses
+            let names: Vec<ParamName> = source
                 .vars()
                 .into_iter()
-                .filter(|v| *v != HOST_WORD && !declared(v))
-                .map(|v| format!("{{{v}}}"))
-                .collect()
+                .filter_map(ParamName::parse)
+                .collect();
+            let unknown = names
+                .iter()
+                .filter(|n| !n.is_host() && !self.template.declares(n))
+                .map(|n| format!("{{{n}}}"))
+                .collect();
+            self.seen.extend(names);
+            unknown
         } else {
             vec![text.clone()]
         };
@@ -59,12 +61,13 @@ impl Words<'_> {
             }
             return;
         }
-        let values = &self.fill.values;
+        let fill = self.fill;
         let filled = source.expand(|n| {
-            if n == HOST_WORD {
+            let name = ParamName::parse(n)?;
+            if name.is_host() {
                 Some(HOST_TEXT)
             } else {
-                values.get(n).map(String::as_str)
+                fill.written(&name)
             }
         });
         if let Some(filled) = filled {
@@ -192,7 +195,7 @@ pub(crate) fn fill_words(
     template: &Template,
     fill: &Fill,
     out: &mut Vec<Coded<LayoutCode>>,
-) -> BTreeSet<String> {
+) -> BTreeSet<ParamName> {
     let mut w = Words {
         template,
         fill,

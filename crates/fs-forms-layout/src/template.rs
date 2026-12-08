@@ -1,55 +1,89 @@
 //! Templates and fills: a template is a stored layout with declared words, a fill names one and gives the words their values.
 //!
-//! Pattern: Prototype – a template is a checked-in description that [`expand`](crate::expand) copies and fills; the copy is made
+//! Pattern: Prototype – a template is a checked-in description that [`Template::expand`] copies and fills; the copy is made
 //! once at import, not at each use. The templates are found through a Registry ([`Templates`]).
 
-use std::collections::BTreeMap;
+mod expand;
+mod fill;
+
+pub use fill::Fill;
 
 use semver::{Version, VersionReq};
 
 use crate::check_text::range_bounds;
 use crate::codes::LayoutCode;
-use crate::doc::{Item, LayoutDoc, MessageDoc};
-use crate::ids::FrontendKey;
-use crate::overlay::OpKind;
+use crate::doc::LayoutDoc;
 use crate::shim::Coded;
+use crate::template_names::{ParamName, TemplateId};
 
 /// One declared word of a template.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParamDecl {
-    /// The name, written `{name}` in the strings of the template.
-    pub name: String,
-    /// One line that says what to put there.
-    pub doc: String,
+    name: ParamName,
+    doc: String,
 }
 
-/// A template: a description whose strings (outside the messages) may carry `{param}`. Its id is `doc.key.frontend`;
-/// `doc.key.extends` is empty (a template belongs to no program).
+impl ParamDecl {
+    /// A word and one line that says what to put there.
+    #[must_use]
+    pub fn new(name: ParamName, doc: String) -> Self {
+        Self { name, doc }
+    }
+
+    /// The name, written `{name}` in the strings of the template.
+    #[must_use]
+    pub fn name(&self) -> &ParamName {
+        &self.name
+    }
+
+    /// The line that says what to put there.
+    #[must_use]
+    pub fn doc(&self) -> &str {
+        &self.doc
+    }
+}
+
+/// A template: a description whose strings (outside the messages) may carry `{param}`. Its id is the frontend name of the
+/// description; the program of the description is empty (a template belongs to no program).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Template {
-    /// The description with its words.
-    pub doc: LayoutDoc,
-    /// Its version.
-    pub version: Version,
-    /// The declared words; one that is still there after the ops of a fill must get a value.
-    pub params: Vec<ParamDecl>,
+    id: TemplateId,
+    doc: LayoutDoc,
+    version: Version,
+    params: Vec<ParamDecl>,
 }
 
 impl Template {
+    /// The description with its words, its version and the declared words. A word that is still there after the ops of a fill
+    /// must get a value. `None` when the frontend name of `doc` is no [`TemplateId`].
+    #[must_use]
+    pub fn new(doc: LayoutDoc, version: Version, params: Vec<ParamDecl>) -> Option<Self> {
+        Some(Self {
+            id: TemplateId::parse(&doc.key.frontend)?,
+            doc,
+            version,
+            params,
+        })
+    }
+
     /// The id a fill names in `uses`.
     #[must_use]
-    pub fn id(&self) -> &str {
-        &self.doc.key.frontend
+    pub fn id(&self) -> &TemplateId {
+        &self.id
+    }
+
+    /// Does the template declare this word?
+    #[must_use]
+    pub fn declares(&self, name: &ParamName) -> bool {
+        self.params.iter().any(|p| &p.name == name)
     }
 }
 
 /// `uses = "manager@>=1.0, <2.0"`: an id and a version range.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TemplateRef {
-    /// Template id.
-    pub id: String,
-    /// Accepted versions.
-    pub range: VersionReq,
+    id: TemplateId,
+    range: VersionReq,
 }
 
 impl TemplateRef {
@@ -59,27 +93,10 @@ impl TemplateRef {
         let bounds = range_bounds(text)?;
         let (_, req) = crate::check_text::split_range(text);
         Some(Self {
-            id: bounds.name.to_owned(),
+            id: TemplateId::parse(bounds.name)?,
             range: VersionReq::parse(req).ok()?,
         })
     }
-}
-
-/// A fill: what one program says about a template.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Fill {
-    /// The template it uses.
-    pub uses: TemplateRef,
-    /// Program and frontend name of the result.
-    pub key: FrontendKey,
-    /// The values of the words.
-    pub values: BTreeMap<String, String>,
-    /// Deviations from the template, in the order they act.
-    pub ops: Vec<Item<OpKind>>,
-    /// Its texts; one with the key and language of a template text replaces it.
-    pub messages: Vec<Item<MessageDoc>>,
-    /// The section `[sample]` as text, as in [`LayoutDoc::sample`].
-    pub sample: Option<String>,
 }
 
 /// Pattern: Registry – finds a template by id and version range.
@@ -105,7 +122,7 @@ impl TemplateRegistry {
 
 impl Templates for TemplateRegistry {
     fn find(&self, r: &TemplateRef) -> Result<&Template, Coded<LayoutCode>> {
-        let of_id = || self.0.iter().filter(|t| t.id() == r.id);
+        let of_id = || self.0.iter().filter(|t| t.id == r.id);
         if let Some(t) = of_id()
             .filter(|t| r.range.matches(&t.version))
             .max_by(|a, b| a.version.cmp(&b.version))

@@ -53,6 +53,7 @@ action-arg-from-record = The gesture does not carry a value the command must hav
 mark-not-drawn = This view cannot show who is an AI, so it does not show these records
 form-channel-unmapped = The module leaves a required channel of the form unmapped
 form-basic-mismatch = A field of the module does not fit the kind of the channel
+ref-kind-unknown = A field of the module refers to a kind of record nobody here knows
 form-no-component = No block draws this form; the fallback is shown
 host-notice-frame-not-built = This frame cannot be drawn yet; what is inside it is not shown in this version
 frame-records-one-child = Tabs with one name per record need exactly one place for what the chosen record shows

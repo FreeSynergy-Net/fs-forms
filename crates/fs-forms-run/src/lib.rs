@@ -56,6 +56,7 @@ mod head_words;
 mod heads_use;
 pub mod history;
 mod host_word;
+pub mod known_types;
 mod lanes;
 mod link;
 mod made;

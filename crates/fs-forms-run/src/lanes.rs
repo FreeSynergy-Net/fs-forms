@@ -18,7 +18,7 @@ use fs_components_core::form_read::FormInput;
 use fs_components_kanban::{LaneHead, LanePlan};
 use fs_forms_bind::SlotRole;
 
-use crate::feed::{Feed, HeadsRef};
+use crate::feed::{Feed, HeadsRef, Want};
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::{FormData, empty_input, input_of};
 use crate::heads_use::{Got, HEADS_USES};
@@ -210,10 +210,31 @@ pub(crate) fn placed_at(
     out
 }
 
-/// Puts what the lanes have to say into the window: the codes of every block with a feed of heads become locks of single slots of its
-/// place (the block is still drawn; the window draws a `partial-notice`). True when a place got one.
+/// A source of heads that follows a choice of the page and was not read: at window open nothing is chosen, so nothing is missing
+/// (`lanes:column:{selected-list}`, the columns of the board nobody chose yet). A source with a reported problem is not waiting.
+///
+/// Pattern: Specification (one predicate over the want, the forms and the problems of the source).
+fn waits_for_choice(wants: &[Want], records: &dyn Records, h: &HeadsRef) -> bool {
+    wants.iter().any(|w| w.n == h.source && w.follows.is_some())
+        && records.forms().iter().all(|d| d.source != h.source)
+        && records
+            .source_problems()
+            .iter()
+            .all(|(n, _)| *n != h.source)
+}
+
+/// Puts what the lanes have to say into the window, WHEN IT OPENS (nothing is chosen yet): the codes of every block with a feed of
+/// heads become locks of single slots of its place (the block is still drawn; the window draws a `partial-notice`). A head that only
+/// [waits for a choice](waits_for_choice) says nothing; a lock the plan has on its slot is still said. True when a place got one.
 pub(crate) fn show_notices(view: &mut View, records: &dyn Records) -> bool {
-    let feeds = view.feeds_now();
+    let mut feeds = view.feeds_now();
+    for feed in &mut feeds {
+        let locks = &feed.slot_locks;
+        feed.heads.retain(|h| {
+            locks.iter().any(|c| about_heads(c, &h.slot))
+                || !waits_for_choice(&view.wants, records, h)
+        });
+    }
     let mut any = false;
     for place in view.pages.iter_mut().flat_map(|p| p.places.iter_mut()) {
         for c in placed_at(records, (&place.block, place.source), &feeds).notices {
@@ -244,3 +265,6 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod waiting_tests;

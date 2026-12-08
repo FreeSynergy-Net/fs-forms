@@ -96,6 +96,9 @@ impl Records for Shared {
     fn unavailable(&self) -> Option<String> {
         self.cache.unavailable()
     }
+    fn source_problems(&self) -> Vec<(u32, Coded)> {
+        self.cache.source_problems()
+    }
     fn history(&self) -> UndoState {
         self.cache.history()
     }

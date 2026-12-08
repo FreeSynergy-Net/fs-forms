@@ -13,7 +13,6 @@ use crate::blocks::Blocks;
 use crate::compose::compose;
 use crate::error::{EXIT_CONTRACT, HostError};
 use crate::file::FileLink;
-use crate::form_check::lock_misfits;
 use crate::link::{LayoutLink, SocketLink};
 use crate::settings_open::SettingsOpener;
 use crate::sources::{NoSources, Sources};
@@ -159,15 +158,14 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
                 crate::open_described(c, &view, layout.as_ref(), &texts, &running, sources);
             // real or sample records (or a source that is not there) make "data sources are not connected in this version" untrue
             if opened.connected || opened.notice.is_some() || opened.records.is_sample() {
-                view.notices
-                    .retain(|n| n.code != "host-notice-no-providers");
+                view.providers_connected();
             }
             view.notices.extend(opened.notice);
             if let Some(root) = &c.description {
                 let program = (c.extends.as_str(), locale.primary());
                 crate::other_views::add(&mut view, (root, frontend_places), program);
             }
-            misfit = lock_misfits(&mut view, opened.records.as_ref());
+            misfit = view.lock_misfits(opened.records.as_ref());
             // the lane list that cannot be used is said in the place (a slot lock), never left out silently
             crate::lanes::show_notices(&mut view, opened.records.as_ref());
             crate::unsaid::show_notices(&mut view, opened.records.as_ref());

@@ -243,9 +243,7 @@ impl View {
     #[must_use]
     pub fn feeds_now(&self) -> Vec<crate::feed::Feed> {
         let locks = |block: &str, source: u32| {
-            self.pages
-                .iter()
-                .flat_map(|p| &p.places)
+            self.places()
                 .find(|pl| {
                     pl.block == block
                         && (pl.source == SourceId::UNSAID || pl.source.number() == source)

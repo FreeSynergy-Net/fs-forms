@@ -38,8 +38,7 @@ pub(super) struct Built {
 
 /// A frontend that has a module (a grip of its own) is connected: the notice "data sources are not connected" is no longer true.
 pub(super) fn connected(mut view: View) -> View {
-    view.notices
-        .retain(|n| n.code != "host-notice-no-providers");
+    view.providers_connected();
     view
 }
 

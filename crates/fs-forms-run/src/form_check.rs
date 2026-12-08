@@ -160,15 +160,17 @@ fn problems_at(block: &str, records: &dyn Records, source: SourceId) -> Vec<Code
     }
 }
 
-/// Locks every place whose block does not fit the form of the module (the lock carries the codes); true when one was locked.
-pub(crate) fn lock_misfits(view: &mut View, records: &dyn Records) -> bool {
-    let mut any = false;
-    for place in view.pages.iter_mut().flat_map(|p| p.places.iter_mut()) {
-        let codes = problems_at(&place.block, records, place.source);
-        any |= !codes.is_empty();
-        place.locks.extend(codes);
+impl View {
+    /// Locks every place whose block does not fit the form of the module (the lock carries the codes); true when one was locked.
+    pub(crate) fn lock_misfits(&mut self, records: &dyn Records) -> bool {
+        let mut any = false;
+        for place in self.places_mut() {
+            let codes = problems_at(&place.block, records, place.source);
+            any |= !codes.is_empty();
+            place.locks.extend(codes);
+        }
+        any
     }
-    any
 }
 
 /// One result of the match for `--check`: the code and whether it is red (a block locked, exit 3) or yellow (a message, exit 0).

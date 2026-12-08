@@ -22,9 +22,9 @@ use crate::write::fixture::{FakeWriter, data, records};
 struct Spy(Arc<AtomicUsize>);
 
 impl StyleSource for Spy {
-    fn current(&self) -> StyleId {
+    fn current(&self) -> fs_components_styles::ChosenStyle {
         self.0.fetch_add(1, Ordering::SeqCst);
-        StyleId::Admin
+        StyleId::Admin.into()
     }
 }
 

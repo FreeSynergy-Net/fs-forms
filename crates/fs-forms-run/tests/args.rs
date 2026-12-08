@@ -78,7 +78,9 @@ fn the_style_set_for_the_program_is_a_style_name_and_a_wrong_one_is_a_message() 
         panic!("not a window");
     };
     assert_eq!(
-        c.style.map(fs_components_styles::StyleId::name),
+        c.style
+            .as_ref()
+            .map(fs_components_styles::StyleName::as_str),
         Some("apple")
     );
     let Ok(Command::Window(none)) = parse(&words("--description x")) else {

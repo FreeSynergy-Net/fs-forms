@@ -161,7 +161,7 @@ fn a_command_that_does_not_ask_the_flag_gets_date_fields() {
         &ctx,
         "calendar-grid",
         ("block:month/main", SourceId::from_layout(1)),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         &PlaceInfo::default(),
     );
     let ask = question(&drawn);

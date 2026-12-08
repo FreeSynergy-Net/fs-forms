@@ -184,8 +184,9 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
             (View::default(), failure(&e), none, system)
         }
     };
+    // before the window is made: its sheets are read from the style chosen here
     let program_style = std::sync::Arc::new(crate::style::StyleCell::new(
-        c.style.unwrap_or(fs_components_styles::StyleId::Admin),
+        crate::looks_apply::apply(c, view.style.as_deref()),
     ));
     let settings = sources.settings_port().map(|port| {
         let surfaces = std::sync::Arc::new(BlincSurfaces::default());

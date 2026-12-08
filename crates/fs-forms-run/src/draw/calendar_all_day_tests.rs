@@ -47,7 +47,7 @@ pub(super) fn edited(writer: &Arc<FakeWriter>, start: &str, end: &str, all_day: 
         &ctx,
         "calendar-grid",
         ("block:month/main", SourceId::from_layout(1)),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         &PlaceInfo::default(),
     )
 }
@@ -204,7 +204,7 @@ fn the_flag_and_the_ends_are_the_fields_the_module_maps_to_the_relation() {
         &ctx,
         "calendar-grid",
         ("block:month/main", SourceId::from_layout(1)),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         &PlaceInfo::default(),
     );
     let mut ask = question(&drawn);

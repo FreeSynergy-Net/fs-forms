@@ -77,7 +77,7 @@ pub(super) fn ctx_with(skip: Option<&str>) -> Ctx {
     let mut data = crate::write::fixture::data();
     forms[0].name().clone_into(&mut data.declared.form.name);
     Ctx {
-        style: Arc::new(|| StyleId::Craft),
+        style: Arc::new(|| StyleId::Craft.into()),
         records: Arc::new(Planning(decl, naming, Arc::new(vec![data]))),
         say: Arc::new(|key: &str| key.to_owned()),
         actions: Arc::new(vec![

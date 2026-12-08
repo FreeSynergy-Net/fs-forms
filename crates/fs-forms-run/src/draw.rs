@@ -22,7 +22,7 @@ use fs_components::blinc::theme::{ColorScheme, ThemeState};
 use fs_components::views;
 use fs_components_core::form_read::FormInput;
 use fs_components_core::form_view::{BlincFormView, BlincMounted, DrawCtx};
-use fs_components_styles::StyleId;
+use fs_components_styles::ChosenStyle;
 use fs_components_widgets::select;
 use fs_components_words::{DateNames, Locale};
 
@@ -52,7 +52,7 @@ pub(crate) struct Slot {
     info: PlaceInfo,
     /// The element id of the placement: two placements of one block are two components, each with the gate of its own place.
     elem: String,
-    look: (StyleId, bool),
+    look: (ChosenStyle, bool),
     mounted: Arc<dyn BlincMounted>,
 }
 
@@ -63,7 +63,7 @@ pub(crate) type MountSlot = Arc<mounts::Mounts>;
 #[derive(Clone)]
 pub(crate) struct Ctx {
     /// The style of the window NOW (asked at every drawing).
-    pub style: Arc<dyn Fn() -> StyleId + Send + Sync>,
+    pub style: Arc<dyn Fn() -> ChosenStyle + Send + Sync>,
     pub records: Arc<dyn Records>,
     pub say: Arc<dyn SayWith>,
     /// The `[[action]]`s of the description: only what they name is unlocked.
@@ -126,7 +126,7 @@ pub(crate) fn draw_ctx(
     ctx: &Ctx,
     block: &str,
     (elem, source): (&str, SourceId),
-    look: (StyleId, bool),
+    look: (ChosenStyle, bool),
     info: &PlaceInfo,
 ) -> DrawCtx {
     let form = crate::blocks::forms_of(block)
@@ -142,7 +142,7 @@ pub(crate) fn draw_ctx(
     let shown = info.clone();
     DrawCtx::new(
         info.clone(),
-        look,
+        (look.0.style().id, look.1),
         crate::place_words::says(say, info),
         ctx.locale.clone(),
         Arc::new(SelectionWrite {
@@ -165,6 +165,7 @@ pub(crate) fn draw_ctx(
         }),
         Arc::new(move || narrowed(input_for(&*records, (&block, source), &feeds), &shown)),
     )
+    .with_style(look.0.style())
     .with_overlays(ctx.overlays.clone())
     .with_dates(ctx.dates.clone())
     .with_clock(Arc::new(ClockPort(ctx.clock.clone())))

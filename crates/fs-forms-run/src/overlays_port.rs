@@ -12,7 +12,7 @@ use fs_components_app::{AskEnv, AskWords, BlincOverlays};
 use fs_components_core::overlays::Overlays as _;
 use fs_components_fields::Look;
 use fs_components_mf2::Mf2Texts;
-use fs_components_styles::StyleId;
+use fs_components_styles::ChosenStyle;
 use fs_components_words::{Locale, Localized};
 
 use crate::after_write::AfterWrite;
@@ -67,15 +67,18 @@ fn said(texts: &Mf2Texts, actions: &[ActionView], key: &str) -> Option<String> {
 }
 
 /// The look of a dialog right now: the style of the window and its scheme, both asked again at each opening (never fixed at the making).
-pub(crate) fn look_now(style: &Arc<dyn Fn() -> StyleId + Send + Sync>, dark: fn() -> bool) -> Look {
-    Look::new(style(), dark())
+pub(crate) fn look_now(
+    style: &Arc<dyn Fn() -> ChosenStyle + Send + Sync>,
+    dark: fn() -> bool,
+) -> Look {
+    Look::of(style().style(), dark())
 }
 
 /// The overlays of one window. `style` is asked at each opening; `after` fires after an "Undo" that was taken.
 pub(crate) fn overlays(
     locale: &Locale,
     actions: &[ActionView],
-    style: Arc<dyn Fn() -> StyleId + Send + Sync>,
+    style: Arc<dyn Fn() -> ChosenStyle + Send + Sync>,
     (records, after): (Arc<dyn Records>, AfterWrite),
 ) -> Arc<BlincOverlays> {
     let (texts, actions) = (crate::words::words(locale), actions.to_vec());
@@ -257,16 +260,18 @@ mod look_tests {
 
     #[test]
     fn the_look_of_a_dialog_follows_the_style_and_the_scheme_at_each_opening() {
-        let cell = Arc::new(std::sync::Mutex::new(StyleId::Admin));
+        use fs_components_styles::{ChosenStyle, StyleId};
+        let cell = Arc::new(std::sync::Mutex::new(ChosenStyle::from(StyleId::Admin)));
         let c = cell.clone();
-        let style: Arc<dyn Fn() -> StyleId + Send + Sync> = Arc::new(move || *c.lock().unwrap());
+        let style: Arc<dyn Fn() -> ChosenStyle + Send + Sync> =
+            Arc::new(move || *c.lock().unwrap());
         DARK.store(false, Ordering::SeqCst);
         let l = look_now(&style, dark_now);
         assert!(std::ptr::eq(l.style, Look::new(StyleId::Admin, false).style) && !l.dark);
         DARK.store(true, Ordering::SeqCst);
         let l = look_now(&style, dark_now);
         assert!(std::ptr::eq(l.style, Look::new(StyleId::Admin, true).style) && l.dark);
-        *cell.lock().unwrap() = StyleId::Craft;
+        *cell.lock().unwrap() = StyleId::Craft.into();
         let l = look_now(&style, dark_now);
         assert!(std::ptr::eq(l.style, Look::new(StyleId::Craft, true).style) && l.dark);
     }

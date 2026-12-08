@@ -23,7 +23,7 @@ use crate::records::{NoRecords, Records};
 use crate::repaint::BlincRepaint;
 use crate::settings_open::SettingsOpener;
 use crate::standard::Host;
-use crate::style::{StyleCell, StyleSource, resolve};
+use crate::style::{StyleCell, StyleSource, described};
 use crate::view::View;
 
 mod board_words;
@@ -55,19 +55,20 @@ pub(crate) fn ctx_of(
         kanban_words(texts, locale, &view.heads),
         records.module_words().map(|m| m.in_locale(locale)),
     );
-    let named = view.style.clone();
+    // the style of the description is looked up once, the one of the program at every drawing
+    let named = described(&crate::looks::Looks::of_machine(), view.style.as_deref());
     let overlays = crate::overlays_port::overlays(
         locale,
         &view.actions,
         {
-            let (named, program_style) = (named.clone(), program_style.clone());
-            Arc::new(move || resolve(named.as_deref(), program_style.current()))
+            let program_style = program_style.clone();
+            Arc::new(move || named.unwrap_or_else(|| program_style.current()))
         },
         (Arc::clone(&records), after_write.clone()),
     );
     Ctx {
         overlays,
-        style: Arc::new(move || resolve(named.as_deref(), program_style.current())),
+        style: Arc::new(move || named.unwrap_or_else(|| program_style.current())),
         records,
         say: Arc::new(said),
         actions: Arc::new(view.actions.clone()),

@@ -7,9 +7,10 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use fs_interfaces::module::{
-    ChangeKind, ChangesQuery, Invocation, ModuleCore, PageQuery, Refusal, StepRef, Value,
+    ChangeKind, ChangesQuery, Invocation, ModuleCore, ModuleRead, PageQuery, Refusal, StepRef,
+    Value,
 };
-use module_support::{BARS, LANE, bars_with_writes, calendar, cx, module, run};
+use module_support::{BARS, LANE, apply, at, bars_with_writes, calendar, cx, module, run};
 
 fn call(command: &str, record: Option<&str>, args: &[(&str, &str)]) -> Invocation {
     let mut i = Invocation::default();
@@ -46,17 +47,16 @@ fn nothing_goes_out_but_what_the_feed_tells_in_process() {
     // One runtime for the whole block: the runtime itself opens descriptors, the module must open none.
     let fds = run(async {
         let fds = open_files();
-        let done = m
-            .apply(&cx("p"), call("move", Some(&key), &MOVE))
-            .await
-            .unwrap();
-        let _ = refused(
-            m.apply(&cx("p"), call("move", Some(&key), &[("zz", "x")]))
-                .await,
-        );
-        m.revert(&cx("p"), &done.change.unwrap().activity, StepRef::default())
-            .await
-            .unwrap();
+        let done = apply(&m, call("move", Some(&key), &MOVE)).await.unwrap();
+        let _ = refused(apply(&m, call("move", Some(&key), &[("zz", "x")])).await);
+        m.revert(
+            &cx("p"),
+            &done.change.unwrap().activity,
+            StepRef::default(),
+            at(),
+        )
+        .await
+        .unwrap();
         (fds, open_files())
     });
     assert_eq!(

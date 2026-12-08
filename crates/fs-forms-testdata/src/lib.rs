@@ -13,7 +13,7 @@
 //! A wish may name a fixed source instead of the generator (`fixed = "events.sample"`, see [`FixedSource`], [`standard_fixed`]): the data of a
 //! model program as the contract gives them, with display names for what they point at (`SampleSet::names`) and their fixed "now".
 //!
-//! [`SampleModule`] serves a set as a `ModuleCore` (in memory; commands run from the `writes` column of the declaration).
+//! [`SampleModule`] serves a set as a module (`ModuleRead` + `ModuleCore`, in memory; commands run from the `writes` column of the declaration).
 //!
 //! Written with the help of Claude (Anthropic). Interface status: draft (ADR 0043: pattern first, interface first).
 //!

@@ -1,10 +1,12 @@
-//! What the `writes` column of a form says about its commands: the one place that reads it.
+//! What the `writes` column of a form says about its commands: the one place that reads it, and the module's [`Declaration`] made
+//! from it.
 //!
 //! Pattern: Interpreter of the declaration (no `match` on a command name: the shape of `writes` decides) + Value object.
 
 use fs_interfaces::forms::{Art, Channel, Form};
+use fs_interfaces::module::{CommandFacts, Declaration};
 
-use crate::project::data_channels;
+use crate::project::{Table, data_channels};
 
 /// How a command runs, read from its declaration.
 #[derive(Debug, PartialEq, Eq)]
@@ -68,4 +70,38 @@ pub fn offered(form: &Form) -> (Vec<String>, Vec<String>) {
         }
     }
     (on_record, on_set)
+}
+
+/// What the module declares (`ModuleRead::declared`): EVERY command channel of its forms, also one without an effect here, so that
+/// its refusal stays the module's `unsupported` and not the wrapper's `unknown-command`. A key that two forms have is declared
+/// once, by the first table. No command is for people only (a form does not say that) and none is a read word.
+///
+/// # Panics
+/// Never: the keys are unique here, and kind and activity are not empty.
+#[must_use]
+pub fn declaration(tables: &[Table]) -> Declaration {
+    let mut facts: Vec<CommandFacts> = Vec::new();
+    for table in tables {
+        for channel in &table.form.channels {
+            if channel.arts.first() != Some(&Art::Command)
+                || facts.iter().any(|f| f.key == channel.name)
+            {
+                continue;
+            }
+            let activity = match shape(&table.form, channel) {
+                Shape::Creates(_) => "Create",
+                Shape::Changes(_) => "Update",
+                // The form does not say what happens: the AS2 base type.
+                Shape::Unknown | Shape::Nothing => "Activity",
+            };
+            // A set without a data type names its form instead.
+            let kind = if table.kind.is_empty() {
+                &table.key
+            } else {
+                &table.kind
+            };
+            facts.push(CommandFacts::new(&channel.name, kind, activity));
+        }
+    }
+    Declaration::of(facts).expect("unique keys with a kind and an activity")
 }

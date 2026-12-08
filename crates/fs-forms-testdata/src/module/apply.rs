@@ -7,6 +7,7 @@ use fs_interfaces::forms::{Art, Channel};
 use fs_interfaces::module::{
     ChangeKind, Conflict, FieldClash, Invocation, Origin, Refusal, StepRef,
 };
+use fs_types::Utc;
 use fs_types::coded::message_key;
 
 use super::declared::{self, Shape};
@@ -57,11 +58,11 @@ fn with(values: &Values, args: &[(String, String)]) -> Values {
 }
 
 impl Store {
-    /// Runs `inv`. `Ok` is the index of the entry in the log.
+    /// Runs `inv`; `at` is the instant of the stamp. `Ok` is the index of the entry in the log.
     ///
     /// # Errors
     /// The refusal of the contract: `unknown-command`, `unknown-record`, `bad-arguments`, `conflict`, `unsupported`.
-    pub fn invoke(&mut self, who: &Origin, inv: &Invocation) -> Result<usize, Refusal> {
+    pub fn invoke(&mut self, who: &Origin, inv: &Invocation, at: Utc) -> Result<usize, Refusal> {
         let step = inv.step.clone().unwrap_or_default();
         if let Some(at) = self.done.get(&(step.run.clone(), step.step.clone(), false)) {
             return Ok(*at);
@@ -140,7 +141,7 @@ impl Store {
             return Err(self.clash(table, &object, &paths, before.as_ref()));
         }
         let after = with(&before.clone().unwrap_or_default(), &args);
-        let (id, at) = self.next_id();
+        let id = self.next_id();
         let entry = Entry {
             id,
             table,
@@ -166,7 +167,13 @@ impl Store {
     ///
     /// # Errors
     /// `unknown-change` 404, or `conflict` 409 when the record changed after it.
-    pub fn revert(&mut self, who: &Origin, change: &str, step: &StepRef) -> Result<usize, Refusal> {
+    pub fn revert(
+        &mut self,
+        who: &Origin,
+        change: &str,
+        step: &StepRef,
+        at: Utc,
+    ) -> Result<usize, Refusal> {
         if let Some(at) = self.done.get(&(step.run.clone(), step.step.clone(), true)) {
             return Ok(*at);
         }
@@ -183,7 +190,7 @@ impl Store {
             r.status = 409;
             return Err(r);
         }
-        let (id, at) = self.next_id();
+        let id = self.next_id();
         let entry = Entry {
             id,
             table: e.table,

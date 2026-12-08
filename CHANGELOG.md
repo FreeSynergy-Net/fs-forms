@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- `fs-forms-testdata` follows the module contract of the 0.6.0 line: `SampleModule` is split into `ModuleRead` and `ModuleCore`, declares every command channel of its forms (`declared()`), `apply` takes the stamp of the wrapper (`Stamped`) and a change carries its instant (before: a logical clock); the dev-dependency `fs-rpc` is `0.5`. This does not build in CI before the 0.6.0 pin. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Die Testdaten folgen dem Modul-Vertrag 0.6.0 (Lesen und Ändern getrennt, deklarierte Befehle, Stempel des Wrappers als Zeit einer Änderung). Baut in der CI erst nach dem 0.6.0-Pin. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - A heads source counts as waiting for a choice only while it reads nothing (a scope template with nothing chosen). A plain `selected-list` source is read as "all", so when it is missing the place is locked again (`lanes::waits_for_choice`). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Eine Spaltenquelle gilt nur dann als "wartet auf Auswahl", wenn sie gerade nichts liest; fehlt eine einfache `selected-list`-Quelle, wird das wieder gemeldet. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - The status line no longer says "Locked: main; the rest works" when nothing is locked: a heads source that follows a choice of the page (`lanes:column:{selected-list}`, the columns of the chosen board) is not read while nothing is chosen, and that is no lack. Locks of the plan and refused reads are still said (`lanes::show_notices`; test `lanes/waiting_tests.rs` on the tasks board). NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).

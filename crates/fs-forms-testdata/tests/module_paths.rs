@@ -6,10 +6,9 @@
 mod module_support;
 
 use fs_forms_testdata::SampleSet;
-use fs_interfaces::module::ModuleCore;
 use module_support::{
-    BARS, LANE, TITLE, bars_declared, bars_with_writes, calendar, call, cx, fixed_events, module,
-    page, refused, run, text,
+    BARS, LANE, TITLE, apply, bars_declared, bars_with_writes, calendar, call, fixed_events,
+    module, page, refused, run, text,
 };
 
 fn declared_fields(set: &SampleSet) -> Vec<String> {
@@ -63,14 +62,14 @@ fn a_write_by_field_path_round_trips_and_a_channel_name_is_no_path() {
         ("end", "2026-05-12T11:00:00+02:00"),
     ];
     let args = [when[0], when[1], (LANE, "moved")];
-    run(m.apply(&cx("p"), call("move", Some(&key), &args))).expect("move by field");
+    run(apply(&m, call("move", Some(&key), &args))).expect("move by field");
     assert_eq!(text(&page(&m, BARS), &key, LANE), Some("moved"));
     assert_eq!(text(&page(&m, BARS), &key, "lane"), None);
     let args = [when[0], when[1], ("lane", "x")];
-    let r = refused(run(m.apply(&cx("p"), call("move", Some(&key), &args))));
+    let r = refused(run(apply(&m, call("move", Some(&key), &args))));
     assert_eq!(r.kind, "bad-arguments", "the channel name is not a field");
     let made = [when[0], when[1], (TITLE, "Made")];
-    let made = run(m.apply(&cx("p"), call("create", None, &made))).expect("create by field");
+    let made = run(apply(&m, call("create", None, &made))).expect("create by field");
     assert_eq!(text(&page(&m, BARS), &made.record, TITLE), Some("Made"));
     assert_eq!(text(&page(&m, BARS), &made.record, "label"), None);
 }
@@ -91,9 +90,9 @@ fn two_fields_of_one_channel_in_a_call_are_a_duplicate() {
         ("end", "2026-05-12T11:00:00+02:00"),
     ];
     let both = [when[0], when[1], (TITLE, "A"), ("alt-title", "B")];
-    let r = refused(run(m.apply(&cx("p"), call("create", None, &both))));
+    let r = refused(run(apply(&m, call("create", None, &both))));
     assert_eq!(r.kind, "bad-arguments", "one channel twice");
     let one = [when[0], when[1], ("alt-title", "B")];
-    let made = run(m.apply(&cx("p"), call("create", None, &one))).expect("any declared field");
+    let made = run(apply(&m, call("create", None, &one))).expect("any declared field");
     assert_eq!(text(&page(&m, BARS), &made.record, TITLE), Some("B"));
 }

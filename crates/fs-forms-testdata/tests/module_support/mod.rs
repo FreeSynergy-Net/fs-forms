@@ -3,6 +3,7 @@
 //! Pattern: Test double helpers.
 
 #![allow(dead_code)]
+#![allow(clippy::result_large_err)] // `module::Refusal` is the one error type of `ModuleCore`
 
 use std::future::Future;
 
@@ -14,17 +15,23 @@ use fs_forms_testdata::{
 use fs_interfaces::forms::{self, Form};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
-    Actor, Caller, Claimed, Context, Invocation, ModuleCore, Page, PageQuery, Refusal, Value,
+    Actor, Applied, Caller, Claimed, Context, Invocation, ModuleCore, ModuleRead, Page, PageQuery,
+    Refusal, Value,
 };
+use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::person;
 use fs_rpc::{Guarded, PerConnection, Ports};
-use fs_types::Zone;
+use fs_types::{Utc, Zone};
 
 pub const BARS: &str = "bars-in-time@1.1.0";
 pub const PERSON: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 /// The fields the module declares for the channels `label` and `lane` of `bars-in-time` (`ModuleForm::map`): values are shown and written by field.
 pub const TITLE: &str = "title";
 pub const LANE: &str = "freesynergy.net:lane";
+/// The instant the tests stamp their commands with (the wrapper takes it from its clock).
+pub fn at() -> Utc {
+    Utc::from_millis(1_800_000_000_000)
+}
 
 /// The real declaration `bars-in-time@1.1.0` of the pinned catalog: `move` writes `start! end! lane`, `create` writes `start! end! label! lane`.
 pub fn bars_with_writes() -> Form {
@@ -89,6 +96,23 @@ pub fn cx(program: &str) -> Context {
     };
     Context::from_connection(caller, Actor::Person, person(PERSON))
         .with_claimed(Claimed::new(program, "i1", "d1"))
+}
+
+/// The stamp of `inv` as the wrapper makes it for the connection of the program `p`: kind and activity from the declaration of the
+/// module. A key that is not declared (the wrapper refuses it) is stamped anyway, so the module's own refusal can be tested.
+pub fn sent(m: &SampleModule, inv: Invocation) -> Stamped {
+    let (kind, activity) = m
+        .declared()
+        .get(&inv.command)
+        .map_or(("-", "Activity"), |f| (&f.kind, &f.activity));
+    let mut command = Command::new(kind, activity, &inv.command);
+    command.what = inv;
+    command.stamped_by_connection(cx("p"), at())
+}
+
+/// `ModuleCore::apply` with the stamp of [`sent`].
+pub async fn apply(m: &SampleModule, inv: Invocation) -> Result<Applied, Refusal> {
+    m.apply(&sent(m, inv)).await
 }
 
 pub fn run<F: Future>(f: F) -> F::Output {

@@ -49,3 +49,6 @@ impl Mounts {
         Some(mounted)
     }
 }
+
+#[cfg(test)]
+mod tabs_tests;

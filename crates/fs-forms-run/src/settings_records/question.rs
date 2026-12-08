@@ -30,12 +30,21 @@ impl SettingsRecords {
             .inner
             .page(FormAt::new(at.source, &source.form), &scope)
             .map_err(|c| WriteRefused::new(&c.code))?;
-        let options: Vec<(String, String)> = rows
-            .iter()
-            .flatten()
-            .map(|r| (r.key.clone(), self.worded(r.get(LABEL).unwrap_or(&r.key))))
-            .collect();
-        // `None` = not read yet: the dialog asks again, and stays a choice without options until then
+        let options: Vec<(String, String)> = match &rows {
+            Some(rows) => rows
+                .iter()
+                .map(|r| (r.key.clone(), self.worded(r.get(LABEL).unwrap_or(&r.key))))
+                .collect(),
+            // not read yet: the dialog asks again; until then the current value stays, so that OK without a change sends nothing
+            None => asked
+                .values
+                .iter()
+                .filter_map(|v| match v {
+                    WriteValue::Text(t) => Some((t.clone(), self.worded(t))),
+                    _ => None,
+                })
+                .collect(),
+        };
         if rows.is_some() && options.is_empty() {
             return Err(no_editor());
         }

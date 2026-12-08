@@ -172,6 +172,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
                 view.providers_connected();
             }
             view.notices.extend(opened.notice);
+            crate::settings_records::keep_actions(&mut view, &sources.window_settings_reach());
             if let Some(root) = &c.description {
                 let program = (c.extends.as_str(), locale.primary());
                 crate::other_views::add(&mut view, (root, frontend_places), program);

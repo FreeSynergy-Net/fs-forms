@@ -17,6 +17,7 @@ use crate::host_word::HostFill;
 use crate::parts::line;
 use crate::records::{NoRecords, Records, Unavailable};
 use crate::settings_open::SettingsPort;
+use crate::settings_reach::SettingsReach;
 use crate::view::{Coded, View};
 
 /// What the window draws from, and what it must say about it.
@@ -38,6 +39,13 @@ pub trait Sources: Send + Sync {
     /// e.g. `DateDir::new(<root>)`. Default: [`NoDates`] (neutral names, ISO forms).
     fn dates(&self) -> Arc<dyn DateData> {
         Arc::new(NoDates)
+    }
+
+    /// How far a window of its own reaches whose description has a source of the contract `settings`. The host answers by the PROGRAM
+    /// it runs (its identity from the installed package), never by the description: [`SettingsReach::everything`] only for the
+    /// settings program. Default: [`SettingsReach::read_only`], nothing can be changed.
+    fn window_settings_reach(&self) -> SettingsReach {
+        SettingsReach::read_only()
     }
 
     /// The host side of the line `app.settings`; default: none, the line stays locked.
@@ -151,7 +159,12 @@ pub fn open(
     match asked {
         Ok(records) => Opened {
             clock: clock_of(c, &*records),
-            records: crate::settings_records::of_window(records, &view.sources, described.layout()),
+            records: crate::settings_records::of_window(
+                records,
+                view,
+                described.layout(),
+                sources.window_settings_reach(),
+            ),
             notice: None,
             connected: !sample,
         },

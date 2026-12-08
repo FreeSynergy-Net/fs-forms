@@ -40,7 +40,7 @@ impl ChangeRule for ChangedHere {
     fn keep(&self, _actions: &mut Vec<ActionView>) {}
 }
 
-/// Inside a program: reading only, and the row says where the change is made.
+/// Inside a program, or in a window the host granted nothing: reading only, and the row says where the change is made.
 #[derive(Debug)]
 struct ChangedElsewhere;
 
@@ -77,6 +77,15 @@ impl SettingsReach {
             rule: &ChangedHere,
             title: "settings-title",
             empty: "settings-empty-text",
+        }
+    }
+
+    /// All owners, nothing can be changed: a settings page nobody with the right to say so granted more.
+    #[must_use]
+    pub fn read_only() -> Self {
+        Self {
+            rule: &ChangedElsewhere,
+            ..Self::everything()
         }
     }
 

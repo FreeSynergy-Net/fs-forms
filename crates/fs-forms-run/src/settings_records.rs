@@ -20,7 +20,7 @@ use crate::form_data::{FormData, FormRow};
 use crate::from_layout::said;
 use crate::records::{Records, SideItem, refused};
 use crate::settings_reach::SettingsReach;
-use crate::view::Coded;
+use crate::view::{Coded, View};
 
 /// The contract the description names for its source (`settings@>=0.1, <0.2`): the name part.
 const CONTRACT: &str = "settings";
@@ -42,27 +42,31 @@ pub(crate) struct SettingsRecords {
     say: Say,
 }
 
-/// The records of a window of its own: a description with a source of the contract `settings` is the settings program itself (all
-/// owners, changes made here); any other window keeps `records`.
+/// Whether a source of `view` is the settings module.
+fn names_settings(view: &View) -> bool {
+    let is = |range: &str| crate::sources::name_of(range) == CONTRACT;
+    view.sources.iter().any(|r| is(r)) || view.wants.iter().any(|w| is(&w.range))
+}
+
+/// The records of a window: where a source of `view` is the settings module they reach only as far as `reach`, which the HOST says
+/// (a description is package data and grants nothing); any other window keeps `records`.
 pub(crate) fn of_window(
     records: Arc<dyn Records>,
-    ranges: &[String],
+    view: &View,
     layout: Option<&Layout>,
+    reach: SettingsReach,
 ) -> Arc<dyn Records> {
-    let settings = ranges
-        .iter()
-        .any(|r| crate::sources::name_of(r) == CONTRACT);
-    match layout.filter(|_| settings) {
-        Some(layout) => {
-            let lang = crate::words::session_locale().primary().to_owned();
-            Arc::new(SettingsRecords::new(
-                records,
-                SettingsReach::everything(),
-                layout,
-                &lang,
-            ))
-        }
-        None => records,
+    if !names_settings(view) {
+        return records;
+    }
+    let lang = crate::words::session_locale().primary().to_owned();
+    Arc::new(SettingsRecords::new(records, reach, layout, &lang))
+}
+
+/// The actions of a window with a settings source that `reach` keeps.
+pub(crate) fn keep_actions(view: &mut View, reach: &SettingsReach) {
+    if names_settings(view) {
+        reach.rule().keep(&mut view.actions);
     }
 }
 
@@ -79,11 +83,12 @@ impl SettingsRecords {
     pub(crate) fn new(
         inner: Arc<dyn Records>,
         reach: SettingsReach,
-        layout: &Layout,
+        layout: Option<&Layout>,
         lang: &str,
     ) -> Self {
-        let (layout, lang) = (layout.clone(), lang.to_owned());
-        let say: Say = Arc::new(move |key| said(&layout, key, &lang));
+        // without a layout nothing is worded, and the reach still holds
+        let (layout, lang) = (layout.cloned(), lang.to_owned());
+        let say: Say = Arc::new(move |key| said(layout.as_ref()?, key, &lang));
         Self { inner, reach, say }
     }
 

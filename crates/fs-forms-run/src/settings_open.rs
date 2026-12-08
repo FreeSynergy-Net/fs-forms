@@ -127,7 +127,7 @@ impl SettingsOpener {
         let records = parts
             .sources
             .connect_wanted(&view.wants_or_ranges(), None, &running)?;
-        let records = SettingsRecords::new(records, parts.reach, &loaded.layout, &lang);
+        let records = SettingsRecords::new(records, parts.reach, Some(&loaded.layout), &lang);
         Ok((view, Arc::new(records)))
     }
 

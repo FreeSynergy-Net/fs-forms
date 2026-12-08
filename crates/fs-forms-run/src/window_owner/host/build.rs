@@ -20,6 +20,9 @@ use crate::compose::compose;
 use crate::frontend_cell::{FrontendCell, root_page};
 use crate::history::Attached;
 use crate::record_hub::RecordKey;
+use crate::records::Records;
+use crate::settings_reach::SettingsReach;
+use crate::settings_records::{keep_actions, of_window};
 use crate::status::set_status_line;
 use crate::style::StyleCell;
 use crate::view::{Coded, View};
@@ -40,6 +43,13 @@ pub(super) struct Built {
 pub(super) fn connected(mut view: View) -> View {
     view.providers_connected();
     view
+}
+
+/// The records and actions of a frontend of the owner: it has no port that grants a settings reach, so a settings source is read only.
+pub(super) fn granted_nothing(view: &mut View, records: Arc<dyn Records>) -> Arc<dyn Records> {
+    let reach = SettingsReach::read_only();
+    keep_actions(view, &reach);
+    of_window(records, view, None, reach)
 }
 
 impl Core {
@@ -68,7 +78,8 @@ impl Core {
             scope: req.scope.clone(),
         };
         let grip = self.hub.attach(&key, &module).map_err(|c| refused(&c))?;
-        crate::unsaid::show_notices(&mut view, &*grip.records());
+        let records = granted_nothing(&mut view, grip.records());
+        crate::unsaid::show_notices(&mut view, &*records);
         let comp = compose(&view, &*self.catalog);
         let texts = words(&self.locale);
         let mut above = chain.to_vec();
@@ -80,7 +91,7 @@ impl Core {
             &self.locale,
             &view,
             &comp,
-            grip.records(),
+            Arc::clone(&records),
             Arc::new(StyleCell::default()),
             &inside.panels,
             attached.hook(),
@@ -98,7 +109,7 @@ impl Core {
         };
         let app = if req.mode == Placement::Window {
             let app = AppWidget::new(head.clone(), vec![cell.screen()]).map_err(failed)?;
-            set_status_line(&app, &texts, &comp, &*grip.records());
+            set_status_line(&app, &texts, &comp, &*records);
             let rows = rows(&*self.descriptions, &req.key);
             Self::install(
                 self,
@@ -107,7 +118,7 @@ impl Core {
                 &view,
                 rows,
                 &req.key.frontend,
-                &grip.records(),
+                &records,
                 (&attached, &cell),
             )
             .map_err(failed)?;

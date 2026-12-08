@@ -147,3 +147,48 @@ fn every_code_of_the_frame_has_words_in_both_languages() {
         assert!(a != code && b != code && a != b, "{code}: {a} / {b}");
     }
 }
+
+/// The frame as three kinds of "not drawn": locked by its names, by its child count, and without an object in this host.
+fn undrawn() -> [String; 3] {
+    [
+        TEXT.replace(SET, "set = { from = \"places\" }"),
+        TEXT.replace("at = \"names\"", "at = \"tab\""),
+        TEXT.replace("frame = \"tabs\"", "frame = \"split\""),
+    ]
+}
+
+#[test]
+fn the_blocks_of_a_frame_that_is_not_drawn_are_not_fed_and_get_no_actions() {
+    for text in undrawn() {
+        let layout = layout(&text);
+        assert!(
+            feeds_of(&layout)
+                .iter()
+                .all(|f| f.block != "select" && f.block != "board"),
+            "{:?}",
+            feeds_of(&layout)
+        );
+        let wants = wants_of(&layout);
+        assert!(wants.iter().all(|w| w.follows.is_none()), "{wants:?}");
+        assert!(wants.iter().all(|w| w.forms.is_empty()), "{wants:?}");
+        let actions = view_of(&layout, "en").actions;
+        let at: Vec<&str> = actions.iter().filter_map(|a| a.at.as_deref()).collect();
+        // what stands outside the frame keeps its action
+        assert_eq!(at, ["block:board/empty"], "{actions:?}");
+    }
+}
+
+#[test]
+fn a_locked_slot_of_a_block_inside_the_frame_makes_the_window_partial() {
+    let mut view = view_of(&layout(TEXT), "en");
+    view.pages[0]
+        .places
+        .iter_mut()
+        .find(|p| p.elem == "block:board/main")
+        .expect("the board is placed")
+        .slot_locks
+        .push(fs_forms_run::Coded::new("form-source-unknown"));
+    let comp = compose(&view, &Blocks);
+    assert_eq!(comp.state, HostState::Partial);
+    assert_eq!(comp.lacking, ["tab"]);
+}

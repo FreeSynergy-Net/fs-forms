@@ -64,8 +64,8 @@ pub use layout::{BindingView, El, FORMAT_KNOWN, FORMAT_MIN, Layout};
 pub use limits::{CeilingSet, LimitSource, LimitSources, Limits, Technical};
 pub use memory::MemoryLayoutStore;
 pub use overlay::{
-    Cause, Conflict, ElemLock, Field, Op, OpKind, Overlay, OverlayScope, OverlayState, Position,
-    Resolution, Value,
+    Cause, Conflict, ElemLock, Field, Op, OpKind, OpName, Overlay, OverlayScope, OverlayState,
+    Position, Resolution, Value,
 };
 pub use place::{AttrDoc, EmbedDoc, FrameDoc, Leaf, LeafMut, PlaceNode};
 pub use port::{
@@ -87,4 +87,4 @@ pub use template_names::{ParamName, ParamValue, SELECTED_LIST, TemplateId};
 pub use types::{
     Health, LayoutFilter, LogAction, LogEntry, Mode, Origin, OverlayDoc, Page, Report, Summary,
 };
-pub use words::Words;
+pub use words::{BindTexts, Words};

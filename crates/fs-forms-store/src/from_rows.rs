@@ -5,8 +5,8 @@
 //! Pattern: Adapter (rows to model).
 
 use fs_forms_layout::{
-    BindFrom, BindingDoc, BlockDoc, Coded, ElemId, FrontendKey, Item, Layout, LayoutCode,
-    LayoutDoc, LayoutId, Limits, OpenCatalog, PageDoc, SchemePolicy, Words,
+    BindFrom, BindTexts, BindingDoc, BlockDoc, Coded, ElemId, FrontendKey, Item, Layout,
+    LayoutCode, LayoutDoc, LayoutId, Limits, OpenCatalog, PageDoc, SchemePolicy, Words,
 };
 
 use crate::from_rows_head::{menu, messages, requires, sources};
@@ -185,25 +185,31 @@ fn block(rows: &Rows, id: &str, page: &str, b: &RowReader<'_>) -> Item<BlockDoc>
     )
 }
 
+/// Pattern: Adapter - the texts of a binding row; a missing cell is the empty text.
+struct Cells<'a, 'r>(&'a RowReader<'r>);
+
+impl BindTexts for Cells<'_, '_> {
+    type Error = std::convert::Infallible;
+    fn path(&self) -> Result<String, Self::Error> {
+        Ok(self.0.text("path").unwrap_or_default())
+    }
+    fn role(&self) -> Result<String, Self::Error> {
+        Ok(self.0.text("role").unwrap_or_default())
+    }
+    fn name(&self) -> Result<String, Self::Error> {
+        Ok(self.0.text("name").unwrap_or_default())
+    }
+}
+
 pub(crate) fn binding_from(
     rows: &Rows,
     r: &RowReader<'_>,
     scheme_table: &Table,
     at: &dyn Fn(&RowReader<'_>) -> bool,
 ) -> Item<BindingDoc> {
-    let name = || r.text("name").unwrap_or_default();
-    let from = match r.text("bind_from").as_deref() {
-        Some("field") => BindFrom::Field {
-            path: r.text("path").unwrap_or_default(),
-            role: r.text("role").unwrap_or_default(),
-        },
-        Some("grouping") => BindFrom::Grouping(name()),
-        Some("order") => BindFrom::Order(name()),
-        Some("command") => BindFrom::Command(name()),
-        Some("lock") => BindFrom::Lock,
-        Some("condition") => BindFrom::Condition,
-        _ => BindFrom::Records,
-    };
+    // A word the model does not know reads as the records (the column's CHECK keeps it out).
+    let Ok(from) = BindFrom::from_word(&r.text("bind_from").unwrap_or_default(), &Cells(r));
+    let from = from.unwrap_or(BindFrom::Records);
     let mut sch: Vec<_> = each(rows, scheme_table)
         .filter(|s| at(s) && s.text("slot") == r.text("slot") && s.int("nth") == r.int("nth"))
         .collect();

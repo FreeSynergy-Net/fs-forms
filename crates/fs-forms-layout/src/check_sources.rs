@@ -23,21 +23,9 @@ pub(crate) fn check_binding_sources(
                 .with("cause", cause)
         };
         if !matches!(b.v.from, BindFrom::Grouping(_)) {
-            out.push(bad("bind-source-kind").with("kind", kind_word(&b.v.from)));
+            out.push(bad("bind-source-kind").with("kind", b.v.from.word()));
         } else if n == 0 || usize::try_from(n).map_or(true, |n| n > sources) {
             out.push(bad("bind-source-unknown").with("index", n));
         }
-    }
-}
-
-fn kind_word(from: &BindFrom) -> &'static str {
-    match from {
-        BindFrom::Records => "records",
-        BindFrom::Field { .. } => "field",
-        BindFrom::Grouping(_) => "grouping",
-        BindFrom::Order(_) => "order",
-        BindFrom::Command(_) => "command",
-        BindFrom::Lock => "lock",
-        BindFrom::Condition => "condition",
     }
 }

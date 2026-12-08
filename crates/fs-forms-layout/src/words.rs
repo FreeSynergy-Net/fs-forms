@@ -3,9 +3,11 @@
 //! Pattern: Value Object with a 1:1 text form.
 
 use crate::doc::{
-    Confirm, MenuKind, MenuStandard, Navigation, OnWhat, OrderBy, Placement, Shown, Trigger,
+    BindFrom, Confirm, MenuKind, MenuStandard, Navigation, OnWhat, OrderBy, Placement, Shown,
+    Trigger,
 };
-use crate::overlay::{Field, Position};
+use crate::overlay::{Field, OpKind, OpName, OverlayScope, Position};
+use crate::shim::Reference;
 
 /// A closed word list: every variant has exactly one word.
 pub trait Words: Sized + Copy {
@@ -23,6 +25,7 @@ macro_rules! words {
         }
     };
 }
+words!(OpName { Set => "set", Remove => "remove", Insert => "insert", Move => "move" });
 words!(OnWhat { Always => "always", Selected => "selected" });
 words!(Navigation { Single => "single", ListDetail => "list-detail" });
 words!(Trigger { Button => "button", Activate => "activate", Menu => "menu", Key => "key", Drop => "drop", QuickAdd => "quick-add", Submit => "submit" });
@@ -62,3 +65,153 @@ impl Words for MenuKind {
         })
     }
 }
+
+impl MenuKind {
+    /// The word as the pair the wire and the store keep: `kind`, and `standard` for a standard line.
+    #[must_use]
+    pub fn split(self) -> (&'static str, Option<&'static str>) {
+        let word = self.word();
+        word.strip_prefix(STANDARD_PREFIX)
+            .map_or((word, None), |which| (STANDARD, Some(which)))
+    }
+
+    /// The kind of that pair; `standard` counts only for a standard line.
+    #[must_use]
+    pub fn from_split(kind: &str, standard: &str) -> Option<Self> {
+        if kind == STANDARD {
+            Self::from_word(&format!("{STANDARD_PREFIX}{standard}"))
+        } else {
+            Self::from_word(kind)
+        }
+    }
+}
+const STANDARD: &str = "standard";
+const STANDARD_PREFIX: &str = "standard-";
+
+impl OpKind {
+    /// Which of the four ops it is.
+    #[must_use]
+    pub fn name(&self) -> OpName {
+        match self {
+            Self::Set { .. } => OpName::Set,
+            Self::Remove { .. } => OpName::Remove,
+            Self::Insert { .. } => OpName::Insert,
+            Self::Move { .. } => OpName::Move,
+        }
+    }
+}
+
+impl OverlayScope {
+    /// The word of the scope; the person is [`OverlayScope::owner`].
+    #[must_use]
+    pub fn word(&self) -> &'static str {
+        match self {
+            Self::Instance => "instance",
+            Self::Person(_) => "person",
+        }
+    }
+
+    /// Whose overlay it is; none for the instance.
+    #[must_use]
+    pub fn owner(&self) -> Option<&Reference> {
+        match self {
+            Self::Instance => None,
+            Self::Person(person) => Some(person),
+        }
+    }
+
+    /// The scope of a word; `owner` is read only for a person.
+    ///
+    /// # Errors
+    /// What `owner` answers.
+    pub fn from_word<E>(
+        word: &str,
+        owner: impl FnOnce() -> Result<Reference, E>,
+    ) -> Result<Option<Self>, E> {
+        Ok(match word {
+            "instance" => Some(Self::Instance),
+            "person" => Some(Self::Person(owner()?)),
+            _ => None,
+        })
+    }
+}
+
+/// Pattern: Adapter - the texts of a stored binding as each reader has them; [`BindFrom::from_word`] asks only for those its
+/// kind needs.
+pub trait BindTexts {
+    /// What a text that cannot be read gives.
+    type Error;
+    /// The field path.
+    ///
+    /// # Errors
+    /// The text cannot be read.
+    fn path(&self) -> Result<String, Self::Error>;
+    /// The role word of a field.
+    ///
+    /// # Errors
+    /// The text cannot be read.
+    fn role(&self) -> Result<String, Self::Error>;
+    /// The name of a grouping, order or command.
+    ///
+    /// # Errors
+    /// The text cannot be read.
+    fn name(&self) -> Result<String, Self::Error>;
+}
+
+impl BindFrom {
+    /// The word of the source kind.
+    #[must_use]
+    pub fn word(&self) -> &'static str {
+        match self {
+            Self::Records => "records",
+            Self::Field { .. } => "field",
+            Self::Grouping(_) => "grouping",
+            Self::Order(_) => "order",
+            Self::Command(_) => "command",
+            Self::Lock => "lock",
+            Self::Condition => "condition",
+        }
+    }
+
+    /// Path and role of a field source.
+    #[must_use]
+    pub fn field(&self) -> Option<(&str, &str)> {
+        match self {
+            Self::Field { path, role } => Some((path, role)),
+            _ => None,
+        }
+    }
+
+    /// The name of a grouping, order or command source.
+    #[must_use]
+    pub fn name(&self) -> Option<&str> {
+        match self {
+            Self::Grouping(name) | Self::Order(name) | Self::Command(name) => Some(name),
+            _ => None,
+        }
+    }
+
+    /// The source of a word; none for a word this model does not know.
+    ///
+    /// # Errors
+    /// What `texts` answers for a text the kind needs.
+    pub fn from_word<T: BindTexts>(word: &str, texts: &T) -> Result<Option<Self>, T::Error> {
+        Ok(Some(match word {
+            "records" => Self::Records,
+            "field" => Self::Field {
+                path: texts.path()?,
+                role: texts.role()?,
+            },
+            "grouping" => Self::Grouping(texts.name()?),
+            "order" => Self::Order(texts.name()?),
+            "command" => Self::Command(texts.name()?),
+            "lock" => Self::Lock,
+            "condition" => Self::Condition,
+            _ => return Ok(None),
+        }))
+    }
+}
+
+#[cfg(test)]
+#[path = "words_tests.rs"]
+mod tests;

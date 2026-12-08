@@ -273,3 +273,18 @@ fn a_sample_section_is_refused_by_the_rows_never_dropped_and_without_it_they_are
     assert_eq!(e.code, LayoutCode::ExportFailed);
     assert_eq!(e.param("kind"), Some("sample-not-supported-yet"));
 }
+
+#[test]
+fn a_standard_line_without_its_word_reads_as_the_program_line() {
+    let mut rows = to_rows(&layout(), &meta()).unwrap();
+    for row in rows.tables.get_mut("forms_menu").unwrap() {
+        for cell in row.iter_mut() {
+            if *cell == Cell::Text("help".into()) {
+                *cell = Cell::Null;
+            }
+        }
+    }
+    let back = from_rows(&rows, &meta().id).unwrap();
+    let kinds = format!("{back:?}");
+    assert!(kinds.contains("Standard(Program)"), "{kinds}");
+}

@@ -101,6 +101,18 @@ pub enum OpKind {
         position: Position,
     },
 }
+/// Which of the four ops (its word is in the exchange file and on the wire).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OpName {
+    /// Sets a field.
+    Set,
+    /// Removes an element.
+    Remove,
+    /// Inserts an element.
+    Insert,
+    /// Moves an element.
+    Move,
+}
 /// Position relative to an anchor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Position {

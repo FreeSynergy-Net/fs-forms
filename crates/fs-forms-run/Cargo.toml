@@ -43,7 +43,7 @@ fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-compo
 fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.6.0", version = "0.6.0" }
 
 # The form catalog (`fs_interfaces::forms`, forms.txt) and the one form match (`fs-forms-bind`): the host holds no table of forms.
-fs-interfaces = { version = "0.6.1", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.3", registry = "freesynergy" }
 # What a module declares of its commands (`catalog/commands.json`: parameters with art, limits, choices, groups; access, revert, one_of): the ONE reader
 # is the one of the contract, the host holds no copy of these types.
 fs-module = { version = "0.6.0", registry = "freesynergy" }
@@ -77,4 +77,4 @@ proptest = "1"
 # testdata depends on bind and layout only.
 fs-forms-testdata = { path = "../fs-forms-testdata", version = "0.5.0" }
 # The module traits and the `fake` owner of the board tests (`tests/sample_source`): the one fs-interfaces of the graph.
-fs-interfaces = { version = "0.6.1", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.6.3", registry = "freesynergy", features = ["fake"] }

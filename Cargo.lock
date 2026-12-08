@@ -2559,11 +2559,12 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.1"
+version = "0.6.3"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "b548755a44a742a14925c9746e6d1c31a1d0f4385c28f9dc2ed954d34145b75c"
+checksum = "9f8556a412c4e1f51b8962bdba385b37ca4827cd8cd2e8e0e8a05a04f2b94614"
 dependencies = [
  "capnp",
+ "fs-kernel-decision",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
@@ -2599,9 +2600,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.1"
+version = "0.6.3"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "33c8b9344362aa0b5701766748fd1408ce7db5402428b720e59d6e4f928cae27"
+checksum = "cc1452dca279e18a87330768f842ba6d2b17de5250e74c6f241053b5d4373c1d"
 dependencies = [
  "fs-kernel-registry",
 ]

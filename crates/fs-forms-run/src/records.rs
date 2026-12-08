@@ -46,6 +46,8 @@ pub trait Records: Send + Sync {
     /// A module's records give their own; records over several modules give the router over their parts.
     /// A `Records` that wraps another one DELEGATES this method ([`crate::delegate_gestures`] does): the default would silently
     /// turn every name behind the wrapper into "no owner".
+    /// Exception: the hub ([`crate::RecordHub`]). Its shared cache serves every person and connection of a key, and the own
+    /// connection of a view ([`crate::Link`]) brings no names port yet, so cache and grips keep the default.
     fn names_port(&self) -> Arc<dyn crate::names::Names> {
         Arc::new(crate::names::NoNames)
     }

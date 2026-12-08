@@ -16,7 +16,7 @@ use fs_interfaces::forms::{self, Form};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
     Actor, Applied, Caller, Claimed, Context, Invocation, ModuleCore, ModuleRead, Page, PageQuery,
-    Refusal, Value,
+    Refusal, StepRef, Value, admit_revert,
 };
 use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::person;
@@ -113,6 +113,18 @@ pub fn sent(m: &SampleModule, inv: Invocation) -> Stamped {
 /// `ModuleCore::apply` with the stamp of [`sent`].
 pub async fn apply(m: &SampleModule, inv: Invocation) -> Result<Applied, Refusal> {
     m.apply(&sent(m, inv)).await
+}
+
+/// Takes a change back the way the wrapper does: `admit_revert` first, its go-ahead into `ModuleCore::revert`.
+pub async fn take_back(
+    m: &SampleModule,
+    who: &Context,
+    change: &str,
+    step: StepRef,
+    at: Utc,
+) -> Result<Applied, Refusal> {
+    let cleared = admit_revert(m, who, change).await?;
+    m.revert(cleared, step, at).await
 }
 
 pub fn run<F: Future>(f: F) -> F::Output {

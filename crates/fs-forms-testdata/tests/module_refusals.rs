@@ -3,11 +3,11 @@
 mod module_support;
 
 use fs_forms_testdata::Forbid;
-use fs_interfaces::module::{Ask, Invocation, ModuleCore, ModuleRead, Refusal, StepRef};
+use fs_interfaces::module::{Ask, Invocation, ModuleRead, Refusal, StepRef};
 use fs_types::Utc;
 use module_support::{
     BARS, MOVE, apply, at, bars_with_writes, board, calendar, calendar_module, call, cx, module,
-    page, refused, run,
+    page, refused, run, take_back,
 };
 
 #[test]
@@ -100,7 +100,8 @@ fn a_stale_expect_is_a_conflict_and_only_the_latest_change_of_a_record_is_taken_
         ("end", "2026-05-13T11:00:00+02:00"),
     ];
     run(apply(&m, call("move", Some(&key), &second))).unwrap();
-    let r = refused(run(m.revert(
+    let r = refused(run(take_back(
+        &m,
         &cx("p"),
         &first.activity,
         StepRef::default(),
@@ -112,7 +113,8 @@ fn a_stale_expect_is_a_conflict_and_only_the_latest_change_of_a_record_is_taken_
         "a later change is in between"
     );
     assert_eq!(
-        refused(run(m.revert(
+        refused(run(take_back(
+            &m,
             &cx("p"),
             "nonsense",
             StepRef::default(),

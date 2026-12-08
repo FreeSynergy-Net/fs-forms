@@ -158,6 +158,7 @@ impl Store {
             origin: who.clone(),
             run: step.run.clone(),
             undoes: None,
+            command: inv.command.clone(),
             at,
         };
         Ok(self.record(entry, (&step.run, &step.step), false))
@@ -203,6 +204,7 @@ impl Store {
             origin: who.clone(),
             run: step.run.clone(),
             undoes: Some(e.id),
+            command: e.command,
             at,
         };
         Ok(self.record(entry, (&step.run, &step.step), true))

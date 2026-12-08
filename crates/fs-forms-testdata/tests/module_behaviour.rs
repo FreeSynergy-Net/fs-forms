@@ -4,11 +4,11 @@
 mod module_support;
 
 use fs_forms_testdata::SAMPLE_PROVIDER;
-use fs_interfaces::module::{ChangeKind, ModuleCore, ModuleRead, ProviderKind, StepRef};
+use fs_interfaces::module::{ChangeKind, ModuleRead, ProviderKind, StepRef};
 use fs_types::Utc;
 use module_support::{
     BARS, LANE, MOVE, TITLE, apply, at, bars_with_writes, board, calendar, calendar_module, call,
-    cx, module, page, refused, run, text,
+    cx, module, page, refused, run, take_back, text,
 };
 
 #[test]
@@ -63,7 +63,14 @@ fn move_writes_start_end_and_lane_from_the_declaration_and_revert_takes_it_back(
         (change.before.as_str(), change.revision.as_str()),
         ("1", "2")
     );
-    let undo = run(m.revert(&cx("p"), &change.activity, StepRef::default(), at())).expect("revert");
+    let undo = run(take_back(
+        &m,
+        &cx("p"),
+        &change.activity,
+        StepRef::default(),
+        at(),
+    ))
+    .expect("revert");
     assert_eq!(undo.change.as_ref().map(|c| c.kind), Some(ChangeKind::Undo));
     let back = page(&m, BARS);
     assert_eq!(
@@ -71,7 +78,14 @@ fn move_writes_start_end_and_lane_from_the_declaration_and_revert_takes_it_back(
         "the page is as before the move"
     );
     let redo = undo.change.expect("undo change");
-    run(m.revert(&cx("p"), &redo.activity, StepRef::default(), at())).expect("redo");
+    run(take_back(
+        &m,
+        &cx("p"),
+        &redo.activity,
+        StepRef::default(),
+        at(),
+    ))
+    .expect("redo");
     assert_eq!(
         page(&m, BARS).records,
         after.records,
@@ -95,7 +109,8 @@ fn a_create_makes_a_record_and_taking_it_back_removes_it() {
         "two creates, two keys (no key of a seed is reused)"
     );
     assert_eq!(page(&m, BARS).records.len(), n + 2);
-    run(m.revert(
+    run(take_back(
+        &m,
         &cx("p"),
         &b.change.unwrap().activity,
         StepRef::default(),
@@ -173,6 +188,13 @@ fn every_command_channel_is_declared_and_a_change_carries_the_instant_of_its_sta
     let change = done.change.unwrap();
     assert_eq!(change.at, at());
     let later = Utc::from_millis(1_900_000_000_000);
-    let undo = run(m.revert(&cx("p"), &change.activity, StepRef::default(), later)).expect("undo");
+    let undo = run(take_back(
+        &m,
+        &cx("p"),
+        &change.activity,
+        StepRef::default(),
+        later,
+    ))
+    .expect("undo");
     assert_eq!(undo.change.unwrap().at, later);
 }

@@ -8,8 +8,8 @@ use std::cell::RefCell;
 
 use fs_interfaces::forms::{Form, parse_key};
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, ModuleCore,
-    ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules, StepRef,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    ModuleCore, ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
 use fs_interfaces::object::Stamped;
 use fs_types::{BasicValue, Utc};
@@ -238,11 +238,11 @@ impl ModuleCore for SampleModule {
 
     async fn revert(
         &self,
-        cx: &Context,
-        change: &str,
+        cleared: ClearedRevert<'_>,
         step: StepRef,
         at: Utc,
     ) -> Result<Applied, Refusal> {
+        let (cx, change) = (cleared.cx(), cleared.change());
         let (done, told) = {
             let mut store = self.store.borrow_mut();
             let had = store.log.len();
@@ -251,5 +251,11 @@ impl ModuleCore for SampleModule {
         };
         self.tell(told.as_ref());
         Ok(done)
+    }
+
+    /// Every connection may read every change here (`page` shows all records, the feed tells all changes), so the log alone
+    /// decides: no change is hidden from `cx`.
+    async fn command_of(&self, _cx: &Context, change: &str) -> Result<Option<String>, Refusal> {
+        Ok(self.store.borrow().command_of(change))
     }
 }

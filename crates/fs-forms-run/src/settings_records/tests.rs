@@ -4,6 +4,7 @@
 
 use std::sync::Arc;
 
+use fs_components_app::{AskEnv, CommandDialog};
 use fs_components_core::ask::{AskItem, AskKind};
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteValue};
 use fs_components_words::Locale;
@@ -188,4 +189,96 @@ fn inside_a_program_nothing_can_be_changed() {
         records.invoke_command(at, command, Some("program.tasks.confirm-delete"), &[]);
     }
     assert!(host.sent.0.lock().expect("lock").is_empty());
+}
+
+/// A window of its own over the installed description, as `fs-forms-run` opens it.
+fn own_window(host: &Host) -> (View, Arc<dyn Records>) {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../forms/settings/S-F1-liste.toml"
+    );
+    let loaded = crate::FileLink::new(path, "en".to_owned())
+        .load("net.freesynergy.Settings", "settings")
+        .expect("description");
+    let mut view = loaded.view;
+    let texts = crate::words(&Locale::english());
+    let opened = crate::open(
+        &crate::Config::default(),
+        &view,
+        &crate::Described::of(Some(&loaded.layout)),
+        &texts,
+        std::path::Path::new("x"),
+        host,
+    );
+    super::keep_actions(&mut view, &crate::Sources::window_settings_reach(host));
+    (view, opened.records)
+}
+
+#[test]
+fn a_description_alone_cannot_write() {
+    let host = Host::default();
+    let (view, records) = own_window(&host);
+    assert!(view.actions.is_empty(), "no write action");
+    assert!(rows(&records).iter().all(|r| r.may.is_empty()));
+    let gate = gate(&view, &records);
+    assert!(
+        gate.may_fire(Gesture::new("activate"), Some(STYLE))
+            .is_err()
+    );
+    let at = crate::FormAt::unsaid("rows");
+    for command in ["value.set", "value.reset"] {
+        assert!(!records.can_command(at, command, Some(STYLE)));
+        records.invoke_command(at, command, Some(STYLE), &[]);
+        records.invoke_command_made(at, command, Some(STYLE), &[]);
+    }
+    records.invoke(at, "value", Some(STYLE), &[]);
+    records.step_back(false);
+    assert!(host.sent.0.lock().expect("lock").is_empty());
+}
+
+#[test]
+fn the_host_grants_the_settings_program_its_window() {
+    let host = Host {
+        grants: true,
+        ..Host::default()
+    };
+    let (view, records) = own_window(&host);
+    assert!(
+        gate(&view, &records)
+            .may_fire(Gesture::new("activate"), Some(STYLE))
+            .is_ok()
+    );
+}
+
+#[test]
+fn ok_on_an_unchanged_choice_sends_nothing() {
+    for unread in [false, true] {
+        let host = Host {
+            unread,
+            ..Host::default()
+        };
+        let (view, records) = page(SettingsReach::everything(), &host);
+        let gate = Arc::new(gate(&view, &records));
+        let ask = gate
+            .ask_of(Gesture::new("activate"), Some(STYLE))
+            .expect("asked")
+            .expect("a dialog");
+        let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counted = calls.clone();
+        let look = fs_components_fields::Look::new(fs_components_styles::StyleId::Admin, false);
+        let dialog = CommandDialog::from_ask(&ask, AskEnv::new(look)).on_submit(move |args| {
+            counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let mut answered = Gesture::new("activate");
+            answered.answered = true;
+            gate.fire(answered, Some(STYLE), &args)
+                .map(drop)
+                .map_err(|e| crate::ask_refused(&e))
+        });
+        assert!(
+            dialog.submit(),
+            "closes without a message (unread {unread})"
+        );
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 0);
+        assert!(host.sent.0.lock().expect("lock").is_empty());
+    }
 }

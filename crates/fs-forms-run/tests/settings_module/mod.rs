@@ -25,6 +25,7 @@ pub struct Sent(pub Mutex<Vec<Invocation>>);
 #[derive(Debug)]
 struct Module {
     sent: Arc<Sent>,
+    unread: bool,
 }
 
 impl Writer for Module {
@@ -38,6 +39,9 @@ impl Writer for Module {
     }
 
     fn page(&self, _form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        if self.unread {
+            return Ok(None);
+        }
         let words: &[&str] = match scope {
             "setting-choices:fs.look.style" => &["admin", "calm"],
             _ => &[],
@@ -141,15 +145,28 @@ fn commands() -> Vec<fs_forms_run::DeclaredCommand> {
 pub struct Host {
     pub sent: Arc<Sent>,
     pub with_lock: bool,
+    /// The list of choices is not read yet.
+    pub unread: bool,
+    /// The host says the running program is the settings program.
+    pub grants: bool,
 }
 
 impl Sources for Host {
+    fn window_settings_reach(&self) -> SettingsReach {
+        if self.grants {
+            SettingsReach::everything()
+        } else {
+            SettingsReach::read_only()
+        }
+    }
+
     fn connect(&self, _: &str, _: Option<&Path>, _: &Path) -> Result<Arc<dyn Records>, Coded> {
         Ok(Arc::new(FormRecords {
             provider: "settings".to_owned(),
             forms: vec![form(map(self.with_lock))],
             writer: Some(Arc::new(Module {
                 sent: self.sent.clone(),
+                unread: self.unread,
             })),
             declared: commands(),
             ..FormRecords::default()

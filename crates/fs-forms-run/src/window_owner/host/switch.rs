@@ -16,6 +16,7 @@ use fs_components_words::Locale;
 use fs_forms_layout::FrontendKey;
 
 use super::build::connected;
+use super::build::granted_nothing;
 use super::entry::{Entry, Open, family, lock};
 use super::{Descriptions, Modules, OpenFrontend, WindowId};
 use crate::catalog::Catalog;
@@ -102,7 +103,8 @@ impl Core {
                 .with("frontend", frontend)
                 .with("cause", cause.code.clone())
         };
-        let view = connected(self_arc.descriptions.view(&key).map_err(|c| refused(&c))?);
+        let mut view = connected(self_arc.descriptions.view(&key).map_err(|c| refused(&c))?);
+        let records = granted_nothing(&mut view, e.grip.records());
         let texts = words(&self_arc.locale);
         let comp = compose(&view, &*self_arc.catalog);
         let mut above = ancestors(&open, id);
@@ -113,13 +115,12 @@ impl Core {
             &self_arc.locale,
             &view,
             &comp,
-            e.grip.records(),
+            Arc::clone(&records),
             Arc::new(StyleCell::default()),
             &inside.panels,
             e.attached.hook(),
         );
         if let Some(app) = &e.app {
-            let records = e.grip.records();
             Self::install(
                 self_arc,
                 app,

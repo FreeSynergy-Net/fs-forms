@@ -51,6 +51,16 @@ fn a_column_list_that_follows_no_choice_and_is_not_there_is_still_a_lock() {
 }
 
 #[test]
+fn a_plain_selected_list_column_list_that_is_not_there_is_still_a_lock() {
+    let mut view = tasks_board();
+    for want in &mut view.wants {
+        // `selected-list` without a template: it follows the choice and is read while nothing is chosen
+        want.template = None;
+    }
+    assert_eq!(opened(view, &FormRecords::default()).lacking, ["main"]);
+}
+
+#[test]
 fn a_lock_of_the_plan_on_the_columns_is_still_said_with_its_heading() {
     let mut view = tasks_board();
     let lock = Coded::new("accepts-error-contract-missing")

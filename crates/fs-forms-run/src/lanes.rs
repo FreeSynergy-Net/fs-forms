@@ -212,10 +212,14 @@ pub(crate) fn placed_at(
 
 /// A source of heads that follows a choice of the page and was not read: at window open nothing is chosen, so nothing is missing
 /// (`lanes:column:{selected-list}`, the columns of the board nobody chose yet). A source with a reported problem is not waiting.
+/// Waiting is a state, not a fact of the description: the want must follow a choice AND read nothing now (a plain `selected-list`
+/// source is read as "all" while nothing is chosen, so its absence is a lack).
 ///
 /// Pattern: Specification (one predicate over the want, the forms and the problems of the source).
 fn waits_for_choice(wants: &[Want], records: &dyn Records, h: &HeadsRef) -> bool {
-    wants.iter().any(|w| w.n == h.source && w.follows.is_some())
+    wants
+        .iter()
+        .any(|w| w.n == h.source && w.follows.is_some() && w.reads_nothing())
         && records.forms().iter().all(|d| d.source != h.source)
         && records
             .source_problems()

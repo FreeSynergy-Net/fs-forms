@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- A heads source counts as waiting for a choice only while it reads nothing (a scope template with nothing chosen). A plain `selected-list` source is read as "all", so when it is missing the place is locked again (`lanes::waits_for_choice`). Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Eine Spaltenquelle gilt nur dann als "wartet auf Auswahl", wenn sie gerade nichts liest; fehlt eine einfache `selected-list`-Quelle, wird das wieder gemeldet. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - The status line no longer says "Locked: main; the rest works" when nothing is locked: a heads source that follows a choice of the page (`lanes:column:{selected-list}`, the columns of the chosen board) is not read while nothing is chosen, and that is no lack. Locks of the plan and refused reads are still said (`lanes::show_notices`; test `lanes/waiting_tests.rs` on the tasks board). NOT seen in a real window. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Die Statuszeile meldet nicht mehr fälschlich "Gesperrt: main", solange noch kein Board gewählt ist; echte Sperren werden weiter genannt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - A menu line that only waits for a choice of the page (Task > New task without a board, Board > Rename without one) no longer says "coming soon": it keeps its word, stays locked and says in one sentence what to choose (`host-menu-needs-choice`, en/de; the word is the `what` of the select of that scope). Written with AI help (Claude Sonnet 5.5).

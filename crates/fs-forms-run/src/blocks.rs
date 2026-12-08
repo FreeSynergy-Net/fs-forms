@@ -1,5 +1,5 @@
 //! The blocks this build of the host draws: the CATALOG says which blocks exist (`fs-components-catalog`, read from the block
-//! contract of the very tag the host is built with); the host adds only what it can stand behind: the frames it shows as screens,
+//! contract the catalog crate itself carries, so host and catalog never disagree about its version); the host adds only what it can stand behind: the frames it shows as screens,
 //! the state blocks the window draws itself, and the functions of `draw` that put a component behind a name. A block the contract
 //! does not know is `host-error-block-unknown`; one it knows and this build cannot draw yet is `host-error-block-not-built`;
 //! both are visible in the window, never dropped.
@@ -8,15 +8,11 @@
 
 use std::sync::OnceLock;
 
-use fs_components_catalog::{BlockCatalog, FormRef};
+use fs_components_catalog::{BLOCK_FILES, BlockCatalog, CONTRACT, FormRef};
 
 use crate::catalog::Catalog;
 use crate::draw;
 use crate::frame_run::run_of;
-
-mod contract {
-    include!(concat!(env!("OUT_DIR"), "/contract.rs"));
-}
 
 /// The frames: the screens of the shell.
 const FRAMES: &[&str] = &["app-window", "workbench", "detail-page", "sidebar"];
@@ -36,7 +32,7 @@ pub(crate) fn contract() -> &'static BlockCatalog {
 }
 
 fn read() -> Result<BlockCatalog, usize> {
-    BlockCatalog::read(contract::CONTRACT, contract::BLOCK_FILES).map_err(|problems| problems.len())
+    BlockCatalog::read(CONTRACT, BLOCK_FILES).map_err(|problems| problems.len())
 }
 
 /// The forms the component of `block` says it draws (`forms=` of the block contract); none for a block that draws no whole form.

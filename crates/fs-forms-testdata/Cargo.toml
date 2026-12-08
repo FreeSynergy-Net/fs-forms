@@ -15,7 +15,7 @@ publish = false
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.3.0" }
 # The description (Layout) and its blocks: the port `BlockForms` is ours, the block catalog (fs-components) stays on the host side (Entscheid C1/C2 Q1).
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.3.0" }
-fs-interfaces = { version = "0.5", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.0", registry = "freesynergy" }
 # The fixed sample of the contract `events` (same rev as fs-interfaces above: one fs-interfaces in the graph); the adapter `EventsSample` copies nothing from it.
 fs-events = { version = "0.4", registry = "freesynergy" }
 # The fixed sample of the contract `person_directory_v1` (same rev: one fs-interfaces in the graph); the adapter `PersonDirectorySample` copies nothing from it.
@@ -40,8 +40,8 @@ uuid = "1"
 [dev-dependencies]
 # Tests read the real descriptions with the exchange reader.
 fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.3.0" }
-fs-module = { version = "0.5", registry = "freesynergy", features = ["fake"] }
+fs-module = { version = "0.6.0", registry = "freesynergy", features = ["fake"] }
 fs-rpc = { version = "0.5", registry = "freesynergy" }
 capnp = "0.27"
-fs-interfaces = { version = "0.5", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.6.0", registry = "freesynergy", features = ["fake"] }
 tokio = { version = "1", features = ["rt", "macros"] }

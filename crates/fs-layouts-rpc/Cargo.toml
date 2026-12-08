@@ -13,7 +13,7 @@ repository.workspace = true
 fs-rpc = { version = "0.5", registry = "freesynergy" }
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.3.0" }
 # The contracts `common`, `layouts` and `bind` (schemas and generated code) come from fs-interfaces f75c6e38.
-fs-interfaces = { version = "0.5", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.0", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt", "net", "sync", "macros", "time"] }

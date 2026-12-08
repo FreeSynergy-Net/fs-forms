@@ -12,6 +12,7 @@ use fs_components_catalog::{BlockCatalog, FormRef};
 
 use crate::catalog::Catalog;
 use crate::draw;
+use crate::frame_run::run_of;
 
 mod contract {
     include!(concat!(env!("OUT_DIR"), "/contract.rs"));
@@ -107,7 +108,8 @@ impl Catalog for Blocks {
     }
 
     fn draws(&self, block: &str) -> bool {
-        self.known(block) && (STATE_BLOCKS.contains(&block) || draw::has(block))
+        self.known(block)
+            && (STATE_BLOCKS.contains(&block) || run_of(block).builds() || draw::has(block))
     }
 }
 

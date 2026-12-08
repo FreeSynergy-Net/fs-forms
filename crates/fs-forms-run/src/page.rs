@@ -17,6 +17,7 @@ use crate::block_styles;
 use crate::create_ask;
 use crate::draw::{self, Ctx};
 use crate::empty_page;
+use crate::frame_run::FramePart;
 use crate::panel;
 use crate::parts::{Part, notice};
 use crate::source_state;
@@ -42,20 +43,12 @@ pub(crate) struct Regions {
     pub main: Vec<Part>,
 }
 
-fn place_of(part: &Part) -> &str {
-    match part {
-        Part::Block { place, .. } | Part::Panel { place, .. } => place,
-        Part::Locked { name, .. } => name,
-        Part::Empty(_) => "",
-    }
-}
-
 /// The parts by region: in a `workbench` page the placement `side` goes to the strip, the others (in order) to the main area.
 /// Another frame has no strip: everything is main.
 pub(crate) fn split(frame: &str, parts: &[Part]) -> Regions {
     let mut out = Regions::default();
     for part in parts {
-        if frame == WORKBENCH && place_of(part) == SIDE {
+        if frame == WORKBENCH && part.place() == SIDE {
             out.side.push(part.clone());
         } else {
             out.main.push(part.clone());
@@ -71,6 +64,11 @@ pub(crate) fn widths(width: f32, has_side: bool) -> (f32, f32) {
     }
     let side = SIDE_W.min((width - MIN_MAIN).max(0.0));
     (side, width - side)
+}
+
+/// A block or frame this host has no drawing for: a placeholder that names it.
+fn skeleton(place: &str, name: &str) -> Div {
+    div().child(states::Skeleton::new(&format!("{place} ({name})")).build())
 }
 
 /// A page of the window.
@@ -93,49 +91,57 @@ impl Page {
             &*self.ctx.records,
             (&self.ctx.actions, &self.ctx.feeds, &self.ctx.locale),
         );
+        let height = (height - 2.0 * PAD).max(draw::MIN_H);
         for part in &state {
-            column = match part {
-                Part::Locked { name, lines } => {
-                    column.child(notice(&self.labels, name, lines).build())
-                }
-                Part::Panel { head, child, .. } => column.child(panel::draw(head, child, inner)),
-                Part::Empty(sentence) => column.child(self.empty_slot("page", "", sentence, parts)),
-                Part::Block {
-                    place,
-                    elem,
-                    block,
-                    title,
-                    ..
-                } if block == "empty-state" => column.child(self.empty_slot(
-                    place,
-                    elem,
-                    title.as_deref().unwrap_or(&self.empty),
-                    parts,
-                )),
-                Part::Block {
-                    place,
-                    elem,
-                    block,
-                    info,
-                    source,
-                    ..
-                } => {
-                    match draw::block(
-                        block,
-                        info,
-                        (elem, *source),
-                        &self.ctx,
-                        inner,
-                        (height - 2.0 * PAD).max(draw::MIN_H),
-                    ) {
-                        Some(element) => column.child(element),
-                        None => column
-                            .child(states::Skeleton::new(&format!("{place} ({block})")).build()),
-                    }
-                }
-            };
+            column = column.child(self.element(part, (inner, height), parts));
         }
         column
+    }
+
+    /// One part in a box of `width` x `height`; the children of a frame are drawn by this same function.
+    fn element(&self, part: &Part, (width, height): (f32, f32), parts: &[Part]) -> Div {
+        match part {
+            Part::Locked { name, lines } => div().child(notice(&self.labels, name, lines).build()),
+            Part::Panel { head, child, .. } => div().child(panel::draw(head, child, width)),
+            Part::Empty(sentence) => self.empty_slot("page", "", sentence, parts),
+            Part::Frame {
+                place,
+                elem,
+                frame,
+                info,
+                children,
+            } => {
+                let part = FramePart {
+                    elem,
+                    info,
+                    children,
+                };
+                match self.ctx.mounts.frame(frame, &part, &self.ctx) {
+                    Some(mounted) => mounted.draw(&part, &self.ctx, (width, height), &|c, w, h| {
+                        self.element(c, (w, h), parts)
+                    }),
+                    None => skeleton(place, frame),
+                }
+            }
+            Part::Block {
+                place,
+                elem,
+                block,
+                title,
+                ..
+            } if block == "empty-state" => {
+                self.empty_slot(place, elem, title.as_deref().unwrap_or(&self.empty), parts)
+            }
+            Part::Block {
+                place,
+                elem,
+                block,
+                info,
+                source,
+                ..
+            } => draw::block(block, info, (elem, *source), &self.ctx, width, height)
+                .unwrap_or_else(|| skeleton(place, block)),
+        }
     }
 
     /// An empty slot: the sentence only when nothing is there; with records present the slot is not bound yet and says so as a

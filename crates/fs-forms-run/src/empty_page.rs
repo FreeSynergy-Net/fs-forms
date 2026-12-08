@@ -25,13 +25,17 @@ fn is_empty_state(part: &Part) -> bool {
 
 /// Whether the part draws the records of the page (its block has a form in the contract): that is what the state replaces.
 fn draws_records(part: &Part) -> bool {
-    matches!(part, Part::Block { block, .. } if !crate::blocks::forms_of(block).is_empty())
+    part.walk().into_iter().any(
+        |p| matches!(p, Part::Block { block, .. } if !crate::blocks::forms_of(block).is_empty()),
+    )
 }
 
 /// Whether the part keeps standing without a record: its block declares `empty = "keep"` in the contract (a time grid is the frame
 /// in which the first record will land), so the notice goes BESIDE it, as `partial-notice` does.
 fn is_kept(part: &Part) -> bool {
-    matches!(part, Part::Block { block, .. } if crate::blocks::keeps_when_empty(block))
+    part.walk()
+        .into_iter()
+        .any(|p| matches!(p, Part::Block { block, .. } if crate::blocks::keeps_when_empty(block)))
 }
 
 /// The sources whose records the empty state `elem` stands for: those of the actions bound to `activate` there.
@@ -76,7 +80,9 @@ pub(crate) fn shown(
         return parts.to_vec();
     };
     let missing = is_missing(actions, elem, has);
-    let own = |p: &Part| matches!(p, Part::Block { source, .. } if *source != SourceId::UNSAID && has(*source));
+    let own = |p: &Part| {
+        p.walk().into_iter().any(|p| matches!(p, Part::Block { source, .. } if *source != SourceId::UNSAID && has(*source)))
+    };
     let mut out: Vec<Part> = parts
         .iter()
         .filter(|p| {

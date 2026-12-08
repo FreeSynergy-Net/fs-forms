@@ -5,6 +5,7 @@
 //!
 //! Pattern: Strategy table (widget of the contract -> sheet), looked up for the parts a page really has; a sheet comes once.
 
+use crate::frame_run::run_of;
 use crate::parts::Part;
 
 /// The function that makes the sheet of a widget.
@@ -15,17 +16,28 @@ const SHEETS: [(&str, Sheet); 1] = [("fs-components-kanban", fs_components_kanba
 
 /// The sheets of the widgets of `parts`, each once, in the order of the table.
 pub(crate) fn of(parts: &[Part]) -> String {
-    let widgets: Vec<String> = parts
+    let all: Vec<&Part> = parts.iter().flat_map(Part::walk).collect();
+    let widgets: Vec<String> = all
         .iter()
         .filter_map(|p| match p {
             Part::Block { block, .. } => crate::blocks::widget_of(block),
             _ => None,
         })
         .collect();
+    let mut frames: Vec<&str> = all
+        .iter()
+        .filter_map(|p| match p {
+            Part::Frame { frame, .. } => Some(frame.as_str()),
+            _ => None,
+        })
+        .collect();
+    frames.sort_unstable();
+    frames.dedup();
     SHEETS
         .iter()
         .filter(|(widget, _)| widgets.iter().any(|w| w == widget))
         .map(|(_, sheet)| sheet())
+        .chain(frames.into_iter().map(|f| run_of(f).styles()))
         .collect()
 }
 

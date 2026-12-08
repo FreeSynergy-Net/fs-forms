@@ -67,6 +67,7 @@ fn embeds(comp: &Composition) -> Vec<(&str, &EmbedView)> {
     nodes
         .unwrap_or_default()
         .iter()
+        .flat_map(Node::walk)
         .filter_map(|n| match n {
             Node::Frontend { place, embed } => Some((place.as_str(), embed)),
             _ => None,

@@ -1,14 +1,16 @@
-//! The places of one page as the host draws them today: ONE level (A5 F6, "the picture stays the same").
+//! The places of one page as the host draws them: the tree of the description as a FLAT list, each child of a frame naming its frame
+//! (`inside`), so the passes over the places (checks, locks, menus) need no walk of their own.
 //!
-//! A block at depth 1 is a [`PlaceView`] like before. A frame at depth 1 is not built yet: it becomes a place that carries the
-//! lock `host-notice-frame-not-built{frame}` (the window draws a `partial-notice`, state `partial`); the blocks inside it are
-//! not drawn, and the notice names the frame. Nothing is dropped without a word.
+//! Which frames are built is asked of the registry (`frame_run`). A frame that cannot be run is a place with the lock that says why
+//! (`host-notice-frame-not-built{frame}` for one without an object); what is inside it is then not listed. Nothing is dropped without
+//! a word.
 //!
-//! Pattern: Adapter over the Composite (`PlaceNode` in, the flat `PlaceView` out) with an explicit "not built" arm.
+//! Pattern: Adapter over the Composite (`PlaceNode` in, the flat `PlaceView` out).
 
-use fs_forms_layout::{EmbedDoc, Layout, PageDoc, PlaceNode, Placement, Shown};
+use fs_forms_layout::{EmbedDoc, FrameDoc, Item, Layout, PageDoc, PlaceNode, Placement, Shown};
 
 use crate::form_at::SourceId;
+use crate::frame_run::run_of;
 use crate::place_info::PlaceInfo;
 use crate::view::{Coded, EmbedView, PlaceView};
 
@@ -26,59 +28,88 @@ fn text(layout: &Layout, key: &str, lang: &str) -> String {
         .unwrap_or_else(|| key.to_owned())
 }
 
-/// The depth-1 places of `page`: first the flat list of format 2 (stores and wire still fill it), then the tree.
+/// The places of `page`: first the flat list of format 2 (stores and wire still fill it), then the tree, a frame before its children.
 pub(crate) fn place_views(layout: &Layout, page: &PageDoc, lang: &str) -> Vec<PlaceView> {
     let mut out = Vec::new();
-    let mut seq = 0u32;
-    let mut next = || {
-        seq += 1;
-        seq - 1
-    };
     for b in &page.blocks {
-        out.push(block_view(layout, &b.v, b.elem.as_ref(), next(), lang));
+        let seq = seq_of(&out);
+        out.push(block_view(layout, &b.v, b.elem.as_ref(), seq, lang));
     }
-    for n in &page.places {
-        out.push(match &n.v {
-            PlaceNode::Block(b) => block_view(layout, b, n.elem.as_ref(), next(), lang),
-            PlaceNode::Frame(f) => PlaceView {
-                place: f.place.clone(),
-                seq: next(),
-                block: f.frame.clone(),
-                title: None,
-                source: SourceId::UNSAID,
-                locks: vec![Coded::new("host-notice-frame-not-built").with("frame", &f.frame)],
-                slot_locks: Vec::new(),
-                info: PlaceInfo::default(),
-                elem: n
-                    .elem
-                    .as_ref()
-                    .map_or_else(String::new, |e| e.as_str().to_owned()),
-                embed: None,
-            },
-            PlaceNode::Frontend(e) => embed_view(
-                e,
-                n.elem.as_ref().map(fs_forms_layout::ElemId::as_str),
-                next(),
-            ),
-            // a kind of node this host does not know: said, never skipped
-            _ => PlaceView {
-                place: String::new(),
-                seq: next(),
-                block: String::new(),
-                title: None,
-                source: SourceId::UNSAID,
-                locks: vec![Coded::new("host-notice-frame-not-built").with("frame", "?")],
-                slot_locks: Vec::new(),
-                info: PlaceInfo::default(),
-                elem: n
-                    .elem
-                    .as_ref()
-                    .map_or_else(String::new, |e| e.as_str().to_owned()),
-                embed: None,
-            },
-        });
-    }
+    walk(layout, &page.places, None, lang, &mut out);
     out
+}
+
+fn seq_of(out: &[PlaceView]) -> u32 {
+    u32::try_from(out.len()).unwrap_or(u32::MAX)
+}
+
+fn walk(
+    layout: &Layout,
+    nodes: &[Item<PlaceNode>],
+    inside: Option<&str>,
+    lang: &str,
+    out: &mut Vec<PlaceView>,
+) {
+    for n in nodes {
+        let seq = seq_of(out);
+        let elem = n.elem.as_ref().map(fs_forms_layout::ElemId::as_str);
+        let mut view = match &n.v {
+            PlaceNode::Block(b) => block_view(layout, b, n.elem.as_ref(), seq, lang),
+            PlaceNode::Frame(f) => frame_view(layout, f, elem, seq, lang),
+            PlaceNode::Frontend(e) => embed_view(e, elem, seq),
+            // a kind of node this host does not know: said, never skipped
+            _ => unknown_view(elem, seq),
+        };
+        view.inside = inside.map(str::to_owned);
+        let frame = match &n.v {
+            PlaceNode::Frame(f) if view.locks.is_empty() => Some((f, view.elem.clone())),
+            _ => None,
+        };
+        out.push(view);
+        if let Some((f, key)) = frame {
+            walk(layout, &f.children, Some(&key), lang, out);
+        }
+    }
+}
+
+/// A frame: its settings as the info of the place, the locks of its object. Its element id names it to its children; a frame without one
+/// gets one made of its position.
+fn frame_view(
+    layout: &Layout,
+    f: &FrameDoc,
+    elem: Option<&str>,
+    seq: u32,
+    lang: &str,
+) -> PlaceView {
+    PlaceView {
+        place: f.place.clone(),
+        seq,
+        block: f.frame.clone(),
+        title: None,
+        source: SourceId::UNSAID,
+        locks: run_of(&f.frame).locks(f),
+        slot_locks: Vec::new(),
+        info: words_said(layout, crate::place_info::from_doc(&f.set), lang),
+        elem: elem.map_or_else(|| format!("frame#{seq}"), str::to_owned),
+        embed: None,
+        inside: None,
+    }
+}
+
+fn unknown_view(elem: Option<&str>, seq: u32) -> PlaceView {
+    PlaceView {
+        place: String::new(),
+        seq,
+        block: String::new(),
+        title: None,
+        source: SourceId::UNSAID,
+        locks: vec![Coded::new("host-notice-frame-not-built").with("frame", "?")],
+        slot_locks: Vec::new(),
+        info: PlaceInfo::default(),
+        elem: elem.unwrap_or_default().to_owned(),
+        embed: None,
+        inside: None,
+    }
 }
 
 fn block_view(
@@ -99,6 +130,7 @@ fn block_view(
         slot_locks: Vec::new(),
         info: words_said(layout, crate::place_info::from_doc(&b.set), lang),
         embed: None,
+        inside: None,
     }
 }
 
@@ -133,5 +165,6 @@ fn embed_view(e: &EmbedDoc, elem: Option<&str>, seq: u32) -> PlaceView {
             on_open: e.shown == Shown::OnOpen,
             scope_from: e.scope_from.as_ref().map(|i| i.as_str().to_owned()),
         }),
+        inside: None,
     }
 }

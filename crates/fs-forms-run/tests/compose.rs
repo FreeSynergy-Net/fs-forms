@@ -27,6 +27,7 @@ fn place(name: &str, seq: u32, block: &str) -> PlaceView {
         info: fs_forms_run::PlaceInfo::default(),
         elem: String::new(),
         embed: None,
+        inside: None,
     }
 }
 
@@ -179,7 +180,7 @@ fn every_lock_of_the_plan_is_in_the_tree() {
         .flat_map(|n| match n {
             Node::Locked { codes, .. } => codes.iter().map(|c| c.code.clone()).collect(),
             Node::Block { slot_locks, .. } => slot_locks.iter().map(|c| c.code.clone()).collect(),
-            Node::Empty { .. } | Node::Frontend { .. } => Vec::new(),
+            Node::Empty { .. } | Node::Frontend { .. } | Node::Frame { .. } => Vec::new(),
         })
         .chain(c.notices.iter().map(|c| c.code.clone()))
         .collect();

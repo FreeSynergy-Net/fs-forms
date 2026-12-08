@@ -12,8 +12,9 @@ use crate::form_at::SourceId;
 use fs_forms_bind::BindCode;
 
 use crate::catalog::Catalog;
+use crate::frame_run::run_of;
 use crate::place_info::PlaceInfo;
-use crate::view::{Coded, EmbedView, PageView, View};
+use crate::view::{Coded, EmbedView, PageView, PlaceView, View};
 
 /// How the window stands (the host's own states of the plan, `Teilweise` and so on).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,6 +54,19 @@ pub enum Node {
         /// What is placed.
         embed: EmbedView,
     },
+    /// A frame this host runs (`frame_run`), with the nodes of its places.
+    Frame {
+        /// The placement.
+        place: String,
+        /// The element id of the frame.
+        elem: String,
+        /// The frame.
+        frame: String,
+        /// Its settings.
+        info: PlaceInfo,
+        /// What stands in it.
+        children: Vec<Node>,
+    },
     /// A part that is not drawn: a `partial-notice` with every code. `place` is `None` for the page itself.
     Locked {
         /// The placement, if the lock is of one.
@@ -65,6 +79,17 @@ pub enum Node {
         /// The page.
         page: String,
     },
+}
+
+impl Node {
+    /// This node and everything inside it, a frame before its children.
+    pub(crate) fn walk(&self) -> Vec<&Node> {
+        let mut out = vec![self];
+        if let Self::Frame { children, .. } = self {
+            out.extend(children.iter().flat_map(Node::walk));
+        }
+        out
+    }
 }
 
 /// One screen: a page and its parts, in Tab order.
@@ -102,6 +127,58 @@ fn not_built(block: &str, catalog: &dyn Catalog) -> Coded {
     Coded::new(code).with("block", block)
 }
 
+/// The nodes of the places that stand in `inside` (`None` = of the page), each frame with its own.
+fn nodes_of(page: &PageView, inside: Option<&str>, catalog: &dyn Catalog) -> Vec<Node> {
+    let mut places: Vec<_> = page
+        .places
+        .iter()
+        .filter(|p| p.inside.as_deref() == inside)
+        .collect();
+    places.sort_by_key(|p| p.seq); // stable: equal positions keep the order of the plan; Tab order = `seq`
+    places
+        .into_iter()
+        .map(|p| node_of(page, p, catalog))
+        .collect()
+}
+
+fn node_of(page: &PageView, p: &PlaceView, catalog: &dyn Catalog) -> Node {
+    let place = p.place.clone();
+    if !p.locks.is_empty() {
+        Node::Locked {
+            place: Some(place),
+            codes: p.locks.clone(),
+        }
+    } else if let Some(embed) = &p.embed {
+        Node::Frontend {
+            place,
+            embed: embed.clone(),
+        }
+    } else if !catalog.draws(&p.block) {
+        Node::Locked {
+            place: Some(place),
+            codes: vec![not_built(&p.block, catalog)],
+        }
+    } else if run_of(&p.block).builds() {
+        Node::Frame {
+            place,
+            elem: p.elem.clone(),
+            frame: p.block.clone(),
+            info: p.info.clone(),
+            children: nodes_of(page, Some(&p.elem), catalog),
+        }
+    } else {
+        Node::Block {
+            place,
+            elem: p.elem.clone(),
+            block: p.block.clone(),
+            source: p.source,
+            slot_locks: p.slot_locks.clone(),
+            title: p.title.clone(),
+            info: p.info.clone(),
+        }
+    }
+}
+
 fn screen(page: &PageView, catalog: &dyn Catalog) -> ScreenTree {
     let mut nodes = Vec::new();
     if !page.locks.is_empty() {
@@ -116,36 +193,7 @@ fn screen(page: &PageView, catalog: &dyn Catalog) -> ScreenTree {
             codes: vec![not_built(&page.frame, catalog)],
         });
     }
-    let mut places: Vec<_> = page.places.iter().collect();
-    places.sort_by_key(|p| p.seq); // stable: equal positions keep the order of the plan; Tab order = `seq`
-    for p in places {
-        if !p.locks.is_empty() {
-            nodes.push(Node::Locked {
-                place: Some(p.place.clone()),
-                codes: p.locks.clone(),
-            });
-        } else if let Some(embed) = &p.embed {
-            nodes.push(Node::Frontend {
-                place: p.place.clone(),
-                embed: embed.clone(),
-            });
-        } else if catalog.draws(&p.block) {
-            nodes.push(Node::Block {
-                place: p.place.clone(),
-                elem: p.elem.clone(),
-                block: p.block.clone(),
-                source: p.source,
-                slot_locks: p.slot_locks.clone(),
-                title: p.title.clone(),
-                info: p.info.clone(),
-            });
-        } else {
-            nodes.push(Node::Locked {
-                place: Some(p.place.clone()),
-                codes: vec![not_built(&p.block, catalog)],
-            });
-        }
-    }
+    nodes.extend(nodes_of(page, None, catalog));
     if nodes.is_empty() {
         nodes.push(Node::Empty {
             page: page.page.clone(),
@@ -172,7 +220,7 @@ fn only_empty(c: &Coded) -> bool {
 fn lacking_of(screens: &[ScreenTree]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for s in screens {
-        for n in &s.nodes {
+        for n in s.nodes.iter().flat_map(Node::walk) {
             let name = match n {
                 Node::Block {
                     place, slot_locks, ..
@@ -203,6 +251,7 @@ pub fn compose(view: &View, catalog: &dyn Catalog) -> Composition {
     let drawn = screens
         .iter()
         .flat_map(|s| &s.nodes)
+        .flat_map(Node::walk)
         .any(|n| matches!(n, Node::Block { .. } | Node::Frontend { .. }));
     let lacking = lacking_of(&screens);
     let state = match (drawn, lacking.is_empty()) {

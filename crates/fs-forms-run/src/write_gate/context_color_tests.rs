@@ -54,18 +54,12 @@ fn calendar_create_asks_the_title_as_text_and_the_color_as_a_colour_with_the_def
 fn the_choices_of_a_colour_parameter_are_its_palette_with_the_words_of_the_module() {
     let mut color = Param::new("color");
     for (value, label) in [("color-0", "m.colour.red"), ("#00ff00", "m.colour.green")] {
-        color.choices.push(Choice {
-            value: value.into(),
-            label: label.into(),
-        });
+        color.choices.push(Choice::new(value, label));
     }
     let mut other = Param::new("shade"); // not named `color`, but every choice is a colour
     other.choices = color.choices.clone();
     let mut text = Param::new("mood"); // an ordinary choice stays a choice
-    text.choices = vec![Choice {
-        value: "sad".into(),
-        label: "m.mood.sad".into(),
-    }];
+    text.choices = vec![Choice::new("sad", "m.mood.sad")];
     let decl = crate::command_params::declared("x.paint", vec![color, other, text]);
     let (g, _) = gate_in("select", vec![decl], &[], "create", "x.paint");
     let ask = g.ask_of(Gesture::new("create"), None).unwrap().unwrap();

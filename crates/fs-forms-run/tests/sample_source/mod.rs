@@ -19,6 +19,7 @@ pub use person_types::{PersonWords, person_type};
 mod gestures;
 mod groups;
 mod scope;
+mod served;
 #[allow(unused_imports)] // each test file uses a part
 pub use gestures::{add_card, move_card, move_nth};
 #[allow(unused_imports)] // each test file uses a part
@@ -27,169 +28,20 @@ pub use groups::{groups, rows_of};
 pub use scope::{records_of_text, scope_of};
 
 use clock::set_clock;
-use std::sync::mpsc::{Receiver, Sender, channel};
-use std::sync::{Arc, Mutex, PoisonError};
+use served::{Ask, ModuleWriter, serve};
+use std::sync::mpsc::channel;
+use std::sync::{Arc, Mutex};
 
-use fs_forms_run::{Coded, FormData, FormRecords, FormRow, Invocation, Records, Writer};
-use fs_forms_testdata::{SampleModule, SourceSpec};
-use fs_interfaces::module::{
-    Actor, Caller, Claimed, Context, Invocation as Call, ModuleCore, ModuleRead, Page, PageQuery,
-    Value,
-};
-use fs_interfaces::object::{Command, Stamped};
-use fs_interfaces::owner::fake::person;
-use fs_types::Utc;
+use fs_forms_run::{FormRecords, FormRow, Records};
+use fs_forms_testdata::SourceSpec;
 
 /// The form of the board (the name the gestures are on).
 pub const FORM: &str = "cards-in-columns";
 const WISH: &str = include_str!("../fixtures/sample/board-parity.toml");
-const PERSON: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 
 /// The source of the wish file (`SourceSpec::from_wish_text`: the same defaults a description gets).
 fn wish() -> SourceSpec {
     SourceSpec::from_wish_text(WISH).expect("the wish reads")
-}
-
-enum Ask {
-    Call(Call, Sender<Result<(), Coded>>),
-    Read(Sender<Vec<FormData>>),
-}
-
-/// The port `Writer` of the module on its thread.
-#[derive(Debug)]
-struct ModuleWriter(Mutex<Sender<Ask>>);
-
-impl ModuleWriter {
-    fn ask<T>(&self, make: impl FnOnce(Sender<T>) -> Ask) -> T {
-        let (tx, rx) = channel();
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .send(make(tx))
-            .expect("the module thread is there");
-        rx.recv().expect("the module thread answers")
-    }
-}
-
-impl Writer for ModuleWriter {
-    fn invoke(&self, call: &Invocation) -> Result<(), Coded> {
-        let mut c = Call::default();
-        c.command.clone_from(&call.command);
-        c.record.clone_from(&call.record);
-        c.args = call.args.iter().map(|(p, t)| Value::new(p, t)).collect();
-        self.ask(|tx| Ask::Call(c, tx))
-    }
-    fn reload(&self) -> Result<Vec<FormData>, Coded> {
-        Ok(self.ask(Ask::Read))
-    }
-}
-
-fn context() -> Context {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
-    Context::from_connection(caller, Actor::Person, person(PERSON)).with_claimed(Claimed::new(
-        "fs-forms-run",
-        "i1",
-        "d1",
-    ))
-}
-
-/// The stamp the wrapper `Guarded` makes for a call of this connection: kind and activity from the declaration of the module (a key
-/// that is not declared is stamped anyway, so the module itself refuses it). The instant is fixed: the same run, the same data.
-fn stamped(module: &SampleModule, cx: Context, call: Call) -> Stamped {
-    let (kind, activity) = module
-        .declared()
-        .get(&call.command)
-        .map_or(("-", "Activity"), |c| (&c.kind, &c.activity));
-    let mut command = Command::new(kind, activity, &call.command);
-    command.what = call;
-    command.stamped_by_connection(cx, Utc::from_millis(1_800_000_000_000))
-}
-
-/// The page of the module as the rows the host reads (the channels of the commands are bound by name: the module binds a command
-/// as the channel it is on).
-fn data_of(page: &Page, declared: &fs_forms_bind::ModuleForm) -> FormData {
-    let mut declared = declared.clone();
-    let mut commands: Vec<String> = page.may.clone();
-    let rows: Vec<FormRow> = page
-        .records
-        .iter()
-        .map(|r| {
-            for m in &r.may {
-                if !commands.contains(m) {
-                    commands.push(m.clone());
-                }
-            }
-            // The path of a value is a FIELD; the one adapter of the components reads by channel, each channel the values of the
-            // fields the map names for it, and keeps the path of every value (a value of no declared field is never seen).
-            FormRow::from_values(
-                &r.id,
-                r.may.clone(),
-                &declared.map,
-                r.values.iter().map(|v| (v.path.as_str(), v.text.as_str())),
-            )
-        })
-        .collect();
-    for c in &commands {
-        declared.map.push((c.clone(), vec![c.clone()]));
-    }
-    let mut columns: Vec<(String, String)> = Vec::new();
-    for row in &rows {
-        if let Some(key) = row.get("column")
-            && !columns.iter().any(|(k, _)| k == key)
-        {
-            columns.push((key.to_owned(), key.to_owned()));
-        }
-    }
-    FormData {
-        source: 0,
-        data_type: declared.data_type.clone(),
-        declared,
-        rows,
-        may: page.may.clone(),
-        commands,
-        columns,
-        type_description: None,
-    }
-}
-
-fn serve(source: &SourceSpec, scope: &str, rx: Receiver<Ask>) {
-    let set = source.build().expect("the wish builds");
-    let module = SampleModule::new(&set).expect("the module");
-    let rt = tokio::runtime::Builder::new_current_thread()
-        .build()
-        .expect("runtime");
-    let cx = context();
-    let read = || -> Vec<FormData> {
-        set.slices
-            .iter()
-            .zip(&set.declared)
-            .map(|(slice, declared)| {
-                let mut q = PageQuery::default();
-                q.form.clone_from(&slice.form);
-                scope.clone_into(&mut q.scope);
-                q.limit = 500;
-                let page = rt.block_on(module.page(&cx, q)).expect("page");
-                data_of(&page, declared)
-            })
-            .collect()
-    };
-    for ask in rx {
-        match ask {
-            Ask::Read(back) => {
-                let _ = back.send(read());
-            }
-            Ask::Call(call, back) => {
-                let done = rt
-                    .block_on(module.apply(&stamped(&module, cx.clone(), call)))
-                    .map(|_| ())
-                    .map_err(|r| Coded::new(r.detail));
-                let _ = back.send(done);
-            }
-        }
-    }
 }
 
 /// The records of a module made from `source`: its own module on its own thread, its own memory (a gesture changes nothing

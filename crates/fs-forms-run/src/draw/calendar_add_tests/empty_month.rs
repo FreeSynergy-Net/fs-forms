@@ -1,4 +1,4 @@
-//! The empty month as it is shipped (`C-F1-monat.toml`), in a real window without a screen: appointments none, two calendars. The
+//! The empty month as it is shipped (`calendar.toml`), in a real window without a screen: appointments none, two calendars. The
 //! state says its sentence AND its hint (the `text` of the place) and offers the button that makes the first appointment, which needs
 //! a chosen calendar (`event.create` has the `context` `calendars`; the `select` of the page chooses the first at its start). Where the
 //! machine has no graphics adapter the tests say so and end green. `FS_PICTURE_OUT=<dir>` keeps the picture.
@@ -21,7 +21,7 @@ const ELEMENT: &str = "element-6066-11e4-a52e-4f735466cecf";
 fn month() -> fs_components_app::AppWidget {
     let dir = format!("{}/../../forms/calendar", env!("CARGO_MANIFEST_DIR"));
     let loaded = FileLink::new(dir, "de")
-        .load("", "calendar-month")
+        .load("", "calendar")
         .expect("the description");
     let locale = Locale::from_posix("de").expect("a locale");
     let comp = crate::compose::compose(&loaded.view, &crate::Blocks);

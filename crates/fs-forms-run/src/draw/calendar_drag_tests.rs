@@ -1,4 +1,4 @@
-//! The path of a dragged appointment: the month and week descriptions as shipped, the gesture `drop` (what the grid fires with the
+//! The path of a dragged appointment: the month and week views of the shipped description, the gesture `drop` (what the grid fires with the
 //! new `start` and `end`) over the write port of the main block, and a spy as the module. The module also binds a DISPLAY field
 //! (the lane of the form) its update command does not declare.
 //!
@@ -52,11 +52,12 @@ fn dragged(
     records
         .declared
         .push(declared("event.update", params.to_vec()));
-    let (ctx, _) = window_over(records, &format!("calendar-{page}"));
+    let (ctx, _) = window_over(records, "calendar");
+    assert!(ctx.views.show(page), "{page} is a view of the calendar");
     let drawn = draw_ctx(
         &ctx,
         "calendar-grid",
-        (&format!("block:{page}/main"), SourceId::from_layout(1)),
+        ("block:calendar/main", SourceId::from_layout(1)),
         (StyleId::Craft, false),
         &PlaceInfo::default(),
     );

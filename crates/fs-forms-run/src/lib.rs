@@ -115,6 +115,8 @@ mod unfinished;
 mod unsaid;
 mod view;
 mod view_told;
+mod window_views;
+pub use window_views::DeclaredViews;
 mod window;
 mod window_owner;
 #[cfg(test)]

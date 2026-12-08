@@ -56,10 +56,10 @@ fn menus_of(name: &str, path: &str, (text, may): (&str, &[&str]), lang: &str) ->
 #[test]
 fn the_calendar_window_has_the_menus_of_its_description_in_both_languages() {
     let path = format!(
-        "{}/../../forms/calendar/C-F1-monat.toml",
+        "{}/../../forms/calendar/calendar.toml",
         env!("CARGO_MANIFEST_DIR")
     );
-    let text = include_str!("../../../forms/calendar/C-F1-monat.toml");
+    let text = include_str!("../../../forms/calendar/calendar.toml");
     for (lang, program, new, view) in [
         ("en", "Event", "New", "View"),
         ("de", "Termin", "Neu", "Ansicht"),

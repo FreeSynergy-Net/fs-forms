@@ -128,6 +128,7 @@ pub(crate) fn views(layout: &Layout, id: &Cell, rows: &mut Rows) -> Result<(), C
                 "scope",
                 text(if owner.is_empty() { "all" } else { "person" }),
             )
+            .set("block", opt_text(v.v.block.as_ref()))
             .set("grouping", opt_text(v.v.grouping.as_ref()))
             .set("search_kind", opt_text(v.v.search_kind.as_ref()))
             .push_into(rows);

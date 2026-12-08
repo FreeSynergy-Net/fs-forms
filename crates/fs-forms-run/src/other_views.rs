@@ -43,37 +43,26 @@ mod tests {
     use crate::view::MenuState;
 
     #[test]
-    fn the_month_lists_the_timeline_as_a_locked_line_below_its_view() {
-        let dir = std::path::PathBuf::from(format!(
-            "{}/../../forms/calendar",
-            env!("CARGO_MANIFEST_DIR")
-        ));
+    fn another_frontend_is_a_locked_line_below_the_views() {
+        let calendar = include_str!("../../../forms/calendar/calendar.toml");
+        let dir = std::env::temp_dir().join(format!("fs-forms-other-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        std::fs::write(dir.join("calendar.toml"), calendar).expect("write");
+        let other = calendar.replace("id = \"calendar\"", "id = \"dispatch\"");
+        std::fs::write(dir.join("dispatch.toml"), other).expect("write");
         let extends = "net.freesynergy.Calendars";
         let mut view = FileLink::new(&dir, "en")
-            .load(extends, "calendar-month")
-            .expect("month")
+            .load(extends, "calendar")
+            .expect("calendar")
             .view;
         super::add(&mut view, (&dir, &[]), (extends, "en"));
-        let group = view
-            .menu
-            .iter()
-            .find(|m| m.label == "Month")
-            .expect("the view line")
-            .group
-            .clone();
+        std::fs::remove_dir_all(&dir).expect("clean");
         let others: Vec<(&str, MenuState)> = view
             .menu
             .iter()
-            .filter(|m| m.id.starts_with("other-view-") && m.group == group)
+            .filter(|m| m.id.starts_with("other-view-"))
             .map(|m| (m.id.as_str(), m.state))
             .collect();
-        assert_eq!(
-            others,
-            [
-                ("other-view-calendar-agenda", MenuState::Coming),
-                ("other-view-calendar-gantt", MenuState::Coming),
-                ("other-view-calendar-week", MenuState::Coming),
-            ]
-        );
+        assert_eq!(others, [("other-view-dispatch", MenuState::Coming)]);
     }
 }

@@ -44,6 +44,7 @@ fn page(name: &str, seq: u32, places: Vec<PlaceView>) -> PageView {
 
 fn tasks_board() -> View {
     View {
+        views: Default::default(),
         wants: Vec::new(),
         feeds: Vec::new(),
         frontend: "board".into(),

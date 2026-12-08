@@ -274,6 +274,7 @@ fn open_target(text: &str, cx: &mut Ctx<'_>) -> ActionTarget {
 fn view(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ViewDoc {
     ViewDoc {
         view: f.req_str(cx, "view"),
+        block: f.str(cx, "block"),
         owner: f.str(cx, "owner").map(Reference),
         grouping: f.str(cx, "grouping"),
         search_kind: f.str(cx, "search"),

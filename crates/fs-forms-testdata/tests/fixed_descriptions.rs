@@ -1,4 +1,4 @@
-//! The four calendar descriptions (month, week, agenda, timeline) ask for the fixed events: read with the exchange reader, built like the host does.
+//! The calendar description asks for the fixed events: read with the exchange reader, built like the host does.
 
 mod described_support;
 
@@ -14,14 +14,10 @@ fn layout_of(name: &str) -> (fs_forms_layout::Layout, String) {
 }
 
 #[test]
-fn month_week_agenda_and_timeline_show_the_fixed_events_of_their_window() {
+fn the_calendar_shows_the_fixed_events_of_its_window() {
     // (file, the kind of anchor it writes)
-    for (file, anchor) in [
-        ("C-F1-monat.toml", "month"),
-        ("C-F2-woche.toml", "month"),
-        ("C-F3-agenda.toml", "month"),
-        ("C-F4-zeitleiste.toml", "month"),
-    ] {
+    {
+        let (file, anchor) = ("calendar.toml", "month");
         let (layout, text) = layout_of(file);
         assert!(text.contains(anchor), "{file}");
         let got = specs(&layout, Some(&text));
@@ -60,8 +56,8 @@ fn month_week_agenda_and_timeline_show_the_fixed_events_of_their_window() {
 }
 
 #[test]
-fn the_month_of_the_week_description_holds_the_events_of_16_to_22_november() {
-    let (layout, text) = layout_of("C-F2-woche.toml");
+fn the_month_of_the_description_holds_the_events_of_16_to_22_november() {
+    let (layout, text) = layout_of("calendar.toml");
     let set = SampleSpec::from_description(&layout, &Table, Some(&text)).expect("spec")[0]
         .build()
         .expect("builds");

@@ -42,11 +42,11 @@ pub(super) fn edited(writer: &Arc<FakeWriter>, start: &str, end: &str, all_day: 
     );
     row.may = vec!["event.update".into()];
     events.rows = vec![row];
-    let (ctx, _) = window_over(records, "calendar-month");
+    let (ctx, _) = window_over(records, "calendar");
     draw_ctx(
         &ctx,
         "calendar-grid",
-        ("block:month/main", SourceId::from_layout(1)),
+        ("block:calendar/main", SourceId::from_layout(1)),
         (StyleId::Craft, false),
         &PlaceInfo::default(),
     )
@@ -199,11 +199,11 @@ fn the_flag_and_the_ends_are_the_fields_the_module_maps_to_the_relation() {
             _ => p.name.clone(),
         };
     }
-    let (ctx, _) = window_over(records, "calendar-month");
+    let (ctx, _) = window_over(records, "calendar");
     let drawn = draw_ctx(
         &ctx,
         "calendar-grid",
-        ("block:month/main", SourceId::from_layout(1)),
+        ("block:calendar/main", SourceId::from_layout(1)),
         (StyleId::Craft, false),
         &PlaceInfo::default(),
     );

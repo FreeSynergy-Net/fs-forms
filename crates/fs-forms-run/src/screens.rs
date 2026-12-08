@@ -26,6 +26,8 @@ pub(crate) fn screens_of(
 ) -> (Vec<Screen>, Vec<(String, Arc<HostScope>)>) {
     let one_page = comp.screens.len() == 1;
     let notice_lines: Vec<String> = comp.notices.iter().map(|c| line(texts, c)).collect();
+    // one view choice for all pages: signed up once
+    ctx.views.on_change(ctx.after_write.clone());
     let scopes = std::cell::RefCell::new(Vec::new());
     let page_of = |id: &str, frame: &str, mut parts: Vec<Part>, with_notices: bool| {
         let scope = HostScope::for_page();

@@ -156,11 +156,11 @@ fn a_command_that_does_not_ask_the_flag_gets_date_fields() {
         .expect("event.update")
         .params
         .retain(|p| p.name != "all-day");
-    let (ctx, _) = window_over(records, "calendar-month");
+    let (ctx, _) = window_over(records, "calendar");
     let drawn = super::draw_ctx(
         &ctx,
         "calendar-grid",
-        ("block:month/main", SourceId::from_layout(1)),
+        ("block:calendar/main", SourceId::from_layout(1)),
         (StyleId::Craft, false),
         &PlaceInfo::default(),
     );

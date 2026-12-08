@@ -100,6 +100,7 @@ pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<Lay
         }
         let mut q = vec![elem(v), ("view", Tree::s(&v.v.view))];
         opt(&mut q, "owner", v.v.owner.as_ref().map(|o| &o.0));
+        opt(&mut q, "block", v.v.block.as_ref());
         opt(&mut q, "grouping", v.v.grouping.as_ref());
         opt(&mut q, "search", v.v.search_kind.as_ref());
         q.push((

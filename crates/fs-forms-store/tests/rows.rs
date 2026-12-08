@@ -143,6 +143,7 @@ fn layout() -> Layout {
             "view:mine",
             ViewDoc {
                 view: "mine".into(),
+                block: None,
                 owner: Some(Reference("https://example.org/p".into())),
                 grouping: Some("status".into()),
                 orders: vec![it(

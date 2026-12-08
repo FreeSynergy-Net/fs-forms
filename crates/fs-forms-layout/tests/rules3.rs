@@ -81,6 +81,7 @@ fn r1h_a_view_owner_is_not_empty() {
     let mut d = doc("board");
     let view = ViewDoc {
         view: "v".into(),
+        block: None,
         owner: Some(Reference(String::new())),
         grouping: None,
         orders: vec![],

@@ -66,7 +66,7 @@ fn the_port_gives_neutral_names_by_default_and_german_ones_when_a_host_injects_a
 fn the_month_of_the_calendar_is_drawn_with_the_injected_names_not_the_neutral_ones() {
     let (_keep, dir) = out_dir();
     let month = format!(
-        "{}/../../forms/calendar/C-F1-monat.toml",
+        "{}/../../forms/calendar/calendar.toml",
         env!("CARGO_MANIFEST_DIR")
     );
     let args = [

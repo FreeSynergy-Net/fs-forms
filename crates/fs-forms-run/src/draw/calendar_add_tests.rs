@@ -26,7 +26,7 @@ use crate::{FileLink, SourceId};
 mod empty_month;
 mod month_fits;
 
-const PLACE: &str = "block:month/main";
+const PLACE: &str = "block:calendar/main";
 const WORK: &str = "urn:uuid:calendar-work";
 
 fn form(source: u32, name: &str, kind: &str, map: &[(&str, &str)]) -> FormData {
@@ -162,7 +162,7 @@ pub(super) fn window_over(
 #[test]
 fn a_double_click_on_a_day_creates_the_appointment_in_the_calendar_the_page_shows() {
     let writer = Arc::new(FakeWriter::default());
-    let (ctx, comp) = window(&writer, "calendar-month");
+    let (ctx, comp) = window(&writer, "calendar");
     let texts = crate::words::words(&ctx.locale);
     // the page draws its blocks: the select makes the choice at its start
     for part in crate::parts::parts_with(
@@ -216,12 +216,8 @@ fn a_double_click_on_a_day_creates_the_appointment_in_the_calendar_the_page_show
 /// With a calendar and no appointment the page IS empty, keeps the calendar choice and offers the first appointment.
 #[test]
 fn every_calendar_page_without_an_appointment_offers_the_first_one() {
-    for (frontend, page) in [
-        ("calendar-month", "month"),
-        ("calendar-week", "week"),
-        ("calendar-agenda", "agenda"),
-        ("calendar-gantt", "gantt"),
-    ] {
+    {
+        let (frontend, page) = ("calendar", "calendar");
         let writer = Arc::new(FakeWriter::default());
         let (ctx, comp) = window(&writer, frontend);
         let texts = crate::words::words(&ctx.locale);

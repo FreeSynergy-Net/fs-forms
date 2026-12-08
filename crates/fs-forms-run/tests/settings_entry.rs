@@ -47,7 +47,7 @@ impl Surfaces for Shown {
 
 fn month(lang: &str) -> View {
     FileLink::new(format!("{FORMS}/calendar"), lang.to_owned())
-        .load(CALENDARS, "calendar-month")
+        .load(CALENDARS, "calendar")
         .expect("month")
         .view
 }

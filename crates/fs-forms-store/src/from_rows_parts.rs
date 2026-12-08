@@ -60,6 +60,7 @@ pub(crate) fn views(rows: &Rows, id: &str) -> Vec<Item<ViewDoc>> {
             let doc = ViewDoc {
                 view: name.unwrap_or_default(),
                 owner: owner.filter(|o| !o.is_empty()).map(Reference),
+                block: v.text("block"),
                 grouping: v.text("grouping"),
                 orders,
                 filter: None,

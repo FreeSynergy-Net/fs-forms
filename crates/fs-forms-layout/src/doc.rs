@@ -154,6 +154,8 @@ impl ActionDoc {
 pub struct ViewDoc {
     /// View name.
     pub view: String,
+    /// The block this view draws at the place that follows the window (`None` = the block of the place).
+    pub block: Option<String>,
     /// Owner of a personal view.
     pub owner: Option<Reference>,
     /// Grouping name.

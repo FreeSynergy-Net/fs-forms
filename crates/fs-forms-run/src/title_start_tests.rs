@@ -56,7 +56,7 @@ fn title_after(words: &[&str]) -> String {
 #[test]
 fn both_start_ways_name_the_calling_program() {
     let folder = format!("{FORMS}/calendar");
-    let alone = ["--description", &folder, "--frontend", "calendar-month"];
+    let alone = ["--description", &folder, "--frontend", "calendar"];
     assert_eq!(title_after(&alone), "Settings \u{2013} Calendars");
     let named = [&alone[..], &["--extends", "net.freesynergy.Calendars"]].concat();
     assert_eq!(title_after(&named), "Settings \u{2013} Calendars");

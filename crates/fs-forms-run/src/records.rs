@@ -42,6 +42,8 @@ pub trait Records: Send + Sync {
     }
     /// Who says what a referred record of another type is called, and which may be chosen. Default: nobody ([`crate::NoNames`]).
     /// A module's records give their own; records over several modules give the router over their parts.
+    /// A `Records` that wraps another one DELEGATES this method ([`crate::delegate_gestures`] does): the default would silently
+    /// turn every name behind the wrapper into "no owner".
     fn names_port(&self) -> Arc<dyn crate::names::Names> {
         Arc::new(crate::names::NoNames)
     }

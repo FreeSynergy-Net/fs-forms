@@ -74,6 +74,8 @@ mod records;
 mod records_delegate_tests;
 mod records_gestures;
 #[cfg(test)]
+mod records_names_delegate_tests;
+#[cfg(test)]
 mod records_page_delegate_tests;
 mod records_refusal;
 #[cfg(test)]
@@ -139,8 +141,8 @@ pub use lanes::{Placed, pick, placed};
 pub use link::{FixtureLink, LayoutLink, SocketLink};
 pub use module_words::ModuleWords;
 pub use names::{
-    Candidate, CandidatePage, Candidates, Names, NamesFault, NamesSample, NoNames, RecordId,
-    Referred, Rest, Sought, TargetType, check_names,
+    Candidates, Names, NamesFault, NamesSample, NoNames, Referred, Sought, check_names,
+    listed_notice, target_of,
 };
 pub use owner_filter::OwnerFilter;
 pub use page_scope::HostScope;

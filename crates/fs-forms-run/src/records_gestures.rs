@@ -107,5 +107,9 @@ macro_rules! delegate_gestures {
             let $me = self;
             $inner.page(at, scope)
         }
+        fn names_port(&self) -> std::sync::Arc<dyn $crate::Names> {
+            let $me = self;
+            $inner.names_port()
+        }
     };
 }

@@ -26,3 +26,21 @@ repository = "https://github.com/FreeSynergy/fs-forms"
 # fs-rpc and fs-components need 1.89.
 rust-version = "1.89"
 
+
+# DEV-ONLY, DROP THIS COMMIT BEFORE LANDING: fs-components v0.5.6 is not tagged yet (branch unreviewed/when-inputs-r2, in review).
+[patch."https://github.com/FreeSynergy-Net/fs-components"]
+fs-components = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-calendar-grid = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7" }

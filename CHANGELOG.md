@@ -2,7 +2,9 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
-## Unreleased
+## 0.3.0
+- fs-rpc 0.5 and fs-components v0.3.1 (was fs-rpc 0.4 and v0.2.5). Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: fs-rpc 0.5 und fs-components v0.3.1. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - Switching "All day" inside an open dialog now changes start and end: on, they are days and `YYYY-MM-DD` is sent; off, they are date-times again (a day without a time is refused at the field, no time is made up). The host sets `AskField::date_while` on the ends of the declared relation `= interval start end all-day` (`write_gate/field_rules.rs`); a dialog that does not ask the flag keeps date fields as before. Needs fs-components with `date_while` (v0.3.1).
 - Auf Deutsch: Der Schalter "Ganztägig" wirkt jetzt auch im offenen Dialog. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - A heads source counts as waiting for a choice only while it reads nothing (a scope template with nothing chosen). A plain `selected-list` source is read as "all", so when it is missing the place is locked again (`lanes::waits_for_choice`). Written with AI help (Claude Sonnet 5.5).

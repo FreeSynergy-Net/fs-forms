@@ -12,7 +12,7 @@
 //! Pattern: Abstract Factory over `fs-components` (block name in, element out), data through the port `Records`.
 
 use crate::form_at::SourceId;
-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, OnceLock, PoisonError};
 
 use crate::module_words::SayWith;
 use fs_components::blinc::core::owner::Owner;
@@ -36,6 +36,7 @@ use crate::view::ActionView;
 use crate::write_gate::WriteGate;
 
 mod compositions;
+pub(crate) mod mounts;
 
 use compositions::sidebar;
 
@@ -54,7 +55,7 @@ pub(crate) struct Slot {
 }
 
 /// The components of a page, kept over a rebuild: their state (selection, search, an open question) lives in them.
-pub(crate) type MountSlot = Arc<Mutex<Vec<Slot>>>;
+pub(crate) type MountSlot = Arc<mounts::Mounts>;
 
 /// What a drawn block needs besides its name.
 #[derive(Clone)]
@@ -104,7 +105,7 @@ fn view_of(block: &str) -> Option<&'static dyn BlincFormView> {
 }
 
 /// The form `block` is fed with (the first one its contract names), as the module gives it now.
-fn input_for(
+pub(crate) fn input_for(
     records: &dyn Records,
     (block, source): (&str, SourceId),
     feeds: &[Feed],
@@ -126,7 +127,7 @@ pub(crate) fn missing(name: &str) -> String {
 }
 
 /// What the view is given besides the data.
-fn draw_ctx(
+pub(crate) fn draw_ctx(
     ctx: &Ctx,
     block: &str,
     (elem, source): (&str, SourceId),

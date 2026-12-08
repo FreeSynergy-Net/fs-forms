@@ -46,6 +46,7 @@ pub fn view(title: &str, block: &str) -> View {
                 info: fs_forms_run::PlaceInfo::default(),
                 elem: String::new(),
                 embed: None,
+                inside: None,
             }],
         }],
         menu: vec![MenuItem::new("close", "Close", MenuState::Coming)],

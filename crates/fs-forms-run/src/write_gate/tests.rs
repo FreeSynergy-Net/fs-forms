@@ -231,6 +231,7 @@ pub(super) fn view_of(actions: Vec<ActionView>) -> crate::view::View {
                 info: crate::place_info::PlaceInfo::default(),
                 elem: PLACE.into(),
                 embed: None,
+                inside: None,
             }],
         }],
         ..crate::view::View::default()

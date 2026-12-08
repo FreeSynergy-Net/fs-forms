@@ -4,7 +4,7 @@
 //!
 //! Pattern: Value objects read from the layout (the plan of the description in, plain lists out); no decision is made here.
 
-use fs_forms_layout::{BlockDoc, Layout, PageDoc, PlaceNode};
+use fs_forms_layout::{BlockDoc, Layout, PageDoc};
 
 use crate::view::Coded;
 
@@ -191,16 +191,12 @@ fn host_text(scope: &fs_forms_layout::SourceScope) -> String {
     }
 }
 
+/// Every placed block of the page, also those inside frames.
 fn blocks_of(page: &PageDoc) -> Vec<&BlockDoc> {
-    let flat = page.blocks.iter().map(|b| &b.v);
-    let tree = page.places.iter().filter_map(|n| match &n.v {
-        PlaceNode::Block(b) => Some(b),
-        _ => None,
-    });
-    flat.chain(tree).collect()
+    page.leaves().map(|l| l.v).collect()
 }
 
-/// Which source feeds which block (the blocks of the first level, as the host draws them).
+/// Which source feeds which block.
 #[must_use]
 pub fn feeds_of(layout: &Layout) -> Vec<Feed> {
     let doc = layout.doc();

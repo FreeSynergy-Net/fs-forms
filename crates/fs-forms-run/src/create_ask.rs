@@ -25,7 +25,7 @@ use crate::write_gate::WriteGate;
 /// The form the page draws records of: the first form of a records block of the page that the records offer.
 fn form_of(ctx: &Ctx, parts: &[Part]) -> Option<String> {
     let offered = ctx.records.forms();
-    parts.iter().find_map(|p| match p {
+    parts.iter().flat_map(Part::walk).find_map(|p| match p {
         Part::Block { block, .. } => crate::blocks::forms_of(block)
             .iter()
             .map(|f| f.name().to_owned())

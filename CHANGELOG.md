@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run: a chosen record counts only while its source still has it, and an accepted delete clears the choice, so the toolbar and the Edit menu never send a record that is gone. A source that fills `mark` is not bound to a block that does not draw it (`mark-not-drawn`); this includes the contacts workbench (`contact-row`) once its module fills the channel. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Was gelöscht ist oder nicht mehr in der Liste steht, ist nicht mehr ausgewählt. Eine Ansicht, die eine KI nicht kennzeichnen kann, zeigt solche Einträge nicht und sagt das. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - Manager template: a toolbar with add, change and delete above the page (block contract 0.18.0 of fs-components). The bar has no record of its own: the host gives it the chosen one for the commands whose menu line says `on = "selected"`, and refuses them with nothing chosen. A fill that removes delete must also remove `action:toolbar.delete`. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Knöpfe für Neu, Bearbeiten und Löschen über der Liste; ohne Auswahl sind Bearbeiten und Löschen gesperrt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-bind: the basic type `Phone` (`field-phone`, so a phone number gets the phone sign). fs-forms-testdata: the sample people carry the channel `mark` (`rows@1.1.0`, `single-record@1.3.0`) with `core.ai` where the sample directory says the account is an AI; no generator makes up a mark. The blocks of fs-components do not draw the mark yet. Needs fs-interfaces 0.6.1. Written with AI help (Claude Sonnet 5.5).

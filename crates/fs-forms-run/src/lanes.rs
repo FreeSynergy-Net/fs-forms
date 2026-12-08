@@ -130,7 +130,9 @@ fn heads_data<'a>(
                 .with("type", h.data_type.clone()),
         ]);
     };
-    let misfit = crate::form_check::misfit(data);
+    let mut misfit = crate::form_check::misfit(data);
+    // the heads name records too: a block that draws no mark takes no heads that fill it
+    misfit.extend(crate::form_check::unmarked(&feed.block, data));
     if misfit.is_empty() {
         Ok(data)
     } else {
@@ -153,6 +155,18 @@ pub(crate) fn feed_of<'a>(feeds: &'a [Feed], block: &str, source: SourceId) -> O
 #[must_use]
 pub fn placed(records: &dyn Records, block: &str, feeds: &[Feed]) -> Placed {
     placed_at(records, (block, SourceId::UNSAID), feeds)
+}
+
+/// The records the placement of `block` fed by `source` is given ([`placed_at`] makes its input of them).
+pub(crate) fn fed(
+    records: &dyn Records,
+    (block, source): (&str, SourceId),
+    feeds: &[Feed],
+) -> Option<FormData> {
+    let name = crate::blocks::forms_of(block).first()?.name().to_owned();
+    let (source, data_type) = feed_of(feeds, block, source)
+        .map_or((source.number(), ""), |f| (f.source, f.data_type.as_str()));
+    pick(&records.forms(), &name, source, data_type).cloned()
 }
 
 /// The data of the placement of `block` fed by `source`.

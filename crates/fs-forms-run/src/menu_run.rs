@@ -28,7 +28,6 @@ use crate::create_ask::{Question, needs_of};
 use crate::draw::Ctx;
 use crate::form_at::{FormAt, SourceId};
 use crate::records::Records;
-use crate::selection::Selection;
 use crate::view::{ActionView, MenuItem, MenuState, View};
 use crate::write_gate::WriteGate;
 
@@ -80,7 +79,11 @@ fn form_for(
 /// `task.create` takes the board); a command that binds none (`board.rename` takes only a name) falls back to the scope of the SOURCE
 /// the entry calls (`item.source_scope`). `None` = nothing chosen yet (or no scope at all), so the line cannot run.
 fn chosen_record(click: &Click, item: &MenuItem) -> Option<String> {
-    Selection::of(item)?.chosen(&*click.ctx.records, &*click.scope)
+    click
+        .ctx
+        .selections
+        .line(item)?
+        .chosen(&*click.ctx.records, &*click.scope)
 }
 
 /// What a locked line waits for: a choice that a select of this page offers and that is not made yet.
@@ -111,7 +114,13 @@ pub(crate) fn missing(view: &View, click: &Click, item: &MenuItem) -> Option<Mis
     let command = item.command.as_deref()?;
     let scope = needs_of(&click.ctx, item.source, command)
         .or_else(|| item.source_scope.clone().filter(|_| item.needs_record))?;
-    if click.scope.chosen(&scope).is_some() {
+    // a choice its source no longer has is no choice (`Selection::chosen`)
+    let made = if item.needs_record {
+        chosen_record(click, item).is_some()
+    } else {
+        click.scope.chosen(&scope).is_some()
+    };
+    if made {
         return None;
     }
     let offering = view
@@ -171,6 +180,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         origin: PLACE.to_owned(),
         scope: Arc::clone(&click.scope),
         record,
+        selection: ctx.selections.line(item),
     })
 }
 
@@ -226,6 +236,8 @@ mod missing_tests;
 mod selected_source_tests;
 #[cfg(test)]
 mod selected_tests;
+#[cfg(test)]
+mod stale_choice_tests;
 #[cfg(test)]
 pub(crate) mod tests;
 #[cfg(test)]

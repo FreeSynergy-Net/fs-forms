@@ -82,7 +82,7 @@ fn window_of(bound: bool, source_scope: Option<&str>) -> (AppWidget, super::Page
         &view,
         &comp,
         Arc::new(Planning(
-            Arc::new(vec![crate::write::fixture::data()]),
+            Arc::new(vec![crate::write::fixture::data_with(&[BOARD])]),
             bound,
         )),
         Arc::new(StyleCell::default()),

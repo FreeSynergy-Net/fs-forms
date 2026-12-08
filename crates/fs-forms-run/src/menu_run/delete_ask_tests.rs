@@ -19,7 +19,7 @@ use crate::form_data::FormData;
 use crate::page_scope::HostScope;
 use crate::records::{Records, SideItem};
 use crate::view::{MenuItem, MenuState};
-use crate::write::fixture::data;
+use crate::write::fixture::data_with;
 
 const DELETE: &str = "board.delete";
 const BOARD: &str = "urn:uuid:11111111-1111-1111-1111-111111111111";
@@ -77,7 +77,7 @@ impl Overlays for Rec {
 
 fn setup(naming: Option<&str>) -> (Click, Arc<Rec>, Arc<Deleting>, MenuItem) {
     let p = Arc::new(Deleting(
-        Arc::new(vec![data()]),
+        Arc::new(vec![data_with(&[BOARD])]),
         Mutex::default(),
         naming.map(str::to_owned),
     ));

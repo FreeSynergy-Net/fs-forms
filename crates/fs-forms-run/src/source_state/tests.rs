@@ -9,6 +9,7 @@ use fs_components_words::Locale;
 use super::shown;
 use crate::composite::{CompositeRecords, RecordsPart};
 use crate::form_at::SourceId;
+use crate::form_data::FormRecords;
 use crate::parts::Part;
 use crate::place_info::PlaceInfo;
 use crate::records::{Records, Unavailable};
@@ -255,4 +256,30 @@ fn the_problem_of_a_source_reaches_a_window_through_the_hub() {
         let out = drawn(&[block("main", "table", 1)], &*records, &Locale::english());
         assert!(said(&out, "main").contains("host-notice-data-unreachable"));
     }
+}
+
+/// A source that fills `mark` (who is an AI) is not bound to a block that would drop it: the block is locked and says why, a block
+/// that draws the mark is drawn.
+#[test]
+fn a_block_that_does_not_draw_the_mark_never_gets_a_source_that_fills_it() {
+    let mut marked = data();
+    marked
+        .declared
+        .map
+        .push(("mark".to_owned(), vec!["mod_mark".to_owned()]));
+    let records = FormRecords {
+        forms: vec![marked],
+        ..FormRecords::default()
+    };
+    let locale = Locale::english();
+    let out = drawn(&[block("main", "board", 1)], &records, &locale);
+    assert_eq!(out.len(), 1, "the board is not drawn: {out:?}");
+    assert!(said(&out, "main").contains("who is an AI"), "{out:?}");
+    let codes = crate::form_check::problems("board", &records);
+    assert!(
+        codes.iter().any(|c| c.code == "mark-not-drawn"),
+        "{codes:?}"
+    );
+    let bar = drawn(&[block("main", "toolbar", 1)], &records, &locale);
+    assert!(matches!(bar.as_slice(), [Part::Block { .. }]), "{bar:?}");
 }

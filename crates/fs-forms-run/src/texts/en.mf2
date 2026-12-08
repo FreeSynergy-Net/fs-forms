@@ -50,6 +50,7 @@ form-write-undeclared = This cannot be changed by dragging; nothing was changed
 action-channel-mismatch = The module binds the command of the action to no channel of the form; the control stays locked
 action-arg-unknown = A value the gesture carries is no channel of the form
 action-arg-from-record = The gesture does not carry a value the command must have; it is taken from the record
+mark-not-drawn = This view cannot show who is an AI, so it does not show these records
 form-channel-unmapped = The module leaves a required channel of the form unmapped
 form-basic-mismatch = A field of the module does not fit the kind of the channel
 form-no-component = No block draws this form; the fallback is shown

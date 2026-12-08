@@ -12,6 +12,7 @@
 //! Pattern: none (tests).
 
 mod support;
+mod unmarked;
 use support::{Picture, draw_sample_env, out_dir};
 
 /// The sample may be edited (the picture host of the row dialogs); nothing is written.
@@ -51,10 +52,14 @@ fn at(p: &Picture, x: u32, y: u32) -> [u8; 3] {
 )]
 fn few_pixels_of_the_page_text_come_back_unchanged_inside_the_open_edit_dialog() {
     let (_keep, dir) = out_dir();
-    let desc = format!(
+    let shipped = format!(
         "{}/../../forms/people/P-F4-kontakte.toml",
         env!("CARGO_MANIFEST_DIR")
     );
+    let text = unmarked::contacts(&std::fs::read_to_string(shipped).unwrap());
+    let desc = dir.join("P-F4-kontakte.toml");
+    std::fs::write(&desc, text).unwrap();
+    let desc = desc.to_str().unwrap().to_owned();
     let plan = dir.join("dialog-text-over-steps.json");
     std::fs::write(&plan, steps()).unwrap();
     let base = [

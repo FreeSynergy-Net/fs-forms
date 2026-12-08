@@ -6,6 +6,7 @@
 
 mod drawn_common;
 mod sample_source;
+mod unmarked;
 
 use drawn_common::{Drawn, differing};
 

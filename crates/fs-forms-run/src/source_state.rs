@@ -4,6 +4,9 @@
 //! (`empty = "keep"`: a time grid). A source that cannot be read is also never "empty" for the place `empty-state`. Asked at every
 //! drawing, so a module that connects again is drawn again, in the component that was kept.
 //!
+//! A source that fills `mark` is bound only to a block that draws it ([`crate::form_check::unmarked`]), asked at every drawing too,
+//! since a module may connect after the window opened.
+//!
 //! This is the ONE place for every block: no block is named here, only "does the contract give it a form" (it draws records).
 //!
 //! Pattern: Specification ([`why`]: what is wrong with a source) with a Decorator over one part (the notice in front of, or instead
@@ -64,6 +67,13 @@ pub(crate) fn told(
     };
     if crate::blocks::forms_shown(block).is_empty() {
         return vec![part];
+    }
+    let fed = crate::lanes::fed(records, (block, *source), feeds);
+    if let Some(code) = fed.and_then(|data| crate::form_check::unmarked(block, &data)) {
+        return vec![Part::Locked {
+            name: place.clone(),
+            lines: vec![line(&crate::words::words(locale), &code)],
+        }];
     }
     let read_from = crate::lanes::feed_of(feeds, block, *source)
         .map_or(*source, |f| SourceId::from_layout(f.source));

@@ -31,7 +31,10 @@ impl Drawn {
             return None;
         }
         let path = format!("{}/../../forms/{name}.toml", env!("CARGO_MANIFEST_DIR"));
-        let text = std::fs::read_to_string(&path).expect("the description");
+        let mut text = std::fs::read_to_string(&path).expect("the description");
+        if name == "people/P-F4-kontakte" {
+            text = crate::unmarked::contacts(&text);
+        }
         let source = SourceSpec::from_wish_text(&text).expect("the wish reads");
         let loc = Locale::from_posix("en").expect("a locale");
         let view = FileLink::new(&path, "en").resolve("", "").expect("reads");

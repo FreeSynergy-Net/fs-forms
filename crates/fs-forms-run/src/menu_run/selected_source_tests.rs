@@ -19,7 +19,7 @@ use crate::form_data::FormData;
 use crate::page_scope::HostScope;
 use crate::records::{Records, SideItem};
 use crate::view::{MenuItem, MenuState};
-use crate::write::fixture::data;
+use crate::write::fixture::data_with;
 
 const RENAME: &str = "board.rename";
 const BOARD: &str = "urn:uuid:11111111-1111-1111-1111-111111111111";
@@ -72,7 +72,7 @@ impl Overlays for Rec {
 }
 
 fn setup(source_scope: Option<&str>) -> (Click, Arc<HostScope>, Arc<Rec>, Arc<Plain>, MenuItem) {
-    let p = Arc::new(Plain(Arc::new(vec![data()]), Mutex::default()));
+    let p = Arc::new(Plain(Arc::new(vec![data_with(&[BOARD])]), Mutex::default()));
     let mut c = click(p.clone());
     let (scope, rec) = (HostScope::new(), Arc::new(Rec::default()));
     c.scope = scope.clone();

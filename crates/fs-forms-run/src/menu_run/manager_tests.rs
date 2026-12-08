@@ -26,7 +26,7 @@ use crate::records::{Records, SideItem};
 use crate::view::{MenuState, View};
 use crate::window::ctx_of;
 use crate::words::words;
-use crate::write::fixture::data;
+use crate::write::fixture::data_with;
 use crate::{FormAt, SourceId, file::FileLink};
 
 // the command words of the test fill
@@ -80,7 +80,7 @@ impl Overlays for Rec {
     fn toast(&self, _: &str, _: bool) {}
 }
 
-fn manager() -> View {
+pub(super) fn manager() -> View {
     let path = format!(
         "{}/tests/fixtures/templates/manager.fill.toml",
         env!("CARGO_MANIFEST_DIR")
@@ -91,7 +91,10 @@ fn manager() -> View {
 }
 
 fn setup() -> (Click, Arc<HostScope>, Arc<Rec>, Arc<Anything>) {
-    let module = Arc::new(Anything(Arc::new(vec![data()]), Mutex::default()));
+    let module = Arc::new(Anything(
+        Arc::new(vec![data_with(&[ONE])]),
+        Mutex::default(),
+    ));
     let mut click = click(module.clone());
     let (scope, rec) = (HostScope::new(), Arc::new(Rec::default()));
     click.scope = scope.clone();
@@ -142,7 +145,9 @@ fn the_right_click_of_the_detail_runs_from_the_source_that_follows_the_list() {
 }
 
 /// The write port of the toolbar of the filled template, as the window draws it, with its page scope.
-fn toolbar<R: Records + 'static>(module: &Arc<R>) -> (Arc<dyn FormWrite>, Arc<HostScope>) {
+pub(super) fn toolbar<R: Records + 'static>(
+    module: &Arc<R>,
+) -> (Arc<dyn FormWrite>, Arc<HostScope>) {
     let locale = Locale::english();
     let mut ctx = ctx_of(
         &words(&locale),
@@ -163,7 +168,7 @@ fn toolbar<R: Records + 'static>(module: &Arc<R>) -> (Arc<dyn FormWrite>, Arc<Ho
     (drawn.write, ctx.scope)
 }
 
-fn locked(write: &Arc<dyn FormWrite>) -> Vec<(String, bool)> {
+pub(super) fn locked(write: &Arc<dyn FormWrite>) -> Vec<(String, bool)> {
     write
         .menu_lines(None)
         .into_iter()
@@ -173,7 +178,10 @@ fn locked(write: &Arc<dyn FormWrite>) -> Vec<(String, bool)> {
 
 #[test]
 fn the_toolbar_has_no_record_of_its_own_and_sends_only_the_chosen_one() {
-    let module = Arc::new(Anything(Arc::new(vec![data()]), Mutex::default()));
+    let module = Arc::new(Anything(
+        Arc::new(vec![data_with(&[ONE])]),
+        Mutex::default(),
+    ));
     let (write, scope) = toolbar(&module);
     let lines = |update, delete| {
         vec![
@@ -228,7 +236,7 @@ impl Records for PerRecord {
 #[test]
 fn a_record_command_without_a_record_is_refused_whatever_the_description_says() {
     let module = Arc::new(PerRecord(Anything(
-        Arc::new(vec![data()]),
+        Arc::new(vec![data_with(&[ONE])]),
         Mutex::default(),
     )));
     let (write, _) = toolbar(&module);

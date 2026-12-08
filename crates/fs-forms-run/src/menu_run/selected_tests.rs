@@ -19,7 +19,7 @@ use crate::form_data::FormData;
 use crate::page_scope::HostScope;
 use crate::records::{Records, SideItem};
 use crate::view::{MenuItem, MenuState};
-use crate::write::fixture::data;
+use crate::write::fixture::data_with;
 
 const RENAME: &str = "board.rename";
 const BOARD: &str = "urn:uuid:11111111-1111-1111-1111-111111111111";
@@ -70,7 +70,7 @@ impl Overlays for Rec {
 
 fn setup() -> (Click, Arc<HostScope>, Arc<Rec>, MenuItem) {
     setup_with(&Arc::new(Planning(
-        Arc::new(vec![data()]),
+        Arc::new(vec![data_with(&[BOARD])]),
         Mutex::default(),
     )))
 }
@@ -122,11 +122,12 @@ fn open_and_confirm(c: &Click, rec: &Rec, item: &MenuItem) {
 
 #[test]
 fn the_submitted_question_carries_the_chosen_record_also_after_a_new_choice() {
-    let p = Arc::new(Planning(Arc::new(vec![data()]), Mutex::default()));
+    let other = "urn:uuid:22222222-2222-2222-2222-222222222222";
+    let rows = Arc::new(vec![data_with(&[BOARD, other])]);
+    let p = Arc::new(Planning(rows, Mutex::default()));
     let (c, scope, rec, item) = setup_with(&p);
     scope.choose("boards", Some(BOARD));
     open_and_confirm(&c, &rec, &item);
-    let other = "urn:uuid:22222222-2222-2222-2222-222222222222";
     scope.choose("boards", Some(other));
     open_and_confirm(&c, &rec, &item);
     assert_eq!(

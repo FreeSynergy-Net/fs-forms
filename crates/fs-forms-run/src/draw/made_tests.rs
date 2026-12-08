@@ -96,6 +96,7 @@ fn run(writer: impl FnOnce(FakeWriter) -> Arc<dyn Writer>) -> (Option<String>, S
         origin: "menu".into(),
         scope: scope.clone(),
         record: None,
+        selection: None,
     };
     question.submit(&[]).expect("accepted");
     draw();

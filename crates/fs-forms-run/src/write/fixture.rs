@@ -225,3 +225,14 @@ pub(crate) fn records(writer: &Arc<FakeWriter>, d: FormData) -> FormRecords {
         ..FormRecords::default()
     }
 }
+
+/// [`data`] that also has rows with the keys `iris`: a choice counts only while its source has the record.
+pub(crate) fn data_with(iris: &[&str]) -> FormData {
+    let mut out = data();
+    for iri in iris {
+        let mut row = out.rows[0].clone();
+        row.key = (*iri).to_owned();
+        out.rows.push(row);
+    }
+    out
+}

@@ -7,7 +7,7 @@
 use fs_forms_bind::{
     Basic, Channel, ComponentForms, Count, FormDef, FormRef, Grundtyp, Kind, Matched, match_form,
 };
-use fs_interfaces::forms::{Art, Count as Cnt, catalog};
+use fs_interfaces::forms::{Art, Count as Cnt, MARK_CHANNEL, catalog};
 use fs_types::interface::InterfaceVersion;
 
 use crate::form_at::{FormAt, SourceId};
@@ -138,6 +138,18 @@ fn coded(c: &fs_forms_bind::Coded) -> Coded {
     c.slot_role().map_or(out.clone(), |r| out.for_slot(r))
 }
 
+/// `mark-not-drawn{block}` when `data` fills the channel `mark` (who is an AI) and the contract of `block` does not say it draws it
+/// (`BlockSpec::check_mark`): an AI is never shown unmarked, so such a source is not bound to the block.
+pub(crate) fn unmarked(block: &str, data: &FormData) -> Option<Coded> {
+    let filled = data.declared.map.iter().any(|(c, _)| c == MARK_CHANNEL)
+        || data.rows.iter().any(|r| r.get(MARK_CHANNEL).is_some());
+    let refused = filled
+        && crate::blocks::contract()
+            .block(block)
+            .is_some_and(|b| b.check_mark(&[MARK_CHANNEL]).is_err());
+    refused.then(|| Coded::new("mark-not-drawn").with("block", block))
+}
+
 /// The codes the match says for the form `block` draws, when the connected module offers it; empty = fits (or nothing is offered:
 /// then the block is drawn empty by the existing notices). Yellow results (a fallback) lock nothing.
 pub fn problems(block: &str, records: &dyn Records) -> Vec<Coded> {
@@ -155,10 +167,13 @@ fn problems_at(block: &str, records: &dyn Records, source: SourceId) -> Vec<Code
     else {
         return Vec::new();
     };
-    match match_form(&forms(), &data.declared, &components(), Some(block)) {
+    let mut out: Vec<Coded> = match match_form(&forms(), &data.declared, &components(), Some(block))
+    {
         Matched::Refused(codes) => codes.iter().map(coded).collect(),
         _ => Vec::new(),
-    }
+    };
+    out.extend(unmarked(block, data));
+    out
 }
 
 impl View {

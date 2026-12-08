@@ -50,6 +50,7 @@ form-write-undeclared = Das lässt sich nicht durch Ziehen ändern; nichts wurde
 action-channel-mismatch = Das Modul bindet den Befehl der Aktion an keinen Kanal der Form; das Bedienelement bleibt gesperrt
 action-arg-unknown = Ein Wert, den die Geste mitbringt, ist kein Kanal der Form
 action-arg-from-record = Die Geste bringt einen Wert nicht mit, den der Befehl braucht; er wird aus dem Datensatz genommen
+mark-not-drawn = Diese Ansicht kann nicht zeigen, wer eine KI ist, deshalb zeigt sie diese Einträge nicht
 form-channel-unmapped = Das Modul lässt einen Pflichtkanal der Form unbelegt
 form-basic-mismatch = Ein Feld des Moduls passt nicht zur Art des Kanals
 form-no-component = Kein Block zeichnet diese Form; der Rückfall wird gezeigt

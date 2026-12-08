@@ -85,6 +85,8 @@ pub(crate) struct Question {
     pub scope: crate::made::Scope,
     /// The record the command works on (a line of a selection: the one chosen on the page); `None` = a command of the page (create).
     pub record: Option<String>,
+    /// The selection the line works on, told of an accepted call on `record`; `None` = a command of the page.
+    pub selection: Option<crate::selection::Selection>,
 }
 
 impl Question {
@@ -133,6 +135,9 @@ impl Question {
             .map(|done| {
                 if let Some(record) = &done.record {
                     self.scope.made(record);
+                }
+                if let (Some(selection), Some(record)) = (&self.selection, &self.record) {
+                    selection.written(&*self.gate.records, &*self.scope, record);
                 }
             })
             .map_err(|why| crate::write_gate::ask_refused(&why))
@@ -205,6 +210,7 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
                 origin,
                 scope: ctx.scope.clone(),
                 record: None,
+                selection: None,
             },
             name,
         });

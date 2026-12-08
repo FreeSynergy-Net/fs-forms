@@ -3,7 +3,7 @@
 //! Pattern: Builder step (pure; the strategies are the `ValueMaker`s of the builder) + Specification (`many`: what the
 //! declaration of the form says, no form or program is named).
 
-use fs_interfaces::forms::{Art, Channel, Form};
+use fs_interfaces::forms::{Art, Channel, Form, MARK_CHANNEL};
 use rand::rngs::ChaCha8Rng;
 
 use crate::content::ContentCtx;
@@ -14,6 +14,12 @@ use crate::value::{Flavor, MakeCx, Record, Value, ValueMaker};
 /// A channel that takes many fields (`fields` 0..n): the fields come with their own names, see `SetWish::fields`.
 pub(crate) fn many(channel: &Channel) -> bool {
     channel.count.max.is_none_or(|m| m > 1) && channel.arts.contains(&Art::Text)
+}
+
+/// A channel no generator fills: `mark` is the KEY of a kind of actor that only the owner of the account knows (`MarkKey`); a made-up
+/// word is no key, and a made-up key would call a person an AI.
+pub(crate) fn never_made(name: &str) -> bool {
+    name == MARK_CHANNEL
 }
 
 /// The channel `media-type` is the media type of `content` (AS2 `mediaType`, RFC 6838): a made-up word is no media type, so it gets a real
@@ -80,6 +86,7 @@ pub(crate) fn channels(
             .as_ref()
             .is_some_and(|o| o.from == name || o.to == name || o.all_day.as_deref() == Some(name))
             || make.parent == Some(name)
+            || never_made(name)
     };
     for channel in form.channels.iter().filter(|c| !skip(&c.name)) {
         let Some(&art) = channel.arts.first() else {

@@ -76,7 +76,7 @@ fn code(r: Result<fs_forms_testdata::SampleSet, fs_forms_testdata::Failure>) -> 
 #[test]
 fn the_words_of_the_file_are_the_rows() {
     let set = build(&with_file("words", FILE), rows_wish()).unwrap();
-    let rows = set.rows("rows@1.0.0").unwrap();
+    let rows = set.rows("rows@1.1.0").unwrap();
     let got: Vec<_> = rows
         .iter()
         .map(|r| (r.get("label"), r.get("columns"), r.get("state")))
@@ -124,14 +124,14 @@ fn a_wish_that_names_a_source_is_left_alone() {
 fn the_keys_of_the_records_count_from_one_in_file_order() {
     let set = build(&with_file("keys", FILE), rows_wish()).unwrap();
     let keys: Vec<_> = set
-        .rows("rows@1.0.0")
+        .rows("rows@1.1.0")
         .unwrap()
         .into_iter()
         .map(|r| r.key)
         .collect();
     assert_eq!(
         keys,
-        ["urn:fs-sample:rows@1.0.0:1", "urn:fs-sample:rows@1.0.0:2"]
+        ["urn:fs-sample:rows@1.1.0:1", "urn:fs-sample:rows@1.1.0:2"]
     );
 }
 
@@ -139,7 +139,7 @@ fn the_keys_of_the_records_count_from_one_in_file_order() {
 fn one_file_serves_every_form_through_its_own_map() {
     let single = SetWish::new("single-record@^1.2.0", "Item", 1);
     let set = build(&with_file("single", FILE), single).unwrap();
-    let rows = set.rows("single-record@1.2.0").unwrap();
+    let rows = set.rows("single-record@1.3.0").unwrap();
     assert_eq!(rows[0].get("summary"), Some("Keller"));
     assert_eq!(
         rows[0].get("progress"),

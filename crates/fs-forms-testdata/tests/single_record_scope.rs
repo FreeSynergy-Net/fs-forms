@@ -42,24 +42,24 @@ fn ask(m: &SampleModule, form: &str, scope: &str) -> Result<usize, u16> {
 #[test]
 fn one_record_needs_the_id_of_the_record() {
     let m = people();
-    assert_eq!(ask(&m, "single-record@1.2.0", AMARA), Ok(1));
+    assert_eq!(ask(&m, "single-record@1.3.0", AMARA), Ok(1));
     assert_eq!(
         ask(
             &m,
-            "single-record@1.2.0",
+            "single-record@1.3.0",
             AMARA.trim_start_matches("urn:uuid:")
         ),
         Ok(1),
         "the bare UUID names the same record"
     );
     for scope in ["", "all", "no-uuid", "urn:uuid:not-a-uuid"] {
-        assert_eq!(ask(&m, "single-record@1.2.0", scope), Err(404), "{scope:?}");
+        assert_eq!(ask(&m, "single-record@1.3.0", scope), Err(404), "{scope:?}");
     }
     // a valid id nobody has: an empty page, as the module answers (not a refusal)
     assert_eq!(
         ask(
             &m,
-            "single-record@1.2.0",
+            "single-record@1.3.0",
             "urn:uuid:00000000-0000-7000-8000-0000000000ff"
         ),
         Ok(0)
@@ -69,7 +69,7 @@ fn one_record_needs_the_id_of_the_record() {
 #[test]
 fn the_list_and_the_tiles_take_every_record() {
     let m = people();
-    for form in ["rows@1.0.0", "tiles@1.1.0"] {
+    for form in ["rows@1.1.0", "tiles@1.1.0"] {
         assert_eq!(ask(&m, form, ""), Ok(4), "{form}");
     }
 }

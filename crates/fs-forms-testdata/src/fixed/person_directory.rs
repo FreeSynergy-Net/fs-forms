@@ -11,7 +11,7 @@ use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
 use fs_forms_bind::ModuleForm;
-use fs_interfaces::forms::Form;
+use fs_interfaces::forms::{Form, MarkKey};
 use fs_objects::StoredObject;
 use fs_person_directory::{
     EntryState, PersonArt, PersonDirectory, PersonView, Resolved, sample, sample_address,
@@ -89,7 +89,16 @@ fn objects(form: &Form, window: Span) -> Result<Vec<StoredObject>, Failure> {
         let uid = iri(view);
         let values = sample_card(*n);
         let fallback = sample_address(*n);
-        let json = card(&uid, &view.display, &values, fallback, view.avatar.as_ref());
+        // the directory's own answer "is this an AI"
+        let mark = view.ai.then(MarkKey::ai);
+        let json = card(
+            &uid,
+            &view.display,
+            &values,
+            fallback,
+            view.avatar.as_ref(),
+            mark.as_ref(),
+        );
         let parts = Parts {
             name: view.display.clone(),
             json,

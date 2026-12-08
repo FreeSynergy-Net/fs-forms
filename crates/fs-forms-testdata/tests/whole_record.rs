@@ -9,7 +9,7 @@ use fs_forms_testdata::{
 };
 use fs_types::Zone;
 
-const KEY: &str = "single-record@1.2.0";
+const KEY: &str = "single-record@1.3.0";
 
 fn spec(sets: Vec<SetWish>) -> SampleSpec {
     SampleSpec {

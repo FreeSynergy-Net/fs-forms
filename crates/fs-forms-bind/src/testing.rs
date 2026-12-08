@@ -81,6 +81,7 @@ impl Catalog for TestCatalog {
             (Basic::Reference, Some("Person"), _) => "person-picker",
             (Basic::Reference, _, _) => "field-reference",
             (Basic::Email, _, _) => "field-email",
+            (Basic::Phone, _, _) => "field-phone",
             (Basic::DateTime, _, _) => "field-date-time",
             (Basic::Date, _, _) => "field-date",
             (Basic::Choice, _, _) => "field-choice",

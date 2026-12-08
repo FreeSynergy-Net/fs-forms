@@ -17,7 +17,7 @@ elem = "source:1"
 n = 1
 contract = "wiki@>=0.1, <0.2"
 type = "Page"
-scope = "urn:fs-sample:single-record@1.2.0:1"
+scope = "urn:fs-sample:single-record@1.3.0:1"
 
 [[menu]]
 elem = "menu:0"

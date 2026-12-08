@@ -7,8 +7,8 @@ use described_support::{read, specs};
 
 /// (file, the form it draws, the data of the sample it must show)
 const FILES: [(&str, &str); 3] = [
-    ("P-F1-liste.toml", "rows@1.0.0"),
-    ("P-F2-einzel.toml", "single-record@1.2.0"),
+    ("P-F1-liste.toml", "rows@1.1.0"),
+    ("P-F2-einzel.toml", "single-record@1.3.0"),
     ("P-F3-karten.toml", "tiles@1.1.0"),
 ];
 

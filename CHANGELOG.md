@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-bind: the basic type `Phone` (`field-phone`, so a phone number gets the phone sign). fs-forms-testdata: the sample people carry the channel `mark` (`rows@1.1.0`, `single-record@1.3.0`) with `core.ai` where the sample directory says the account is an AI; no generator makes up a mark. The blocks of fs-components do not draw the mark yet. Needs fs-interfaces 0.6.1. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Telefonnummern sind ein eigener Feldtyp mit Telefonzeichen; die Beispielpersonen sagen, welches Konto eine KI ist. Angezeigt wird die Kennzeichnung noch nicht. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-testdata: a whole-day row of `bars-in-time` ends on its last day, as the form says (it named the day after, so a one-day holiday was drawn over two days). fs-forms-run: a block that stays and fills the page (month, week) gets the height left below what stands above it; the last week of the month is no longer cut off.
 - Auf Deutsch: Ein ganztägiger Termin der Beispieldaten geht nur über seinen Tag; der Monat passt ganz ins Fenster. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: a menu "Edit" of a description and the host's menu with undo and redo are ONE menu. The switch `columns` of a placement chooses the columns a `rows` block shows beside the name. A records block with a `text` of its own says it while its source has no row. Manager template: new word `list-columns` (a fill must give it) and a hint in the detail before anything is chosen. Written with AI help (Claude Sonnet 5.5).

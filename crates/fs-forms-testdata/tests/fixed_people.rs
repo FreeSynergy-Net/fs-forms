@@ -15,8 +15,8 @@ use fs_person_directory::{
 use fs_types::{BasicValue, Zone};
 
 const SOURCE: &str = "person-directory.sample";
-const LIST: &str = "rows@1.0.0";
-const SINGLE: &str = "single-record@1.2.0";
+const LIST: &str = "rows@1.1.0";
+const SINGLE: &str = "single-record@1.3.0";
 const TILES: &str = "tiles@1.1.0";
 
 fn wish(form: &str) -> SetWish {

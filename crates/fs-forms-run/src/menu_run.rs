@@ -219,6 +219,8 @@ mod click_tests;
 #[cfg(test)]
 mod delete_ask_tests;
 #[cfg(test)]
+mod manager_tests;
+#[cfg(test)]
 mod missing_tests;
 #[cfg(test)]
 mod selected_source_tests;

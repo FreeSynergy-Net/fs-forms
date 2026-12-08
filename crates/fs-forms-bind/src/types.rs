@@ -22,6 +22,8 @@ pub enum Basic {
     Text,
     /// E-mail address.
     Email,
+    /// Phone number.
+    Phone,
     /// Number.
     Number,
     /// Yes / no.
@@ -64,6 +66,7 @@ impl Basic {
         match self {
             Basic::Text => "text",
             Basic::Email => "email",
+            Basic::Phone => "phone",
             Basic::Number => "number",
             Basic::Bool => "bool",
             Basic::Date => "date",

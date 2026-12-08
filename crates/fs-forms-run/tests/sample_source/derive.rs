@@ -184,10 +184,10 @@ fn person_commands() -> Vec<fs_forms_run::DeclaredCommand> {
     create.kind = CommandKind::Set;
     create.params = fields(names);
     let mut update = command("person.update", "person.cmd.update", Access::Write);
+    // a change names only the changed fields; update and delete take the record of the call, there is no `id` argument
     update.params = fields(names);
-    update.one_of = vec![vec!["record".into(), "id".into()]];
-    let mut delete = command("person.delete", "person.cmd.delete", Access::Delete);
-    delete.one_of = vec![vec!["record".into(), "id".into()]];
+    update.params.iter_mut().for_each(|p| p.required = false);
+    let delete = command("person.delete", "person.cmd.delete", Access::Delete);
     vec![create, update, delete]
 }
 

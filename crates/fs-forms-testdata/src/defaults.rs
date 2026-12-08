@@ -9,6 +9,7 @@ use fs_interfaces::forms::{Art, Channel, Form, Relation as Declared};
 
 use crate::case::Case;
 use crate::error::{Failure, SampleCode, fail};
+use crate::fill::never_made;
 use crate::spec::{Relation, SetWish};
 
 /// How many records a default wish makes.
@@ -33,7 +34,7 @@ pub fn wish(requirement: &str, form: &Form, data_type: &str) -> SetWish {
     for channel in form
         .channels
         .iter()
-        .filter(|c| c.arts == [Art::Text] && Some(c.name.as_str()) != name)
+        .filter(|c| c.arts == [Art::Text] && Some(c.name.as_str()) != name && !never_made(&c.name))
     {
         wish = wish.distinct(&channel.name, DEFAULT_DISTINCT);
         if !channel.required {

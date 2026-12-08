@@ -67,7 +67,7 @@ fn the_card_of_a_person_carries_the_name_the_face_and_the_facts_under_their_word
 #[test]
 fn the_sheet_of_a_person_carries_the_name_and_every_value_under_its_field() {
     let input = input(SINGLE);
-    assert_eq!(input.form, "single-record@1.2.0");
+    assert_eq!(input.form, "single-record@1.3.0");
     let amara = input
         .rows
         .iter()

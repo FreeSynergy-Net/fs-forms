@@ -29,7 +29,7 @@ fn month_week_agenda_and_timeline_show_the_fixed_events_of_their_window() {
         assert_eq!(got.len(), 2, "{file}: two sources");
         let calendars = got[1].build().unwrap_or_else(|e| panic!("{file}: {e:?}"));
         let named = calendars
-            .rows("rows@1.0.0")
+            .rows("rows@1.1.0")
             .unwrap_or_else(|e| panic!("{file}: {e:?}"));
         let named: Vec<&str> = named
             .iter()

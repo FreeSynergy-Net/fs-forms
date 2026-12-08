@@ -132,7 +132,7 @@ fn a_list_of_one_field_is_the_same_as_the_field() {
     let text = FILE.replace("label = \"name\"\nstate", "label = [\"name\"]\nstate");
     let set = build(&with_file("list-one", &text), rows()).unwrap();
     assert_eq!(
-        set.rows("rows@1.0.0").unwrap()[0].get("label"),
+        set.rows("rows@1.1.0").unwrap()[0].get("label"),
         Some("First item")
     );
 }

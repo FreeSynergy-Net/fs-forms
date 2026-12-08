@@ -4,6 +4,8 @@
 //! -> the members of the standard). Nothing is invented: a member without a value is left out (the sample has no birthday and no
 //! organisation, so the card has none), and no context (work, private) is written because the directory does not say it.
 
+use fs_interfaces::forms::{MARK_CHANNEL, MarkKey};
+use fs_jscalendar::model::VENDOR;
 use fs_person_directory::ExcerptValue;
 use fs_types::{BasicValue, FileRef};
 use serde_json::{Map, Value as Json, json};
@@ -28,13 +30,15 @@ fn components<'a>(kind: &str, pairs: impl Iterator<Item = (&'a str, &'a str)>) -
 }
 
 /// The card of the person `uid` shown as `display`, from the contact `values` of the directory, a `fallback` e-mail for a person whose
-/// card holds none (the preferred address of the directory entry) and the photo `avatar`.
+/// card holds none (the preferred address of the directory entry), the photo `avatar` and the `mark` the directory answers for the entry
+/// (a vendor member: JSContact has no word for it, and `kind` says something else).
 pub(super) fn card(
     uid: &str,
     display: &str,
     values: &[ExcerptValue],
     fallback: Option<&str>,
     avatar: Option<&FileRef>,
+    mark: Option<&MarkKey>,
 ) -> Json {
     let mut full = display.to_owned();
     let mut name_parts: Vec<(String, String)> = Vec::new();
@@ -96,6 +100,9 @@ pub(super) fn card(
     let photo = avatar.map(|f| json!({ "@type": "Media", "kind": "photo", "uri": f.iri.canonical(), "mediaType": f.media_type.0 }));
     if let Some(map) = numbered("m", photo.into_iter().collect()) {
         card.insert("media".to_owned(), map);
+    }
+    if let Some(mark) = mark {
+        card.insert(format!("{VENDOR}{MARK_CHANNEL}"), mark.to_string().into());
     }
     card.into()
 }

@@ -41,6 +41,7 @@ fn basic(word: &str) -> Basic {
     match word {
         "Text" => Basic::Text,
         "Email" => Basic::Email,
+        "Phone" => Basic::Phone,
         "Number" => Basic::Number,
         "Bool" => Basic::Bool,
         "Date" => Basic::Date,

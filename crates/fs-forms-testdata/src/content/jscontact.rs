@@ -5,7 +5,7 @@
 //! Pattern: Strategy (`Content`, the standard of `Person`) + Adapter (card properties <-> field paths of the module).
 
 use fs_forms_bind::Basic;
-use fs_interfaces::forms::{Art, Form};
+use fs_interfaces::forms::{Art, Form, MARK_CHANNEL};
 use fs_jscalendar::model::VENDOR;
 use serde_json::{Map, Value as Json, json};
 
@@ -33,21 +33,21 @@ const ROWS: [(&str, Basic); 5] = [
     ("organizations", Basic::Text),
     ("titles", Basic::Text),
     ("emails", Basic::Email),
-    ("phones", Basic::Text),
+    ("phones", Basic::Phone),
     (NICKNAMES, Basic::Text),
 ];
 const TILES: [(&str, Basic); 4] = [
     ("organizations", Basic::Text),
     ("titles", Basic::Text),
     ("emails", Basic::Email),
-    ("phones", Basic::Text),
+    ("phones", Basic::Phone),
 ];
 const OTHER: [(&str, Basic); 6] = [
     (NICKNAMES, Basic::Text),
     ("organizations", Basic::Text),
     ("titles", Basic::Text),
     ("emails", Basic::Email),
-    ("phones", Basic::Text),
+    ("phones", Basic::Phone),
     ("addresses", Basic::Text),
 ];
 
@@ -144,6 +144,11 @@ impl Content for JsContact {
             if ctx.label.as_deref() == Some(name) {
                 map.push((name.to_owned(), vec![NAME.to_owned()]));
                 fields.push((NAME.to_owned(), Basic::Text));
+            } else if name == MARK_CHANNEL {
+                // The kind of actor: a value only where the owner of the account says so (a vendor member of the card), never read
+                // from the name or the `kind` of the card.
+                map.push((name.to_owned(), vec![name.to_owned()]));
+                fields.push((name.to_owned(), Basic::Text));
             } else if art == Art::Reference && name == "preview" {
                 map.push((name.to_owned(), vec![PHOTO.to_owned()]));
                 fields.push((PHOTO.to_owned(), Basic::Image));

@@ -41,6 +41,7 @@ pub fn fixture_catalog() -> Vec<FormDef> {
     let text = [
         Basic::Text,
         Basic::Email,
+        Basic::Phone,
         Basic::Choice,
         Basic::Keywords,
         Basic::Link,

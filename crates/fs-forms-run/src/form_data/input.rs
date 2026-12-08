@@ -22,11 +22,12 @@ fn block_of(basic: Basic) -> String {
         .map_or_else(|_| String::new(), |c| c.block.name.clone())
 }
 
-/// The basic type of the catalog for the one of the binding (the binding is coarser: names and phones are `text`).
+/// The basic type of the catalog for the one of the binding (the binding is coarser: names are `text`).
 fn basic_type(basic: Basic) -> BasicType {
     match basic {
         Basic::Text => BasicType::Text,
         Basic::Email => BasicType::Email,
+        Basic::Phone => BasicType::Phone,
         Basic::Number => BasicType::Integer,
         Basic::Bool => BasicType::Flag,
         Basic::Date => BasicType::Date,

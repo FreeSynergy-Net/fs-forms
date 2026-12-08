@@ -37,7 +37,7 @@ fn an_installed_theme_is_a_style_and_is_read_from_its_file() {
     let ground = found.style.style().light.ground;
     assert_eq!((ground.r, ground.g, ground.b), (0xfb, 0xf7, 0xee));
     // a theme that sets one token lies on the default one, and says so
-    assert!(!found.notes.is_empty());
+    assert_ne!(found.notes, [] as [fs_components_styles::StackNote; 0]);
     // kept once: the same style every time
     assert_eq!(looks.style(&name).expect("again").style, found.style);
 }

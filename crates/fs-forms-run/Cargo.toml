@@ -24,28 +24,28 @@ path = "src/main.rs"
 fs-forms-client = { path = "../fs-forms-client", version = "0.3.0" }
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.3.0" }
 fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.3.0" }
-fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", features = ["views"], version = "0.3.1" }
-fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", features = ["play"], version = "0.3.1" }
-fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
-fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
-fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", features = ["views"], version = "0.3.1" }
+fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", features = ["play"], version = "0.3.1" }
+fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
+fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
+fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
+fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 # The style, the scheme and the icon set of the window and of its pictures, chosen by name.
-fs-components-render = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-components-render = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 # The sound themes behind the theme registry (`--sound-set`); no playback feature.
-fs-components-sound = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-components-sound = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 # What the blocks of the contract are (and what they accept and render): the host asks it, it has no table of its own.
-fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 # The command `layout.frontend` and the lines of the frontends as data (C0): the menu `View` is made of its rows, no list of our own.
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
-fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
+fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 # The people workbench (widget of the block `contact-row`; `fs-components-widgets` does not hold it): one dependency, nothing copied.
-fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 
 # The question the host asks when a place is open with another record (`Notification::ask`, ADR 0106): the one existing facade, no own dialog.
-fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 
 # The form catalog (`fs_interfaces::forms`, forms.txt) and the one form match (`fs-forms-bind`): the host holds no table of forms.
 fs-interfaces = { version = "0.5", registry = "freesynergy" }
@@ -57,7 +57,7 @@ fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.3.0" }
 fs-rpc = { version = "0.5", registry = "freesynergy" }
 # The data of the answer to `app.settings` (`SettingsView`, E1): read only here; the host keeps no copy of its types.
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 # `UndoState` (the depth of the undo of one actor) for `Records::history`: one type, no copy. The rev is the one of S3-3 (v0.0.11); only the type is used.
 fs-objects = { version = "0.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "sync", "net", "time"] }
@@ -69,7 +69,7 @@ chrono = { version = "0.4", default-features = false, features = ["std"] }
 # Picture tests (the window drawn without a window, read back): the same dev-dependencies as fs-forms-simple.
 [dev-dependencies]
 # The write side of the calendar grid (`WriteEvents`): the click path of `src/draw/calendar_add_tests.rs`.
-fs-components-calendar-grid = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-components-calendar-grid = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "9ec249bb8a96622ea3f811ec8ca3121b701f3e92", version = "0.3.1" }
 # `testing::Headless` (the build/merge/dispose mapping of a window, with resize and theme switch) for `tests/blinc_run.rs`: the SAME tag as
 # fs-components pins (only in tests; the host itself takes Blinc through `fs_components::blinc`).
 blinc_recorder = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.4", version = "0.6.0", features = ["headless"] }

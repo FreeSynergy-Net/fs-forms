@@ -174,3 +174,25 @@ fn only_view_lines_the_description_can_draw_are_open() {
         .collect();
     assert_eq!(on, ["month", "week", "day", "agenda", "gantt"]);
 }
+
+/// A description without `[[view]]` beside a second frontend: one tick, the chosen frontend.
+#[test]
+fn a_description_without_views_has_one_tick_beside_two_frontends() {
+    use crate::menus::menus_of;
+    use fs_components_commands::FrontendRow;
+    let texts = words(&Locale::english());
+    let view = description("../docs/folded-calendar-views/C-F1-monat.toml", "en");
+    let edit = fs_components_app::Menu::new("Edit", Vec::new());
+    let rows = [FrontendRow::new("month"), FrontendRow::new("dispatch")];
+    let c = click(Arc::new(NoRecords));
+    let menus = menus_of(&texts, &view, &rows, "month", (edit, Some(&c)));
+    let menu = menus.last().expect("a menu");
+    let ticks: Vec<&str> = menu
+        .entries
+        .iter()
+        .filter(|e| e.checked)
+        .map(|e| e.id.as_str())
+        .collect();
+    assert_eq!(ticks, ["layout.frontend.month"]);
+    assert!(menu.entries.iter().any(|e| e.id == "month" && e.disabled));
+}

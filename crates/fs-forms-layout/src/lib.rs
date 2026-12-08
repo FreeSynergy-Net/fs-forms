@@ -23,7 +23,6 @@ mod codes;
 mod doc;
 mod doc_words;
 mod elems;
-mod expand;
 mod expand_words;
 mod ids;
 mod layout;
@@ -48,6 +47,7 @@ mod scope_token;
 pub mod shim;
 mod source_of;
 mod template;
+mod template_names;
 mod types;
 mod walk;
 mod words;
@@ -57,7 +57,6 @@ pub use check::{CatalogRules, OpenCatalog, PlaceRule};
 pub use check_text::{RangeBounds, range_bounds, split_range};
 pub use codes::{LayoutCode, TEXTS_DE, TEXTS_EN};
 pub use doc::*;
-pub use expand::expand;
 pub use ids::{
     ElemId, ElemKind, ElemRef, FrontendKey, LayoutId, OverlayId, PackageRef, Rev, Stamp, Who,
 };
@@ -84,6 +83,7 @@ pub use scope_token::{SCOPE_TOKEN_MAX, ScopeToken};
 pub use semver::{Version, VersionReq};
 pub use shim::{Coded, ErrorCode, ObjectId, Reference, Utc};
 pub use template::{Fill, ParamDecl, Template, TemplateRef, TemplateRegistry, Templates};
+pub use template_names::{ParamName, ParamValue, TemplateId};
 pub use types::{
     Health, LayoutFilter, LogAction, LogEntry, Mode, Origin, OverlayDoc, Page, Report, Summary,
 };

@@ -38,10 +38,6 @@ pub struct RangeBounds<'a> {
 #[must_use]
 pub fn range_bounds(text: &str) -> Option<RangeBounds<'_>> {
     let (name, req_text) = split_range(text);
-    let name_ok = !name.is_empty()
-        && name
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
     let req = VersionReq::parse(req_text).ok()?;
     if req.to_string() != req_text {
         return None;
@@ -54,7 +50,7 @@ pub fn range_bounds(text: &str) -> Option<RangeBounds<'_>> {
     let key = |c: &Comparator| (c.major, c.minor.unwrap_or(0), c.patch.unwrap_or(0));
     let (l, h) = bound(Op::GreaterEq).zip(bound(Op::Less))?;
     (req.comparators.len() == 2
-        && name_ok
+        && name_ok(name)
         && l.pre.is_empty()
         && h.pre.is_empty()
         && key(l) < key(h))
@@ -63,6 +59,14 @@ pub fn range_bounds(text: &str) -> Option<RangeBounds<'_>> {
         low: key(l),
         below: key(h),
     })
+}
+
+/// The name of a range: not empty, ASCII letters, digits, `-`, `_`, `.`.
+pub(crate) fn name_ok(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
 }
 
 fn range_ok(text: &str) -> bool {

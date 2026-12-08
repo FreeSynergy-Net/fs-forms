@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 use fs_forms_layout::{
-    Coded, LayoutCode, LayoutDoc, Template, TemplateRef, TemplateRegistry, Templates, expand,
+    Coded, LayoutCode, LayoutDoc, Template, TemplateRef, TemplateRegistry, Templates,
 };
 
 use crate::fields::{Ctx, finish};
@@ -89,9 +89,9 @@ pub(crate) fn expand_fill(
         },
     )?;
     templates
-        .find(&fill.uses)
+        .find(fill.uses())
         .map_err(|c| vec![c])
-        .and_then(|t| expand(t, &fill))
+        .and_then(|t| t.expand(&fill))
         .map_err(|all| all.into_iter().map(|c| with_line(c, cx)).collect())
 }
 

@@ -40,6 +40,11 @@ pub trait Records: Send + Sync {
     fn module_words(&self) -> Option<Arc<dyn crate::module_words::ModuleWords>> {
         None
     }
+    /// Who says what a referred record of another type is called, and which may be chosen. Default: nobody ([`crate::NoNames`]).
+    /// A module's records give their own; records over several modules give the router over their parts.
+    fn names_port(&self) -> Arc<dyn crate::names::Names> {
+        Arc::new(crate::names::NoNames)
+    }
     /// The forms the connected module offers, with the rows by channel (the blocks tree and table draw from these). Read again
     /// after an accepted call, so a block takes the answer once per drawing, never keeps it.
     fn forms(&self) -> Arc<Vec<FormData>> {

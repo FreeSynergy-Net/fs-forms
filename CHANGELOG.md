@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run (RN-3, interface only): the port `Names` (name and candidates of a record of another type, asked of its owner) with its values, the Null Object `NoNames`, the conformance rows `check_names` and `Records::names_port` (default: nobody). Nothing is routed or drawn yet. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Schnittstelle, um bei Verweisen den Namen statt der Kennung zu zeigen; noch ohne Wirkung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: a chosen record counts only while its source still has it, and an accepted delete clears the choice, so the toolbar and the Edit menu never send a record that is gone. A source that fills `mark` is not bound to a block that does not draw it (`mark-not-drawn`); this includes the contacts workbench (`contact-row`) once its module fills the channel. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Was gelöscht ist oder nicht mehr in der Liste steht, ist nicht mehr ausgewählt. Eine Ansicht, die eine KI nicht kennzeichnen kann, zeigt solche Einträge nicht und sagt das. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - Manager template: a toolbar with add, change and delete above the page (block contract 0.18.0 of fs-components). The bar has no record of its own: the host gives it the chosen one for the commands whose menu line says `on = "selected"`, and refuses them with nothing chosen. A fill that removes delete must also remove `action:toolbar.delete`. Written with AI help (Claude Sonnet 5.5).

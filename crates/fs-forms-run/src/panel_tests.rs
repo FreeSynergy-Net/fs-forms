@@ -12,13 +12,14 @@ use fs_components::blinc::theme::{ColorScheme, ThemeState};
 use fs_components_app::{AppWidget, Status};
 use fs_components_mf2::NoDates;
 use fs_components_words::Locale;
-use fs_settings::{CatalogFile, SettingsAnswer};
+use fs_settings::{CatalogFile, ProgramName, SettingsAnswer};
 
 use crate::form_place::{FormPlace, OpenedForm};
 use crate::panel_place::PanelPlace;
 use crate::records::{NoRecords, Records};
 use crate::settings_list::SettingsAsk;
 use crate::settings_open::{SettingsOpener, SettingsParts, SettingsPort};
+use crate::settings_reach::SettingsReach;
 use crate::style::StyleCell;
 use crate::view::Coded;
 use crate::window_owner::WindowId;
@@ -47,7 +48,7 @@ impl SettingsPort for Host {
                 .answer(None)
         });
         Ok(SettingsParts::new(
-            "tasks",
+            SettingsReach::program(ProgramName::new("tasks").expect("a name"), []),
             format!("{FORMS}/settings/S-F1-liste.toml"),
             ask,
         ))

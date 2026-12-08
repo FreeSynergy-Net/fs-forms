@@ -95,6 +95,7 @@ mod screens;
 mod selection;
 mod settings_list;
 mod settings_open;
+mod settings_reach;
 mod source_state;
 mod sources;
 mod standard;
@@ -159,6 +160,7 @@ pub use settings_list::{
     form_of as settings_form, words_of as description_words,
 };
 pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
+pub use settings_reach::SettingsReach;
 pub use sources::{NoSources, Opened, Sources, name_of, open};
 pub use style::{DEFAULT_STYLE, StyleCell, StyleSource, resolve, unknown};
 pub use view::{ActionView, Coded, MenuItem, MenuState, PageView, PlaceText, PlaceView, View};

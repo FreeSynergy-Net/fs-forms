@@ -6,13 +6,14 @@ use std::sync::Arc;
 
 use fs_components_app::AppWidget;
 use fs_components_words::Locale;
-use fs_settings::{CatalogFile, SettingsAnswer};
+use fs_settings::{CatalogFile, ProgramName, SettingsAnswer};
 
 use crate::args::{Command, parse};
 use crate::form_place::WindowPlace;
 use crate::run::fetch;
 use crate::settings_list::SettingsAsk;
 use crate::settings_open::{SettingsOpener, SettingsParts, SettingsPort};
+use crate::settings_reach::SettingsReach;
 use crate::view::Coded;
 use crate::window_owner::host::Surfaces;
 
@@ -33,7 +34,7 @@ impl SettingsPort for Host {
                 .answer(None)
         });
         Ok(SettingsParts::new(
-            "calendars",
+            SettingsReach::program(ProgramName::new("calendars").expect("a name"), []),
             format!("{FORMS}/settings/S-F1-liste.toml"),
             ask,
         ))

@@ -1,8 +1,8 @@
-//! The settings of the CALLING program: the description `net.freesynergy.Settings/settings` (installed by the host, never a copy
-//! built in) drawn READ ONLY with the settings of that one program. This crate filters by the owner itself, whatever the host answers;
-//! a name that is no program name shows nothing.
+//! The settings page: the description `net.freesynergy.Settings/settings` (installed by the host, never a copy
+//! built in) drawn READ ONLY with the settings its [`SettingsReach`] covers. This crate filters by the owners itself, whatever the host
+//! answers.
 //!
-//! What only the host knows comes through [`SettingsPort`]: the program's name, where the installed description is, who answers
+//! What only the host knows comes through [`SettingsPort`]: the reach of the page, where the installed description is, who answers
 //! `app.settings`. Where the form appears is the injected [`FormPlace`]; one per opener, never a second one while it is open: choosing
 //! it again closes it where the place can (a panel; a window of its own stays, the person closes it).
 //!
@@ -15,16 +15,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use fs_components_commands::standard::SETTINGS;
 use fs_components_words::Locale;
 use fs_forms_layout::FrontendKey;
-use fs_settings::{Owner, OwnerKind};
 
 use crate::blocks::Blocks;
 use crate::compose::compose;
 use crate::file::FileLink;
 use crate::form_place::{FormPlace, OpenedForm};
-use crate::from_layout::said;
-use crate::owner_filter::OwnerFilter;
 use crate::records::Records;
 use crate::settings_list::{SettingsAsk, SettingsSources, words_of};
+use crate::settings_reach::SettingsReach;
 use crate::sources::Sources;
 use crate::view::{Coded, View};
 use crate::window_owner::WindowId;
@@ -33,12 +31,12 @@ use crate::window_owner::WindowId;
 const EXTENDS: &str = "net.freesynergy.Settings";
 const FRONTEND: &str = "settings";
 
-/// What the host knows about the settings of the program of a window.
+/// What the host knows about the settings page of a window.
 #[non_exhaustive]
 #[derive(Clone)]
 pub struct SettingsParts {
-    /// The package name of the calling program (`[program] name`): the owner `program.<name>`.
-    pub program: String,
+    /// Whose settings the page shows, where a change goes and which words name it.
+    pub reach: SettingsReach,
     /// The installed description of the settings: the file, or a folder that holds it.
     pub description: PathBuf,
     /// The frontend places beside it ([`FileLink::with_frontend_places`]), checked by the host.
@@ -50,12 +48,12 @@ pub struct SettingsParts {
 impl SettingsParts {
     /// The parts without frontend places.
     pub fn new(
-        program: impl Into<String>,
+        reach: SettingsReach,
         description: impl Into<PathBuf>,
         ask: Arc<dyn SettingsAsk>,
     ) -> Self {
         Self {
-            program: program.into(),
+            reach,
             description: description.into(),
             frontend_places: Vec::new(),
             ask,
@@ -72,7 +70,7 @@ pub trait SettingsPort: Send + Sync {
     fn settings(&self) -> Result<SettingsParts, Coded>;
 }
 
-/// Opens the settings of one program.
+/// Opens the settings page of one window.
 pub struct SettingsOpener {
     caller: String,
     locale: Locale,
@@ -98,7 +96,7 @@ impl SettingsOpener {
         }
     }
 
-    /// What the window shows: the description worded for the calling program, and its rows.
+    /// What the window shows: the description worded for its reach, and the rows of that reach.
     ///
     /// # Errors
     /// The code of the host, of a description that is not there, or of the source.
@@ -118,26 +116,15 @@ impl SettingsOpener {
                     .with("extends", key.extends)
                     .with("frontend", key.frontend)
             })?;
-        let owner = match Owner::new(OwnerKind::Program, &parts.program) {
-            Ok(owner) => OwnerFilter::Owner(owner),
-            Err(_) => OwnerFilter::Many(Vec::new()),
-        };
         let mut view = loaded.view;
-        if let Some(title) = said(&loaded.layout, "settings-title-program", &lang) {
-            view.title = crate::title_word::fill_program(&title, &self.caller);
-        }
-        if let Some(none) = said(&loaded.layout, "settings-empty-text-program", &lang) {
-            for place in view.places_mut() {
-                if place.block == "empty-state" {
-                    place.title = Some(none.clone());
-                }
-            }
-        }
+        parts
+            .reach
+            .word(&mut view, &loaded.layout, &lang, &self.caller);
         view.menu.retain(|m| m.id != SETTINGS); // no settings inside the settings
         view.providers_connected();
         let ask = parts.ask;
-        let sources =
-            SettingsSources::new(move || ask.ask(), words_of(&loaded.layout, &lang)).only(owner);
+        let sources = SettingsSources::new(move || ask.ask(), words_of(&loaded.layout, &lang))
+            .only(parts.reach.owners().clone());
         let range = view.sources.first().cloned().unwrap_or_default();
         let records = sources.connect(&range, None, Path::new(""))?;
         Ok((view, records))

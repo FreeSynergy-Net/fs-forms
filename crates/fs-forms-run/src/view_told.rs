@@ -53,6 +53,7 @@ mod tests {
             block: "board".to_owned(),
             source: crate::form_at::SourceId::UNSAID,
             title: None,
+            text: None,
             locks: Vec::new(),
             slot_locks: Vec::new(),
             info: crate::place_info::PlaceInfo::default(),

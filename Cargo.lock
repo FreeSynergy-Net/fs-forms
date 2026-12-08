@@ -2485,6 +2485,7 @@ dependencies = [
  "percent-encoding",
  "png 0.18.1",
  "proptest",
+ "serde_json",
  "tempfile",
  "tokio",
 ]

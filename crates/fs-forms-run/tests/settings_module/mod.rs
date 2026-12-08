@@ -55,19 +55,20 @@ impl Writer for Module {
     }
 }
 
-/// The map of `rows@1.0.0`; `with_lock` also carries `lock-reason` in the channel `state`.
+/// The map of `rows@1.0.0` as the module declares it. `with_lock` also carries `lock-reason` as one more column: `state` takes one
+/// field only, and the page finds the lock reason in whatever channel a module maps it to.
 fn map(with_lock: bool) -> Vec<(String, Vec<String>)> {
     let of = |c: &str, f: &[&str]| (c.to_owned(), f.iter().map(|f| (*f).to_owned()).collect());
-    let state: &[&str] = if with_lock {
-        &["reason", "lock-reason"]
+    let columns: &[&str] = if with_lock {
+        &["group", "key", "value", "lock-reason"]
     } else {
-        &["reason"]
+        &["group", "key", "value"]
     };
     vec![
         of("items", &["Setting"]),
         of("label", &["label"]),
-        of("state", state),
-        of("columns", &["group", "key", "value"]),
+        of("state", &["reason"]),
+        of("columns", columns),
     ]
 }
 

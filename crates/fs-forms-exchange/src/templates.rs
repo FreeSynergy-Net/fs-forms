@@ -100,7 +100,9 @@ fn with_line(mut c: Coded<LayoutCode>, cx: &Ctx<'_>) -> Coded<LayoutCode> {
     let needle = match c.code {
         LayoutCode::FillTemplateUnknown | LayoutCode::FillTemplateVersion => "uses".to_owned(),
         LayoutCode::FillParamMissing => "[param]".to_owned(),
-        LayoutCode::FillParamUnknown => c.param("param").unwrap_or_default().to_owned(),
+        LayoutCode::FillParamUnknown | LayoutCode::FillParamUnused => {
+            c.param("param").unwrap_or_default().to_owned()
+        }
         _ => return c,
     };
     let line = cx.line_of(&needle).to_string();

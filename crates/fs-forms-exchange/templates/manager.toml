@@ -4,7 +4,8 @@
 # Not drawn yet: the frame `split` (the host shows its "frame not built" notice); a list that reports its choice (today only a
 # `select` fills `{selected-list}`) and a row menu on the list (`grid`, `table`, `tree` have no `menu` slot yet), so the menu of the
 # record sits on the detail page. Order and search of the view come with their own package.
-# A menu line carries no confirmation of its own: the question comes from the command the module declares.
+# Delete asks first, said once at `action:delete`: the host asks for the same command in the Edit menu too (a menu line has no
+# `confirm` key of its own). A fill that removes `action:delete` but keeps the menu line leaves the question to the module.
 schema = 4
 kind = "template"
 id = "manager"

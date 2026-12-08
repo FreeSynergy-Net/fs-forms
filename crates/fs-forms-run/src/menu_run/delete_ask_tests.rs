@@ -133,3 +133,34 @@ fn the_line_is_open_without_a_naming_field() {
     assert!(run(&[item], &c, DELETE));
     assert!(rec.0.lock().unwrap().is_some(), "the question opened");
 }
+
+/// The manager template says `confirm` once, at the detail menu action of the delete command: the line of the Edit menu calls the
+/// same command, so it asks too, though the module declares nothing about it. The choice is put in by hand (`source_scope`): the
+/// template's list does not report one yet.
+#[test]
+fn a_command_the_description_confirms_asks_in_the_program_menu_too() {
+    const FILL: &str = include_str!("../../tests/fixtures/templates/manager.fill.toml");
+    let path = std::path::Path::new("t.fill.toml");
+    let layout =
+        fs_forms_exchange::read_layout(&mut FILL.as_bytes(), path, fs_forms_exchange::Format::Toml)
+            .expect("expand")
+            .check(
+                &crate::Blocks::rules(),
+                &fs_forms_layout::Limits::declared(),
+            )
+            .expect("check");
+    let view = crate::from_layout::view_of(&layout, "en");
+    for (command, asks) in [
+        ("person.profile.delete", true),
+        ("person.profile.update", false),
+    ] {
+        let (c, rec, p, _) = setup(None);
+        let line = view.menu.iter().find(|m| m.id == command);
+        let mut item = line.expect("the line").clone();
+        item.source_scope = Some("boards".to_owned());
+        assert!(run(&[item], &c, command));
+        let request = rec.0.lock().unwrap().take();
+        assert_eq!(request.is_some_and(|r| r.ask.confirm.is_some()), asks);
+        assert!(p.1.lock().unwrap().is_empty(), "nothing before the answer");
+    }
+}

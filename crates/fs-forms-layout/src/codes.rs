@@ -144,6 +144,8 @@ codes! {
     FillWordUnknown => "fill-word-unknown",
     /// `{op, cause, line}` the n-th `[[op]]` of the fill does not act; cause = the overlay conflict word.
     FillOpConflict => "fill-op-conflict",
+    /// `{param, line}` a value for a declared word that is no longer there after the ops of the fill.
+    FillParamUnused => "fill-param-unused",
 }
 
 /// The error texts of the layouts interface, German (ADR 0057, `MessageFormat` 2); one line per code: `layout-error-<code> = text`.

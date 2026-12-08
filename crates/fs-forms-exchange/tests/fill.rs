@@ -204,7 +204,7 @@ fn an_unknown_or_too_old_template_is_named() {
 fn an_undeclared_or_broken_word_is_a_problem_of_the_template() {
     let template = TEMPLATE
         .replace("type = \"Thing\"", "type = \"{kind}\"")
-        .replace("command = \"delete\"", "command = \"{open\"");
+        .replace("exec = \"fs-forms-run\"", "exec = \"{open\""); // a place no op of the fill removes
     let got: Vec<LayoutCode> = codes(FILL, &template).iter().map(|c| c.0).collect();
     assert_eq!(
         got,

@@ -141,7 +141,7 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         at: Some(PLACE.to_owned()),
         command: command.to_owned(),
         open: None,
-        confirm: false,
+        confirm: item.confirm,
         label: item.label.clone(),
         hint: item.label.clone(),
     };

@@ -2,7 +2,7 @@
 # Pattern: Prototype - a program's fill copies this file and gives the words of `[[param]]` their values; deviations are `[[op]]`.
 # A template names no module, no program and has no sample data. Cut: shower template, section 2. The mode words come in 1.1.0.
 # The shapes: `many-block` tile-grid (grid), table (list), tree (page tree); `one-block` lightbox with `one-scope` all (slide),
-# text-view or detail-page with `one-scope` {selected-list} (page, one record).
+# text-view or detail-page with `one-scope` {selected-list} (page, one record), field-groups likewise (settings).
 # Not drawn yet: the frame `split` (the host shows its "frame not built" notice), the views of `lightbox` and `text-view`, and a
 # list that reports its choice (today only a `select` fills `{selected-list}`). No row menu: `table` and `tree` have no slot for it.
 schema = 4
@@ -27,7 +27,7 @@ name = "many-block"
 doc = "block of the many: tile-grid, table or tree (the module must serve its form)"
 [[param]]
 name = "one-block"
-doc = "block of the one: lightbox, text-view or detail-page (the module must serve its form)"
+doc = "block of the one: lightbox, text-view, detail-page or field-groups (settings); the module must serve its form"
 [[param]]
 name = "one-scope"
 doc = "what the one reads: all (a slide steps through the list) or {selected-list} (the chosen record)"

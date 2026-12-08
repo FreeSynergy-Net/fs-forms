@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- fs-forms-run: `CompositeRecords` and `RecordsPart`, ONE `Records` for a window over several modules: routed by the source number, rows/problems/change counter merged, one undo/redo history of the window, a part that connects again without mounting anything anew. No host uses it yet (the starter step follows). Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Ein Fenster kann jetzt Daten mehrerer Module über eine Stelle lesen und schreiben, mit einer gemeinsamen Rückgängig-Reihenfolge; noch von keinem Programm benutzt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.3.0
 - fs-rpc 0.5 and fs-components v0.3.1 (was fs-rpc 0.4 and v0.2.5). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: fs-rpc 0.5 und fs-components v0.3.1. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).

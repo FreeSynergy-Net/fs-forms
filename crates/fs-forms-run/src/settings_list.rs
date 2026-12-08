@@ -17,11 +17,12 @@ use std::sync::Arc;
 use fs_forms_bind::{Basic, FormRef, ModuleForm};
 use fs_forms_layout::Layout;
 use fs_settings::{EntryKind, EntryView, Raw, SettingsView};
+use fs_types::{CommonSets, Surroundings};
 
 use crate::described::Described;
 use crate::feed::Want;
 use crate::form_data::{FormData, FormRecords, FormRow};
-use crate::from_layout::said;
+use crate::form_texts::{Reader, languages_of};
 use crate::owner_filter::OwnerFilter;
 use crate::records::Records;
 use crate::sources::Sources;
@@ -52,9 +53,15 @@ pub type Say = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
 /// The words of a description in `lang` (its `[[message]]`, else English).
 #[must_use]
 pub fn words_of(layout: &Layout, lang: &str) -> Say {
-    let layout = layout.clone();
-    let lang = lang.to_owned();
-    Arc::new(move |key| said(&layout, key, &lang))
+    let around = Surroundings::new(languages_of(lang), CommonSets::default());
+    words_in(layout, &around)
+}
+
+/// The words of a description in the surroundings of a window (its languages and shared texts).
+#[must_use]
+pub fn words_in(layout: &Layout, around: &Surroundings) -> Say {
+    let reader = Reader::new(layout, around);
+    Arc::new(move |key| reader.said(key))
 }
 
 /// The text of the Raw default.

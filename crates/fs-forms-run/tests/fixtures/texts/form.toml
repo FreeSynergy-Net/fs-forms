@@ -1,0 +1,31 @@
+schema = 3
+kind = "frontend"
+id = "texts"
+extends = "net.freesynergy.Calendar"
+exec = "fs-forms-run"
+title = "app-title"
+
+[[page]]
+elem = "page:main"
+page = "main"
+frame = "workbench"
+
+[[text]]
+key = "menu-event"
+map = { de = "Termin", en = "Event" }
+
+[[text]]
+key = "only-english"
+map = { en = "Only here" }
+
+[[message]]
+elem = "message:app-title/de"
+key = "app-title"
+lang = "de"
+text = "Kalender"
+
+[[message]]
+elem = "message:app-title/en"
+key = "app-title"
+lang = "en"
+text = "Calendar"

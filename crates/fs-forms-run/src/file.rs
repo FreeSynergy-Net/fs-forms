@@ -11,10 +11,12 @@
 use std::path::PathBuf;
 
 use fs_forms_layout::{Layout, Limits};
+use fs_types::{CommonSets, Surroundings};
 
 use super::file_places::{available, locate};
 use crate::error::HostError;
-use crate::from_layout::view_of;
+use crate::form_texts::languages_of;
+use crate::from_layout::view_for;
 use crate::link::LayoutLink;
 use crate::view::View;
 
@@ -23,7 +25,7 @@ use crate::view::View;
 pub struct FileLink {
     root: PathBuf,
     frontend_places: Vec<PathBuf>,
-    lang: String,
+    around: Surroundings,
     limits: Limits,
 }
 
@@ -34,9 +36,16 @@ impl FileLink {
         Self {
             root: root.into(),
             frontend_places: Vec::new(),
-            lang: lang.into(),
+            around: Surroundings::new(languages_of(&lang.into()), CommonSets::default()),
             limits: Limits::declared(),
         }
+    }
+
+    /// The surroundings of the window (the reader's languages and the shared sets) instead of the language alone.
+    #[must_use]
+    pub fn with_surroundings(mut self, around: Surroundings) -> Self {
+        self.around = around;
+        self
     }
 
     /// Frontend places beside the program folder (`.../frontends/<program>/`), the first one wins; every one wins over the program
@@ -104,7 +113,7 @@ impl FileLink {
             Ok(rel) => rel.to_path_buf(),
             Err(_) => file,
         };
-        let mut view = view_of(&layout, &self.lang);
+        let mut view = view_for(&layout, &self.around);
         view.title = crate::title_word::fill_program(&view.title, extends);
         Ok(Loaded { view, layout, file })
     }
@@ -125,7 +134,7 @@ impl FileLink {
 impl LayoutLink for FileLink {
     fn resolve(&self, extends: &str, frontend: &str) -> Result<View, HostError> {
         let (_file, layout) = self.locate(extends, frontend)?;
-        let mut view = view_of(&layout, &self.lang);
+        let mut view = view_for(&layout, &self.around);
         view.title = crate::title_word::fill_program(&view.title, extends);
         Ok(view)
     }

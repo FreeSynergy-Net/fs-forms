@@ -16,11 +16,12 @@ use fs_components_commands::standard::SETTINGS;
 use fs_components_words::Locale;
 use fs_forms_layout::FrontendKey;
 use fs_settings::{Owner, OwnerKind};
+use fs_types::{CommonSets, Surroundings};
 
 use crate::blocks::Blocks;
 use crate::compose::compose;
 use crate::file::FileLink;
-use crate::from_layout::said;
+use crate::form_texts::{Reader, languages_of};
 use crate::owner_filter::OwnerFilter;
 use crate::records::Records;
 use crate::settings_list::{SettingsAsk, SettingsSources, words_of};
@@ -123,10 +124,12 @@ impl SettingsOpener {
             Err(_) => OwnerFilter::Many(Vec::new()),
         };
         let mut view = loaded.view;
-        if let Some(title) = said(&loaded.layout, "settings-title-program", &lang) {
+        let around = Surroundings::new(languages_of(&lang), CommonSets::default());
+        let reader = Reader::new(&loaded.layout, &around);
+        if let Some(title) = reader.said("settings-title-program") {
             view.title = crate::title_word::fill_program(&title, &self.caller);
         }
-        if let Some(none) = said(&loaded.layout, "settings-empty-text-program", &lang) {
+        if let Some(none) = reader.said("settings-empty-text-program") {
             for place in view.places_mut() {
                 if place.block == "empty-state" {
                     place.title = Some(none.clone());

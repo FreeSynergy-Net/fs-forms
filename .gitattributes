@@ -5,3 +5,4 @@ crates/fs-forms-run/tests/fixtures/sample/* text eol=lf
 forms/** text eol=lf
 crates/fs-forms-run/tests/fixtures/*.toml text eol=lf
 crates/fs-forms-run/tests/fixtures/tabs/* text eol=lf
+crates/fs-forms-run/tests/fixtures/texts/* text eol=lf

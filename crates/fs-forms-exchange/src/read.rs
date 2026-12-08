@@ -5,8 +5,7 @@
 
 use fs_forms_layout::{
     ActionDoc, ActionTarget, BindFrom, BindingDoc, Coded, FrontendKey, Item, LayoutCode, LayoutDoc,
-    MenuDoc, MenuKind, MessageDoc, OrderDoc, PageDoc, Reference, RequiresDoc, SourceDoc,
-    SourceScope, ViewDoc,
+    MenuDoc, MenuKind, OrderDoc, PageDoc, Reference, RequiresDoc, SourceDoc, SourceScope, ViewDoc,
 };
 
 use crate::fields::{Ctx, Fields};
@@ -89,15 +88,6 @@ pub(crate) fn sample(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Option<String> {
         .map(|t| crate::emit::to_toml(&Tree::obj(vec![("sample", t.clone())])))
 }
 
-/// The `[[message]]` list.
-pub(crate) fn messages(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<MessageDoc>> {
-    items(f.list(cx, "message"), "message", cx, |f, cx| MessageDoc {
-        key: f.req_str(cx, "key"),
-        lang: f.req_str(cx, "lang"),
-        message: f.req_str(cx, "text"),
-    })
-}
-
 /// Everything a frontend and a template share, from `exec` to the messages.
 pub(crate) fn body(
     f: &mut Fields<'_>,
@@ -145,7 +135,7 @@ pub(crate) fn body(
         pages,
         actions,
         views,
-        messages: messages(f, cx),
+        messages: crate::read_text::messages(f, cx),
         sample: None,
     }
 }

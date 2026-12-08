@@ -44,6 +44,7 @@ mod file_places;
 mod form_at;
 mod form_check;
 mod form_data;
+mod form_texts;
 mod frame_run;
 mod from_layout;
 mod from_places;
@@ -79,6 +80,7 @@ mod records_refusal;
 mod records_rescope_delegate_tests;
 mod repaint;
 mod room;
+mod row_texts;
 mod rules_adapter;
 mod run;
 #[cfg(test)]
@@ -128,7 +130,8 @@ pub use file::{FileLink, Loaded};
 pub use form_at::{FormAt, SourceId};
 pub use form_check::{Finding, problems as form_problems, report as form_report};
 pub use form_data::{FormData, FormRecords, FormRow, input_of};
-pub use from_layout::view_of;
+pub use form_texts::{FormTexts, Sentence, TextKey, Untranslated, languages_of};
+pub use from_layout::{view_for, view_of};
 /// The answer of a call to the module (the macro [`delegate_gestures`] names it).
 pub use fs_components_kanban::Answer;
 pub use fs_module::CommandKind;
@@ -144,11 +147,12 @@ pub use record_hub::fake::{FakeModule, HoldCounts};
 pub use record_hub::{ChangeSink, Link, Module, RecordGrip, RecordHub, RecordKey};
 pub use records::{NoRecords, Records, SideItem, Unavailable, refused};
 pub use repaint::{BlincRepaint, Repaint};
+pub use row_texts::{RowChannel, RowTexts};
 pub use rules_adapter::ContractRules;
 pub use run::{run, run_code, run_code_in, run_code_with, run_with};
 pub use settings_list::{
     CONTRACT as SETTINGS_CONTRACT, SettingsAsk, SettingsSources, form_for as settings_form_for,
-    form_of as settings_form, words_of as description_words,
+    form_of as settings_form, words_in as description_words_in, words_of as description_words,
 };
 pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 pub use sources::{NoSources, Opened, Sources, name_of, open};
@@ -164,6 +168,6 @@ pub use window_owner::{
     WindowOwner, decide, notice_of,
 };
 pub use word_key::word_key;
-pub use words::{TEXTS, session_locale, words};
+pub use words::{TEXTS, session_languages, session_locale, words};
 pub use write::{Invocation, Writer, allowed, args_of, command_key};
 pub use write_gate::ask_refused;

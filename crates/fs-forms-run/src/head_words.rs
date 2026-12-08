@@ -5,9 +5,8 @@
 //! Pattern: Adapter (the messages of a description in, the sentences of the word chain out). Departure from the menu words: the
 //! description has no `label =` per column, the key IS the address (the same rule as the dash for the dot in a command).
 
-use fs_forms_layout::Layout;
-
 use crate::form_data::FormData;
+use crate::form_texts::Reader;
 
 /// The prefixes a head word may have, with the key a component asks for them (`channel-label` is asked as `channel.label`).
 const PREFIXES: [&str; 2] = ["channel", "field"];
@@ -22,27 +21,15 @@ fn asked(key: &str) -> Option<String> {
     })
 }
 
-/// The sentences of the heads of `layout` in `lang`, else in English (a key with neither says nothing: the name stays, never a guess).
-pub(crate) fn of(layout: &Layout, lang: &str) -> Vec<(String, String)> {
-    let messages = &layout.doc().messages;
-    let mut keys: Vec<&str> = messages
-        .iter()
-        .map(|m| m.v.key.as_str())
-        .filter(|k| asked(k).is_some())
-        .collect();
-    keys.sort_unstable();
-    keys.dedup();
-    keys.into_iter()
+/// The sentences of the heads for this reader (a key with none says nothing: the name stays, never a guess).
+pub(crate) fn of(reader: &Reader) -> Vec<(String, String)> {
+    reader
+        .texts()
+        .keys()
         .filter_map(|key| {
-            let find = |l: &str| {
-                messages
-                    .iter()
-                    .find(|m| m.v.key == key && m.v.lang == l)
-                    .map(|m| m.v.message.clone())
-                    // an empty sentence says nothing: the head stays the name, never blank
-                    .filter(|t| !t.trim().is_empty())
-            };
-            Some((asked(key)?, find(lang).or_else(|| find("en"))?))
+            // an empty sentence says nothing: the head stays the name, never blank
+            let said = reader.said(key.as_str()).filter(|t| !t.trim().is_empty())?;
+            Some((asked(key.as_str())?, said))
         })
         .collect()
 }

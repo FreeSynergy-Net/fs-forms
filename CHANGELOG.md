@@ -4,6 +4,9 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- Texts are objects (fs-types 0.1.7): a description may write `[[text]]` rows (`key`, `map = { en = "...", de = "..." }`), one row per text with every language in it; `[[message]]` still reads. A key that is the name of a shared text (`label = "common.new"`) is answered by the shared set the window brings (`FileLink::with_surroundings`), never copied. A text channel of a row may carry all languages (`RowTexts`). The host takes the language of the session from the one chain of every program, the shared language setting included. A text that exists in another language only is now shown in that language instead of its key. `common = ` and `reason = ` in a row are refused until the layouts contract can carry them. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Ein Text steht als eine Zeile mit allen Sprachen in der Beschreibung; gemeinsame Wörter werden über ihren Namen benutzt und nicht kopiert; die Sprache folgt der Einstellung, die alle Programme teilen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.4.0
 What this release carries since 0.3.0: pages with tabs (one tab per record) and a split frame; the manager and shower templates; choosing in lists, tables, trees and tiles; a window opened with an id; one window over several modules (not used by a host yet); the AI mark and the phone type of the sample people; the sample calendars (`calendars.sample`); notices instead of empty blocks; the module contract 0.6.0. The entries below were written step by step: where one says a pin is still missing, CI is red until then or a frame is not drawn yet, the later entries and this pin settle it.
 

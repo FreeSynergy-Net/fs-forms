@@ -2724,9 +2724,9 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.5"
+version = "0.1.7"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "5bc1d1931e29c0c6f044fa95bca612572523f6a0ec8904ebf5e0da4d3128a98c"
+checksum = "223d6ec66a06af0c93531b67c5c6f93650c162d2ac0fe11e4042a9921ccf176f"
 dependencies = [
  "capnp",
  "chrono",
@@ -2737,6 +2737,7 @@ dependencies = [
  "oxilangtag",
  "rust_decimal",
  "semver",
+ "strsim",
  "strum 0.28.0",
  "unicode-normalization",
  "uuid",
@@ -3238,7 +3239,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.62.2",
+ "windows-core 0.58.0",
 ]
 
 [[package]]
@@ -6189,6 +6190,12 @@ checksum = "6637bab7722d379c8b41ba849228d680cc12d0a45ba1fa2b48f2a30577a06731"
 dependencies = [
  "float-cmp",
 ]
+
+[[package]]
+name = "strsim"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "strum"

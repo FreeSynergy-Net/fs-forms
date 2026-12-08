@@ -11,32 +11,19 @@ use fs_forms_layout::{EmbedDoc, FrameDoc, Item, Layout, PageDoc, PlaceNode, Plac
 
 use crate::drawn_places;
 use crate::form_at::SourceId;
+use crate::form_texts::Reader;
 use crate::place_info::PlaceInfo;
 use crate::view::PlaceText;
 use crate::view::{Coded, EmbedView, PlaceView};
 
-fn text(layout: &Layout, key: &str, lang: &str) -> String {
-    let find = |l: &str| {
-        layout
-            .doc()
-            .messages
-            .iter()
-            .find(|m| m.v.key == key && m.v.lang == l)
-            .map(|m| m.v.message.clone())
-    };
-    find(lang)
-        .or_else(|| find("en"))
-        .unwrap_or_else(|| key.to_owned())
-}
-
 /// The places of `page`: first the flat list of format 2 (stores and wire still fill it), then the tree, a frame before its children.
-pub(crate) fn place_views(layout: &Layout, page: &PageDoc, lang: &str) -> Vec<PlaceView> {
+pub(crate) fn place_views(layout: &Layout, page: &PageDoc, reader: &Reader) -> Vec<PlaceView> {
     let mut out = Vec::new();
     for b in &page.blocks {
         let seq = seq_of(&out);
-        out.push(block_view(layout, &b.v, b.elem.as_ref(), seq, lang));
+        out.push(block_view(layout, &b.v, b.elem.as_ref(), seq, reader));
     }
-    walk(layout, &page.places, lang, &mut out);
+    walk(layout, &page.places, reader, &mut out);
     out
 }
 
@@ -45,13 +32,13 @@ fn seq_of(out: &[PlaceView]) -> u32 {
 }
 
 /// The views of the tree, by the walk of what is drawn (`drawn_places`): a child names the view of its frame.
-fn walk(layout: &Layout, nodes: &[Item<PlaceNode>], lang: &str, out: &mut Vec<PlaceView>) {
+fn walk(layout: &Layout, nodes: &[Item<PlaceNode>], reader: &Reader, out: &mut Vec<PlaceView>) {
     drawn_places::walk::<String>(nodes, None, &mut |n, inside, locks| {
         let seq = seq_of(out);
         let elem = n.elem.as_ref().map(fs_forms_layout::ElemId::as_str);
         let mut view = match &n.v {
-            PlaceNode::Block(b) => block_view(layout, b, n.elem.as_ref(), seq, lang),
-            PlaceNode::Frame(f) => frame_view(layout, f, (elem, locks), seq, lang),
+            PlaceNode::Block(b) => block_view(layout, b, n.elem.as_ref(), seq, reader),
+            PlaceNode::Frame(f) => frame_view(f, (elem, locks), seq, reader),
             PlaceNode::Frontend(e) => embed_view(e, elem, seq),
             // a kind of node this host does not know: said, never skipped
             _ => unknown_view(elem, seq),
@@ -66,11 +53,10 @@ fn walk(layout: &Layout, nodes: &[Item<PlaceNode>], lang: &str, out: &mut Vec<Pl
 /// A frame: its settings as the info of the place, the locks the walk asked of its object. Its element id names it to its children; a frame without one
 /// gets one made of its position.
 fn frame_view(
-    layout: &Layout,
     f: &FrameDoc,
     (elem, locks): (Option<&str>, Vec<Coded>),
     seq: u32,
-    lang: &str,
+    reader: &Reader,
 ) -> PlaceView {
     PlaceView {
         place: f.place.clone(),
@@ -81,7 +67,7 @@ fn frame_view(
         source: SourceId::UNSAID,
         locks,
         slot_locks: Vec::new(),
-        info: words_said(layout, crate::place_info::from_doc(&f.set), lang),
+        info: words_said(crate::place_info::from_doc(&f.set), reader),
         elem: elem.map_or_else(|| format!("frame#{seq}"), str::to_owned),
         embed: None,
         inside: None,
@@ -110,7 +96,7 @@ fn block_view(
     b: &fs_forms_layout::BlockDoc,
     elem: Option<&fs_forms_layout::ElemId>,
     seq: u32,
-    lang: &str,
+    reader: &Reader,
 ) -> PlaceView {
     PlaceView {
         elem: elem.map_or_else(String::new, |e| e.as_str().to_owned()),
@@ -118,14 +104,14 @@ fn block_view(
         place: b.place.clone(),
         seq,
         block: b.block.clone(),
-        title: b.title_key.as_deref().map(|k| text(layout, k, lang)),
+        title: b.title_key.as_deref().map(|k| reader.text(k)),
         text: b
             .text_key
             .as_deref()
-            .map(|k| PlaceText::new(text(layout, k, lang))),
+            .map(|k| PlaceText::new(reader.text(k))),
         locks: Vec::new(),
         slot_locks: Vec::new(),
-        info: words_said(layout, crate::place_info::from_doc(&b.set), lang),
+        info: words_said(crate::place_info::from_doc(&b.set), reader),
         embed: None,
         inside: None,
     }
@@ -135,10 +121,9 @@ fn block_view(
 /// reader replaces the key, so the component asks the window for a sentence and never gets a key (a key that names no message stays as
 /// it is: the word itself). Only the host's own word chain and the module's texts were asked before, and neither knows a message of the
 /// description, so the placeholder said "No board-what yet".
-fn words_said(layout: &Layout, mut info: PlaceInfo, lang: &str) -> PlaceInfo {
+fn words_said(mut info: PlaceInfo, reader: &Reader) -> PlaceInfo {
     if let Some(key) = info.options.get("what").cloned() {
-        info.options
-            .insert("what".to_owned(), text(layout, &key, lang));
+        info.options.insert("what".to_owned(), reader.text(&key));
     }
     info
 }

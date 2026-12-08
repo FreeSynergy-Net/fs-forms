@@ -107,7 +107,7 @@ pub(crate) struct Fetched {
 
 pub(crate) fn fetch(c: &Config, frontend_places: &[PathBuf]) -> Result<Fetched, HostError> {
     if let Some(path) = &c.description {
-        let lang = session_locale().primary().to_owned();
+        let lang = session_locale().as_str().to_owned();
         let files = FileLink::new(path, lang).with_frontend_places(frontend_places.to_vec());
         let loaded = files.load(&c.extends, &c.frontend)?;
         let line = loaded.line();

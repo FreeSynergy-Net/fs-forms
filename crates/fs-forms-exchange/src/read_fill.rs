@@ -1,5 +1,5 @@
 //! The two other kinds of a description file: `kind = "template"` (a frontend without program, with `version` and
-//! `[[param]]`) and `kind = "fill"` (`uses`, `id`, `extends`, `[param]`, `[[op]]`, `[[message]]`, `[sample]`).
+//! `[[param]]`) and `kind = "fill"` (`uses`, `id`, `extends`, `[param]`, `[[op]]`, `[[text]]` or `[[message]]`, `[sample]`).
 //!
 //! Pattern: Adapter (tree to model) with a collecting error list.
 
@@ -9,8 +9,9 @@ use fs_forms_layout::{
 };
 
 use crate::fields::{Ctx, Fields};
-use crate::read::{body, messages, sample};
+use crate::read::{body, sample};
 use crate::read_op::ops;
+use crate::read_text::messages;
 use crate::tree::Tree;
 
 /// `schema` and `kind`: both kinds exist only in the newest format.

@@ -18,6 +18,7 @@ mod read;
 mod read_fill;
 mod read_op;
 mod read_place;
+mod read_text;
 mod scaffold;
 mod templates;
 mod tree;

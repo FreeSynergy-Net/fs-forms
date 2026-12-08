@@ -5,36 +5,20 @@
 //! Pattern: Anti-corruption mirror (the model of the layout in, the narrow view out).
 
 use fs_forms_layout::{ActionTarget, Item, Layout, MenuDoc, MenuKind, OnWhat, Words};
+use fs_types::{CommonSets, Surroundings};
 
 use crate::form_at::SourceId;
+use crate::form_texts::{Reader, languages_of};
 use crate::view::{ActionView, Coded, MenuItem, MenuState, PageView, View};
 use crate::word_key::word_key;
 
-/// The sentence of an MF2 key in `lang`, else in English; `None` when the description has none (never the key).
-pub(crate) fn said(layout: &Layout, key: &str, lang: &str) -> Option<String> {
-    let find = |l: &str| {
-        layout
-            .doc()
-            .messages
-            .iter()
-            .find(|m| m.v.key == key && m.v.lang == l)
-            .map(|m| m.v.message.clone())
-    };
-    find(lang).or_else(|| find("en"))
-}
-
-/// The text of an MF2 key in `lang`, else in English, else the key itself (a visible gap, not a blank).
-fn text(layout: &Layout, key: &str, lang: &str) -> String {
-    said(layout, key, lang).unwrap_or_else(|| key.to_owned())
-}
-
 /// The words of a menu line: its `label`, else the sentence under the key of what it calls (`event.create` is `event-create`, the key
 /// of the action's own words), and only when the description says neither the bare name: a gap that shows, never a made-up word.
-fn words_of(layout: &Layout, e: &MenuDoc, name: &str, lang: &str) -> String {
+fn words_of(reader: &Reader, e: &MenuDoc, name: &str) -> String {
     e.label_key
         .as_deref()
-        .and_then(|k| said(layout, k, lang))
-        .or_else(|| said(layout, &word_key(name), lang))
+        .and_then(|k| reader.said(k))
+        .or_else(|| reader.said(&word_key(name)))
         .or_else(|| e.label_key.clone())
         .unwrap_or_else(|| name.to_owned())
 }
@@ -42,13 +26,13 @@ fn words_of(layout: &Layout, e: &MenuDoc, name: &str, lang: &str) -> String {
 fn menu_items(
     layout: &Layout,
     entries: &[Item<MenuDoc>],
-    (lang, group): (&str, &str),
+    (reader, group): (&Reader, &str),
     out: &mut Vec<MenuItem>,
 ) {
     for e in entries {
         let line = |id: &str, command: Option<&str>, n: Option<u32>| MenuItem {
             id: id.to_owned(),
-            label: words_of(layout, &e.v, id, lang),
+            label: words_of(reader, &e.v, id),
             // the description only names the line; whether it works is known when the menu is made (`menu_run::resolved`)
             state: MenuState::Coming,
             group: group.to_owned(),
@@ -71,16 +55,16 @@ fn menu_items(
                 }
             }
             MenuKind::Menu => {
-                if let Some(title) = e.v.label_key.as_deref().and_then(|k| said(layout, k, lang)) {
+                if let Some(title) = e.v.label_key.as_deref().and_then(|k| reader.said(k)) {
                     inner = title;
                 }
             }
             MenuKind::Standard(kind) => {
-                let (title, lines) = crate::standard::lines_of(kind, lang);
+                let (title, lines) = crate::standard::lines_of(kind, &reader.primary());
                 inner =
                     e.v.label_key
                         .as_deref()
-                        .and_then(|k| said(layout, k, lang))
+                        .and_then(|k| reader.said(k))
                         .unwrap_or(title);
                 out.extend(lines.into_iter().map(|mut l| {
                     l.group.clone_from(&inner);
@@ -89,13 +73,22 @@ fn menu_items(
             }
             MenuKind::Separator => {}
         }
-        menu_items(layout, &e.v.children, (lang, &inner), out);
+        menu_items(layout, &e.v.children, (reader, &inner), out);
     }
 }
 
-/// The view of `layout` for a reader of `lang`.
+/// The view of `layout` for a reader of `lang`, without shared texts.
 #[must_use]
 pub fn view_of(layout: &Layout, lang: &str) -> View {
+    let around = Surroundings::new(languages_of(lang), CommonSets::default());
+    view_for(layout, &around)
+}
+
+/// The view of `layout` in the surroundings of a window: the reader's languages and the shared sets. Another language is
+/// another view of the same description.
+#[must_use]
+pub fn view_for(layout: &Layout, around: &Surroundings) -> View {
+    let reader = &Reader::new(layout, around);
     let doc = layout.doc();
     let pages = doc
         .pages
@@ -106,11 +99,11 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
             seq,
             frame: p.v.frame.clone(),
             locks: Vec::new(),
-            places: crate::from_places::place_views(layout, &p.v, lang),
+            places: crate::from_places::place_views(layout, &p.v, reader),
         })
         .collect();
     let mut menu = Vec::new();
-    menu_items(layout, &doc.menu, (lang, ""), &mut menu);
+    menu_items(layout, &doc.menu, (reader, ""), &mut menu);
     let mut notices = vec![View::no_providers()];
     if let Some(name) = crate::style::unknown(doc.style.as_deref()) {
         // said, never silent: the window then uses the style set for the program
@@ -143,8 +136,8 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
                     command: command.clone(),
                     open: None,
                     confirm: a.v.asks(),
-                    label: text(layout, &key, lang),
-                    hint: text(layout, &format!("{key}-placeholder"), lang),
+                    label: reader.text(&key),
+                    hint: reader.text(&format!("{key}-placeholder")),
                 })
             }
             // `open` is carried out by the window owner (`HostWindows::open_embed`), no command of a module
@@ -163,7 +156,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         })
         .collect();
     // a command bound to a slot (`create` of a select) is the action of that place when no `[[action]]` says it
-    let from_binds = crate::bind_actions::from_binds(layout, &actions, &|k| text(layout, k, lang));
+    let from_binds = crate::bind_actions::from_binds(layout, &actions, &|k| reader.text(k));
     actions.extend(from_binds);
     View {
         actions,
@@ -171,11 +164,11 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         feeds: crate::feed::feeds_of(layout),
         sources: doc.sources.iter().map(|s| s.v.range.clone()).collect(),
         frontend: doc.key.frontend.clone(),
-        title: text(layout, &doc.title_key, lang),
+        title: reader.text(&doc.title_key),
         style: doc.style.clone(),
         pages,
         menu,
         notices,
-        heads: crate::head_words::of(layout, lang),
+        heads: crate::head_words::of(reader),
     }
 }

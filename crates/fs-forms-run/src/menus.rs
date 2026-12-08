@@ -141,7 +141,16 @@ pub(crate) fn menus_of(
     chosen: &str,
     (edit, click): (Menu, Option<&Click>),
 ) -> Vec<Menu> {
-    let (menus, lines) = split_menus(texts, view, click, true);
+    let (menus, mut lines) = split_menus(texts, view, click, true);
+    // a description without views ticks the line of what it draws; beside a choice of frontends the chosen one is the only tick,
+    // so that line is only shown
+    if rows.len() > 1 && !WindowViews::of(view).any() {
+        for line in lines.iter_mut().filter(|l| l.checked) {
+            *line = MenuEntry::new(line.id.clone(), line.label.clone())
+                .radio(false)
+                .disabled();
+        }
+    }
     with_edit(menus, edit)
         .into_iter()
         .chain(frontend_menu(texts, (lines, rows), chosen))

@@ -1,0 +1,31 @@
+# Test fill of the manager template: not a program. Records and sample data are the fixed people of `fs-forms-testdata`
+# (`person-directory.sample`); the three commands are test words.
+schema = 4
+kind = "fill"
+uses = "manager@>=1.0, <2.0"
+id = "manager-test"
+extends = "net.freesynergy.Test"
+
+[param]
+title = "manager-test-title"
+contract = "person@>=0.0.1, <0.1.0"
+type = "Profile"
+list-block = "grid"
+create-command = "person.profile.create"
+update-command = "person.profile.update"
+delete-command = "person.profile.delete"
+
+[sample]
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Profile"
+fixed = "person-directory.sample"
+
+[[message]]
+elem = "message:manager-test-title/en"
+key = "manager-test-title"
+lang = "en"
+text = "Manager test"

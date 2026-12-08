@@ -1,0 +1,153 @@
+# The shower template: many objects on one side, the chosen one big beside it. It reads only: no edit menu, no write command.
+# Pattern: Prototype - a program's fill copies this file and gives the words of `[[param]]` their values; deviations are `[[op]]`.
+# A template names no module, no program and has no sample data. Cut: shower template, section 2. The mode words come in 1.1.0.
+# The shapes: `many-block` tile-grid (grid), table (list), tree (page tree); `one-block` lightbox with `one-scope` all (slide),
+# text-view or detail-page with `one-scope` {selected-list} (page, one record).
+# Not drawn yet: the frame `split` (the host shows its "frame not built" notice), the views of `lightbox` and `text-view`, and a
+# list that reports its choice (today only a `select` fills `{selected-list}`). No row menu: `table` and `tree` have no slot for it.
+schema = 4
+kind = "template"
+id = "shower"
+version = "1.0.0"
+exec = "fs-forms-run"
+title = "{title}"
+style = "default"
+
+[[param]]
+name = "title"
+doc = "message key of the window title"
+[[param]]
+name = "contract"
+doc = "contract range of the module, for example name@>=1.0, <2.0"
+[[param]]
+name = "type"
+doc = "data type of the records"
+[[param]]
+name = "many-block"
+doc = "block of the many: tile-grid, table or tree (the module must serve its form)"
+[[param]]
+name = "one-block"
+doc = "block of the one: lightbox, text-view or detail-page (the module must serve its form)"
+[[param]]
+name = "one-scope"
+doc = "what the one reads: all (a slide steps through the list) or {selected-list} (the chosen record)"
+
+[[requires]]
+elem = "requires:1"
+contract = "{contract}"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "{contract}"
+type = "{type}"
+scope = "all"
+
+[[source]]
+elem = "source:2"
+n = 2
+contract = "{contract}"
+type = "{type}"
+scope = "{one-scope}"
+
+[[menu]]
+elem = "menu:program"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:view"
+kind = "menu"
+label = "shower-menu-view"
+
+[[menu.entries]]
+elem = "menu:view.objects"
+kind = "view"
+label = "shower-view-objects"
+view = "objects"
+
+[[menu]]
+elem = "menu:help"
+kind = "standard-help"
+
+[[page]]
+elem = "page:objects"
+page = "objects"
+frame = "workbench"
+navigation = "list-detail"
+
+[[page.place]]
+elem = "frame:objects/split"
+at = "main"
+frame = "split"
+set = { axis = "row" }
+
+[[page.place.place]]
+elem = "block:objects/many"
+at = "pane"
+block = "{many-block}"
+source = 1
+
+[[page.place.place]]
+elem = "block:objects/one"
+at = "pane"
+block = "{one-block}"
+source = 2
+
+[[page.place]]
+elem = "block:objects/empty"
+at = "empty"
+block = "empty-state"
+title = "shower-empty-title"
+text = "shower-empty-text"
+
+[[view]]
+elem = "view:objects"
+view = "objects"
+
+[[message]]
+elem = "message:shower-menu-view/de"
+key = "shower-menu-view"
+lang = "de"
+text = "Ansicht"
+
+[[message]]
+elem = "message:shower-menu-view/en"
+key = "shower-menu-view"
+lang = "en"
+text = "View"
+
+[[message]]
+elem = "message:shower-view-objects/de"
+key = "shower-view-objects"
+lang = "de"
+text = "Alle"
+
+[[message]]
+elem = "message:shower-view-objects/en"
+key = "shower-view-objects"
+lang = "en"
+text = "All"
+
+[[message]]
+elem = "message:shower-empty-title/de"
+key = "shower-empty-title"
+lang = "de"
+text = "Noch nichts da"
+
+[[message]]
+elem = "message:shower-empty-title/en"
+key = "shower-empty-title"
+lang = "en"
+text = "Nothing here yet"
+
+[[message]]
+elem = "message:shower-empty-text/de"
+key = "shower-empty-text"
+lang = "de"
+text = "Hier gibt es noch nichts zu zeigen."
+
+[[message]]
+elem = "message:shower-empty-text/en"
+key = "shower-empty-text"
+lang = "en"
+text = "There is nothing to show yet."

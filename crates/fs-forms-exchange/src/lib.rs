@@ -29,4 +29,3 @@ pub use api::{
 };
 pub use fs_forms_layout::{Coded, Layout, LayoutCode, LayoutDoc};
 pub use scaffold::scaffold_layout;
-pub use templates::embedded_templates;

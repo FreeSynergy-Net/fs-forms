@@ -13,6 +13,7 @@ use crate::args::Config;
 use crate::clock::{Clock, FixedClock, SystemClock};
 use crate::described::Described;
 use crate::feed::Want;
+use crate::host_word::HostFill;
 use crate::parts::line;
 use crate::records::{NoRecords, Records, Unavailable};
 use crate::settings_open::SettingsPort;
@@ -126,7 +127,12 @@ pub fn open(
     let wants: Vec<Want> = view
         .wants_or_ranges()
         .iter()
-        .map(|w| w.opened_with(c.scope.as_ref()))
+        .map(|w| {
+            w.filled(&HostFill {
+                opened: c.scope.as_ref(),
+                ..HostFill::default()
+            })
+        })
         .collect();
     let sample = c.sample_data;
     if !sample && view.sources.is_empty() {

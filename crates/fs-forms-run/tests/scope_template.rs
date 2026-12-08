@@ -10,7 +10,7 @@ use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{Layout, Limits, OpenCatalog};
-use fs_forms_run::{view_of, wants_of};
+use fs_forms_run::{HostFill, view_of, wants_of};
 
 const TEXT: &str = include_str!("fixtures/b7/tasks-board-4ad14bd.toml");
 
@@ -101,8 +101,11 @@ fn the_word_opened_of_a_description_reads_nothing_until_the_window_has_an_id() {
         let w = &wants_of(&layout_with(text))[0];
         assert!(w.follows.is_none() && w.reads_nothing(), "{text}");
         assert_eq!(
-            w.opened_with(Some(&Reference::parse("urn:x:1").expect("an id")))
-                .scope,
+            w.filled(&HostFill {
+                opened: Some(&Reference::parse("urn:x:1").expect("an id")),
+                ..HostFill::default()
+            })
+            .scope,
             bound,
             "{text}"
         );

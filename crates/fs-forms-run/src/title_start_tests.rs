@@ -6,12 +6,11 @@ use std::sync::Arc;
 
 use fs_components_app::AppWidget;
 use fs_components_words::Locale;
-use fs_settings::{CatalogFile, ProgramName, SettingsAnswer};
+use fs_settings::ProgramName;
 
 use crate::args::{Command, parse};
 use crate::form_place::WindowPlace;
 use crate::run::fetch;
-use crate::settings_list::SettingsAsk;
 use crate::settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 use crate::settings_reach::SettingsReach;
 use crate::view::Coded;
@@ -23,20 +22,10 @@ struct Host;
 
 impl SettingsPort for Host {
     fn settings(&self) -> Result<SettingsParts, Coded> {
-        let ask: Arc<dyn SettingsAsk> = Arc::new(|| {
-            let file = CatalogFile::parse(
-                include_str!("../tests/fixtures/settings/catalog-programs.toml"),
-                "mixed",
-            )
-            .expect("parses");
-            SettingsAnswer::from_files(&[&file])
-                .expect("gathers")
-                .answer(None)
-        });
         Ok(SettingsParts::new(
             SettingsReach::program(ProgramName::new("calendars").expect("a name"), []),
             format!("{FORMS}/settings/S-F1-liste.toml"),
-            ask,
+            Arc::new(crate::settings_module::Host::default()),
         ))
     }
 }

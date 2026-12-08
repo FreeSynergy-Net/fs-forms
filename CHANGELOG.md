@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- BREAK: the settings page can write. It reads the settings module like every module form (contract `settings`): `SettingsParts` has `sources` (`Arc<dyn Sources>`) instead of `ask`; `SettingsAsk`, `SettingsSources`, `SETTINGS_CONTRACT`, `settings_form`, `settings_form_for` and `description_words` are gone with the read-only adapter; `OwnerFilter::admits` takes the key. In the settings program a click on a row runs `value.set` (a closed choice of the module's list, only settings with a list so far) and the row menu runs `value.reset`; inside a program nothing can be changed. New `Records::asked` (also in `delegate_gestures!`). Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Im Einstellungsprogramm kann man Einstellungen mit Auswahlliste ändern und zurücksetzen; in einem Programm bleibt die Seite nur zum Lesen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.5.0
 - BREAK (0.5.0): `SettingsParts` has the field `reach` (`SettingsReach`) instead of `program`; `SettingsOpener::new` takes a `FormPlace`. The reach says whose settings the page shows, where a change would go (`fs_settings::WriteScope`) and which words name it: `SettingsReach::everything()` for the settings program, `SettingsReach::program(name, modules)` inside a program (its own settings and those of its modules). The sentence of the reach stands below the title of the empty state. The page is still read only. Written with AI help (Claude Sonnet 5.5).

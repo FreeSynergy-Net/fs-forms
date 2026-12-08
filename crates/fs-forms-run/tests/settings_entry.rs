@@ -1,32 +1,24 @@
 //! The standard entries of every program (`kind = "standard-program"` / `"standard-help"`): the menu has `app.settings`, and choosing it
-//! asks for a window of the settings description with the CALLING program as owner. Read only.
+//! asks for a window of the settings description with the CALLING program as owner. Read only inside a program.
 //!
-//! Pattern: Specification over Test Doubles (`FakeHost` answers the port `SettingsPort`, `Shown` is the `Surfaces` that opens nothing).
+//! Pattern: Specification over Test Doubles (`Port` answers the port `SettingsPort`, `Shown` is the `Surfaces` that opens nothing).
 
 use std::sync::{Arc, Mutex};
 
 use fs_components_app::{AppWidget, Menu, MenuEntry};
 use fs_components_words::Locale;
 use fs_forms_run::{
-    Blocks, Coded, FileLink, PlaceText, SettingsAsk, SettingsOpener, SettingsParts, SettingsPort,
-    SettingsReach, Surfaces, View, WindowPlace, app_hosted, compose, words,
+    Blocks, Coded, FileLink, PlaceText, SettingsOpener, SettingsReach, Surfaces, View, WindowPlace,
+    app_hosted, compose, words,
 };
-use fs_settings::{
-    CatalogFile, Owner, OwnerKind, ProgramName, SettingsAnswer, SettingsView, WriteScope,
-};
+use fs_settings::{Owner, OwnerKind, ProgramName, WriteScope};
+use settings_module::{Host, Port};
+
+mod settings_module;
 
 const FORMS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../forms");
-const CATALOG: &str = include_str!("fixtures/settings/catalog-programs.toml");
 const CALENDARS: &str = "net.freesynergy.Calendars";
 
-fn all() -> SettingsView {
-    let file = CatalogFile::parse(CATALOG, "mixed").expect("parses");
-    SettingsAnswer::from_files(&[&file])
-        .expect("gathers")
-        .answer(None)
-}
-
-/// A host whose page has this reach; it answers with EVERY setting, so the page itself has to keep to its owners.
 fn name(program: &str) -> ProgramName {
     ProgramName::new(program).expect("a program name")
 }
@@ -36,17 +28,9 @@ fn inside(program: &str) -> SettingsReach {
     SettingsReach::program(name(program), [])
 }
 
-struct FakeHost(SettingsReach);
-
-impl SettingsPort for FakeHost {
-    fn settings(&self) -> Result<SettingsParts, Coded> {
-        let ask: Arc<dyn SettingsAsk> = Arc::new(all);
-        Ok(SettingsParts::new(
-            self.0.clone(),
-            format!("{FORMS}/settings/S-F1-liste.toml"),
-            ask,
-        ))
-    }
+/// A host whose page has this reach; its module answers with EVERY setting, so the page itself has to keep to its owners.
+fn host(reach: SettingsReach) -> Arc<Port> {
+    Arc::new(Port(reach, Host::default()))
 }
 
 #[derive(Default)]
@@ -72,7 +56,7 @@ fn opener(program: &'static str, shown: &Arc<Shown>) -> Arc<SettingsOpener> {
     Arc::new(SettingsOpener::new(
         CALENDARS,
         Locale::english(),
-        Arc::new(FakeHost(inside(program))),
+        host(inside(program)),
         Arc::new(WindowPlace::new(Locale::english(), shown.clone())),
     ))
 }
@@ -147,7 +131,7 @@ fn choosing_it_asks_for_one_window_of_the_calling_program() {
 fn paged(reach: SettingsReach, lang: &str) -> (String, Option<PlaceText>, Vec<String>) {
     let locale = Locale::parse(lang).expect("tag");
     let place = Arc::new(WindowPlace::new(locale.clone(), Arc::new(Shown::default())));
-    let opener = SettingsOpener::new(CALENDARS, locale, Arc::new(FakeHost(reach)), place);
+    let opener = SettingsOpener::new(CALENDARS, locale, host(reach), place);
     let (view, records) = opener.page().expect("page");
     let empty = view.pages[0]
         .places
@@ -176,7 +160,7 @@ fn everything_shows_every_owner_with_the_general_words() {
     let (title, empty, keys) = paged(reach, "en");
     assert_eq!(title, "FreeSynergy Settings");
     assert_eq!(empty, Some(said("No package has declared settings.")));
-    assert_eq!(keys.len(), 7);
+    assert_eq!(keys.len(), 4);
 }
 
 #[test]

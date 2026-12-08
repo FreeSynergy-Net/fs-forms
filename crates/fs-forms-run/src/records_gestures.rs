@@ -91,6 +91,15 @@ macro_rules! delegate_gestures {
             let $me = self;
             $inner.command_params(source, command)
         }
+        fn asked(
+            &self,
+            at: $crate::FormAt<'_>,
+            record: Option<&str>,
+            ask: $crate::CommandAsk,
+        ) -> Result<$crate::CommandAsk, $crate::WriteRefused> {
+            let $me = self;
+            $inner.asked(at, record, ask)
+        }
         fn prefill(&self, at: $crate::FormAt<'_>, record: &str, field: &str) -> Vec<String> {
             let $me = self;
             $inner.prefill(at, record, field)

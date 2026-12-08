@@ -11,7 +11,7 @@ use fs_components::blinc::layout::prelude::RenderTree;
 use fs_components_app::replay::parse;
 use fs_components_words::Locale;
 
-use super::calendar_add_tests::records;
+use super::records;
 use crate::FileLink;
 use crate::write::fixture::FakeWriter;
 

@@ -23,6 +23,8 @@ use crate::form_data::{FormData, FormRecords, FormRow};
 use crate::write::fixture::FakeWriter;
 use crate::{FileLink, SourceId};
 
+mod empty_month;
+
 const PLACE: &str = "block:month/main";
 const WORK: &str = "urn:uuid:calendar-work";
 

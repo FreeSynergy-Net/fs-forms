@@ -39,6 +39,8 @@ pub struct Entry {
     pub run: String,
     /// The change this one took back.
     pub undoes: Option<u128>,
+    /// The key of the command that made the change; an undo keeps the one of the change it took back.
+    pub command: String,
     /// The instant the command was asked for (`Stamped::at`).
     pub at: Utc,
 }
@@ -115,6 +117,14 @@ impl Store {
         let at = EPOCH_MS + i64::try_from(n).unwrap_or(0) * 1000;
         let ms = u128::try_from(at).unwrap_or(0);
         (ms << 80) | (7 << 76) | (0b10 << 62) | u128::from(n)
+    }
+
+    /// The key of the command that made the change `change` (a text); `None` when it names no change of this log.
+    #[must_use]
+    pub fn command_of(&self, change: &str) -> Option<String> {
+        let id = uuid_number(change)?;
+        let entry = self.log.iter().find(|e| e.id == id)?;
+        Some(entry.command.clone())
     }
 
     /// The table and index of a living record.

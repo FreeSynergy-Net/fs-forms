@@ -7,10 +7,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use fs_interfaces::module::{
-    ChangeKind, ChangesQuery, Invocation, ModuleCore, ModuleRead, PageQuery, Refusal, StepRef,
-    Value,
+    ChangeKind, ChangesQuery, Invocation, ModuleRead, PageQuery, Refusal, StepRef, Value,
 };
-use module_support::{BARS, LANE, apply, at, bars_with_writes, calendar, cx, module, run};
+use module_support::{
+    BARS, LANE, apply, at, bars_with_writes, calendar, cx, module, run, take_back,
+};
 
 fn call(command: &str, record: Option<&str>, args: &[(&str, &str)]) -> Invocation {
     let mut i = Invocation::default();
@@ -49,7 +50,8 @@ fn nothing_goes_out_but_what_the_feed_tells_in_process() {
         let fds = open_files();
         let done = apply(&m, call("move", Some(&key), &MOVE)).await.unwrap();
         let _ = refused(apply(&m, call("move", Some(&key), &[("zz", "x")])).await);
-        m.revert(
+        take_back(
+            &m,
             &cx("p"),
             &done.change.unwrap().activity,
             StepRef::default(),

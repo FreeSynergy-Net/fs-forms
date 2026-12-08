@@ -174,8 +174,7 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
         .collect()
 }
 
-/// The host word for "the record the reader chose in the `select` or list of the page".
-pub const SELECTED_LIST: &str = "selected-list";
+pub use fs_forms_layout::SELECTED_LIST;
 
 /// The host word for "the record the window was opened with" (`--scope`).
 pub const OPENED: &str = "opened";

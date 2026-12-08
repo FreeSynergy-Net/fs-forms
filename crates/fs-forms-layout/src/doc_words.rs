@@ -21,7 +21,7 @@ impl SourceScope {
     pub fn text(&self) -> &str {
         match self {
             Self::All => "all",
-            Self::SelectedList => "selected-list",
+            Self::SelectedList => crate::SELECTED_LIST,
             Self::Module(t) => t.as_str(),
         }
     }
@@ -30,7 +30,7 @@ impl SourceScope {
     pub fn from_text(w: &str) -> Option<Self> {
         match w {
             "all" => Some(Self::All),
-            "selected-list" => Some(Self::SelectedList),
+            crate::SELECTED_LIST => Some(Self::SelectedList),
             _ => ScopeToken::parse(w).map(Self::Module),
         }
     }

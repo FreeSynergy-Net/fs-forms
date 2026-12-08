@@ -55,7 +55,7 @@ impl HostWord for All {
     }
 }
 
-/// `selected-list`: the record the reader chose in the `select` of the page.
+/// `selected-list`: the record the reader chose in the `select` or list of the page.
 struct SelectedList;
 
 impl HostWord for SelectedList {

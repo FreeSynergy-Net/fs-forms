@@ -6,13 +6,14 @@ use std::fmt;
 
 use crate::check_text::name_ok;
 
-/// The word that belongs to the host: no template declares it and it passes an expansion unchanged.
+/// The word that belongs to the host: no template declares it and it passes an expansion unchanged. Spelled here and nowhere else.
 macro_rules! host_word {
     () => {
         "selected-list"
     };
 }
-const HOST_WORD: &str = host_word!();
+/// The host word for "the record the reader chose in the `select` or list of the page".
+pub const SELECTED_LIST: &str = host_word!();
 /// The word of the host as written in a description.
 pub(crate) const HOST_TEXT: &str = concat!("{", host_word!(), "}");
 
@@ -42,7 +43,7 @@ impl ParamName {
     /// Is it the word of the host?
     #[must_use]
     pub fn is_host(&self) -> bool {
-        self.0 == HOST_WORD
+        self.0 == SELECTED_LIST
     }
 }
 

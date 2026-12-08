@@ -8,10 +8,12 @@ use std::sync::{Arc, Mutex};
 use fs_components_app::{AppWidget, Menu, MenuEntry};
 use fs_components_words::Locale;
 use fs_forms_run::{
-    Blocks, Coded, FileLink, SettingsAsk, SettingsOpener, SettingsParts, SettingsPort, Surfaces,
-    View, WindowPlace, app_hosted, compose, words,
+    Blocks, Coded, FileLink, PlaceText, SettingsAsk, SettingsOpener, SettingsParts, SettingsPort,
+    SettingsReach, Surfaces, View, WindowPlace, app_hosted, compose, words,
 };
-use fs_settings::{CatalogFile, SettingsAnswer, SettingsView};
+use fs_settings::{
+    CatalogFile, Owner, OwnerKind, ProgramName, SettingsAnswer, SettingsView, WriteScope,
+};
 
 const FORMS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../forms");
 const CATALOG: &str = include_str!("fixtures/settings/catalog-programs.toml");
@@ -24,14 +26,23 @@ fn all() -> SettingsView {
         .answer(None)
 }
 
-/// A host of the program `program`; it answers with EVERY setting, so the window itself has to keep to its owner.
-struct FakeHost(&'static str);
+/// A host whose page has this reach; it answers with EVERY setting, so the page itself has to keep to its owners.
+fn name(program: &str) -> ProgramName {
+    ProgramName::new(program).expect("a program name")
+}
+
+/// The reach inside `program` without modules.
+fn inside(program: &str) -> SettingsReach {
+    SettingsReach::program(name(program), [])
+}
+
+struct FakeHost(SettingsReach);
 
 impl SettingsPort for FakeHost {
     fn settings(&self) -> Result<SettingsParts, Coded> {
         let ask: Arc<dyn SettingsAsk> = Arc::new(all);
         Ok(SettingsParts::new(
-            self.0,
+            self.0.clone(),
             format!("{FORMS}/settings/S-F1-liste.toml"),
             ask,
         ))
@@ -61,7 +72,7 @@ fn opener(program: &'static str, shown: &Arc<Shown>) -> Arc<SettingsOpener> {
     Arc::new(SettingsOpener::new(
         CALENDARS,
         Locale::english(),
-        Arc::new(FakeHost(program)),
+        Arc::new(FakeHost(inside(program))),
         Arc::new(WindowPlace::new(Locale::english(), shown.clone())),
     ))
 }
@@ -132,15 +143,61 @@ fn choosing_it_asks_for_one_window_of_the_calling_program() {
     assert_eq!(shown.0.lock().expect("lock").len(), 1);
 }
 
+/// The page of `reach` in `lang`: its title, the sentence of its empty state and the keys of its rows.
+fn paged(reach: SettingsReach, lang: &str) -> (String, Option<PlaceText>, Vec<String>) {
+    let locale = Locale::parse(lang).expect("tag");
+    let place = Arc::new(WindowPlace::new(locale.clone(), Arc::new(Shown::default())));
+    let opener = SettingsOpener::new(CALENDARS, locale, Arc::new(FakeHost(reach)), place);
+    let (view, records) = opener.page().expect("page");
+    let empty = view.pages[0]
+        .places
+        .iter()
+        .find(|p| p.block == "empty-state")
+        .expect("empty state")
+        .text
+        .clone();
+    let mut keys: Vec<String> = records.forms()[0]
+        .rows
+        .iter()
+        .map(|r| r.key.clone())
+        .collect();
+    keys.sort();
+    (view.title, empty, keys)
+}
+
+fn said(sentence: &str) -> PlaceText {
+    PlaceText::new(sentence)
+}
+
 #[test]
-fn only_the_rows_of_the_owner_and_the_sentence_when_there_are_none() {
-    let rows = |program| {
-        let (_, records) = opener(program, &Arc::default()).page().expect("page");
-        records.forms()[0].rows.len()
-    };
-    assert_eq!(rows("tasks"), 2, "the host answered 7");
-    assert_eq!(rows("calendars"), 0);
-    assert_eq!(rows("Not A Name"), 0, "no owner, nothing");
+fn everything_shows_every_owner_with_the_general_words() {
+    let reach = SettingsReach::everything();
+    assert_eq!(reach.scope(), &WriteScope::Global);
+    let (title, empty, keys) = paged(reach, "en");
+    assert_eq!(title, "FreeSynergy Settings");
+    assert_eq!(empty, Some(said("No package has declared settings.")));
+    assert_eq!(keys.len(), 7);
+}
+
+#[test]
+fn inside_a_program_its_keys_and_those_of_its_modules() {
+    let vault = Owner::new(OwnerKind::Module, "vault").expect("a word");
+    let reach = SettingsReach::program(name("tasks"), [vault]);
+    assert_eq!(reach.scope(), &WriteScope::Program(name("tasks")));
+    let (title, _, keys) = paged(reach, "en");
+    assert_eq!(title, "Settings \u{2013} Calendars", "the calling program");
+    assert_eq!(
+        keys,
+        [
+            "module.vault.lock-after",
+            "program.tasks.confirm-delete",
+            "program.tasks.week-start",
+        ]
+    );
+}
+
+#[test]
+fn a_program_without_keys_says_so_honestly() {
     for (lang, sentence) in [
         (
             "en",
@@ -151,16 +208,14 @@ fn only_the_rows_of_the_owner_and_the_sentence_when_there_are_none() {
             "Dieses Programm hat keine eigenen Einstellungen; allgemeine stehen in fs-settings.",
         ),
     ] {
-        let locale = Locale::parse(lang).expect("tag");
-        let shown = Arc::new(Shown::default());
-        let place = Arc::new(WindowPlace::new(locale.clone(), shown));
-        let o = SettingsOpener::new(CALENDARS, locale, Arc::new(FakeHost("calendars")), place);
-        let (view, _) = o.page().expect("page");
-        let empty = view.pages[0]
-            .places
-            .iter()
-            .find(|p| p.block == "empty-state")
-            .expect("empty state");
-        assert_eq!(empty.title.as_deref(), Some(sentence), "{lang}");
+        let (_, empty, keys) = paged(inside("calendars"), lang);
+        assert!(keys.is_empty(), "{keys:?}");
+        assert_eq!(empty, Some(said(sentence)), "{lang}");
     }
+}
+
+#[test]
+fn a_name_that_is_no_owner_never_shows_everything() {
+    assert!(ProgramName::new("Not A Name").is_err(), "no reach from it");
+    assert_eq!(paged(inside("nobody"), "en").2, Vec::<String>::new());
 }

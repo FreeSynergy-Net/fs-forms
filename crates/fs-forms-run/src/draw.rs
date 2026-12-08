@@ -297,3 +297,6 @@ mod calendar_drag_tests;
 
 #[cfg(test)]
 mod quick_add_tests;
+
+#[cfg(test)]
+mod empty_calendar_tests;

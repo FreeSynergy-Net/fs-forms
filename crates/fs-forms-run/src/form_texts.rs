@@ -36,11 +36,12 @@ impl TextKey {
     }
 }
 
-/// The words of a text in one language as a person reads them.
+/// The words of a text in one language as a person reads them: a stand-in until TX-2 (`Message`/`Said`) lands, replaced
+/// in TX-4c.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Sentence(String);
+pub struct FormWords(String);
 
-impl Sentence {
+impl FormWords {
     /// As text, for the component that draws it.
     #[must_use]
     pub fn as_str(&self) -> &str {
@@ -59,19 +60,19 @@ pub struct Untranslated {
 
 /// The texts of one description, one per key, all languages inside.
 #[derive(Clone, Debug, Default)]
-pub struct FormTexts(BTreeMap<TextKey, Translated<Sentence>>);
+pub struct FormTexts(BTreeMap<TextKey, Translated<FormWords>>);
 
 impl FormTexts {
     /// The texts `layout` brings (a checked description: its languages are well formed).
     #[must_use]
     pub fn of(layout: &Layout) -> Self {
-        let mut texts: BTreeMap<TextKey, Translated<Sentence>> = BTreeMap::new();
+        let mut texts: BTreeMap<TextKey, Translated<FormWords>> = BTreeMap::new();
         for m in &layout.doc().messages {
             if let Ok(language) = Language::parse(&m.v.lang) {
                 texts
                     .entry(TextKey::new(&m.v.key))
                     .or_default()
-                    .set(Some(language), Sentence(m.v.message.clone()));
+                    .set(Some(language), FormWords(m.v.message.clone()));
             }
         }
         Self(texts)
@@ -85,7 +86,7 @@ impl FormTexts {
     /// The text of `key` for these surroundings, and how it was chosen; missing = neither the description nor the shared
     /// set has it (the caller shows the key, never a blank).
     #[must_use]
-    pub fn show(&self, key: &TextKey, around: &Surroundings) -> Shown<Sentence> {
+    pub fn show(&self, key: &TextKey, around: &Surroundings) -> Shown<FormWords> {
         if let Some(own) = self.0.get(key) {
             return own.show(around.languages()).map(Clone::clone);
         }
@@ -93,7 +94,7 @@ impl FormTexts {
             Some(shared) => shared
                 .find(around)
                 .show(around)
-                .map(|text| Sentence(text.canonical())),
+                .map(|text| FormWords(text.canonical())),
             None => Shown::missing(),
         }
     }

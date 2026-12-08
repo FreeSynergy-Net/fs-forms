@@ -130,7 +130,7 @@ pub use file::{FileLink, Loaded};
 pub use form_at::{FormAt, SourceId};
 pub use form_check::{Finding, problems as form_problems, report as form_report};
 pub use form_data::{FormData, FormRecords, FormRow, input_of};
-pub use form_texts::{FormTexts, Sentence, TextKey, Untranslated, languages_of};
+pub use form_texts::{FormTexts, FormWords, TextKey, Untranslated, languages_of};
 pub use from_layout::{view_for, view_of};
 /// The answer of a call to the module (the macro [`delegate_gestures`] names it).
 pub use fs_components_kanban::Answer;

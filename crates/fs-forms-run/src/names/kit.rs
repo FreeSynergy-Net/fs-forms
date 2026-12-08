@@ -6,9 +6,9 @@
 //!
 //! Pattern: Template Method (the fixed checks, the implementation under test given in).
 
-use fs_interfaces::module::Named;
+use fs_interfaces::module::{Named, RecordId, TargetType};
 
-use super::{Candidates, Names, RecordId, Referred, Sought, TargetType};
+use super::{Candidates, Names, Referred, Sought};
 
 /// What the implementation under test knows.
 pub struct NamesSample {

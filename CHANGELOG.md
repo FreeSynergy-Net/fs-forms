@@ -3,7 +3,7 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
-- fs-forms-run (RN-3, interface only): the port `Names` (name and candidates of a record of another type, asked of its owner) with its values, the Null Object `NoNames`, the conformance rows `check_names` and `Records::names_port` (default: nobody). Nothing is routed or drawn yet. Written with AI help (Claude Sonnet 5.5).
+- fs-forms-run (RN-3, interface only): the port `Names` (name and candidates of a record of another type, asked of its owner) with its values, the Null Object `NoNames`, the conformance rows `check_names` and `Records::names_port` (default: nobody; `delegate_gestures!` forwards it). Type, record id and candidates are the values of `fs_interfaces::module` (needs the fs-interfaces release after 0.6.1). The trait says how answers may be cached. Nothing is routed or drawn yet. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Schnittstelle, um bei Verweisen den Namen statt der Kennung zu zeigen; noch ohne Wirkung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.5.0

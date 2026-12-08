@@ -11,9 +11,9 @@ mod values;
 
 pub use kit::{NamesFault, NamesSample, check_names};
 pub use none::NoNames;
-pub use values::{
-    Candidate, CandidatePage, Candidates, RecordId, Referred, Rest, Sought, TargetType,
-};
+pub use values::{Candidates, Referred, Sought, listed_notice, target_of};
+
+use fs_interfaces::module::{RecordId, TargetType};
 
 use crate::view::Coded;
 
@@ -29,6 +29,17 @@ use crate::view::Coded;
 ///    counter ([`crate::Records::changed`]) stays. The counter moves only when records changed, and then nothing held from before
 ///    is given out again. (Otherwise the arrival would throw away what just arrived, for ever.)
 /// 4. It asks on the person's own connection; it never joins, sorts or stores by a name.
+/// 5. What it holds from an owner (a cache) it holds so:
+///    - for ONE connection of ONE person, never in a process-wide place (above all not in [`crate::RecordHub`]); a new
+///      connection drops everything;
+///    - only as long as the owner's [`crate::Records::changed`] stays. For that an owner moves its counter whenever what the
+///      asking person may see of its records changes (rights, a hidden field, a deletion), not only on edits;
+///    - only [`Referred::Answer`]; [`Referred::Pending`], [`Referred::NoOwner`], [`Referred::OwnerTwice`] and
+///      [`Referred::Unreachable`] are never kept, and candidates are never kept.
+///
+/// The ids and candidates are the values of `fs_interfaces::module`, the same the owner answers in. A picker source of a
+/// component (today `person_picker::CandidateSource`) is an adapter over this port using these values, not a second set:
+/// its person reference is a [`RecordId`], its `display_of` is [`names`](Names::names), its `me` is the `asker` mark.
 pub trait Names: Send + Sync {
     /// Whether the records of the type `target` are its own (a module: `kinds[].object` equals `target` exactly).
     fn owns(&self, target: &TargetType) -> bool;

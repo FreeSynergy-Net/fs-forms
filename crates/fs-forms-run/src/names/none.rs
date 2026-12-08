@@ -2,7 +2,9 @@
 //!
 //! Pattern: Null Object.
 
-use super::{Candidates, Names, RecordId, Referred, Sought, TargetType};
+use fs_interfaces::module::{RecordId, TargetType};
+
+use super::{Candidates, Names, Referred, Sought};
 use crate::view::Coded;
 
 /// Owns no type: every id has no owner, there is nobody to choose.

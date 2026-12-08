@@ -4,16 +4,20 @@
 
 use std::num::NonZeroU32;
 
+use fs_components_core::referent::{AskerMark, ReasonWord, Referent, ShownText};
 use fs_interfaces::module::{CandidatePage, Named, TargetType};
 
 use crate::view::Coded;
+
+/// The code of a reference that cannot be routed.
+const KIND_UNKNOWN: &str = "ref-kind-unknown";
 
 /// The target as a type description says it, read at the edge of the host.
 ///
 /// # Errors
 /// `ref-kind-unknown` for an empty one: the field points anywhere and cannot be routed.
 pub fn target_of(target: &str) -> Result<TargetType, Coded> {
-    TargetType::parse(target).ok_or_else(|| Coded::new("ref-kind-unknown"))
+    TargetType::parse(target).ok_or_else(|| Coded::new(KIND_UNKNOWN))
 }
 
 /// What the picker says when these are the unfiltered list of an owner without search: `ref-search-absent` with the owner's
@@ -54,6 +58,37 @@ impl Referred {
             Self::Unreachable => "host-notice-data-unreachable",
         };
         Some(Coded::new(code))
+    }
+
+    /// What may be drawn for it: the one mapping from an answer to the look of the components. The sentence of a reason is the
+    /// word of [`Referred::code`].
+    #[must_use]
+    pub fn look(&self) -> Referent {
+        if let Self::Answer(Named::Shown {
+            name,
+            detail,
+            asker,
+            ..
+        }) = self
+        {
+            return Referent::Name {
+                name: ShownText::new(name.as_str()),
+                detail: detail.as_deref().map(ShownText::new),
+                mine: if *asker {
+                    AskerMark::Mine
+                } else {
+                    AskerMark::Other
+                },
+            };
+        }
+        self.code()
+            .and_then(|c| ReasonWord::parse(&c.code))
+            .map_or(Referent::Waiting, Referent::Withheld)
+    }
+
+    /// The look of a reference whose field says no type: nobody can be asked.
+    pub(crate) fn kind_unknown() -> Referent {
+        ReasonWord::parse(KIND_UNKNOWN).map_or(Referent::Waiting, Referent::Withheld)
     }
 }
 

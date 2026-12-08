@@ -27,7 +27,7 @@ impl KnownTypes for Vec<TargetType> {
 
 impl FormData {
     /// The reference fields of the type description; none when the module says nothing of the type.
-    fn reference_fields(&self) -> impl Iterator<Item = &FieldDescription> {
+    pub(crate) fn reference_fields(&self) -> impl Iterator<Item = &FieldDescription> {
         self.type_description
             .iter()
             .flat_map(|t: &TypeDescription| &t.fields)

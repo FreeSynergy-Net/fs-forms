@@ -89,6 +89,7 @@ mod records_page_delegate_tests;
 mod records_refusal;
 #[cfg(test)]
 mod records_rescope_delegate_tests;
+mod reference_fields;
 mod repaint;
 mod room;
 mod rules_adapter;

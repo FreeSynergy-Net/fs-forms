@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Blocks inside a frame that is not drawn (not built, or locked as described) are no longer fed and get no actions: one walk (`drawn_places`) is used by the places, the feeds and the bindings. Tests for the mounted tabs frame (nothing chosen, record removed or made, mount kept or replaced). Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Bausteine in einem Rahmen, der nicht gezeichnet wird, bekommen keine Daten und keine Befehle mehr. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - The frame `tabs` inside a page is run: a set of named children shown by an exchangeable look (`look`), the names at `position` top, bottom, left or right. With `from = "records"` there is one tab per record of the `select` at `names`; choosing a tab is the choice of the page, and the one child at `tab` shows the chosen record. The host now walks the tree of places (blocks inside a frame are fed and bound), runs frames through one registry (`frame_run`; any other frame says it cannot be drawn yet, as before) and says unknown settings. `from = "places"` is not built. `PlaceView` has the new field `inside`, `Node` the variant `Frame`. Needs fs-components with the tabs frame (block contract 0.14.0), which is not tagged yet: the pins move with that tag. NOT seen in a real window (headless pictures only). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Reiter (`tabs`) auf einer Seite werden gezeichnet, z. B. ein Reiter je Board; die Namen stehen oben, unten, links oder rechts. Unbekannte Einstellungen werden gemeldet. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 

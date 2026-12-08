@@ -191,9 +191,12 @@ fn host_text(scope: &fs_forms_layout::SourceScope) -> String {
     }
 }
 
-/// Every placed block of the page, also those inside frames.
+/// Every block of the page that is drawn, also those inside frames.
 fn blocks_of(page: &PageDoc) -> Vec<&BlockDoc> {
-    page.leaves().map(|l| l.v).collect()
+    crate::drawn_places::blocks(page)
+        .into_iter()
+        .map(|b| b.1)
+        .collect()
 }
 
 /// Which source feeds which block.

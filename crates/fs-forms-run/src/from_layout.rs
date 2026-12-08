@@ -117,9 +117,20 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
     }
     notices.extend(crate::scope_template::notices(layout));
     notices.extend(crate::frame_run::notices(layout));
+    // an action of a block that is not drawn is offered to nobody
+    let hidden: Vec<&str> = doc
+        .pages
+        .iter()
+        .flat_map(|p| crate::drawn_places::hidden(&p.v))
+        .collect();
     let mut actions: Vec<ActionView> = doc
         .actions
         .iter()
+        .filter(|a| {
+            a.v.at
+                .as_ref()
+                .is_none_or(|e| !hidden.contains(&e.as_str()))
+        })
         .filter_map(|a| match &a.v.target {
             ActionTarget::Command { source, command } => {
                 // a message key is kebab case: the dots of the command are dashes

@@ -16,14 +16,14 @@ use crate::form_at::SourceId;
 use crate::view::ActionView;
 use crate::word_key::word_key;
 
-/// One placed block with its element id, also inside frames.
+/// One drawn block with its element id, also inside frames.
 fn blocks_of(layout: &Layout) -> Vec<(&ElemId, &BlockDoc)> {
     layout
         .doc()
         .pages
         .iter()
-        .flat_map(|p| p.v.leaves())
-        .filter_map(|l| l.elem.as_ref().map(|e| (e, l.v)))
+        .flat_map(|p| crate::drawn_places::blocks(&p.v))
+        .filter_map(|(elem, block)| elem.map(|e| (e, block)))
         .collect()
 }
 

@@ -171,7 +171,7 @@ fn what_check_accepts_the_tables_accept() {
 }
 
 #[test]
-fn steps_are_four() {
+fn one_step_creates_the_tables() {
     assert_eq!(
         STEPS
             .iter()

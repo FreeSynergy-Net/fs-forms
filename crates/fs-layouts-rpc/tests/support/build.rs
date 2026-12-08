@@ -223,6 +223,7 @@ pub fn rich(frontend: &str) -> LayoutDoc {
         "view:open",
         ViewDoc {
             view: "open".into(),
+            block: None,
             owner: Some(Reference("https://example.org/people/test".into())),
             grouping: Some("by-state".into()),
             orders: vec![item(

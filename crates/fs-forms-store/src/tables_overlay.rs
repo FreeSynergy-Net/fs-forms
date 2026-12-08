@@ -181,11 +181,18 @@ pub const ALL: [Table; 24] = [
     LOG,
 ];
 
-/// Schema version = number of steps (`registry.rs:4`) = 4. Later: append `Step::Sql("ALTER TABLE ... ADD COLUMN ...")` and update
+/// The tables of the first step: as [`ALL`], with `forms_view` as it was then (index 14).
+const FIRST: [Table; 24] = {
+    let mut tables = ALL;
+    tables[14] = crate::tables_body::VIEW_FIRST;
+    tables
+};
+
+/// Schema version = number of steps (`registry.rs:4`) = 5. Later: append `Step::Sql("ALTER TABLE ... ADD COLUMN ...")` and update
 /// the `Table` above; never RENAME (ADR 0086 addendum). Planned additive steps: `forms_binding_path` (multi-step paths), dialogs,
 /// key maps, page context (O10 of F1), editor drafts (E5), old-state history (question 53).
-pub const STEPS: [Step; 4] = [
-    Step::Create(&ALL),
+pub const STEPS: [Step; 5] = [
+    Step::Create(&FIRST),
     Step::Sql(
         "CREATE TRIGGER forms_log_no_update BEFORE UPDATE ON forms_log BEGIN SELECT RAISE(ABORT, 'the forms log is append-only'); END",
     ),
@@ -193,4 +200,5 @@ pub const STEPS: [Step; 4] = [
         "CREATE TRIGGER forms_log_no_delete BEFORE DELETE ON forms_log BEGIN SELECT RAISE(ABORT, 'the forms log is append-only'); END",
     ),
     Step::Sql("INSERT INTO forms_rev (slot, rev) VALUES (0, 0)"),
+    Step::Sql("ALTER TABLE forms_view ADD COLUMN block TEXT"),
 ];

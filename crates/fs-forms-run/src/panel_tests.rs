@@ -85,7 +85,7 @@ pub(crate) fn opened() -> OpenedForm {
 fn window(answer: Result<(), &'static str>) -> (AppWidget, Arc<Spy>) {
     let locale = Locale::english();
     let view = crate::file::FileLink::new(format!("{FORMS}/calendar"), "en")
-        .load(CALENDARS, "calendar-month")
+        .load(CALENDARS, "calendar")
         .expect("month")
         .view;
     let composition = crate::compose::compose(&view, &crate::blocks::Blocks);

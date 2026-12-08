@@ -84,6 +84,7 @@ pub(crate) fn ctx_of(
         dates,
         scope: crate::page_scope::HostScope::for_page(),
         panels: Arc::default(),
+        views: crate::window_views::WindowViews::of(view),
     }
 }
 

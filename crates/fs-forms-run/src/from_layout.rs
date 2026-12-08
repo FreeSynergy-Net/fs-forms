@@ -165,7 +165,8 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
     // a command bound to a slot (`create` of a select) is the action of that place when no `[[action]]` says it
     let from_binds = crate::bind_actions::from_binds(layout, &actions, &|k| text(layout, k, lang));
     actions.extend(from_binds);
-    View {
+    let mut view = View {
+        views: crate::window_views::DeclaredViews::of(doc),
         actions,
         wants: crate::feed::wants_of(layout),
         feeds: crate::feed::feeds_of(layout),
@@ -177,5 +178,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         menu,
         notices,
         heads: crate::head_words::of(layout, lang),
-    }
+    };
+    crate::window_views::add_swap_feeds(&mut view);
+    view
 }

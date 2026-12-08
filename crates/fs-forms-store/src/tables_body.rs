@@ -136,6 +136,22 @@ pub const ACTION: Table = Table {
 
 /// Views; a person's saved views = rows with `owner` (question 5 of §16.7). `owner` '' for `all` (pattern `settings_value.program`).
 pub const VIEW: Table = Table {
+    cols: &[
+        Col::req("layout", Ref),
+        Col::req("view", Text),
+        Col::req("owner", Text),
+        ELEM,
+        Col::req("scope", Enum(VIEW_SCOPE)),
+        Col::opt("grouping", Text),
+        Col::opt("filter_root", Int),
+        Col::opt("search_kind", Enum(SEARCH_KIND)),
+        Col::opt("block", Text), // added by the step after the first (`STEPS`)
+    ],
+    ..VIEW_FIRST
+};
+
+/// `forms_view` as the first step creates it.
+pub(crate) const VIEW_FIRST: Table = Table {
     name: "forms_view",
     cols: &[
         Col::req("layout", Ref),

@@ -69,7 +69,7 @@ fn the_titles_and_words_of_the_menu_are_the_descriptions_in_both_languages() {
         ("en", "Event", "New", "View", "Calendar"),
         ("de", "Termin", "Neu", "Ansicht", "Kalender"),
     ] {
-        let view = description("calendar/C-F1-monat.toml", lang);
+        let view = description("calendar/calendar.toml", lang);
         let (program, help) = if lang == "de" {
             ("Programm", "Hilfe")
         } else {
@@ -88,7 +88,7 @@ fn the_titles_and_words_of_the_menu_are_the_descriptions_in_both_languages() {
 fn a_line_without_a_label_takes_the_words_of_its_command_never_the_bare_name() {
     // C-F1 with the `label` of its "New" line taken out: the words of the action `event-create` are there and are used
     // a checkout on Windows may turn the line ends into CRLF: the text is made LF first, the test does not depend on the checkout
-    let text = include_str!("../../../../forms/calendar/C-F1-monat.toml").replace("\r\n", "\n");
+    let text = include_str!("../../../../forms/calendar/calendar.toml").replace("\r\n", "\n");
     let cut = text.replacen("label = \"menu-new\"\n", "", 1);
     assert_ne!(cut, text, "the line was there");
     let dir = std::env::temp_dir().join(format!("fs-menu-run-{}", std::process::id()));
@@ -104,7 +104,7 @@ fn a_line_without_a_label_takes_the_words_of_its_command_never_the_bare_name() {
 
 #[test]
 fn a_command_the_page_may_run_is_open_and_one_it_may_not_stays_coming() {
-    let view = description("calendar/C-F1-monat.toml", "en");
+    let view = description("calendar/calendar.toml", "en");
     let state_of = |records: Arc<dyn Records>| {
         let c = click(records);
         let lines = resolved(&view, Some(&c));
@@ -134,7 +134,7 @@ fn a_command_the_page_may_run_is_open_and_one_it_may_not_stays_coming() {
 
 #[test]
 fn a_window_that_cannot_carry_a_click_out_opens_no_line() {
-    let view = description("calendar/C-F1-monat.toml", "en");
+    let view = description("calendar/calendar.toml", "en");
     // a command line stays `Coming`; a view line needs no click
     assert!(
         resolved(&view, None)

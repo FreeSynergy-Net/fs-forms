@@ -2,9 +2,9 @@
 //! frontend of the program (the rows come from the catalog, [`FrontendRow`] of `fs-components-commands`; the line of the chosen one
 //! is on). Nothing is drawn here: the shell of `fs-components-app` draws what these lines say.
 //!
-//! The view lines of the description (`kind = "view"`: the view this description draws) are lines of the menu `View` of the host, not a
-//! second menu of the same name: the one title holds them first, then the frontends. A view line is on (the description IS that view)
-//! and a click on it changes nothing; the other views are other frontends, chosen by their lines.
+//! The view lines of the description (`kind = "view"`, one per `[[view]]`) are lines of the menu `View` of the host, not a second
+//! menu of the same name: the one title holds them first, one of them ticked (the view shown, `window_views`; a click shows another
+//! one in the same window), then, after a separator, the frontends: real other surfaces, never another view of the same records.
 //!
 //! Pattern: Builder (data in, menu model out); the id of a line is the id of its command (`layout.frontend.<frontend>`), so a click
 //! reaches the owner as the command `layout.frontend`.
@@ -15,13 +15,19 @@ use fs_components_mf2::Mf2Texts;
 
 use crate::menu_run::{Click, Missing};
 use crate::view::{MenuItem, MenuState, View};
+use crate::window_views::WindowViews;
 
-fn menu_entry(texts: &Mf2Texts, item: &MenuItem, missing: Option<&Missing>) -> Option<MenuEntry> {
+fn menu_entry(
+    texts: &Mf2Texts,
+    item: &MenuItem,
+    missing: Option<&Missing>,
+    views: &WindowViews,
+) -> Option<MenuEntry> {
     match item.state {
         MenuState::Hidden => None, // rights come before "coming": a command she may not run is not shown at all
-        // a line of a view is the view this description draws: on, nothing to switch (the other views are other frontends)
+        // one radio line per view of the window: the one shown is ticked
         MenuState::Enabled if item.is_view() => {
-            Some(MenuEntry::new(&item.id, &item.label).radio(true))
+            Some(MenuEntry::new(&item.id, &item.label).radio(views.ticked(&item.id)))
         }
         MenuState::Enabled => Some(MenuEntry::new(&item.id, &item.label)),
         // only a choice is missing: the line keeps its word and says what to choose, it is not "coming"
@@ -59,9 +65,10 @@ fn split_menus(
 ) -> (Vec<Menu>, Vec<MenuEntry>) {
     let mut groups: Vec<(String, Vec<MenuEntry>)> = Vec::new();
     let mut views = Vec::new();
+    let window = click.map_or_else(|| WindowViews::of(view), |c| c.ctx.views.clone());
     for item in crate::menu_run::resolved(view, click) {
         let missing = click.and_then(|c| crate::menu_run::missing(view, c, &item));
-        let Some(entry) = menu_entry(texts, &item, missing.as_ref()) else {
+        let Some(entry) = menu_entry(texts, &item, missing.as_ref(), &window) else {
             continue;
         };
         if apart && item.is_view() {
@@ -90,8 +97,8 @@ pub(crate) fn line_prefix() -> String {
     format!("{FRONTEND}.")
 }
 
-/// The menu `View`: the view lines of the description first, then one radio line per row, the row `chosen` on. Fewer than two rows is
-/// no choice: no lines of frontends (the menu stays when the description has a view line).
+/// The menu `View`: the view lines of the description first, then a separator and one radio line per row, the row `chosen` on.
+/// Fewer than two rows is no choice: no lines of frontends (the menu stays when the description has a view line).
 pub(crate) fn frontend_menu(
     texts: &Mf2Texts,
     (lines, rows): (Vec<MenuEntry>, &[FrontendRow]),
@@ -100,22 +107,15 @@ pub(crate) fn frontend_menu(
     if rows.len() < 2 {
         return (!lines.is_empty()).then(|| Menu::new(texts.plain("host-menu-view"), lines));
     }
-    // with a choice, the chosen frontend is the one tick of the group: the view line of the description names what is drawn
-    // (shown, not to be chosen, not ticked), so the menu never ticks two lines
-    let named = lines.into_iter().map(|e| {
-        if e.checked {
-            MenuEntry::new(e.id, e.label).radio(false).disabled()
-        } else {
-            e
-        }
-    });
+    let mut entries = lines;
+    if !entries.is_empty() {
+        entries.push(MenuEntry::separator());
+    }
     let frontends = rows
         .iter()
         .map(|r| MenuEntry::new(frontend_line_id(r).as_str(), &r.id).radio(r.id == chosen));
-    Some(Menu::new(
-        texts.plain("host-menu-view"),
-        named.chain(frontends).collect(),
-    ))
+    entries.extend(frontends);
+    Some(Menu::new(texts.plain("host-menu-view"), entries))
 }
 
 /// The menus of the program with the menu "Edit" of the host (undo, redo): ONE title is one menu. A description that has a menu of

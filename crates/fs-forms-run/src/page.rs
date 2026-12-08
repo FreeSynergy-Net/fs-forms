@@ -267,7 +267,7 @@ impl Surface for Page {
             fs_components_app::ASK_STYLES,
             // the sheets of the widgets this page shows (the board has its own); the window reads its sheet once, so a window
             // that takes panels carries every sheet from the start
-            if self.ctx.panels.takes_panels() {
+            if self.ctx.panels.takes_panels() || self.ctx.views.swaps().next().is_some() {
                 block_styles::all()
             } else {
                 block_styles::of(&self.parts)

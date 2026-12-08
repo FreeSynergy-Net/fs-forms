@@ -81,60 +81,84 @@ fn an_unknown_id_or_a_view_line_is_not_taken_so_the_frontend_handler_goes_on() {
 }
 
 #[test]
-fn the_view_line_of_the_description_stands_in_the_one_menu_view_of_the_host_not_in_a_second_one() {
+fn the_views_are_radio_lines_of_the_one_menu_view_and_real_frontends_follow_a_separator() {
     use crate::menus::menus_of;
     use fs_components_commands::FrontendRow;
-    let l = Locale::english();
-    let texts = words(&l);
-    let view = description("calendar/C-F1-monat.toml", "en");
+    let texts = words(&Locale::english());
+    let view = description("calendar/calendar.toml", "en");
     let edit = fs_components_app::Menu::new("Edit", Vec::new());
-    let rows = [
-        FrontendRow::new("calendar-month"),
-        FrontendRow::new("calendar-week"),
-    ];
-    let menus = menus_of(&texts, &view, &rows, "calendar-month", (edit.clone(), None));
-    let titles: Vec<&str> = menus.iter().map(|m| m.label.as_str()).collect();
-    assert_eq!(
-        titles,
-        ["Program", "Event", "Calendar", "Help", "Edit", "View"],
-        "one View, not two"
-    );
-    let lines: Vec<&str> = menus[5].entries.iter().map(|e| e.id.as_str()).collect();
+    let rows = [FrontendRow::new("calendar"), FrontendRow::new("dispatch")];
+    let menus = menus_of(&texts, &view, &rows, "calendar", (edit, None));
+    let menu = menus.last().expect("a menu");
+    assert_eq!(menu.label, "View");
+    let lines: Vec<&str> = menu.entries.iter().map(|e| e.id.as_str()).collect();
     assert_eq!(
         lines,
         [
             "month",
-            "layout.frontend.calendar-month",
-            "layout.frontend.calendar-week"
-        ],
-        "the view of the description first, then the frontends"
+            "week",
+            "day",
+            "agenda",
+            "gantt",
+            "",
+            "layout.frontend.calendar",
+            "layout.frontend.dispatch"
+        ]
     );
-    // one tick in the group: the chosen frontend; the line of the description only names the view (shown, not ticked, not chosen)
-    let ticked: Vec<&str> = menus[5]
-        .entries
-        .iter()
-        .filter(|e| e.checked)
-        .map(|e| e.id.as_str())
-        .collect();
-    assert_eq!(ticked, ["layout.frontend.calendar-month"]);
-    assert!(menus[5].entries[0].disabled);
-    // one frontend only: no choice of frontends, the description's own view line stays
-    let alone = menus_of(&texts, &view, &rows[..1], "calendar-month", (edit, None));
-    let view_menu = alone.last().expect("a menu");
-    assert_eq!(view_menu.label, "View");
-    assert_eq!(view_menu.entries.len(), 1);
-    assert!(
-        view_menu.entries[0].checked,
-        "no choice: the description IS that view"
-    );
-    assert!(!view_menu.entries[0].disabled, "no `coming soon`");
+    assert!(menu.entries[..5].iter().all(|e| !e.disabled));
+    assert!(menu.entries[0].checked && !menu.entries[1].checked);
 }
 
+fn ticked(view: &crate::view::View, c: &Click) -> Vec<String> {
+    let texts = words(&Locale::english());
+    crate::menus::program_menus(&texts, view, Some(c))
+        .iter()
+        .flat_map(|m| &m.entries)
+        .filter(|e| e.checked)
+        .map(|e| e.id.clone())
+        .collect()
+}
+
+#[test]
+fn a_click_switches_the_view_of_the_same_window_and_the_choice_moves_the_tick() {
+    use fs_types::CheckedName;
+    let view = description("calendar/calendar.toml", "en");
+    let mut c = click(Arc::new(NoRecords));
+    let mut ctx = (*c.ctx).clone();
+    ctx.views = crate::window_views::WindowViews::of(&view);
+    c.ctx = Arc::new(ctx);
+    assert_eq!(ticked(&view, &c), ["month"]);
+    assert!(run(&view.menu, &c, "week"));
+    assert_eq!(ticked(&view, &c), ["week"]);
+    // what the toolbar of the grid does: it tells the choice it was lent
+    let info = crate::place_info::PlaceInfo::default();
+    let lent = crate::draw::draw_ctx(
+        &c.ctx,
+        "calendar-grid",
+        (
+            "block:calendar/main",
+            crate::form_at::SourceId::from_layout(1),
+        ),
+        ((c.ctx.style)(), false),
+        &info,
+    );
+    let start = fs_components_core::view_choice::ViewName::parse("month").expect("word");
+    let choice = lent.view_choice(&start);
+    let day = fs_components_core::view_choice::ViewName::parse("day").expect("word");
+    choice.show(&day).expect("offered");
+    assert_eq!(ticked(&view, &c), ["day"]);
+    // the mini month fixes its view: it does not follow
+    let mini = crate::place_info::from_set([("view", "month")]);
+    assert_eq!(c.ctx.views.drawn("calendar-grid", &mini), "calendar-grid");
+    assert!(run(&view.menu, &c, "gantt"));
+    assert_eq!(c.ctx.views.drawn("calendar-grid", &info), "timeline");
+    assert_eq!(c.ctx.views.drawn("calendar-grid", &mini), "calendar-grid");
+}
 /// The board has four view lines but its placements name none of them: no line is on or open (before: all four were), so the menu
-/// never shows a line that looks open and does nothing. The calendar names one `view=` and exactly that line is on. Mutant (by hand,
+/// never shows a line that looks open and does nothing. The calendar offers its five views. Mutant (by hand,
 /// red): `resolved` that opens every view line.
 #[test]
-fn only_the_view_line_the_description_draws_is_open() {
+fn only_view_lines_the_description_can_draw_are_open() {
     let board = description("../crates/fs-forms-run/tests/fixtures/board.toml", "en");
     let views: Vec<_> = board.menu.iter().filter(|m| m.is_view()).collect();
     assert_eq!(views.len(), 4, "the fixture has four view lines");
@@ -142,11 +166,11 @@ fn only_the_view_line_the_description_draws_is_open() {
     for m in resolved(&board, Some(&c)).iter().filter(|m| m.is_view()) {
         assert_eq!(m.state, MenuState::Coming, "{}", m.id);
     }
-    let month = description("calendar/C-F1-monat.toml", "en");
+    let month = description("calendar/calendar.toml", "en");
     let on: Vec<_> = resolved(&month, Some(&c))
         .into_iter()
         .filter(|m| m.is_view() && m.state == MenuState::Enabled)
         .map(|m| m.id)
         .collect();
-    assert_eq!(on, ["month"]);
+    assert_eq!(on, ["month", "week", "day", "agenda", "gantt"]);
 }

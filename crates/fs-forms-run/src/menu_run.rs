@@ -4,7 +4,7 @@
 //! that names a record, the same as the button of the empty state); a line that works on a selection (`on = "selected"`) is open only while the
 //! page in front has a choice in the scope its command binds (the board of `board.rename`), the click then runs with that record, and it
 //! is locked again when the choice is cleared (the window sets the lines again at every change of a choice, `window`);
-//! a view line is the view this description draws (on; see `menus`). A line that only waits for a choice the page offers says that
+//! a view line is a view the window can show (a radio line; a click shows it, `window_views`). A line that only waits for a choice the page offers says that
 //! ([`missing`]); everything else stays `Coming`, with its tooltip. A click on an enabled line opens
 //! that dialog; the gate carries the answer out like every other gesture.
 //!
@@ -194,13 +194,18 @@ pub(crate) fn resolved(view: &View, click: Option<&Click>) -> Vec<MenuItem> {
         .flat_map(|p| &p.places)
         .filter_map(|pl| pl.info.view.as_deref())
         .collect();
+    let window = crate::window_views::WindowViews::of(view);
     view.menu
         .iter()
         .map(|i| {
             let mut i = i.clone();
             // a view line needs no click, but is on only when this description draws that view (`menus`: on, nothing to switch)
             let opens = if i.command.is_none() {
-                drawn.contains(&i.id.as_str())
+                if window.any() {
+                    window.offers(&i.id)
+                } else {
+                    drawn.contains(&i.id.as_str())
+                }
             } else {
                 click.is_some_and(|c| question(c, &i).is_some())
             };
@@ -212,11 +217,15 @@ pub(crate) fn resolved(view: &View, click: Option<&Click>) -> Vec<MenuItem> {
         .collect()
 }
 
-/// A click on the line `id`: opens its dialog. `false` = no open line of the program menu has this id (the caller goes on).
+/// A click on the line `id`: opens its dialog, or shows its view. `false` = no open line of the program menu has this id (the
+/// caller goes on).
 pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
-    let Some(item) = items.iter().find(|i| i.id == id && i.command.is_some()) else {
+    let Some(item) = items.iter().find(|i| i.id == id) else {
         return false;
     };
+    if item.command.is_none() {
+        return item.is_view() && click.ctx.views.show(id);
+    }
     // only a line that is open runs; Hidden and Coming open nothing (a line of a selection runs while a record is chosen)
     if let Some(q) = question(click, item).filter(|_| item.state != MenuState::Hidden) {
         q.open();

@@ -110,6 +110,10 @@ impl Records for Inner {
         self.seen.fetch_max(shared.rev(), Ordering::SeqCst);
         shared.forms()
     }
+    /// Names are read, like everything read; nothing of them is held here or in the hub.
+    fn names_port(&self) -> Arc<dyn crate::names::Names> {
+        self.shared().names_port()
+    }
     fn command_of(&self, at: FormAt<'_>, channel: &str) -> Option<String> {
         self.shared().command_of(at, channel)
     }

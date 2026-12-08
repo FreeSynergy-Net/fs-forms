@@ -14,6 +14,7 @@ use crate::command_params::{DeclaredCommand, Param};
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::{FormData, FormRow};
 use crate::module_words::ModuleWords;
+use crate::names::Names;
 use crate::records::{Records, SideItem, refused};
 use crate::view::Coded;
 
@@ -47,6 +48,9 @@ impl Records for CompositeRecords {
     }
     fn forms(&self) -> Arc<Vec<FormData>> {
         Arc::new(read::forms(&self.held()))
+    }
+    fn names_port(&self) -> Arc<dyn Names> {
+        Arc::clone(&self.names) as _
     }
     fn source_problems(&self) -> Vec<(u32, Coded)> {
         read::problems(&self.held())

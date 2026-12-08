@@ -16,6 +16,7 @@ use crate::view::Coded;
 
 mod failed;
 mod history;
+mod names;
 mod port;
 mod read;
 
@@ -69,9 +70,19 @@ struct Parts {
     base: u64,
 }
 
+fn snapshot(parts: &RwLock<Parts>) -> Vec<Held> {
+    parts
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .held
+        .clone()
+}
+
 /// The records of a window over several modules. See the module words.
 pub struct CompositeRecords {
-    parts: RwLock<Parts>,
+    parts: Arc<RwLock<Parts>>,
+    /// One per window: what it holds of names dies with the window.
+    names: Arc<names::NameRouter>,
     /// One write or step at a time, so the order of the history is the order of the writes.
     writing: Mutex<()>,
     history: Mutex<history::Stacks>,
@@ -116,12 +127,14 @@ impl CompositeRecords {
             })
             .collect();
         let next = held.last().map_or(0, |h| h.id + 1);
+        let parts = Arc::new(RwLock::new(Parts {
+            held,
+            next,
+            base: 0,
+        }));
         Ok(Self {
-            parts: RwLock::new(Parts {
-                held,
-                next,
-                base: 0,
-            }),
+            names: Arc::new(names::NameRouter::new(Arc::clone(&parts))),
+            parts,
             writing: Mutex::default(),
             history: Mutex::default(),
             chosen: Mutex::default(),
@@ -162,11 +175,7 @@ impl CompositeRecords {
 
     /// The parts as they stand now; no lock is held while a part is asked.
     fn held(&self) -> Vec<Held> {
-        self.parts
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .held
-            .clone()
+        snapshot(&self.parts)
     }
 
     /// The part of a said source. An unsaid one is answered only while exactly one part fits `offers`: never "the first wins".

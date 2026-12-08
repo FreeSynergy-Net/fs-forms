@@ -111,3 +111,15 @@ fn with_a_chosen_board_the_dialog_binds_and_hides_the_field_and_without_it_the_f
         )]
     );
 }
+
+#[test]
+fn the_type_word_color_makes_a_colour_even_when_the_choices_are_no_colour_codes() {
+    let mut shade = Param::new("shade");
+    shade.kind = Some(crate::command_params::ParamKind::Other("color".to_owned()));
+    shade.choices = vec![Choice::new("sea", "m.colour.sea")];
+    let decl = crate::command_params::declared("x.paint", vec![shade]);
+    let (g, _) = gate_in("select", vec![decl], &[], "create", "x.paint");
+    let ask = g.ask_of(Gesture::new("create"), None).unwrap().unwrap();
+    let palette = vec![("sea".to_owned(), "m.colour.sea".to_owned())];
+    assert_eq!(fields(&ask)[0].kind, AskKind::Color { palette });
+}

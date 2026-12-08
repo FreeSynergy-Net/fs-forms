@@ -179,7 +179,9 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
                 .v
                 .scope
                 .as_ref()
-                .filter(|sc| host_word::in_text(sc.text()).is_some_and(|w| w.follows()))
+                .filter(|sc| {
+                    host_word::in_text(sc.text()).is_some_and(host_word::HostWord::follows)
+                })
                 .and(chosen_in.clone()),
         })
         .collect()
@@ -195,7 +197,7 @@ pub const OPENED: &str = "opened";
 /// says); `None` = no braces. A slip is carried too, so that [`Want::reads_nothing`] can tell it from `scope = "all"`.
 fn template_of(scope: Option<&fs_forms_layout::SourceScope>) -> Option<String> {
     let text = scope?.text();
-    let waits = host_word::named(text).is_some_and(|w| w.waits());
+    let waits = host_word::named(text).is_some_and(host_word::HostWord::waits);
     (waits || crate::scope_template::has_braces(text)).then(|| text.to_owned())
 }
 

@@ -34,7 +34,10 @@ fn slip(text: &str) -> Option<String> {
     let vars = p.vars();
     let first = vars.first().copied();
     vars.into_iter()
-        .find(|v| !crate::host_word::named(v).is_some_and(|w| w.in_braces()) || Some(*v) != first)
+        .find(|v| {
+            !crate::host_word::named(v).is_some_and(crate::host_word::HostWord::in_braces)
+                || Some(*v) != first
+        })
         .map(|v| format!("{{{v}}}"))
 }
 

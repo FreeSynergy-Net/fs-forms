@@ -5,6 +5,7 @@
 //! Pattern: Specification (small pure checks over the read description).
 //! Mutant (by hand, red): the notices left out of `view_of` -> `an_unknown_word_is_said_and_reads_nothing`.
 
+use fs_types::{BasicValue, Reference};
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
@@ -99,6 +100,11 @@ fn the_word_opened_of_a_description_reads_nothing_until_the_window_has_an_id() {
     for (text, bound) in [("opened", "urn:x:1"), ("one:{opened}", "one:urn:x:1")] {
         let w = &wants_of(&layout_with(text))[0];
         assert!(w.follows.is_none() && w.reads_nothing(), "{text}");
-        assert_eq!(w.opened_with(Some("urn:x:1")).scope, bound, "{text}");
+        assert_eq!(
+            w.opened_with(Some(&Reference::parse("urn:x:1").expect("an id")))
+                .scope,
+            bound,
+            "{text}"
+        );
     }
 }

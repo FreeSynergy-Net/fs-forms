@@ -5,6 +5,7 @@
 //! Pattern: Value objects read from the layout (the plan of the description in, plain lists out); no decision is made here.
 
 use fs_forms_layout::{BlockDoc, Layout, PageDoc};
+use fs_types::{BasicValue, Reference};
 
 use crate::choosers::Choosers;
 use crate::form_at::SourceId;
@@ -51,15 +52,16 @@ impl Want {
     /// `{opened}`) reads that record from the start. Without an id, and for every other source, it stays as it is: an `opened`
     /// source then reads nothing ([`Want::reads_nothing`]), never "all".
     #[must_use]
-    pub fn opened_with(&self, id: Option<&str>) -> Self {
-        let (Some(text), Some(id)) = (self.template.as_deref(), id.filter(|id| !id.is_empty()))
-        else {
+    pub fn opened_with(&self, id: Option<&Reference>) -> Self {
+        let (Some(text), Some(id)) = (self.template.as_deref(), id) else {
             return self.clone();
         };
+        // the text of the wire: the scope a module is asked with
+        let id = id.canonical();
         let scope = if text == OPENED {
-            id.to_owned()
+            id
         } else if crate::scope_template::is_of(text, OPENED) {
-            crate::scope_template::fill(text, OPENED, id)
+            crate::scope_template::fill(text, OPENED, &id)
         } else {
             return self.clone();
         };

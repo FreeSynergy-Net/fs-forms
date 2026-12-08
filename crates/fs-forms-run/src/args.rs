@@ -7,6 +7,7 @@
 use std::path::PathBuf;
 
 use fs_components_styles::StyleId;
+use fs_types::{BasicValue, Reference};
 
 /// The help text.
 pub const HELP: &str = "fs-forms-run (--description PATH | PATH | --frontend ID --extends APPSTREAM-ID [--forms-socket PATH]) [--socket PATH] [--scope AS2-ID] [--fresh | --resumed]\n\
@@ -61,7 +62,7 @@ pub struct Config {
     /// (sample data: their own moment) or the system clock (real data).
     pub sample_now: Option<crate::clock::Moment>,
     /// The record (AS2 id) the frontend opens with (`--scope`); how a record reaches a program that already runs.
-    pub scope: Option<String>,
+    pub scope: Option<Reference>,
     /// The page to show first.
     pub page: Option<String>,
     /// The style set for the program (`--style`); `None` is the preset, `admin`.
@@ -121,10 +122,11 @@ pub fn parse(words: &[String]) -> Result<Command, String> {
             "--size" => size = parse_size(&value("--size")?)?,
             "--screen" => c.page = Some(value("--screen")?),
             "--scope" => {
-                let id = value("--scope")?;
-                if id.trim().is_empty() {
-                    return Err("--scope needs an AS2 id, not an empty word".to_owned());
-                }
+                // the typed word becomes the reference here, once; nothing behind this line checks it again
+                let id = Reference::parse(&value("--scope")?).map_err(|_| {
+                    "--scope needs an AS2 id (an absolute IRI), not an empty or relative word"
+                        .to_owned()
+                })?;
                 if c.scope.replace(id).is_some() {
                     return Err("--scope is given twice; one record per start".to_owned());
                 }

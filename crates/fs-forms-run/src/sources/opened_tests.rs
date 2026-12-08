@@ -46,7 +46,7 @@ fn the_id_of_scope_reaches_the_source_that_asks_for_it() {
         ..View::default()
     };
     let c = Config {
-        scope: Some("urn:uuid:1".into()),
+        scope: fs_types::BasicValue::parse("urn:uuid:1").ok(),
         ..Config::default()
     };
     let seen = Seen(Mutex::new(Vec::new()));

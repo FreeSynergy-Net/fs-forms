@@ -8,6 +8,7 @@ use crate::feed::Want;
 use crate::feed::{OPENED, SELECTED_LIST};
 use crate::page_scope::HostScope;
 use fs_components_core::page_scope::PageScope;
+use fs_types::{BasicValue, Reference};
 
 const A: &str = "urn:uuid:11111111-1111-1111-1111-111111111111";
 const B: &str = "urn:uuid:22222222-2222-2222-2222-222222222222";
@@ -112,8 +113,8 @@ fn the_id_of_the_window_goes_into_opened_sources_only() {
     let mut plain = want(Some("opened"));
     plain.follows = None;
     assert!(plain.opened_with(None).reads_nothing(), "no id: never all");
-    assert!(plain.opened_with(Some("")).reads_nothing());
-    let bound = plain.opened_with(Some(A));
+    let a = Reference::parse(A).expect("an id");
+    let bound = plain.opened_with(Some(&a));
     assert_eq!(bound.scope, A);
     assert!(!bound.reads_nothing());
     assert_eq!(
@@ -124,12 +125,12 @@ fn the_id_of_the_window_goes_into_opened_sources_only() {
 
     let mut inside = want(Some("one:{opened}"));
     inside.follows = None;
-    let bound = inside.opened_with(Some("x1"));
-    assert_eq!(bound.scope, "one:x1");
+    let bound = inside.opened_with(Some(&Reference::parse("urn:x:1").expect("an id")));
+    assert_eq!(bound.scope, "one:urn:x:1");
     assert!(bound.template.is_none());
 
     let followed = want(Some("lanes:column:{selected-list}"));
-    assert_eq!(followed.opened_with(Some(A)), followed);
+    assert_eq!(followed.opened_with(Some(&a)), followed);
     let broken = want(Some("{open"));
-    assert_eq!(broken.opened_with(Some(A)), broken);
+    assert_eq!(broken.opened_with(Some(&a)), broken);
 }

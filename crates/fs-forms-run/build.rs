@@ -3,14 +3,36 @@
 //! `v0.0.30` does not embed the files itself (its doc says it should); until it does, the files are read from the checkout the
 //! crate itself comes from (the whole repository is there), located through `cargo metadata` of this very build.
 //!
+//! That inner `cargo metadata` resolves THIS workspace: it never sees the `--config` or `[patch]` of a program that builds this
+//! crate against a local catalog. Such a local override names the folder itself, next to its `[patch]`:
+//! `[env] FS_BLOCK_CONTRACT_DIR = "<components checkout>/contract"` (absolute). CI and releases never set it. The variable goes
+//! away with this script once the catalog crate embeds its files.
+//!
 //! No JSON reader is pulled in for this: the one path is cut out of the text.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The directory `contract/` of the repository of the catalog crate.
+/// Names the `contract/` folder of a locally overridden catalog crate (see the head of this file).
+const OVERRIDE: &str = "FS_BLOCK_CONTRACT_DIR";
+
+/// The `contract/` folder to read: the one the local override names, else the one of the pinned catalog crate.
 fn contract_dir() -> PathBuf {
+    println!("cargo:rerun-if-env-changed={OVERRIDE}");
+    let Some(dir) = std::env::var_os(OVERRIDE).map(PathBuf::from) else {
+        return pinned_contract_dir();
+    };
+    assert!(dir.is_absolute(), "{OVERRIDE} must be an absolute path");
+    println!(
+        "cargo:warning=block contract read from {OVERRIDE}={} (local override, never a release)",
+        dir.display()
+    );
+    dir
+}
+
+/// The directory `contract/` of the repository of the catalog crate.
+fn pinned_contract_dir() -> PathBuf {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
     let target = std::env::var("TARGET").expect("TARGET");

@@ -9,6 +9,10 @@ Version = tag; all crates of the workspace carry the same version.
 - Auf Deutsch: Die Testdaten folgen dem Modul-Vertrag 0.6.0 (Lesen und Ändern getrennt, deklarierte Befehle, Stempel des Wrappers als Zeit einer Änderung). Baut in der CI erst nach dem 0.6.0-Pin. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - The tests of `fs-forms-run` follow the same contract: `Choice::new`, `ModuleRead` in scope, a sample call is stamped before `apply`. Builds only once 0.6.0 of the contract is published (until then CI is red). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Auch die Tests des Hosts folgen dem Vertrag 0.6.0; baut erst, wenn 0.6.0 veröffentlicht ist. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+- `fs-forms-testdata`: `SampleModule` answers `command_of` (the command of a change, read from its log; an undo keeps the command of what it took back; an unknown, malformed or empty id is `None`) and `revert` takes the `ClearedRevert` of `admit_revert`. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Das Test-Modul nennt zu einer Änderung ihren Befehl (`command_of`) und nimmt sie nur mit der Freigabe `ClearedRevert` zurück. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+- `fs-forms-run`: a local build against an overridden block catalog names its contract folder with `FS_BLOCK_CONTRACT_DIR` (absolute; the build warns). Without it nothing changes; CI and releases never set it. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Ein lokaler Bau gegen einen ausgetauschten Baustein-Katalog nennt dessen Vertragsordner über `FS_BLOCK_CONTRACT_DIR`, ohne die Quelle zu ändern. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.3.0
 - fs-rpc 0.5 and fs-components v0.3.1 (was fs-rpc 0.4 and v0.2.5). Written with AI help (Claude Sonnet 5.5).

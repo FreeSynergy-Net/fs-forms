@@ -21,7 +21,6 @@ use std::sync::Arc;
 
 use fs_components_core::form_write::{FormWrite, Gesture};
 use fs_components_core::overlays::Overlays;
-use fs_components_core::page_scope::PageScope;
 use fs_components_mf2::Mf2Texts;
 use fs_components_words::{Args, TextId, Words};
 
@@ -43,7 +42,7 @@ pub(crate) struct Click {
     pub overlays: Arc<dyn Overlays>,
     /// What the reader chose, asked by the dialogs of the lines: the scope of the page the click stands on (a page: its own; the menu
     /// bar of the window: the scope of the page that is shown NOW, [`crate::page_scope::ActiveScope`]).
-    pub scope: Arc<dyn PageScope>,
+    pub scope: crate::made::Scope,
 }
 
 impl Click {
@@ -52,7 +51,7 @@ impl Click {
     }
 
     /// A click that asks `scope` (the menu bar of a window, whose pages each have their own).
-    pub(crate) fn over(ctx: &Ctx, scope: Arc<dyn PageScope>) -> Self {
+    pub(crate) fn over(ctx: &Ctx, scope: crate::made::Scope) -> Self {
         Self {
             ctx: Arc::new(ctx.clone()),
             overlays: ctx.overlays.clone(),

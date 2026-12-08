@@ -153,6 +153,36 @@ impl Records for Inner {
     ) -> Answer {
         self.write(|w| w.invoke(at, channel, record, values))
     }
+    fn invoke_command_made(
+        &self,
+        at: FormAt<'_>,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+    ) -> (Answer, Option<String>) {
+        let mut made = None;
+        let answer = self.write(|w| {
+            let (answer, id) = w.invoke_command_made(at, command, record, args);
+            made = id;
+            answer
+        });
+        (answer, made)
+    }
+    fn invoke_made(
+        &self,
+        at: FormAt<'_>,
+        channel: &str,
+        record: Option<&str>,
+        values: &[(String, String)],
+    ) -> (Answer, Option<String>) {
+        let mut made = None;
+        let answer = self.write(|w| {
+            let (answer, id) = w.invoke_made(at, channel, record, values);
+            made = id;
+            answer
+        });
+        (answer, made)
+    }
     fn clock(&self) -> Arc<dyn Clock> {
         self.shared().clock()
     }

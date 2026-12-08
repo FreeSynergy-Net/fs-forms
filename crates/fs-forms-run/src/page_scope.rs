@@ -43,6 +43,8 @@ pub struct HostScope {
     subscriptions: Mutex<Vec<Subscription>>,
     /// How often a choice made the records read their `selected-list` sources again ([`HostScope::rescope_on_change`]).
     rescopes: ChangeCounter,
+    /// A record a create made that no `select` has taken yet ([`crate::made`]).
+    pub(crate) pending: crate::made::Pending,
 }
 
 impl std::fmt::Debug for HostScope {
@@ -175,7 +177,7 @@ impl ActiveScope {
         })
     }
 
-    fn now(&self) -> &Arc<HostScope> {
+    pub(crate) fn now(&self) -> &Arc<HostScope> {
         let id = (self.active)();
         self.pages
             .iter()

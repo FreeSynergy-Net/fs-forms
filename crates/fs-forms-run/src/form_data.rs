@@ -19,7 +19,7 @@ use crate::clock::{Clock, SystemClock};
 use crate::form_at::{FormAt, SourceId};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
-use crate::write::{Invocation, Writer, allowed, allowed_command, args_of, command_key, declared};
+use crate::write::{Writer, allowed, allowed_command, command_key};
 
 pub use fs_components_core::form_read::FormRow;
 
@@ -171,37 +171,16 @@ impl Records for FormRecords {
         record: Option<&str>,
         values: &[(String, String)],
     ) -> Answer {
-        use crate::records::refused;
-        let Some(writer) = &self.writer else {
-            return refused("unsupported");
-        };
-        if !self.can_channel(at, channel, record) {
-            return refused("locked");
-        }
-        let forms = self.forms();
-        let Some(data) = FormData::at(&forms, at) else {
-            return refused("locked");
-        };
-        let row = record.and_then(|r| data.rows.iter().find(|row| row.key == r));
-        let (Some(command), args) = (
-            command_key(data, channel),
-            args_of(data, channel, row, values),
-        ) else {
-            return refused("form-write-unmapped");
-        };
-        let params = self.command_params(at.source, command);
-        let args = match args.and_then(|a| declared::only(data, channel, row, a, &params)) {
-            Ok(args) => crate::write::bound::with_context(args, values, &params),
-            Err(c) => return refused(&c.code),
-        };
-        let call = Invocation {
-            source: data.called(at.source),
-            form: at.form.to_owned(),
-            command: command.to_owned(),
-            record: record.map(str::to_owned),
-            args,
-        };
-        self.commit(writer, &call)
+        self.invoke_made(at, channel, record, values).0
+    }
+    fn invoke_made(
+        &self,
+        at: FormAt<'_>,
+        channel: &str,
+        record: Option<&str>,
+        values: &[(String, String)],
+    ) -> (Answer, Option<String>) {
+        self.commit(self.channel_call(at, channel, record, values))
     }
     fn channel_of(&self, at: FormAt<'_>, command: &str) -> Option<String> {
         let forms = self.forms();
@@ -232,22 +211,16 @@ impl Records for FormRecords {
         record: Option<&str>,
         args: &[(String, String)],
     ) -> Answer {
-        use crate::records::refused;
-        let Some(writer) = &self.writer else {
-            return refused("unsupported");
-        };
-        if !self.can_command(at, command, record) {
-            return refused("locked");
-        }
-        let forms = self.forms();
-        let call = Invocation {
-            source: FormData::at(&forms, at).map_or(at.source, |d| d.called(at.source)),
-            form: at.form.to_owned(),
-            command: command.to_owned(),
-            record: record.map(str::to_owned),
-            args: args.to_vec(),
-        };
-        self.commit(writer, &call)
+        self.invoke_command_made(at, command, record, args).0
+    }
+    fn invoke_command_made(
+        &self,
+        at: FormAt<'_>,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+    ) -> (Answer, Option<String>) {
+        self.commit(self.command_call(at, command, record, args))
     }
     fn stale(&self) -> Option<String> {
         self.stale
@@ -260,35 +233,7 @@ impl Records for FormRecords {
     }
 }
 
-impl FormRecords {
-    /// Sends one call to the module and, when it is accepted, reads the forms again (the board shows what the module now says,
-    /// nothing is guessed here). A refusal is its code.
-    fn commit(&self, writer: &Arc<dyn Writer>, call: &Invocation) -> Answer {
-        let answer = writer.invoke(call);
-        crate::write::log::say(&crate::write::log::line(&self.provider, call, &answer));
-        if let Err(c) = answer {
-            // the module may say which argument it refuses (`field`): the dialog then shows the reason at that field
-            return match c.params.iter().find(|(k, _)| k == "field") {
-                Some((_, field)) => crate::records::refused_field(&c.code, field),
-                None => crate::records::refused(&c.code),
-            };
-        }
-        match writer.reload() {
-            Ok(all) => {
-                *self.fresh.write().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(all));
-                *self.stale.write().unwrap_or_else(PoisonError::into_inner) = None;
-            }
-            Err(why) => {
-                // the call was accepted, the module has written: this is no refusal; the old state stays, the log says why and the
-                // window shows the notice (`Edit::install` reads `stale` after every accepted write)
-                crate::write::log::say(&crate::write::log::reload_failed(&why));
-                *self.stale.write().unwrap_or_else(PoisonError::into_inner) =
-                    Some("host-notice-data-reload".to_owned());
-            }
-        }
-        Answer::Accepted
-    }
-}
+mod commit;
 
 #[cfg(test)]
 mod tests;

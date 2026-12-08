@@ -37,6 +37,16 @@ macro_rules! delegate_gestures {
             let $me = self;
             $inner.invoke(at, channel, record, values)
         }
+        fn invoke_made(
+            &self,
+            at: $crate::FormAt<'_>,
+            channel: &str,
+            record: Option<&str>,
+            values: &[(String, String)],
+        ) -> ($crate::Answer, Option<String>) {
+            let $me = self;
+            $inner.invoke_made(at, channel, record, values)
+        }
         fn can_command(&self, at: $crate::FormAt<'_>, command: &str, record: Option<&str>) -> bool {
             let $me = self;
             $inner.can_command(at, command, record)
@@ -50,6 +60,16 @@ macro_rules! delegate_gestures {
         ) -> $crate::Answer {
             let $me = self;
             $inner.invoke_command(at, command, record, args)
+        }
+        fn invoke_command_made(
+            &self,
+            at: $crate::FormAt<'_>,
+            command: &str,
+            record: Option<&str>,
+            args: &[(String, String)],
+        ) -> ($crate::Answer, Option<String>) {
+            let $me = self;
+            $inner.invoke_command_made(at, command, record, args)
         }
         fn naming_field(&self, at: $crate::FormAt<'_>) -> Option<String> {
             let $me = self;

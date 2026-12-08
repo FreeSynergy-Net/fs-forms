@@ -125,7 +125,11 @@ impl FormWrite for WriteGate {
             return Err(WriteRefused::new("locked"));
         }
         let values = texts_of(args)?;
-        self.answer(self.records.invoke(self.at(), channel, record, &values))
+        let (answer, made) = self
+            .records
+            .invoke_made(self.at(), channel, record, &values);
+        self.answer(answer)?;
+        Ok(fire::done(made, record))
     }
 
     fn may_fire(&self, gesture: Gesture<'_>, record: Option<&str>) -> Result<(), WriteRefused> {

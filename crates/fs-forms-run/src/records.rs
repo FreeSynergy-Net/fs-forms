@@ -73,6 +73,16 @@ pub trait Records: Send + Sync {
     ) -> Answer {
         unsupported()
     }
+    /// [`Records::invoke`], and the id of the record the module says the call made or changed. Default: no id.
+    fn invoke_made(
+        &self,
+        at: FormAt<'_>,
+        channel: &str,
+        record: Option<&str>,
+        values: &[(String, String)],
+    ) -> (Answer, Option<String>) {
+        (self.invoke(at, channel, record, values), None)
+    }
     /// May the command `command` (a key of the contract) be called now on `record`, with no channel and no arguments (a gesture slot
     /// without `args`: `activate`, `menu`)? The module's command set and the `may` of the record decide. Default `false`.
     fn can_command(&self, _at: FormAt<'_>, _command: &str, _record: Option<&str>) -> bool {
@@ -88,6 +98,16 @@ pub trait Records: Send + Sync {
         _args: &[(String, String)],
     ) -> Answer {
         unsupported()
+    }
+    /// [`Records::invoke_command`], and the id of the record the module says the call made or changed. Default: no id.
+    fn invoke_command_made(
+        &self,
+        at: FormAt<'_>,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+    ) -> (Answer, Option<String>) {
+        (self.invoke_command(at, command, record, args), None)
     }
     /// The declaration of the command `command` (`commands.json`: title, parameters, access, revert, `one_of`); `None` = the records know
     /// none. Everything the host asks of a command below comes from here (one source).

@@ -2407,6 +2407,7 @@ dependencies = [
 name = "fs-forms-layout"
 version = "0.3.0"
 dependencies = [
+ "fs-module",
  "semver",
  "sha2 0.10.9",
 ]

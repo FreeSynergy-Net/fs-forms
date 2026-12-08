@@ -52,6 +52,14 @@ impl Ctx<'_> {
     }
 }
 
+/// The value when it was read without any problem, else all problems.
+pub(crate) fn finish<T>(value: Option<T>, cx: Ctx<'_>) -> Result<T, Vec<Coded<LayoutCode>>> {
+    match (value, cx.errs.is_empty()) {
+        (Some(v), true) => Ok(v),
+        _ => Err(cx.errs),
+    }
+}
+
 /// One table with the keys not yet asked for.
 pub(crate) struct Fields<'a> {
     items: Vec<(&'a str, &'a Tree)>,

@@ -132,6 +132,18 @@ codes! {
     FrontendInvalid => "frontend-invalid",
     /// `{elem, cause}` an action and the slot it binds: cause = at-missing (`trigger`: a gesture needs `at`), at-unknown (`at`: no place with a block), slot-unknown and slot-not-command (`block`, `slot`: the trigger is the name of a command slot of the block at `at`), repeat-exceeded (more actions than the `repeat` of the slot).
     ActionInvalid => "action-invalid",
+    /// `{template, line}` a fill uses a template that does not exist.
+    FillTemplateUnknown => "fill-template-unknown",
+    /// `{template, wanted, found, line}` no version of the template is in the range of `uses`.
+    FillTemplateVersion => "fill-template-version",
+    /// `{param, line}` a declared word of the template has no value (or an empty one).
+    FillParamMissing => "fill-param-missing",
+    /// `{param, line}` a value for a word the template does not declare.
+    FillParamUnknown => "fill-param-unknown",
+    /// `{template, word, line}` the template carries a word it does not declare, or a broken brace.
+    FillWordUnknown => "fill-word-unknown",
+    /// `{op, cause, line}` the n-th `[[op]]` of the fill does not act; cause = the overlay conflict word.
+    FillOpConflict => "fill-op-conflict",
 }
 
 /// The error texts of the layouts interface, German (ADR 0057, `MessageFormat` 2); one line per code: `layout-error-<code> = text`.

@@ -11,3 +11,5 @@ rust-version.workspace = true
 [dependencies]
 sha2 = "0.10"
 semver = "1.0.28"
+# The one reader of the grammar `{name}` (RFC 6570 level 1, `ParamSource`): the words of a template.
+fs-module = { version = "0.5.1", registry = "freesynergy" }

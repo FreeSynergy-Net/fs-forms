@@ -75,6 +75,36 @@ pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
     }
     let frontend = f.req_str(cx, "id");
     let extends = f.req_str(cx, "extends");
+    let key = FrontendKey { extends, frontend };
+    let mut doc = body(&mut f, cx, format, key);
+    // `[sample]` is handed on as text; its keys are checked by its one reader (`fs-forms-testdata`), not here
+    doc.sample = sample(&mut f, cx);
+    f.done(cx);
+    Some(doc)
+}
+
+/// The section `[sample]` as TOML text.
+pub(crate) fn sample(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Option<String> {
+    f.raw_table(cx, "sample")
+        .map(|t| crate::emit::to_toml(&Tree::obj(vec![("sample", t.clone())])))
+}
+
+/// The `[[message]]` list.
+pub(crate) fn messages(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<MessageDoc>> {
+    items(f.list(cx, "message"), "message", cx, |f, cx| MessageDoc {
+        key: f.req_str(cx, "key"),
+        lang: f.req_str(cx, "lang"),
+        message: f.req_str(cx, "text"),
+    })
+}
+
+/// Everything a frontend and a template share, from `exec` to the messages.
+pub(crate) fn body(
+    f: &mut Fields<'_>,
+    cx: &mut Ctx<'_>,
+    format: u32,
+    key: FrontendKey,
+) -> LayoutDoc {
     let (exec, title_key, style) = (
         f.req_str(cx, "exec"),
         f.req_str(cx, "title"),
@@ -103,18 +133,7 @@ pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
     });
     let actions = items(f.list(cx, "action"), "action", cx, action);
     let views = items(f.list(cx, "view"), "view", cx, view);
-    let messages = items(f.list(cx, "message"), "message", cx, |f, cx| MessageDoc {
-        key: f.req_str(cx, "key"),
-        lang: f.req_str(cx, "lang"),
-        message: f.req_str(cx, "text"),
-    });
-    // `[sample]` is handed on as text; its keys are checked by its one reader (`fs-forms-testdata`), not here
-    let sample = f
-        .raw_table(cx, "sample")
-        .map(|t| crate::emit::to_toml(&Tree::obj(vec![("sample", t.clone())])));
-    f.done(cx);
-    let key = FrontendKey { extends, frontend };
-    Some(LayoutDoc {
+    LayoutDoc {
         format,
         key,
         exec,
@@ -126,9 +145,9 @@ pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
         pages,
         actions,
         views,
-        messages,
-        sample,
-    })
+        messages: messages(f, cx),
+        sample: None,
+    }
 }
 
 fn menus(list: &[Tree], cx: &mut Ctx<'_>) -> Vec<Item<MenuDoc>> {

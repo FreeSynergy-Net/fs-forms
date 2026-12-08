@@ -26,6 +26,9 @@ doc = "data type of the records"
 name = "list-block"
 doc = "block of the list: grid, table, tile-grid or tree (the module must serve its form)"
 [[param]]
+name = "list-columns"
+doc = "fields the list shows beside the name, separated by spaces, one or two (the detail has all); none: the name alone"
+[[param]]
 name = "create-command"
 doc = "command that makes a record"
 [[param]]
@@ -114,12 +117,15 @@ elem = "block:records/list"
 at = "pane"
 block = "{list-block}"
 source = 1
+set = { columns = "{list-columns}" }
 
 [[page.place.place]]
 elem = "block:records/detail"
 at = "pane"
 block = "detail-page"
 source = 2
+title = "manager-detail-title"
+text = "manager-detail-text"
 
 [[page.place]]
 elem = "block:records/empty"
@@ -213,3 +219,27 @@ elem = "message:manager-empty-text/en"
 key = "manager-empty-text"
 lang = "en"
 text = "Create the first entry."
+
+[[message]]
+elem = "message:manager-detail-title/de"
+key = "manager-detail-title"
+lang = "de"
+text = "Nichts gewählt"
+
+[[message]]
+elem = "message:manager-detail-title/en"
+key = "manager-detail-title"
+lang = "en"
+text = "Nothing chosen"
+
+[[message]]
+elem = "message:manager-detail-text/de"
+key = "manager-detail-text"
+lang = "de"
+text = "Wähle einen Eintrag aus der Liste."
+
+[[message]]
+elem = "message:manager-detail-text/en"
+key = "manager-detail-text"
+lang = "en"
+text = "Choose an entry from the list."

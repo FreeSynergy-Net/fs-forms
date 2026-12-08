@@ -18,6 +18,7 @@ mod args;
 mod bind_actions;
 mod bind_spec;
 mod block_forms;
+mod block_input;
 mod block_styles;
 mod blocks;
 mod catalog;

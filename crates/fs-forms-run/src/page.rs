@@ -153,6 +153,20 @@ impl Page {
                 self.empty_slot(place, elem, (title, text.as_ref()), parts)
             }
             Part::Block {
+                elem,
+                block,
+                title,
+                text: Some(text),
+                source,
+                ..
+            } if empty_page::speaks_for_itself(block, *source, &|s| {
+                unfinished::has_rows(&*self.ctx.records, s)
+            }) =>
+            {
+                let words = (title.as_deref().unwrap_or(&self.empty), Some(text));
+                div().child(create_ask::empty_state(&self.ctx, parts, elem, words).build())
+            }
+            Part::Block {
                 place,
                 elem,
                 block,

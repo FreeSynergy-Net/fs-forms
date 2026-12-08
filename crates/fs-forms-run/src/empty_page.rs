@@ -49,6 +49,18 @@ fn is_kept(part: &Part) -> bool {
         .any(|p| matches!(p, Part::Block { block, .. } if crate::blocks::keeps_when_empty(block)))
 }
 
+/// Whether a block that says a `text` of its own stands as that sentence now: it draws records, is not kept when empty, and its
+/// source has no row (the detail beside a list before anything is chosen).
+pub(crate) fn speaks_for_itself(
+    block: &str,
+    source: SourceId,
+    has: &dyn Fn(SourceId) -> bool,
+) -> bool {
+    !crate::blocks::forms_of(block).is_empty()
+        && !crate::blocks::keeps_when_empty(block)
+        && !has(source)
+}
+
 /// The sources whose records the empty state `elem` stands for: those of the actions bound to `activate` there.
 fn stands_for(actions: &[ActionView], elem: &str) -> Vec<SourceId> {
     actions
@@ -245,6 +257,16 @@ mod tests {
             block("empty", "empty-state"),
         ];
         assert_eq!(places(&shown(&parts, false)), vec!["empty", "partial"]);
+    }
+
+    #[test]
+    fn a_records_block_speaks_for_itself_only_while_its_source_has_no_row() {
+        let two = SourceId::from_layout(2);
+        assert!(super::speaks_for_itself("detail-page", two, &|_| false));
+        assert!(!super::speaks_for_itself("detail-page", two, &|_| true));
+        // a kept block stays itself, a block without records has nothing to wait for
+        assert!(!super::speaks_for_itself("calendar-grid", two, &|_| false));
+        assert!(!super::speaks_for_itself("partial-notice", two, &|_| false));
     }
 
     #[test]

@@ -118,7 +118,7 @@ impl NamesFrom for Records {
 
     fn mount(&self, frame: &FramePart<'_>, ctx: &Ctx) -> Option<Box<dyn LiveNames>> {
         let (block, elem, source, info) = names_child(frame.children)?;
-        let input = draw::input_for(&*ctx.records, (block, source), &ctx.feeds);
+        let input = crate::block_input::input_for(&*ctx.records, (block, source), &ctx.feeds);
         let look = ((ctx.style)(), draw::dark());
         let of_names = draw::draw_ctx(ctx, block, (elem, source), look, info);
         let scope: Arc<dyn PageScope> = ctx.scope.clone();
@@ -138,7 +138,7 @@ impl LiveNames for LiveRecords {
         let Some((block, _, source, info)) = names_child(frame.children) else {
             return;
         };
-        let input = draw::input_for(&*ctx.records, (block, source), &ctx.feeds);
+        let input = crate::block_input::input_for(&*ctx.records, (block, source), &ctx.feeds);
         // a record a create has just made is chosen once it is one of the names
         let made = crate::made::offered(&ctx.scope, block, info, &input);
         Owner::detached(|| self.0.refresh(&input));

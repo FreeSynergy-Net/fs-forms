@@ -118,6 +118,21 @@ pub(crate) fn frontend_menu(
     ))
 }
 
+/// The menus of the program with the menu "Edit" of the host (undo, redo): ONE title is one menu. A description that has a menu of
+/// the same name gets the lines of the host on top of its own, at its place in the bar; else the host's menu follows the program's.
+pub(crate) fn with_edit(mut menus: Vec<Menu>, edit: Menu) -> Vec<Menu> {
+    match menus.iter_mut().find(|m| m.label == edit.label) {
+        Some(own) => {
+            let lines = std::mem::take(&mut own.entries);
+            own.entries = edit.entries;
+            own.entries.push(MenuEntry::separator());
+            own.entries.extend(lines);
+        }
+        None => menus.push(edit),
+    }
+    menus
+}
+
 /// The menus of a window, in the order of the title bar: the program's (one or more), "Edit" (undo, redo), "View".
 pub(crate) fn menus_of(
     texts: &Mf2Texts,
@@ -127,9 +142,54 @@ pub(crate) fn menus_of(
     (edit, click): (Menu, Option<&Click>),
 ) -> Vec<Menu> {
     let (menus, lines) = split_menus(texts, view, click, true);
-    menus
+    with_edit(menus, edit)
         .into_iter()
-        .chain([edit])
         .chain(frontend_menu(texts, (lines, rows), chosen))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use fs_components_app::{Menu, MenuEntry};
+
+    use super::with_edit;
+
+    fn menu(label: &str, ids: &[&str]) -> Menu {
+        let entries = ids.iter().map(|i| MenuEntry::new(*i, *i)).collect();
+        Menu::new(label, entries)
+    }
+
+    fn lines(menus: &[Menu]) -> Vec<(&str, Vec<&str>)> {
+        menus
+            .iter()
+            .map(|m| {
+                let ids = m.entries.iter().map(|e| e.id.as_str()).collect();
+                (m.label.as_str(), ids)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_menu_edit_of_the_description_and_the_host_s_are_one() {
+        let program = vec![
+            menu("Program", &["quit"]),
+            menu("Edit", &["create"]),
+            menu("View", &[]),
+        ];
+        let all = with_edit(program, menu("Edit", &["undo", "redo"]));
+        assert_eq!(
+            lines(&all),
+            [
+                ("Program", vec!["quit"]),
+                ("Edit", vec!["undo", "redo", "", "create"]),
+                ("View", vec![]),
+            ]
+        );
+    }
+
+    #[test]
+    fn without_one_the_host_s_menu_follows() {
+        let all = with_edit(vec![menu("Program", &[])], menu("Edit", &["undo"]));
+        assert_eq!(lines(&all), [("Program", vec![]), ("Edit", vec!["undo"])]);
+    }
 }

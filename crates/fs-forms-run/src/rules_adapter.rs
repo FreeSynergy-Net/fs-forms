@@ -10,6 +10,8 @@
 use fs_components_catalog::{BlockCatalog, BlockSpec, Max, SlotKind, Takes};
 use fs_forms_layout::{CatalogRules, PlaceRule};
 
+use crate::block_input::{COLUMNS, ROWS};
+
 /// The rules of one catalog.
 #[derive(Clone, Copy, Debug)]
 pub struct ContractRules<'a>(pub &'a BlockCatalog);
@@ -91,7 +93,12 @@ impl CatalogRules for ContractRules<'_> {
 
     fn sets_of(&self, name: &str) -> Option<Vec<String>> {
         let b = self.0.block(name)?;
-        Some(b.sets.clone())
+        let mut sets = b.sets.clone();
+        // the switch the host itself reads for every block that draws rows (`block_input`)
+        if b.forms.iter().any(|f| f.name() == ROWS) {
+            sets.push(COLUMNS.to_owned());
+        }
+        Some(sets)
     }
 }
 

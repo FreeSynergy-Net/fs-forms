@@ -20,7 +20,7 @@ use sample_source::records_scoped;
 use support::out_dir;
 
 const FILL: &str = include_str!("fixtures/templates/manager.fill.toml");
-/// A press and release on the second row of the list.
+/// A press and release on a row of the list.
 const CLICK_ROW: &str = r#"{"actions":[{"type":"pointer","id":"mouse","actions":[{"type":"pointerMove","x":120,"y":210},{"type":"pointerDown","button":0},{"type":"pointerUp","button":0}]}]}"#;
 
 /// Both sources of the fill: the list as it is, the detail of the record chosen last.

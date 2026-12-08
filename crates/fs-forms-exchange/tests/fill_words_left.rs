@@ -18,6 +18,7 @@ title = "keepers-title"
 contract = "person@>=0.0.1, <0.1.0"
 type = "Profile"
 list-block = "grid"
+list-columns = "none"
 create-command = "person.profile.create"
 update-command = "person.profile.update"
 "#;
@@ -67,7 +68,7 @@ fn a_value_for_a_word_that_is_gone_is_refused_with_its_line() {
         [(
             LayoutCode::FillParamUnused,
             "delete-command".to_owned(),
-            "14".to_owned()
+            "15".to_owned()
         )]
     );
 }

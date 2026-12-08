@@ -26,6 +26,7 @@ use fs_components_widgets::select;
 use fs_components_words::{DateNames, Locale};
 
 use crate::after_write::AfterWrite;
+use crate::block_input::{input_for, narrowed};
 use crate::clock::Clock;
 use crate::clock_port::ClockPort;
 use crate::feed::Feed;
@@ -104,15 +105,6 @@ fn view_of(block: &str) -> Option<&'static dyn BlincFormView> {
         .map(|v| &**v)
 }
 
-/// The form `block` is fed with (the first one its contract names), as the module gives it now.
-pub(crate) fn input_for(
-    records: &dyn Records,
-    (block, source): (&str, SourceId),
-    feeds: &[Feed],
-) -> FormInput {
-    crate::lanes::placed_at(records, (block, source), feeds).input
-}
-
 /// Whether a function draws the block: the one composition, or a component with a view.
 pub(crate) fn has(name: &str) -> bool {
     name == "sidebar" || view_of(name).is_some()
@@ -144,6 +136,7 @@ pub(crate) fn draw_ctx(
         ctx.say.clone(),
         ctx.feeds.clone(),
     );
+    let shown = info.clone();
     DrawCtx::new(
         info.clone(),
         look,
@@ -162,7 +155,7 @@ pub(crate) fn draw_ctx(
             }),
             scope: ctx.scope.clone(),
         }),
-        Arc::new(move || input_for(&*records, (&block, source), &feeds)),
+        Arc::new(move || narrowed(input_for(&*records, (&block, source), &feeds), &shown)),
     )
     .with_overlays(ctx.overlays.clone())
     .with_dates(ctx.dates.clone())
@@ -211,7 +204,7 @@ fn mount(
 ) -> Option<Arc<dyn BlincMounted>> {
     let view = view_for(ctx, name)?;
     let look = ((ctx.style)(), dark());
-    let input = input_for(&*ctx.records, (name, source), &ctx.feeds);
+    let input = narrowed(input_for(&*ctx.records, (name, source), &ctx.feeds), info);
     let made = crate::made::offered(&ctx.scope, name, info, &input);
     let mut slots = ctx.mounts.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(slot) = slots

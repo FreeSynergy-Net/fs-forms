@@ -18,7 +18,7 @@ use crate::compose::Composition;
 use crate::draw::Ctx;
 use crate::history::{Edit, edit_menu_for};
 use crate::menu_run::Click;
-use crate::menus::program_menus;
+use crate::menus::{program_menus, with_edit};
 use crate::records::{NoRecords, Records};
 use crate::repaint::BlincRepaint;
 use crate::settings_open::SettingsOpener;
@@ -253,10 +253,10 @@ pub(crate) fn window_hosted(
         locale: locale.clone(),
         repaint: Arc::new(BlincRepaint),
         menus: Arc::new(move || {
-            program_menus(&words(&menu_locale), &menu_view, Some(&menu_click))
-                .into_iter()
-                .chain([edit_menu_for(&*menu_records, &menu_locale)])
-                .collect()
+            with_edit(
+                program_menus(&words(&menu_locale), &menu_view, Some(&menu_click)),
+                edit_menu_for(&*menu_records, &menu_locale),
+            )
         }),
         inner: {
             let (app, texts) = (widget.clone(), words(locale));

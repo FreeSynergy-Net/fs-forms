@@ -1,6 +1,6 @@
-//! `SampleModule` and its `ModuleCore` implementation.
+//! `SampleModule` and its `ModuleRead` and `ModuleCore` implementations.
 //!
-//! Pattern: Fake Object (Test Double) behind the port `ModuleCore`; see the parent module for the departure from the usual fake.
+//! Pattern: Fake Object (Test Double) behind the ports `ModuleRead` and `ModuleCore`; see the parent module for the departure from the usual fake.
 
 #![allow(clippy::unused_async_trait_impl, clippy::unnecessary_literal_bound)] // nothing to await; the trait is async
 
@@ -8,10 +8,11 @@ use std::cell::RefCell;
 
 use fs_interfaces::forms::{Form, parse_key};
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Invocation, ModuleCore, Origin,
-    Page, PageQuery, Refusal, RightsRules, StepRef,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, ModuleCore,
+    ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
-use fs_types::BasicValue;
+use fs_interfaces::object::Stamped;
+use fs_types::{BasicValue, Utc};
 
 use super::apply::refuse;
 use super::declared;
@@ -31,6 +32,7 @@ const DEFAULT_LIMIT: usize = 50;
 pub struct SampleModule {
     store: RefCell<Store>,
     rules: SampleRules,
+    declared: Declaration,
     feed: RefCell<Vec<ChangeFeed>>,
 }
 
@@ -40,8 +42,10 @@ impl SampleModule {
     /// # Errors
     /// `form-unknown` when a form of the set is not in the catalog.
     pub fn new(set: &SampleSet) -> Result<Self, Failure> {
+        let tables = project::tables(set)?;
         Ok(Self {
-            store: RefCell::new(Store::new(project::tables(set)?)),
+            declared: declared::declaration(&tables),
+            store: RefCell::new(Store::new(tables)),
             rules: SampleRules::new(set.forbid.clone()),
             feed: RefCell::new(Vec::new()),
         })
@@ -50,13 +54,14 @@ impl SampleModule {
     /// Runs the commands of the table with the key of `form` from `form` instead of the catalog's declaration (for a declaration
     /// the pinned catalog does not carry yet, e.g. the `writes` of a newer minor). The data stay as they are.
     #[must_use]
-    pub fn declare(self, form: &Form) -> Self {
+    pub fn declare(mut self, form: &Form) -> Self {
         let key = form.key();
         for t in &mut self.store.borrow_mut().tables {
             if t.key == key {
                 t.form = form.clone();
             }
         }
+        self.declared = declared::declaration(&self.store.borrow().tables);
         self
     }
 
@@ -71,10 +76,10 @@ impl SampleModule {
 
     fn origin(cx: &Context) -> Origin {
         Origin::new(
-            &cx.person.id.canonical(),
-            &cx.claimed.program,
-            &cx.claimed.instance,
-            &cx.claimed.device,
+            &cx.person().id.canonical(),
+            &cx.claimed().program,
+            &cx.claimed().instance,
+            &cx.claimed().device,
         )
     }
 
@@ -143,7 +148,7 @@ fn window(limit: u32) -> usize {
     }
 }
 
-impl ModuleCore for SampleModule {
+impl ModuleRead for SampleModule {
     fn level(&self) -> u32 {
         LEVEL
     }
@@ -154,6 +159,10 @@ impl ModuleCore for SampleModule {
 
     fn rules(&self) -> &dyn RightsRules {
         &self.rules
+    }
+
+    fn declared(&self) -> &Declaration {
+        &self.declared
     }
 
     async fn page(&self, _cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
@@ -185,28 +194,6 @@ impl ModuleCore for SampleModule {
         Err(r)
     }
 
-    async fn apply(&self, cx: &Context, command: Invocation) -> Result<Applied, Refusal> {
-        let (done, told) = {
-            let mut store = self.store.borrow_mut();
-            let had = store.log.len();
-            let at = store.invoke(&Self::origin(cx), &command)?;
-            (applied(&store.log[at]), store.log.get(had).cloned())
-        };
-        self.tell(told.as_ref());
-        Ok(done)
-    }
-
-    async fn revert(&self, cx: &Context, change: &str, step: StepRef) -> Result<Applied, Refusal> {
-        let (done, told) = {
-            let mut store = self.store.borrow_mut();
-            let had = store.log.len();
-            let at = store.revert(&Self::origin(cx), change, &step)?;
-            (applied(&store.log[at]), store.log.get(had).cloned())
-        };
-        self.tell(told.as_ref());
-        Ok(done)
-    }
-
     async fn changes(&self, cx: &Context, q: ChangesQuery) -> Result<ChangePage, Refusal> {
         let store = self.store.borrow();
         let all: Vec<_> = store
@@ -215,7 +202,7 @@ impl ModuleCore for SampleModule {
             .rev()
             .filter(|e| {
                 if q.run.is_empty() {
-                    e.origin.program == cx.claimed.program
+                    e.origin.program() == cx.claimed().program
                 } else {
                     e.run == q.run
                 }
@@ -233,5 +220,36 @@ impl ModuleCore for SampleModule {
 
     fn feed(&self, sink: ChangeFeed) {
         self.feed.borrow_mut().push(sink);
+    }
+}
+
+impl ModuleCore for SampleModule {
+    async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
+        let (done, told) = {
+            let mut store = self.store.borrow_mut();
+            let had = store.log.len();
+            let who = Self::origin(sent.who());
+            let at = store.invoke(&who, &sent.command().what, sent.at())?;
+            (applied(&store.log[at]), store.log.get(had).cloned())
+        };
+        self.tell(told.as_ref());
+        Ok(done)
+    }
+
+    async fn revert(
+        &self,
+        cx: &Context,
+        change: &str,
+        step: StepRef,
+        at: Utc,
+    ) -> Result<Applied, Refusal> {
+        let (done, told) = {
+            let mut store = self.store.borrow_mut();
+            let had = store.log.len();
+            let index = store.revert(&Self::origin(cx), change, &step, at)?;
+            (applied(&store.log[index]), store.log.get(had).cloned())
+        };
+        self.tell(told.as_ref());
+        Ok(done)
     }
 }

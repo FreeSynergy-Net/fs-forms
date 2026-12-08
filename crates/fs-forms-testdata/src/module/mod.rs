@@ -1,6 +1,6 @@
-//! `SampleModule`: a sample set served as a `ModuleCore`, so a host reads it like any module.
+//! `SampleModule`: a sample set served as a module (`ModuleRead` + `ModuleCore`), so a host reads it like any module.
 //!
-//! Pattern: Fake Object (Test Double) behind the port `ModuleCore`. Departure from the usual fake: its data are not fixed but made
+//! Pattern: Fake Object (Test Double) behind the ports `ModuleRead` and `ModuleCore`. Departure from the usual fake: its data are not fixed but made
 //! by the builder from the declaration of the form, and its commands are not written one by one: they run from the `writes`
 //! column of the declaration. Everything stays in memory; no write leaves the process (condition of C1, 25.11.2026).
 //!

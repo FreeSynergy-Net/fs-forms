@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- `fs-forms-testdata` follows the module contract of the 0.6.0 line: `SampleModule` is split into `ModuleRead` and `ModuleCore`, declares every command channel of its forms (`declared()`), `apply` takes the stamp of the wrapper (`Stamped`) and a change carries its instant (before: a logical clock); the dev-dependency `fs-rpc` is `0.5`. This does not build in CI before the 0.6.0 pin. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Die Testdaten folgen dem Modul-Vertrag 0.6.0 (Lesen und Ändern getrennt, deklarierte Befehle, Stempel des Wrappers als Zeit einer Änderung). Baut in der CI erst nach dem 0.6.0-Pin. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.3.0
 - fs-rpc 0.5 and fs-components v0.3.1 (was fs-rpc 0.4 and v0.2.5). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: fs-rpc 0.5 und fs-components v0.3.1. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).

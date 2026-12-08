@@ -1277,7 +1277,7 @@ checksum = "fe6d2e5af09e8c8ad56c969f2157a3d4238cebc7c55f0a517728c38f7b200f81"
 dependencies = [
  "serde",
  "termcolor",
- "unicode-width 0.2.3",
+ "unicode-width 0.1.14",
 ]
 
 [[package]]
@@ -2259,6 +2259,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-components-sound"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.5.0#e367814e97904071ae1184fed66936bfad86d592"
+dependencies = [
+ "fs-components-core",
+]
+
+[[package]]
 name = "fs-components-styles"
 version = "0.3.1"
 source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.3.1#c4e2efe6a88cd532e0458925f4a4408d98375234"
@@ -2426,6 +2434,8 @@ dependencies = [
  "fs-components-fields",
  "fs-components-kanban",
  "fs-components-mf2",
+ "fs-components-render",
+ "fs-components-sound",
  "fs-components-styles",
  "fs-components-widgets",
  "fs-components-words",

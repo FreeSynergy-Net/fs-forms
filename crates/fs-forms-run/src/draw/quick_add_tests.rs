@@ -75,7 +75,7 @@ fn add_card(ctx: &Ctx) -> Answer {
         ctx,
         "board",
         (PLACE, SourceId::UNSAID),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         &info,
     );
     let said = drawn.say.clone();

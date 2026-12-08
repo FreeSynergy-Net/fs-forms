@@ -62,7 +62,7 @@ fn signals_of_mount_and_refresh_outlive_a_discarded_build() {
         &ctx(),
         "select",
         ("", SourceId::UNSAID),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         &PlaceInfo::default(),
     );
     let mut scope = BuildScope::new();

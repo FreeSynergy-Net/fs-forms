@@ -6,7 +6,10 @@
 
 use std::path::PathBuf;
 
-use fs_components_styles::StyleId;
+use fs_components::blinc::theme::ColorScheme;
+use fs_components_styles::{StyleName, ThemeRef};
+
+use crate::looks::Looks;
 
 /// The help text.
 pub const HELP: &str = "fs-forms-run (--description PATH | PATH | --frontend ID --extends APPSTREAM-ID [--forms-socket PATH]) [--socket PATH] [--scope AS2-ID] [--fresh | --resumed]\n\
@@ -21,8 +24,11 @@ The forms host: opens the window that the layout of a program describes. The sta
   --check            only connect and fetch the layout, then exit (0 fits, 3 contract differs or no layouts, 1 failed)\n\
   --scope AS2-ID     the record (an ActivityStreams id) the frontend shows; once per start, not empty. With a program that already runs the
                      starter hands it on and the running host decides (switch, new window); a later start never copies the data
-  --style NAME       the style set for the program: what a description that says `style = \"default\"` gets (admin, simple, apple,
-                     windows, craft; the preset is admin); a description that names a style keeps its own
+  --style NAME       the style set for the program: what a description that says `style = \"default\"` gets; a built-in one (admin,
+                     simple, apple, windows, craft; the preset is admin) or an installed theme; a description that names a style keeps its own
+  --color-scheme S   light or dark, ahead of FS_COLOR_SCHEME and the desktop
+  --icon-set NAME    the installed icon set icons are looked up in by their name
+  --sound-set NAME   the installed sound theme of the program (checked and kept; this host plays no sound yet)
   --sample-now T     with --sample-data only: the view takes T (RFC 3339, e.g. 2026-11-25T09:00:00Z) as now instead of the moment of the\n\
                      sample data (pictures with another today). Without --sample-data it is an error, never a default\n\
   --sample-data      ask the data sources for sample records (the same port as real data; pictures, development; never a starter)\n\
@@ -65,7 +71,13 @@ pub struct Config {
     /// The page to show first.
     pub page: Option<String>,
     /// The style set for the program (`--style`); `None` is the preset, `admin`.
-    pub style: Option<StyleId>,
+    pub style: Option<StyleName>,
+    /// Light or dark (`--color-scheme`); `None` leaves it to the environment and the desktop.
+    pub color_scheme: Option<ColorScheme>,
+    /// The icon set (`--icon-set`).
+    pub icon_set: Option<ThemeRef>,
+    /// The sound set (`--sound-set`).
+    pub sound_set: Option<ThemeRef>,
 }
 
 /// What to do.
@@ -94,6 +106,14 @@ pub enum Command {
 /// # Errors
 /// A message for the person: an unknown option, a missing or wrong value, a missing `--frontend` or `--extends`.
 pub fn parse(words: &[String]) -> Result<Command, String> {
+    parse_with(words, &Looks::of_machine())
+}
+
+/// [`parse`] with the looks that can be named given (a test hands in folders of its own).
+///
+/// # Errors
+/// As [`parse`].
+pub fn parse_with(words: &[String], looks: &Looks) -> Result<Command, String> {
     let mut c = Config::default();
     let (mut check, mut size, mut picture) = (false, (1000, 760), None);
     let mut it = words.iter();
@@ -129,12 +149,10 @@ pub fn parse(words: &[String]) -> Result<Command, String> {
                     return Err("--scope is given twice; one record per start".to_owned());
                 }
             }
-            "--style" => {
-                let name = value("--style")?;
-                c.style = Some(StyleId::from_name(&name).ok_or_else(|| {
-                    format!("--style wants one of {}, not {name}", crate::style::names())
-                })?);
-            }
+            "--style" => c.style = Some(looks.style_named(&value("--style")?)?),
+            "--color-scheme" => c.color_scheme = Some(parse_scheme(&value("--color-scheme")?)?),
+            "--icon-set" => c.icon_set = Some(looks.icon_set_named(&value("--icon-set")?)?),
+            "--sound-set" => c.sound_set = Some(looks.sound_set_named(&value("--sound-set")?)?),
             "--description" => c.description = Some(PathBuf::from(value("--description")?)),
             other if !other.starts_with('-') && c.description.is_none() => {
                 c.description = Some(PathBuf::from(other));
@@ -171,6 +189,14 @@ fn parse_moment(text: &str) -> Result<crate::clock::Moment, String> {
         .map_err(|_| {
             format!("--sample-now wants an RFC 3339 date-time (2026-11-25T09:00:00Z), not {text}")
         })
+}
+
+fn parse_scheme(word: &str) -> Result<ColorScheme, String> {
+    match word {
+        "light" => Ok(ColorScheme::Light),
+        "dark" => Ok(ColorScheme::Dark),
+        _ => Err(format!("--color-scheme wants light or dark, not {word}")),
+    }
 }
 
 fn parse_size(text: &str) -> Result<(u32, u32), String> {

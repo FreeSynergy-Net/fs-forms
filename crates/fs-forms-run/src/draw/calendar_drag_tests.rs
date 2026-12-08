@@ -57,7 +57,7 @@ fn dragged(
         &ctx,
         "calendar-grid",
         (&format!("block:{page}/main"), SourceId::from_layout(1)),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         &PlaceInfo::default(),
     );
     (drawn, Gesture::new("drop"))

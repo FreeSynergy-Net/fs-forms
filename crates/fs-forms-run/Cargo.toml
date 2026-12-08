@@ -32,6 +32,10 @@ fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components
 fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
 fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
+# The style, the scheme and the icon set of the window and of its pictures, chosen by name.
+fs-components-render = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
+# The sound themes behind the theme registry (`--sound-set`); no playback feature.
+fs-components-sound = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
 # What the blocks of the contract are (and what they accept and render): the host asks it, it has no table of its own.
 fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
 # The command `layout.frontend` and the lines of the frontends as data (C0): the menu `View` is made of its rows, no list of our own.

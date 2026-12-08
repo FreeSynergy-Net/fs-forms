@@ -16,7 +16,7 @@ use crate::records::NoRecords;
 
 pub(super) fn ctx() -> Ctx {
     Ctx {
-        style: Arc::new(|| StyleId::Craft),
+        style: Arc::new(|| StyleId::Craft.into()),
         records: Arc::new(NoRecords),
         say: Arc::new(|key: &str| key.to_owned()),
         actions: Arc::default(),
@@ -38,7 +38,7 @@ fn place_of(info: &PlaceInfo) -> PlaceInfo {
         &ctx(),
         "calendar",
         ("", SourceId::UNSAID),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         info,
     )
     .place
@@ -107,7 +107,7 @@ fn the_clock_of_the_host_arrives_at_the_component() {
         &ctx,
         "calendar",
         ("", SourceId::UNSAID),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         &PlaceInfo::default(),
     );
     // 2025-11-25 is day 20417 since 1970-01-01; the system clock would say another day

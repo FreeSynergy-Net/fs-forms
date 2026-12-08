@@ -186,7 +186,7 @@ fn a_double_click_on_a_day_creates_the_appointment_in_the_calendar_the_page_show
         &ctx,
         "calendar-grid",
         (PLACE, SourceId::from_layout(1)),
-        (StyleId::Craft, false),
+        (StyleId::Craft.into(), false),
         &info,
     );
     let asked = Arc::new(Asked::default());

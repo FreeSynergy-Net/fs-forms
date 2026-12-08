@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fs_components_core::ask::{AskItem, CommandAsk};
 use fs_components_core::overlays::{AskRequest, Overlays};
-use fs_components_styles::StyleId;
+use fs_components_styles::{ChosenStyle, StyleId};
 use fs_components_words::Locale;
 
 use crate::after_write::AfterWrite;
@@ -22,9 +22,9 @@ use crate::words::words;
 struct Spy(Arc<AtomicUsize>);
 
 impl StyleSource for Spy {
-    fn current(&self) -> StyleId {
+    fn current(&self) -> ChosenStyle {
         self.0.fetch_add(1, Ordering::SeqCst);
-        StyleId::Admin
+        StyleId::Admin.into()
     }
 }
 

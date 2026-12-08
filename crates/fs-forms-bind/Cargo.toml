@@ -25,4 +25,4 @@ conformance = ["testing"]
 
 # Self dev-dependency: the integration tests need the test doubles without a feature flag on the command line.
 [dev-dependencies]
-fs-forms-bind = { path = ".", version = "0.4.0", features = ["testing", "conformance"] }
+fs-forms-bind = { path = ".", version = "0.5.0", features = ["testing", "conformance"] }

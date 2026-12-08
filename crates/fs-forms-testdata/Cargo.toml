@@ -12,9 +12,9 @@ publish = false
 # One source per library: fs-interfaces, fs-events, fs-person-directory, fs-types, fs-objects and fs-jscalendar come from the registry
 # `freesynergy` (the same fs-jscalendar 0.1.0 that fs-events and fs-module bring), so each appears once in the graph.
 [dependencies]
-fs-forms-bind = { path = "../fs-forms-bind", version = "0.4.0" }
+fs-forms-bind = { path = "../fs-forms-bind", version = "0.5.0" }
 # The description (Layout) and its blocks: the port `BlockForms` is ours, the block catalog (fs-components) stays on the host side (Entscheid C1/C2 Q1).
-fs-forms-layout = { path = "../fs-forms-layout", version = "0.4.0" }
+fs-forms-layout = { path = "../fs-forms-layout", version = "0.5.0" }
 fs-interfaces = { version = "0.6.1", registry = "freesynergy" }
 # The fixed sample of the contract `events` (same rev as fs-interfaces above: one fs-interfaces in the graph); the adapter `EventsSample` copies nothing from it.
 fs-events = { version = "0.4", registry = "freesynergy" }
@@ -39,7 +39,7 @@ uuid = "1"
 # repo fs-interfaces: the same rev as the `fs-interfaces` above, so there is ONE fs-interfaces in the graph (checked with `cargo tree -d`).
 [dev-dependencies]
 # Tests read the real descriptions with the exchange reader.
-fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.4.0" }
+fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.5.0" }
 fs-module = { version = "0.6.0", registry = "freesynergy", features = ["fake"] }
 fs-rpc = { version = "0.6", registry = "freesynergy" }
 capnp = "0.27"

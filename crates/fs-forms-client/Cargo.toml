@@ -17,6 +17,6 @@ capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt"] }
 
 [dev-dependencies]
-fs-forms-server = { path = "../fs-forms-server", version = "0.4.0" }
+fs-forms-server = { path = "../fs-forms-server", version = "0.4.1" }
 tempfile = "3"
 tokio = { version = "1", features = ["full"] }

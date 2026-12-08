@@ -4,6 +4,10 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+## 0.4.1
+- fs-forms-testdata: fs-events and fs-person-directory 0.6 (were 0.4), so a host on planning 0.6.0 has one state of each. No code change. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Die Beispieldaten nutzen dieselben Fassungen von Terminen und Personenverzeichnis wie die Planung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.4.0
 What this release carries since 0.3.0: pages with tabs (one tab per record) and a split frame; the manager and shower templates; choosing in lists, tables, trees and tiles; a window opened with an id; one window over several modules (not used by a host yet); the AI mark and the phone type of the sample people; the sample calendars (`calendars.sample`); notices instead of empty blocks; the module contract 0.6.0. The entries below were written step by step: where one says a pin is still missing, CI is red until then or a frame is not drawn yet, the later entries and this pin settle it.
 

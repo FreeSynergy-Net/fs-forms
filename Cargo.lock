@@ -2354,9 +2354,9 @@ dependencies = [
 
 [[package]]
 name = "fs-events"
-version = "0.4.2"
+version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "832006d990c49385b68ea4da5a02469717a4a7eb2200285e9df2adfb2a14d32e"
+checksum = "f08080c32c96e23382d57e9b4e624272e54041745a887cf084a153414d0e2fa1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2365,11 +2365,12 @@ dependencies = [
  "fs-person-directory",
  "fs-types",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
 name = "fs-forms-bind"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "fs-components-commands",
  "fs-forms-bind",
@@ -2378,7 +2379,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-client"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2392,7 +2393,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-core"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2409,7 +2410,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-exchange"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "fs-forms-layout",
  "serde_json",
@@ -2418,7 +2419,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-layout"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "fs-module",
  "semver",
@@ -2427,7 +2428,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-run"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "blinc_recorder",
  "chrono",
@@ -2465,7 +2466,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-server"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2476,7 +2477,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-simple"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "fs-components",
  "fs-components-app",
@@ -2491,7 +2492,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-store"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "fs-forms-exchange",
  "fs-forms-layout",
@@ -2502,7 +2503,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-testdata"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "capnp",
  "chrono",
@@ -2574,7 +2575,7 @@ checksum = "e7b736faae07d561616e02ea29e67e3672c48fe0a4950ccb592fd962491b4306"
 
 [[package]]
 name = "fs-layouts-rpc"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2650,9 +2651,9 @@ dependencies = [
 
 [[package]]
 name = "fs-person-directory"
-version = "0.4.2"
+version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "969500267e984f14e0d6e99b1654c49f6250ecd4d3522ef728d69575d03891e6"
+checksum = "026b9cf16e37248fb5aad1f4f54db87e76d04d8da469357ebfc6dd5e105ec0b7"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -3238,7 +3239,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.62.2",
+ "windows-core 0.58.0",
 ]
 
 [[package]]

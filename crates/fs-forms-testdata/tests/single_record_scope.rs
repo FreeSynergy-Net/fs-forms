@@ -8,7 +8,7 @@
 mod module_support;
 
 use fs_forms_testdata::{Anchor, Period, SampleBuilder, SampleModule, SampleSpec, SetWish};
-use fs_interfaces::module::{ModuleCore, PageQuery};
+use fs_interfaces::module::{ModuleRead, PageQuery};
 use fs_types::Zone;
 use module_support::{cx, module, run};
 

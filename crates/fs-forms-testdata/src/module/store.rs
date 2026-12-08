@@ -10,7 +10,8 @@ use fs_types::Utc;
 
 use crate::project::{Rec, Table, Values};
 
-/// The base of the logical clock (2023-11-14, in ms): the module reads no clock, so the same calls give the same log.
+/// The base of the logical clock of the ids (2023-11-14, in ms): the module reads no clock and takes the time of a change from the
+/// stamp, so the same calls at the same instants give the same log.
 const EPOCH_MS: i64 = 1_700_000_000_000;
 
 /// One change in the log.
@@ -38,8 +39,8 @@ pub struct Entry {
     pub run: String,
     /// The change this one took back.
     pub undoes: Option<u128>,
-    /// The time, logical (ms).
-    pub at: i64,
+    /// The instant the command was asked for (`Stamped::at`).
+    pub at: Utc,
 }
 
 impl Entry {
@@ -53,7 +54,7 @@ impl Entry {
             &self.before_rev.map(|r| r.to_string()).unwrap_or_default(),
             self.origin.clone(),
             self.kind,
-            Utc::from_millis(self.at),
+            self.at,
         );
         match self.undoes {
             Some(u) => c.undoing(&uuid_text(u)),
@@ -107,13 +108,13 @@ impl Store {
         }
     }
 
-    /// The next id and time: a UUID v7 (version 7, variant 10) whose time part is the logical clock.
+    /// The next id: a UUID v7 (version 7, variant 10) whose time part is the logical clock.
     #[must_use]
-    pub fn next_id(&self) -> (u128, i64) {
+    pub fn next_id(&self) -> u128 {
         let n = self.log.len() as u64 + 1;
         let at = EPOCH_MS + i64::try_from(n).unwrap_or(0) * 1000;
         let ms = u128::try_from(at).unwrap_or(0);
-        ((ms << 80) | (7 << 76) | (0b10 << 62) | u128::from(n), at)
+        (ms << 80) | (7 << 76) | (0b10 << 62) | u128::from(n)
     }
 
     /// The table and index of a living record.

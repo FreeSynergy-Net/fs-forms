@@ -32,6 +32,8 @@ pub struct Table {
     pub key: String,
     /// The declaration the commands run on (the catalog's, or the one given with `SampleModule::declare`).
     pub form: Form,
+    /// The data type of the records (`Slice::data_type`): the kind the module declares for its commands.
+    pub kind: String,
     /// The records, in the order of the set.
     pub recs: Vec<Rec>,
     /// What the module declares for the form: channel to field names (`ModuleForm::map`). A value is shown, and a write is named, by FIELD.
@@ -94,6 +96,7 @@ pub fn tables(set: &SampleSet) -> Result<Vec<Table>, Failure> {
             Ok(Table {
                 key: slice.form.clone(),
                 form: form.clone(),
+                kind: slice.data_type.clone(),
                 recs,
                 map,
             })

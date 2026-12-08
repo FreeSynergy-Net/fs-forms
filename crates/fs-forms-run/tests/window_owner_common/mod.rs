@@ -25,7 +25,7 @@ pub fn settings() -> FrontendKey {
 
 pub fn view(title: &str, block: &str) -> View {
     View {
-        views: Default::default(),
+        views: fs_forms_run::DeclaredViews::default(),
         wants: Vec::new(),
         feeds: Vec::new(),
         frontend: title.into(),

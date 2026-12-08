@@ -1,19 +1,15 @@
 //! The scope template of a `[[source]]`: a scope text may carry ONE of the host words, `{selected-list}` (`lanes:column:{selected-list}`:
 //! the IRI the reader chose in the `select` of the page, [`crate::Want::scoped`]) or `{opened}` (the id the window was opened with,
-//! [`crate::Want::opened_with`]). Any other `{word}`, and both host words in one text, is a slip of
+//! [`crate::Want::filled`]). Any other `{word}`, and both host words in one text, is a slip of
 //! the description and is said as `host-notice-scope-word-unknown`, never ignored.
 //!
 //! Pattern: Adapter – over `fs_module::ParamSource` (Interpreter of the template, RFC 6570 level 1, the one reader of the grammar `{name}`);
-//! this file only says which words the host knows and which text is a slip.
+//! this file only says which text is a slip (the words are the registry of `host_word`).
 
 use fs_forms_layout::Layout;
 use fs_module::ParamSource;
 
-use crate::feed::{OPENED, SELECTED_LIST};
 use crate::view::Coded;
-
-/// The words of the host a scope template may carry (written in braces in the text).
-const WORDS: [&str; 2] = [SELECTED_LIST, OPENED];
 
 /// The text has a `{` or `}` at all (so it is a template or a slip, no plain word of the module).
 pub(crate) fn has_braces(text: &str) -> bool {
@@ -38,7 +34,7 @@ fn slip(text: &str) -> Option<String> {
     let vars = p.vars();
     let first = vars.first().copied();
     vars.into_iter()
-        .find(|v| !WORDS.contains(v) || Some(*v) != first)
+        .find(|v| !crate::host_word::named(v).is_some_and(|w| w.in_braces()) || Some(*v) != first)
         .map(|v| format!("{{{v}}}"))
 }
 

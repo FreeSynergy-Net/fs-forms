@@ -5,8 +5,8 @@
 //! Pattern: Value objects read from the layout (the plan of the description in, plain lists out); no decision is made here.
 
 use fs_forms_layout::{BlockDoc, Layout, PageDoc, PlaceNode};
-use fs_types::{BasicValue, Reference};
 
+use crate::host_word::{self, HostFill};
 use crate::view::Coded;
 
 /// One source of the description as the host reads it: the contract range, the data type and the scope. `all`, `selected-list` and
@@ -31,7 +31,7 @@ pub struct Want {
     /// The raw scope text when it has braces: a template with the host word `{selected-list}` (`lanes:column:{selected-list}`, `scoped`
     /// puts the chosen IRI in its place, `follows` is set) or a slip (unknown word, open brace: said as a notice, `follows` is `None`,
     /// never filled). `None` = no braces (the plain word `selected-list` is the `follows` case alone). The word `opened` (plain or
-    /// `{opened}`) is carried here too until [`Want::opened_with`] puts the id in, so a window opened without one reads nothing.
+    /// `{opened}`) is carried here too until [`Want::filled`] puts the id in, so a window opened without one reads nothing.
     /// Ask [`Want::reads_nothing`].
     pub template: Option<String>,
 }
@@ -46,47 +46,38 @@ impl Want {
         self.template.is_some() && self.scope.is_empty()
     }
 
-    /// This want with the record the window was opened with (`--scope`): a source with the host word `opened` (or a template with
-    /// `{opened}`) reads that record from the start. Without an id, and for every other source, it stays as it is: an `opened`
-    /// source then reads nothing ([`Want::reads_nothing`]), never "all".
+    /// This want with what the host knows put in place of its host word, the ONE filling of a want. A word that follows a choice
+    /// (`selected-list`) reads the chosen record, and nothing at all (`""`) while nothing is chosen; `opened` takes the id of
+    /// `--scope` once and for good, and without an id reads nothing ([`Want::reads_nothing`]), never "all". Every other want, and
+    /// a word `host` cannot say anything about, stays as it is.
     #[must_use]
-    pub fn opened_with(&self, id: Option<&Reference>) -> Self {
-        let (Some(text), Some(id)) = (self.template.as_deref(), id) else {
+    pub fn filled(&self, host: &HostFill<'_>) -> Self {
+        let Some(word) = host_word::of(self) else {
             return self.clone();
         };
-        // the text of the wire: the scope a module is asked with
-        let id = id.canonical();
-        let scope = if text == OPENED {
-            id
-        } else if crate::scope_template::is_of(text, OPENED) {
-            crate::scope_template::fill(text, OPENED, &id)
-        } else {
+        let Some(value) = word.value(self, host) else {
             return self.clone();
+        };
+        // the value stands alone, or in its place inside a template
+        let scope = match self.template.as_deref().filter(|t| *t != word.word()) {
+            Some(t) if !value.is_empty() => crate::scope_template::fill(t, word.word(), &value),
+            Some(_) => String::new(),
+            None => value,
         };
         Self {
             scope,
-            template: None,
+            template: self.template.clone().filter(|_| word.follows()),
             ..self.clone()
         }
     }
 
-    /// This want with the scope the reader chose NOW: a source that follows a choice (`selected-list`) reads the chosen record, and
-    /// nothing at all (`""`) while nothing is chosen; every other source stays as it is.
+    /// [`Want::filled`] with the choice of the page alone: what the host asks again after every change of the choice.
     #[must_use]
     pub fn scoped(&self, chosen: &dyn fs_components_core::page_scope::PageScope) -> Self {
-        let Some(name) = &self.follows else {
-            return self.clone();
-        };
-        let iri = chosen.chosen(name).unwrap_or_default();
-        let scope = match &self.template {
-            Some(t) if !iri.is_empty() => crate::scope_template::fill(t, SELECTED_LIST, &iri),
-            Some(_) => String::new(),
-            None => iri,
-        };
-        Self {
-            scope,
-            ..self.clone()
-        }
+        self.filled(&HostFill {
+            chosen: Some(chosen),
+            ..HostFill::default()
+        })
     }
 }
 
@@ -149,7 +140,7 @@ fn select_scope(layout: &Layout) -> Option<String> {
             s.v.scope
                 .as_ref()
                 .map(|sc| sc.text().to_owned())
-                .filter(|t| !is_host_word(t))
+                .filter(|t| host_word::named(t).is_none())
         })
 }
 
@@ -165,7 +156,7 @@ pub fn source_scope(layout: &Layout, n: u32) -> Option<String> {
     s.v.scope
         .as_ref()
         .map(|sc| sc.text().to_owned())
-        .filter(|t| !is_host_word(t) && !crate::scope_template::has_braces(t))
+        .filter(|t| host_word::named(t).is_none() && !crate::scope_template::has_braces(t))
 }
 
 /// What to read for every source of `layout`, in order.
@@ -188,10 +179,7 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
                 .v
                 .scope
                 .as_ref()
-                .filter(|sc| {
-                    sc.text() == SELECTED_LIST
-                        || crate::scope_template::is_of(sc.text(), SELECTED_LIST)
-                })
+                .filter(|sc| host_word::in_text(sc.text()).is_some_and(|w| w.follows()))
                 .and(chosen_in.clone()),
         })
         .collect()
@@ -203,20 +191,17 @@ pub const SELECTED_LIST: &str = "selected-list";
 /// The host word for "the record the window was opened with" (`--scope`).
 pub const OPENED: &str = "opened";
 
-fn is_host_word(text: &str) -> bool {
-    matches!(text, "all" | SELECTED_LIST | OPENED)
-}
-
 /// The raw text of a scope that has braces (a template, or a slip such as an unknown word that [`crate::scope_template::notices`]
 /// says); `None` = no braces. A slip is carried too, so that [`Want::reads_nothing`] can tell it from `scope = "all"`.
 fn template_of(scope: Option<&fs_forms_layout::SourceScope>) -> Option<String> {
     let text = scope?.text();
-    (text == OPENED || crate::scope_template::has_braces(text)).then(|| text.to_owned())
+    let waits = host_word::named(text).is_some_and(|w| w.waits());
+    (waits || crate::scope_template::has_braces(text)).then(|| text.to_owned())
 }
 
 /// The text the module is given: the host words mean "no scope"; a template is filled only by [`Want::scoped`].
 fn host_text(scope: &fs_forms_layout::SourceScope) -> String {
-    if is_host_word(scope.text()) || crate::scope_template::has_braces(scope.text()) {
+    if host_word::named(scope.text()).is_some() || crate::scope_template::has_braces(scope.text()) {
         String::new()
     } else {
         scope.text().to_owned()

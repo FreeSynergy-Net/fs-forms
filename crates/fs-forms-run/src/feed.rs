@@ -8,8 +8,8 @@ use fs_forms_layout::{BlockDoc, Layout, PageDoc, PlaceNode};
 
 use crate::view::Coded;
 
-/// One source of the description as the host reads it: the contract range, the data type and the scope. `all` and `selected-list` are
-/// words of the host and mean no scope (`""`); any other scope goes WORD FOR WORD to the module (`lanes:assignee`).
+/// One source of the description as the host reads it: the contract range, the data type and the scope. `all`, `selected-list` and
+/// `opened` are words of the host and mean no scope (`""`) until the host puts a record in; any other scope goes WORD FOR WORD to the module (`lanes:assignee`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Want {
     /// The number of the source (counts from 1, as `source` of a block and a binding).
@@ -29,7 +29,9 @@ pub struct Want {
     pub follows: Option<String>,
     /// The raw scope text when it has braces: a template with the host word `{selected-list}` (`lanes:column:{selected-list}`, `scoped`
     /// puts the chosen IRI in its place, `follows` is set) or a slip (unknown word, open brace: said as a notice, `follows` is `None`,
-    /// never filled). `None` = no braces (the plain word `selected-list` is the `follows` case alone). Ask [`Want::reads_nothing`].
+    /// never filled). `None` = no braces (the plain word `selected-list` is the `follows` case alone). The word `opened` (plain or
+    /// `{opened}`) is carried here too until [`Want::opened_with`] puts the id in, so a window opened without one reads nothing.
+    /// Ask [`Want::reads_nothing`].
     pub template: Option<String>,
 }
 
@@ -43,6 +45,29 @@ impl Want {
         self.template.is_some() && self.scope.is_empty()
     }
 
+    /// This want with the record the window was opened with (`--scope`): a source with the host word `opened` (or a template with
+    /// `{opened}`) reads that record from the start. Without an id, and for every other source, it stays as it is: an `opened`
+    /// source then reads nothing ([`Want::reads_nothing`]), never "all".
+    #[must_use]
+    pub fn opened_with(&self, id: Option<&str>) -> Self {
+        let (Some(text), Some(id)) = (self.template.as_deref(), id.filter(|id| !id.is_empty()))
+        else {
+            return self.clone();
+        };
+        let scope = if text == OPENED {
+            id.to_owned()
+        } else if crate::scope_template::is_of(text, OPENED) {
+            crate::scope_template::fill(text, OPENED, id)
+        } else {
+            return self.clone();
+        };
+        Self {
+            scope,
+            template: None,
+            ..self.clone()
+        }
+    }
+
     /// This want with the scope the reader chose NOW: a source that follows a choice (`selected-list`) reads the chosen record, and
     /// nothing at all (`""`) while nothing is chosen; every other source stays as it is.
     #[must_use]
@@ -52,7 +77,7 @@ impl Want {
         };
         let iri = chosen.chosen(name).unwrap_or_default();
         let scope = match &self.template {
-            Some(t) if !iri.is_empty() => crate::scope_template::fill(t, &iri),
+            Some(t) if !iri.is_empty() => crate::scope_template::fill(t, SELECTED_LIST, &iri),
             Some(_) => String::new(),
             None => iri,
         };
@@ -126,7 +151,8 @@ fn select_scope(layout: &Layout) -> Option<String> {
         })
 }
 
-/// The scope the source number `n` names (`boards`); `None` = no such source, no scope, a word of the host (`all`, `selected-list`) or a
+/// The scope the source number `n` names (`boards`); `None` = no such source, no scope, a word of the host (`all`, `selected-list`,
+/// `opened`) or a
 /// template (`lanes:column:{selected-list}`: the raw text is no scope of a menu).
 #[must_use]
 pub fn source_scope(layout: &Layout, n: u32) -> Option<String> {
@@ -161,7 +187,8 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
                 .scope
                 .as_ref()
                 .filter(|sc| {
-                    sc.text() == SELECTED_LIST || crate::scope_template::is_valid(sc.text())
+                    sc.text() == SELECTED_LIST
+                        || crate::scope_template::is_of(sc.text(), SELECTED_LIST)
                 })
                 .and(chosen_in.clone()),
         })
@@ -171,15 +198,18 @@ pub fn wants_of(layout: &Layout) -> Vec<Want> {
 /// The host word for "the record the reader chose in the `select` of the page".
 pub const SELECTED_LIST: &str = "selected-list";
 
+/// The host word for "the record the window was opened with" (`--scope`).
+pub const OPENED: &str = "opened";
+
 fn is_host_word(text: &str) -> bool {
-    matches!(text, "all" | SELECTED_LIST)
+    matches!(text, "all" | SELECTED_LIST | OPENED)
 }
 
 /// The raw text of a scope that has braces (a template, or a slip such as an unknown word that [`crate::scope_template::notices`]
 /// says); `None` = no braces. A slip is carried too, so that [`Want::reads_nothing`] can tell it from `scope = "all"`.
 fn template_of(scope: Option<&fs_forms_layout::SourceScope>) -> Option<String> {
     let text = scope?.text();
-    crate::scope_template::has_braces(text).then(|| text.to_owned())
+    (text == OPENED || crate::scope_template::has_braces(text)).then(|| text.to_owned())
 }
 
 /// The text the module is given: the host words mean "no scope"; a template is filled only by [`Want::scoped`].

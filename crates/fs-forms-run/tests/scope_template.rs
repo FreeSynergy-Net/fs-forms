@@ -93,3 +93,12 @@ fn a_template_is_no_menu_scope() {
         "the raw text is no scope: {lines:?}"
     );
 }
+
+#[test]
+fn the_word_opened_of_a_description_reads_nothing_until_the_window_has_an_id() {
+    for (text, bound) in [("opened", "urn:x:1"), ("one:{opened}", "one:urn:x:1")] {
+        let w = &wants_of(&layout_with(text))[0];
+        assert!(w.follows.is_none() && w.reads_nothing(), "{text}");
+        assert_eq!(w.opened_with(Some("urn:x:1")).scope, bound, "{text}");
+    }
+}

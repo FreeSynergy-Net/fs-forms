@@ -68,6 +68,14 @@ pub(crate) fn widths(width: f32, has_side: bool) -> (f32, f32) {
     (side, width - side)
 }
 
+/// `drawn` with the identity of its part, on its own box (no box more: the layout stays); a box that has a name keeps it.
+fn named(elem: &str, kind: &str, drawn: Div) -> Div {
+    if drawn.element_id().is_some() {
+        return drawn;
+    }
+    drawn.id(format!("part:{elem}:{kind}"))
+}
+
 /// A block or frame this host has no drawing for: a placeholder that names it.
 fn skeleton(place: &str, name: &str) -> Div {
     div().child(states::Skeleton::new(&format!("{place} ({name})")).build())
@@ -95,7 +103,15 @@ impl Page {
         );
         let height = (height - 2.0 * PAD).max(draw::MIN_H);
         let built = room::column(&state, (inner, height), |p, s| self.element(p, s, parts));
-        built.into_iter().fold(column, Div::child)
+        // each part under its own name: Blinc then matches the parts of a drawing by name, not by place, and a part that is gone
+        // (the empty state after the first record) takes its text and its clicks with it
+        built.into_iter().zip(&state).fold(column, |c, (d, part)| {
+            c.child(match part {
+                Part::Block { elem, block, .. } => named(elem, block, d),
+                Part::Frame { elem, frame, .. } => named(elem, frame, d),
+                _ => d,
+            })
+        })
     }
 
     /// A child of a frame: told about its source like a part of a region, then drawn.

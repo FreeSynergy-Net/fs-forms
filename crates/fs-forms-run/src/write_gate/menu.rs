@@ -19,7 +19,7 @@ use super::WriteGate;
 use super::choices_of::{ChoicesOf, Declared};
 use super::field_kind::AskedAs;
 use crate::choice_records::bound_to;
-use crate::command_params::{CommandRisk, DeclaredCommand, Param};
+use crate::command_params::{CommandRisk, DeclaredCommand, Param, StoredFact};
 use crate::view::ActionView;
 use crate::word_key::word_key;
 
@@ -109,7 +109,7 @@ impl WriteGate {
         field.hint = p.hint.as_deref().map(say);
         field.default = p.default.iter().cloned().map(WriteValue::Text).collect();
         let row: Vec<WriteValue> = record
-            .map(|r| self.records.prefill(self.at(), r, &p.name))
+            .map(|r| self.records.prefill(self.at(), r, p.fact()))
             .unwrap_or_default()
             .into_iter()
             .map(WriteValue::Text)

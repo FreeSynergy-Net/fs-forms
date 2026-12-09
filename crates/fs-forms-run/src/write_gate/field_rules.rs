@@ -13,7 +13,7 @@ use fs_components_core::ask::{AskField, AskKind};
 use fs_interfaces::forms::Relation;
 
 use super::WriteGate;
-use crate::command_params::Param;
+use crate::command_params::{Param, StoredFact};
 use crate::form_data::FormData;
 
 /// Strategy: what one relation of the form changes on the fields of the dialog.
@@ -86,7 +86,7 @@ impl WriteGate {
         if values.is_empty() {
             values = params
                 .iter()
-                .filter(|p| p.name == flag)
+                .filter(|p| p.fact() == flag)
                 .flat_map(|p| p.default.clone())
                 .collect();
         }

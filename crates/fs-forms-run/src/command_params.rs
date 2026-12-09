@@ -28,6 +28,18 @@ impl CommandRisk for DeclaredCommand {
     }
 }
 
+/// Pattern: Adapter - what the host asks a parameter of the contract (`fs_module::Param`) about the record it edits.
+pub(crate) trait StoredFact {
+    /// The field of the record this parameter sets: what the module declares (`field`), else its own name.
+    fn fact(&self) -> &str;
+}
+
+impl StoredFact for Param {
+    fn fact(&self) -> &str {
+        self.field.as_deref().unwrap_or(&self.name)
+    }
+}
+
 /// A parameter with a name and "required" and nothing else declared (what a test or a module that says only that declares).
 #[must_use]
 pub fn param(name: &str, required: bool) -> Param {

@@ -3,6 +3,7 @@
 //! Pattern: Strategy (the checks a command declares, run before the call) – same as `fire.rs`.
 
 use super::{WriteGate, text_of};
+use crate::command_params::StoredFact;
 use fs_components_core::form_write::{WriteArg, WriteRefused};
 
 impl WriteGate {
@@ -44,7 +45,7 @@ impl WriteGate {
                 Some(a) => text_of(&a.value).is_some_and(|t| !t.is_empty()),
                 // not sent: an edit sends only what changed, so the field stands as the record has it; a create has nothing
                 None => {
-                    record.is_some_and(|r| !self.records.prefill(self.at(), r, &p.name).is_empty())
+                    record.is_some_and(|r| !self.records.prefill(self.at(), r, p.fact()).is_empty())
                 }
             };
             if !given {

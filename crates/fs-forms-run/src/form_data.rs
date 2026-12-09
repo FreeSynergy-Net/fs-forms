@@ -71,6 +71,27 @@ impl FormData {
     }
 }
 
+impl FormData {
+    /// The values of the module field `field` on the record `record`, never another field's; `None` = these data cannot say (the field
+    /// is not mapped or the record is not here), an empty list = they say it has no value.
+    fn value_of(&self, record: &str, field: &str) -> Option<Vec<String>> {
+        // the rows are by channel: the channel the module maps `field` to
+        let (channel, _) = self
+            .declared
+            .map
+            .iter()
+            .find(|(_, fields)| fields.iter().any(|f| f == field))?;
+        let row = self.rows.iter().find(|r| r.key == record)?;
+        let values = row.field(channel, field).into_iter();
+        Some(
+            values
+                .filter(|v| !v.is_empty())
+                .map(str::to_owned)
+                .collect(),
+        )
+    }
+}
+
 /// The records of a connected module, by form.
 #[derive(Clone, Debug, Default)]
 pub struct FormRecords {
@@ -116,25 +137,12 @@ impl Records for FormRecords {
         let Some(data) = FormData::at(&forms, at) else {
             return Vec::new();
         };
-        // the rows are by channel: the channel the module maps `field` to; the value is the one of the FIELD, never another field's
-        let Some((channel, _)) = data
-            .declared
-            .map
-            .iter()
-            .find(|(_, fields)| fields.iter().any(|f| f == field))
-        else {
-            return Vec::new();
-        };
-        data.rows
-            .iter()
-            .find(|r| r.key == record)
-            .map_or_else(Vec::new, |r| {
-                r.field(channel, field)
-                    .into_iter()
-                    .filter(|v| !v.is_empty())
-                    .map(str::to_owned)
-                    .collect()
-            })
+        // a list holds only its columns: a field it does not map is read where the same record of the same type stands with it (the
+        // page of the chosen record)
+        std::iter::once(data)
+            .chain(forms.iter().filter(|d| d.data_type == data.data_type))
+            .find_map(|d| d.value_of(record, field))
+            .unwrap_or_default()
     }
     fn side(&self) -> Vec<SideItem> {
         Vec::new()

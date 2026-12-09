@@ -7,6 +7,8 @@
 //!
 //! Pattern: Value Object (`SourceId`, `FormAt`, a Parameter Object of the two).
 
+use fs_forms_bind::ModuleForm;
+
 use crate::form_data::FormData;
 
 /// The number of a `[[source]]` of the description (counts from 1), or [`SourceId::UNSAID`].
@@ -44,6 +46,22 @@ impl<'a> FormAt<'a> {
     #[must_use]
     pub const fn new(source: SourceId, form: &'a str) -> Self {
         Self { source, form }
+    }
+
+    /// Does this question name the form a module declares? `rows` names every version of `rows`; `rows@1.0.0` (as a parameter source
+    /// writes it) only that one (the patch part is not part of what a module declares).
+    #[must_use]
+    pub fn names(&self, declared: &ModuleForm) -> bool {
+        let (name, version) = self
+            .form
+            .split_once('@')
+            .map_or((self.form, None), |(n, v)| (n, Some(v)));
+        name == declared.form.name
+            && version.is_none_or(|v| {
+                let mut parts = v.split('.').map(|p| p.parse::<u32>().ok());
+                parts.next() == Some(Some(declared.form.major))
+                    && parts.next() == Some(Some(declared.form.minor))
+            })
     }
 
     /// The form `form`, no source said.

@@ -192,7 +192,7 @@ impl CompositeRecords {
 
     fn of_form(&self, at: FormAt<'_>) -> Option<Held> {
         self.route(at.source, |r| {
-            r.forms().iter().any(|d| d.declared.form.name == at.form)
+            r.forms().iter().any(|d| at.names(&d.declared))
         })
     }
 

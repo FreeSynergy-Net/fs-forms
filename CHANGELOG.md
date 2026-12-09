@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run: a parameter of one value is prefilled with the FIRST value of a field that has several, so an untouched field is not written back (an edit of the name keeps both e-mails of a record). Changing that one field still sends one value; what the module then does with the others is the module's. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Wer nur den Namen ändert, verliert keine zweite E-Mail-Adresse mehr. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: every window names its parts apart (`PartNames`), so two windows of one description share no names. A played window (`--steps`, tests) takes down what it left in Blinc's one overlay stack of the process; a toast or dialog left there made the next window take no input. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Zwei Fenster derselben Beschreibung kommen sich nicht mehr in die Quere. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: after the first record nothing of the empty page stays drawn or takes clicks (the parts of a column carry their own name, so Blinc matches them by name, not by place). The edit dialog reads a value where the chosen record has it (a list holds only its columns) and by the field a parameter declares (`Param.field`). Written with AI help (Claude Sonnet 5.5).

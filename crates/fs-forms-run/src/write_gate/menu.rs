@@ -108,10 +108,14 @@ impl WriteGate {
         field.max = p.max;
         field.hint = p.hint.as_deref().map(say);
         field.default = p.default.iter().cloned().map(WriteValue::Text).collect();
+        // a parameter of ONE value gets the first value of the field, never all of them: the dialog holds one, and against two it
+        // would count the untouched field as changed and write it back, taking the other values of the record with it
+        let held = if p.repeats { usize::MAX } else { 1 };
         let row: Vec<WriteValue> = record
             .map(|r| self.records.prefill(self.at(), r, p.fact()))
             .unwrap_or_default()
             .into_iter()
+            .take(held)
             .map(WriteValue::Text)
             .collect();
         field.values = if row.is_empty() {

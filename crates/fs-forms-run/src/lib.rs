@@ -34,6 +34,8 @@ mod columns_use;
 mod command_params;
 mod compose;
 mod composite;
+#[cfg(test)]
+mod composite_form_tests;
 mod create_ask;
 mod described;
 mod draw;

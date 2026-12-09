@@ -3,6 +3,11 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+
+## 0.5.1
+What this release carries since 0.5.0: reference fields show the name or the reason why there is none (RN-3), not the id, but only a window over several modules is given names so far (a window on one module says that the name cannot be shown there); the dialog and empty-page fixes; a picked date or time is shown at once. The entries below were written step by step: where one says nothing is drawn yet or needs a release after fs-interfaces 0.6.1, the later entries settle it.
+- Pins: all fs-components lines (with fs-settings and fs-notification) tag v0.6.3 (was v0.6.0). With it a day or time chosen in a picker is shown in the field at once, and a closed panel is no longer kept alive. No code change in this step. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Ein gewähltes Datum oder eine gewählte Uhrzeit steht sofort im Feld. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: a parameter of one value is prefilled with the FIRST value of a field that has several, so an untouched field is not written back (an edit of the name keeps both e-mails of a record). Changing that one field still sends one value; what the module then does with the others is the module's. Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Wer nur den Namen ändert, verliert keine zweite E-Mail-Adresse mehr. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: every window names its parts apart (`PartNames`), so two windows of one description share no names. A played window (`--steps`, tests) takes down what it left in Blinc's one overlay stack of the process; a toast or dialog left there made the next window take no input. Written with AI help (Claude Sonnet 5.5).

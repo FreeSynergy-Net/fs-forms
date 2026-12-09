@@ -91,6 +91,8 @@ pub(crate) struct Ctx {
     pub panels: Arc<PanelSlot>,
     /// Which view of the description is shown (one per window).
     pub views: crate::window_views::WindowViews,
+    /// The names of the parts of this window (one per window).
+    pub names: crate::part_names::PartNames,
 }
 
 /// Whether the reader of this window sees the dark scheme.

@@ -69,11 +69,11 @@ pub(crate) fn widths(width: f32, has_side: bool) -> (f32, f32) {
 }
 
 /// `drawn` with the identity of its part, on its own box (no box more: the layout stays); a box that has a name keeps it.
-fn named(elem: &str, kind: &str, drawn: Div) -> Div {
+fn named(name: String, drawn: Div) -> Div {
     if drawn.element_id().is_some() {
         return drawn;
     }
-    drawn.id(format!("part:{elem}:{kind}"))
+    drawn.id(name)
 }
 
 /// A block or frame this host has no drawing for: a placeholder that names it.
@@ -107,8 +107,8 @@ impl Page {
         // (the empty state after the first record) takes its text and its clicks with it
         built.into_iter().zip(&state).fold(column, |c, (d, part)| {
             c.child(match part {
-                Part::Block { elem, block, .. } => named(elem, block, d),
-                Part::Frame { elem, frame, .. } => named(elem, frame, d),
+                Part::Block { elem, block, .. } => named(self.ctx.names.of(elem, block), d),
+                Part::Frame { elem, frame, .. } => named(self.ctx.names.of(elem, frame), d),
                 _ => d,
             })
         })

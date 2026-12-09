@@ -78,6 +78,7 @@ pub(super) fn ctx_with(skip: Option<&str>) -> Ctx {
     forms[0].name().clone_into(&mut data.declared.form.name);
     Ctx {
         views: crate::window_views::WindowViews::default(),
+        names: crate::part_names::PartNames::default(),
         style: Arc::new(|| StyleId::Craft),
         records: Arc::new(Planning(decl, naming, Arc::new(vec![data]))),
         say: Arc::new(|key: &str| key.to_owned()),

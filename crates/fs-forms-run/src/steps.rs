@@ -6,6 +6,9 @@
 //! picture is not written after a refused input.
 
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
+
+use fs_components::blinc::layout::overlay_state::overlay_stack;
 
 use fs_components_app::replay::{Code, Plan, parse};
 use fs_components_app::{AppError, AppWidget};
@@ -30,12 +33,25 @@ pub(crate) fn play(
     usage: i32,
     failure: i32,
 ) -> Result<(), (String, i32)> {
-    widget
-        .play(plan, width, height, picture)
-        .map_err(|e| match &e {
-            AppError::Replay(r) if r.code != Code::Driver => (format!("--steps: {e}"), usage),
-            _ => (e.to_string(), failure),
-        })
+    let _one = ONE_WINDOW.lock().unwrap_or_else(PoisonError::into_inner);
+    let played = widget.play(plan, width, height, picture);
+    take_down();
+    played.map_err(|e| match &e {
+        AppError::Replay(r) if r.code != Code::Driver => (format!("--steps: {e}"), usage),
+        _ => (e.to_string(), failure),
+    })
+}
+
+/// One played window at a time, its taking down included.
+static ONE_WINDOW: Mutex<()> = Mutex::new(());
+
+/// The window is gone: what it left open goes with it. Blinc has ONE overlay stack per process, so a toast or dialog left there
+/// would lie over the next window (and keep the records of this one alive).
+fn take_down() {
+    let stack = overlay_stack();
+    let mut stack = stack.lock().unwrap_or_else(PoisonError::into_inner);
+    stack.close_all();
+    drop(stack.take_pending_close_callbacks());
 }
 
 #[cfg(test)]

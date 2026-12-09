@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run: every window names its parts apart (`PartNames`), so two windows of one description share no names. A played window (`--steps`, tests) takes down what it left in Blinc's one overlay stack of the process; a toast or dialog left there made the next window take no input. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Zwei Fenster derselben Beschreibung kommen sich nicht mehr in die Quere. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run: after the first record nothing of the empty page stays drawn or takes clicks (the parts of a column carry their own name, so Blinc matches them by name, not by place). The edit dialog reads a value where the chosen record has it (a list holds only its columns) and by the field a parameter declares (`Param.field`). Written with AI help (Claude Sonnet 5.5).
 - Auf Deutsch: Nach dem ersten Eintrag bleibt kein Knopf mehr über der Liste liegen, und "Bearbeiten" ist mit den Werten gefüllt, die das module zuordnet. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - fs-forms-run (RN-3b-f): every value of a reference field is told its look before a block draws (`Referred::look`, one `names` question per target type, asked on the window's own `names_port`, only the window's copy changes); lane heads grouped by a reference too; a field that names no type says `ref-kind-unknown`; the block catalog is given the target type. The id is no longer drawn. A window whose records give no names port (today a single module and the record hub) says "The name of this entry cannot be shown here" instead of the name until RN-5. One text for `ref-kind-unknown`. Written with AI help (Claude Sonnet 5.5).

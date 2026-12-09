@@ -74,6 +74,7 @@ mod panel_place;
 mod panel_slot;
 #[cfg(test)]
 mod panel_tests;
+mod part_names;
 mod parts;
 mod place_info;
 mod place_words;

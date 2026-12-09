@@ -85,6 +85,7 @@ pub(crate) fn ctx_of(
         scope: crate::page_scope::HostScope::for_page(),
         panels: Arc::default(),
         views: crate::window_views::WindowViews::of(view),
+        names: crate::part_names::PartNames::default(),
     }
 }
 

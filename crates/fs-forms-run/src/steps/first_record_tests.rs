@@ -2,10 +2,9 @@
 //! "New" of the toolbar and makes the record; the second is on the first row of the new list, where the old button stayed behind: it
 //! must call nothing. Where the machine has no graphics adapter the test says so and ends green.
 //! `FS_PICTURE_OUT=<dir>` keeps the picture.
-//! It runs in a process of its own: played beside the other windows of this binary, it made their recorded input call nothing (Blinc
-//! keeps state per process).
 //!
-//! Pattern: none (tests). Mutant (by hand, red): the parts of a column without their names (`page::named`) -> two calls.
+//! Pattern: none (tests). Mutant (by hand, red): the parts of a column without their names (`page::named`) -> two calls;
+//! `steps::play` without `take_down` -> other windows of this process take no input.
 
 use std::sync::Arc;
 
@@ -19,8 +18,6 @@ use crate::link::LayoutLink;
 use crate::write::fixture::FakeWriter;
 
 const MAKE: &str = "person.profile.create";
-/// Set for the process that plays the window.
-const ALONE: &str = "FS_FIRST_RECORD_ALONE";
 
 fn list(rows: Vec<FormRow>) -> FormData {
     let declared = ModuleForm {
@@ -47,25 +44,8 @@ fn list(rows: Vec<FormRow>) -> FormData {
     data
 }
 
-#[test]
-#[cfg_attr(
-    windows,
-    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
-)]
-fn after_the_first_record_nothing_of_the_empty_page_takes_a_click() {
-    if std::env::var_os(ALONE).is_none() {
-        let own = std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "steps::first_record_tests::after_the_first_record_nothing_of_the_empty_page_takes_a_click",
-                "--nocapture",
-            ])
-            .env(ALONE, "1")
-            .status()
-            .unwrap();
-        assert!(own.success(), "see the output of the process above");
-        return;
-    }
+/// One window of the description: "New", then the first row of the list; the calls it made, `None` without a graphics adapter.
+fn first_record_of_a_window(picture: &str) -> Option<usize> {
     let keep = tempfile::tempdir().unwrap();
     let dir = std::env::var_os("FS_PICTURE_OUT")
         .map_or_else(|| keep.path().to_path_buf(), std::path::PathBuf::from);
@@ -110,11 +90,36 @@ fn after_the_first_record_nothing_of_the_empty_page_takes_a_click() {
         click(112, 169),
     ))
     .unwrap();
-    match play(&w, &plan, (1400, 900), &dir.join("first-record.png"), 2, 1) {
-        Ok(()) => assert_eq!(writer.calls.lock().unwrap().len(), 1),
+    match play(&w, &plan, (1400, 900), &dir.join(picture), 2, 1) {
+        Ok(()) => Some(writer.calls.lock().unwrap().len()),
         Err((message, _)) if message.to_lowercase().contains("adapter") => {
             eprintln!("skipped: no graphics adapter ({message})");
+            None
         }
         Err((message, code)) => panic!("{message} ({code})"),
+    }
+}
+
+#[test]
+#[cfg_attr(
+    windows,
+    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
+)]
+fn after_the_first_record_nothing_of_the_empty_page_takes_a_click() {
+    if let Some(calls) = first_record_of_a_window("first-record.png") {
+        assert_eq!(calls, 1);
+    }
+}
+
+#[test]
+#[cfg_attr(
+    windows,
+    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
+)]
+fn a_second_window_of_the_same_description_takes_its_input_like_the_first() {
+    for picture in ["window-one.png", "window-two.png"] {
+        if let Some(calls) = first_record_of_a_window(picture) {
+            assert_eq!(calls, 1, "{picture}");
+        }
     }
 }

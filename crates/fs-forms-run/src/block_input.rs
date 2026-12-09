@@ -69,14 +69,7 @@ mod tests {
     fn input(form: &str) -> FormInput {
         let channel = |name: &str, fields: &[&str]| ChannelInfo {
             name: name.to_owned(),
-            fields: fields
-                .iter()
-                .map(|f| FieldInfo {
-                    name: (*f).to_owned(),
-                    block: String::new(),
-                    label: String::new(),
-                })
-                .collect(),
+            fields: fields.iter().map(|f| FieldInfo::new(*f, "")).collect(),
             choices: Vec::new(),
         };
         let mut out = crate::form_data::empty_input(form);

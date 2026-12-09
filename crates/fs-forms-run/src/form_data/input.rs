@@ -57,17 +57,20 @@ pub fn input_of(data: &FormData) -> FormInput {
             name: channel.clone(),
             fields: fields
                 .iter()
-                .map(|name| FieldInfo {
-                    name: name.clone(),
-                    block: block_of(
-                        data.declared
-                            .fields
-                            .iter()
-                            .find(|(n, _)| n == name)
-                            .map_or(Basic::Text, |(_, b)| *b),
-                        data.target_of(name).as_ref(),
-                    ),
-                    label: asked_label(data, name),
+                .map(|name| {
+                    FieldInfo::new(
+                        name.clone(),
+                        block_of(
+                            data.declared
+                                .fields
+                                .iter()
+                                .find(|(n, _)| n == name)
+                                .map_or(Basic::Text, |(_, b)| *b),
+                            data.target_of(name).as_ref(),
+                        ),
+                    )
+                    .labelled(asked_label(data, name))
+                    .referring(data.target_of(name))
                 })
                 .collect(),
             choices: if channel == "column" {

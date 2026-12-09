@@ -4,6 +4,13 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+## 0.6.0
+**Breaking for the starter (and every host built on `fs-forms-run`/`fs-forms-simple`):** the pins moved from fs-components v0.6.3 to v0.7.0, so the starter must (1) pin the same fs-components tag v0.7.0 for every `fs-components*`, `fs-settings` and `fs-notification` line (one tag per graph, no mixed lines); (2) build `FieldInfo` only with `FieldInfo::new(name, block).labelled(label).referring(target)` (it is `#[non_exhaustive]` now, no struct literal); (3) answer the new required method `SettingsStore::known_rules()` in every settings store or wrapper it implements (`Known(self.program_rules())`, `NotKnown`, or forward it); (4) move off the deprecated `SettingsView`/`EntryView`/`EntryKind` to `ScopedView::of(&InScope::new(&surface, &scope), owner, key)` when it reads settings rows (SN-8, still works as an adapter); (5) take `fs-interfaces` 0.6.3 as before (not changed by this step).
+- fs-forms-run: `input_of` fills the reference of every field: `FieldInfo::new(name, block).labelled(label).referring(data.target_of(name))`, so a component sees the type a reference field points to (IO-2). The test helper in `block_input` builds `FieldInfo` the new way. No other code needed a change for components 0.7.0 (SN-8 reads of settings rows are not used in this workspace).
+- cargo-semver-checks against v0.5.1: no break in the own public API of the 10 crates; the breaking part is the pin (components types in the starter's signatures).
+- Pins: all fs-components lines (with fs-settings and fs-notification) tag v0.7.0 (was v0.6.3); version 0.6.0 for all crates. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Ein Verweisfeld sagt jetzt seiner Komponente, auf welche Art es zeigt; der Starter muss auf dieselbe Komponenten-Fassung 0.7.0 umstellen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.5.1
 What this release carries since 0.5.0: reference fields show the name or the reason why there is none (RN-3), not the id, but only a window over several modules is given names so far (a window on one module says that the name cannot be shown there); the dialog and empty-page fixes; a picked date or time is shown at once. The entries below were written step by step: where one says nothing is drawn yet or needs a release after fs-interfaces 0.6.1, the later entries settle it.
 - Pins: all fs-components lines (with fs-settings and fs-notification) tag v0.6.3 (was v0.6.0). With it a day or time chosen in a picker is shown in the field at once, and a closed panel is no longer kept alive. No code change in this step. Written with AI help (Claude Sonnet 5.5).

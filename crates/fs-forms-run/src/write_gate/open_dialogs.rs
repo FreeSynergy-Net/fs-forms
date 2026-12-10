@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use super::carried::Pin;
+use super::expectation::Pin;
 
 /// Which dialog: the command of the form on a record.
 #[derive(Clone, Debug, PartialEq, Eq)]

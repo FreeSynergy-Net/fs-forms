@@ -106,6 +106,7 @@ mod tests {
             command: "card.move".into(),
             record: Some("a".into()),
             args: vec![("column".into(), "doing".into())],
+            expect: None,
         }
     }
 

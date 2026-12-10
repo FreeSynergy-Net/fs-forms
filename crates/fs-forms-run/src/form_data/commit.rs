@@ -5,6 +5,7 @@
 use std::sync::{Arc, PoisonError};
 
 use fs_components_kanban::Answer;
+use fs_interfaces::module::RevisionToken;
 
 use super::{FormData, FormRecords};
 use crate::form_at::FormAt;
@@ -51,6 +52,7 @@ impl FormRecords {
             command: command.to_owned(),
             record: record.map(str::to_owned),
             args,
+            expect: None,
         };
         Ok((writer, call))
     }
@@ -62,6 +64,7 @@ impl FormRecords {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
+        expect: Option<&RevisionToken>,
     ) -> Prepared<'_> {
         let Some(writer) = &self.writer else {
             return Err(refused("unsupported"));
@@ -76,6 +79,7 @@ impl FormRecords {
             command: command.to_owned(),
             record: record.map(str::to_owned),
             args: args.to_vec(),
+            expect: expect.cloned(),
         };
         Ok((writer, call))
     }

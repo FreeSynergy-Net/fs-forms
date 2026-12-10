@@ -11,6 +11,7 @@ use fs_components_core::ask::CommandAsk;
 use fs_components_core::form_write::WriteRefused;
 use fs_components_kanban::Answer;
 use fs_forms_layout::Layout;
+use fs_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use crate::clock::Clock;
@@ -191,6 +192,23 @@ impl Records for SettingsRecords {
             return refused("locked");
         }
         self.inner.invoke_command(at, command, record, args)
+    }
+    fn invoke_command_expecting(
+        &self,
+        at: FormAt<'_>,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+        expect: Option<&RevisionToken>,
+    ) -> (Answer, Option<String>) {
+        if !self.reach.rule().sends() {
+            return (refused("locked"), None);
+        }
+        self.inner
+            .invoke_command_expecting(at, command, record, args, expect)
+    }
+    fn revision(&self, at: FormAt<'_>, record: &str) -> Option<RevisionToken> {
+        self.inner.revision(at, record)
     }
     fn command_of(&self, at: FormAt<'_>, channel: &str) -> Option<String> {
         self.inner.command_of(at, channel)

@@ -9,6 +9,7 @@
 //!
 //! Pattern: Value objects + Adapter (rows by channel in, the port `Records` out; a gesture out through the port `Writer`).
 
+use fs_interfaces::module::RevisionToken;
 use fs_types::describe::TypeDescription;
 use std::sync::{Arc, PoisonError, RwLock};
 
@@ -45,6 +46,9 @@ pub struct FormData {
     /// What the module says of the TYPE of these records (`catalog/types.bin`, read by the starter): the word id of each field.
     /// `None` = it says nothing (as before: the head of a field is its name).
     pub type_description: Option<TypeDescription>,
+    /// The revision each record carried in the read these rows come from (`RecordView.revision` of the contract), by record key; a
+    /// record without one is not listed. The host never parses a token: it is the pin a dialog holds and the `expect` of the write.
+    pub revisions: Vec<(String, RevisionToken)>,
 }
 
 impl FormData {
@@ -60,7 +64,15 @@ impl FormData {
             commands: Vec::new(),
             columns: Vec::new(),
             type_description: None,
+            revisions: Vec::new(),
         }
+    }
+
+    /// The same data with the revisions the records carried.
+    #[must_use]
+    pub fn with_revisions(mut self, revisions: Vec<(String, RevisionToken)>) -> Self {
+        self.revisions = revisions;
+        self
     }
 
     /// The same data with what the module says of their type.
@@ -89,6 +101,14 @@ impl FormData {
                 .map(str::to_owned)
                 .collect(),
         )
+    }
+
+    /// The revision this read says the record `record` had (`None` = it says none, or the record is not here).
+    fn revision_of(&self, record: &str) -> Option<RevisionToken> {
+        self.revisions
+            .iter()
+            .find(|(key, _)| key == record)
+            .map(|(_, token)| token.clone())
     }
 }
 
@@ -136,6 +156,14 @@ impl Records for FormRecords {
     }
     fn dialogs(&self, _at: FormAt<'_>) -> Option<crate::OpenDialogs> {
         Some(self.dialogs.clone())
+    }
+    fn revision(&self, at: FormAt<'_>, record: &str) -> Option<RevisionToken> {
+        let forms = self.forms();
+        let data = FormData::at(&forms, at)?;
+        // a list may not carry it: the same record of the same type on another read does (the page of the chosen record)
+        std::iter::once(data)
+            .chain(forms.iter().filter(|d| d.data_type == data.data_type))
+            .find_map(|d| d.revision_of(record))
     }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         let forms = self.forms();
@@ -233,7 +261,17 @@ impl Records for FormRecords {
         record: Option<&str>,
         args: &[(String, String)],
     ) -> (Answer, Option<String>) {
-        self.commit(self.command_call(at, command, record, args))
+        self.commit(self.command_call(at, command, record, args, None))
+    }
+    fn invoke_command_expecting(
+        &self,
+        at: FormAt<'_>,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+        expect: Option<&RevisionToken>,
+    ) -> (Answer, Option<String>) {
+        self.commit(self.command_call(at, command, record, args, expect))
     }
     fn stale(&self) -> Option<String> {
         self.stale

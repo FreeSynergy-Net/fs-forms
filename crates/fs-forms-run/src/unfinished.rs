@@ -102,6 +102,7 @@ mod tests {
                 commands: Vec::new(),
                 columns: Vec::new(),
                 type_description: None,
+                revisions: Vec::new(),
             }],
             ..FormRecords::default()
         };

@@ -197,6 +197,10 @@ mod create_tests;
 #[cfg(test)]
 mod event_ask_tests;
 #[cfg(test)]
+mod expect_more_tests;
+#[cfg(test)]
+mod expect_support;
+#[cfg(test)]
 mod expect_tests;
 #[cfg(test)]
 mod field_refusal_tests;

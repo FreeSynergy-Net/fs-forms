@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+Additive (a new public field `FormRecords::dialogs` with a default; a host that builds `FormRecords` without `..Default::default()` adds `dialogs: OpenDialogs::default()`). Needs fs-interfaces 0.6.11 (`Param::carried`); until that release is in the registry the branch builds against it with a DEV-ONLY `[patch]`. Written with AI help (Claude Sonnet 5.5).
+- fs-forms-run: the carried value. A parameter the module declares `"carried": true` (`commands.json`; the revision of a record) is read WITH the record, never shown or asked (`asked_params` drops it), pinned when the dialog opens (`OpenDialogs`, one pin per dialog, from the same read as the shown values) and sent back unchanged as an argument of the bound call (`CarriedValues`, after `one_of`, before `require`). A record without the value sends nothing for an optional parameter; a missing required one is refused before sending (`form-write-missing{field}`). A command chosen without a dialog reads the record at that moment. New: `Records::dialogs` (default `None`, forwarded by `delegate_gestures!`), `CarriedValues`, `Pin`, `OpenDialogs`, `DialogKey`, `CarriedValue`, `CarriedText`, `ParamName`. Written with AI help (Claude Sonnet 5.5).
+- fs-forms-run: a refusal of the conflict kind of the contract (`form-source-conflict`, 409) makes the host read the forms again and drops the pin of that dialog: the record and its revision are the new ones, nothing is written, the old dialog is spent (a save of it is refused again before sending) and the dialog opened again shows and pins the new record. The refusal is shown by the existing path with the new word `host-reason-form-source-conflict` (en, de). Unsaved input is never applied to the new record. Written with AI help (Claude Sonnet 5.5).
+- Auf Deutsch: Ein Wert, den das Modul mit dem Eintrag mitgibt (die Fassung), wird beim Öffnen des Dialogs festgehalten und unverändert zurückgeschickt; hat sich der Eintrag inzwischen geändert, wird nichts gespeichert und der Eintrag neu gelesen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.6.1
 Additive, no break. Pins unchanged (fs-components v0.7.0); version 0.6.1 for all crates (path dependencies too). Written with AI help (Claude Sonnet 5.5).
 - fs-forms-run: `CompositeRecords::of_form` routes a form named with its version (`rows@1.0.0`): `FormAt::names` compares the name part (and the version when given) with the declared form instead of a bare string compare. Written with AI help (Claude Sonnet 5.5).

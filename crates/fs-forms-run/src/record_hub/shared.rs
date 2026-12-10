@@ -73,6 +73,9 @@ impl Records for Shared {
     ) -> Option<crate::command_params::DeclaredCommand> {
         self.cache.command_decl(source, command)
     }
+    fn dialogs(&self, at: FormAt<'_>) -> Option<crate::OpenDialogs> {
+        self.cache.dialogs(at)
+    }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         self.cache.prefill(at, record, field)
     }

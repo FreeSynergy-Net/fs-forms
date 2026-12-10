@@ -155,6 +155,11 @@ pub trait Records: Send + Sync {
     ) -> Result<CommandAsk, WriteRefused> {
         Ok(ask)
     }
+    /// The dialogs of these records that are open, with the pin each holds (the carried values, `CarriedValues`): `None` = these
+    /// records keep none (then a carried value is read at the moment of sending). Default: none.
+    fn dialogs(&self, _at: FormAt<'_>) -> Option<crate::OpenDialogs> {
+        None
+    }
     /// The values the record `record` of the form `at` has now in the module field `field` (the one a parameter of that name
     /// writes), to fill a dialog that edits it; empty = none.
     fn prefill(&self, _at: FormAt<'_>, _record: &str, _field: &str) -> Vec<String> {

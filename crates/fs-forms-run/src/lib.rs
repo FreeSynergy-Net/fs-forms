@@ -194,4 +194,6 @@ pub use window_owner::{
 pub use word_key::word_key;
 pub use words::{TEXTS, session_locale, words};
 pub use write::{Invocation, Writer, allowed, args_of, command_key};
-pub use write_gate::ask_refused;
+pub use write_gate::{
+    CarriedText, CarriedValue, CarriedValues, DialogKey, OpenDialogs, ParamName, Pin, ask_refused,
+};

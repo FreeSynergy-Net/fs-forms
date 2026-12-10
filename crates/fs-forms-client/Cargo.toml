@@ -11,12 +11,12 @@ rust-version.workspace = true
 [dependencies]
 semver = "1.0.28"
 fs-rpc = { version = "0.6", registry = "freesynergy" }
-fs-interfaces = { version = "0.6.2", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.12", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt"] }
 
 [dev-dependencies]
-fs-forms-server = { path = "../fs-forms-server", version = "0.6.2" }
+fs-forms-server = { path = "../fs-forms-server", version = "0.7.0" }
 tempfile = "3"
 tokio = { version = "1", features = ["full"] }

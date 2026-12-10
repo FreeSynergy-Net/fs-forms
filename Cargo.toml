@@ -27,8 +27,8 @@ repository = "https://github.com/FreeSynergy/fs-forms"
 rust-version = "1.89"
 
 
-# DEV-ONLY: the carried-value flag of `fs_module::Param` (fs-kernel-interfaces unreviewed/if-0.6.11). Removed before landing, when the
-# registry release 0.6.11 exists (CLAUDE.md 4b: main never has [patch]).
+# DEV-ONLY: the carried-value flag of `fs_module::Param` (fs-kernel-interfaces unreviewed/if-0.6.12). Removed before landing, when the
+# registry release 0.6.12 exists (CLAUDE.md 4b: main never has [patch]).
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-fs-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "b4d182507c9d326c5c0e0d0b2823d1a493c0c83b" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "b4d182507c9d326c5c0e0d0b2823d1a493c0c83b" }
+fs-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "e6878daf9eee451546fd2519df8525033fcc553e" }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "e6878daf9eee451546fd2519df8525033fcc553e" }

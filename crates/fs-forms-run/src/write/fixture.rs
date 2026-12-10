@@ -96,6 +96,7 @@ pub(crate) fn data() -> FormData {
         commands: vec![MOVE.to_owned(), CREATE.to_owned()],
         columns: Vec::new(),
         type_description: None,
+        revisions: Vec::new(),
     }
 }
 

@@ -17,6 +17,7 @@ use fs_components_kanban::Answer;
 
 use crate::records_refusal::unsupported;
 pub use crate::records_refusal::{field_of, refused, refused_field};
+use fs_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use crate::clock::{Clock, SystemClock};
@@ -120,6 +121,29 @@ pub trait Records: Send + Sync {
     ) -> (Answer, Option<String>) {
         (self.invoke_command(at, command, record, args), None)
     }
+    /// [`Records::invoke_command_made`] with the precondition `expect`: the revision of the record the reader saw (`Invocation.expect` of
+    /// the contract). The module takes the write only when the record is still at it (`form-source-conflict` otherwise).
+    ///
+    /// Default: REFUSES (`unsupported`) and sends nothing. A port that does not carry the precondition must never fall back to
+    /// [`Records::invoke_command_made`]: that would drop the expectation silently and lose the compare-and-set. Every port that sends a
+    /// call to a module implements this one.
+    ///
+    /// Pattern: Port, extended by a default method that fails closed (Null Object that refuses, not one that does the old thing).
+    fn invoke_command_expecting(
+        &self,
+        _at: FormAt<'_>,
+        _command: &str,
+        _record: Option<&str>,
+        _args: &[(String, String)],
+        _expect: Option<&RevisionToken>,
+    ) -> (Answer, Option<String>) {
+        (unsupported(), None)
+    }
+    /// The revision the record `record` of the form `at` has in the read the host holds (`RecordView.revision` of the contract): the same
+    /// read the shown values come from. `None` = the module says none for this record. Opaque: never parsed here.
+    fn revision(&self, _at: FormAt<'_>, _record: &str) -> Option<RevisionToken> {
+        None
+    }
     /// The declaration of the command `command` (`commands.json`: title, parameters, access, revert, `one_of`); `None` = the records know
     /// none. Everything the host asks of a command below comes from here (one source).
     fn command_decl(
@@ -155,8 +179,8 @@ pub trait Records: Send + Sync {
     ) -> Result<CommandAsk, WriteRefused> {
         Ok(ask)
     }
-    /// The dialogs of these records that are open, with the pin each holds (the carried values, `CarriedValues`): `None` = these
-    /// records keep none (then a carried value is read at the moment of sending). Default: none.
+    /// The dialogs of these records that are open, with the pin each holds (the revision of the record the reader saw, `Pin`): `None` = these
+    /// records keep none (then the revision is read at the moment of sending). Default: none.
     fn dialogs(&self, _at: FormAt<'_>) -> Option<crate::OpenDialogs> {
         None
     }

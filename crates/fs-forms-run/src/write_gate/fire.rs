@@ -199,18 +199,28 @@ impl WriteGate {
                     // name that is no parameter are never sent. A call without values (a menu delete on a record) is not checked here.
                     // the alternatives the module declares (`one_of`) are asked on every call: the record or its id
                     self.one_of(&command, record, args)?;
-                    // the values the record carries (the revision) join the call, so `require` sees them and a record without a required
-                    // one is refused here
+                    // the revision of the record the reader saw is the `expect` of the call: a command that wants one and has none is
+                    // refused here, before anything is sent
+                    let expect = self.expect_for(&command, record, gesture.answered)?;
                     let given = !args.is_empty();
-                    let mut args = args.to_vec();
-                    self.carry(&command, record, gesture.answered, &mut args)?;
                     if gesture.answered || given {
-                        self.require(&command, record, &args)?;
+                        self.require(&command, record, args)?;
                     }
-                    let values = texts_of(&args)?;
+                    let values = texts_of(args)?;
                     *sent = true;
-                    self.records
-                        .invoke_command_made(self.at(), &command, record, &values)
+                    match expect {
+                        Some(token) => self.records.invoke_command_expecting(
+                            self.at(),
+                            &command,
+                            record,
+                            &values,
+                            Some(&token),
+                        ),
+                        None => {
+                            self.records
+                                .invoke_command_made(self.at(), &command, record, &values)
+                        }
+                    }
                 }
             };
             self.answer(answer)?;

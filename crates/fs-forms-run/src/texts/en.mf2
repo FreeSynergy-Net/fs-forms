@@ -125,4 +125,5 @@ host-reason-form-write-unsupported-value = This kind of value cannot be sent to 
 host-reason-context-unbound = Nothing is chosen for this yet: choose or create it on this page first
 host-reason-conflict = Someone changed this meanwhile; look again
 host-reason-form-source-conflict = This changed meanwhile; your change was not saved. The record is shown as it is now
+host-reason-missing-expectation = This record has no version to check against, so nothing was saved; look again
 settings-not-changeable-yet = This setting cannot be changed here yet.

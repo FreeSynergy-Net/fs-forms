@@ -6,6 +6,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use fs_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use super::RecordKey;
@@ -78,6 +79,9 @@ impl Records for Shared {
     }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         self.cache.prefill(at, record, field)
+    }
+    fn revision(&self, at: FormAt<'_>, record: &str) -> Option<RevisionToken> {
+        self.cache.revision(at, record)
     }
     fn naming_field(&self, at: FormAt<'_>) -> Option<String> {
         self.cache.naming_field(at)

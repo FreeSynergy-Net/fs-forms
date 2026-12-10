@@ -20,6 +20,7 @@
 use crate::form_at::SourceId;
 use crate::form_data::{FormData, FormRow};
 use crate::view::Coded;
+use fs_interfaces::module::RevisionToken;
 
 /// One call of a command of a module: what the port [`Writer`] sends.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,6 +35,9 @@ pub struct Invocation {
     pub record: Option<String>,
     /// The arguments: the field of the module (`column`, `index`) and the value as text, in the order of the form.
     pub args: Vec<(String, String)>,
+    /// The revision of the record the reader saw (the pin of the dialog): sent as the `expect` of the call, the precondition the module
+    /// checks (`form-source-conflict` when the record moved). `None` = the command wants none. The host never parses it.
+    pub expect: Option<RevisionToken>,
 }
 
 /// The connection to the module that takes a call and gives the forms again. The host that connects the module (the starter)

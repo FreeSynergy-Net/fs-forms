@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use fs_components_kanban::Answer;
+use fs_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use super::port::{ChangeSink, Link};
@@ -132,6 +133,25 @@ impl Records for Inner {
     }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         self.shared().prefill(at, record, field)
+    }
+    fn revision(&self, at: FormAt<'_>, record: &str) -> Option<RevisionToken> {
+        self.shared().revision(at, record)
+    }
+    fn invoke_command_expecting(
+        &self,
+        at: FormAt<'_>,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+        expect: Option<&RevisionToken>,
+    ) -> (Answer, Option<String>) {
+        let mut made = None;
+        let answer = self.write(|w| {
+            let (answer, id) = w.invoke_command_expecting(at, command, record, args, expect);
+            made = id;
+            answer
+        });
+        (answer, made)
     }
     fn naming_field(&self, at: FormAt<'_>) -> Option<String> {
         self.shared().naming_field(at)

@@ -71,6 +71,21 @@ macro_rules! delegate_gestures {
             let $me = self;
             $inner.invoke_command_made(at, command, record, args)
         }
+        fn invoke_command_expecting(
+            &self,
+            at: $crate::FormAt<'_>,
+            command: &str,
+            record: Option<&str>,
+            args: &[(String, String)],
+            expect: Option<&$crate::RevisionToken>,
+        ) -> ($crate::Answer, Option<String>) {
+            let $me = self;
+            $inner.invoke_command_expecting(at, command, record, args, expect)
+        }
+        fn revision(&self, at: $crate::FormAt<'_>, record: &str) -> Option<$crate::RevisionToken> {
+            let $me = self;
+            $inner.revision(at, record)
+        }
         fn naming_field(&self, at: $crate::FormAt<'_>) -> Option<String> {
             let $me = self;
             $inner.naming_field(at)

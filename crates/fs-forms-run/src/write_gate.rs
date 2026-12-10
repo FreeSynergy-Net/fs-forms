@@ -20,9 +20,9 @@ use crate::form_at::{FormAt, SourceId};
 use crate::records::Records;
 use crate::view::ActionView;
 
-mod carried;
 mod carry;
 mod choices_of;
+mod expectation;
 mod field_kind;
 mod field_rules;
 mod fire;
@@ -31,7 +31,7 @@ mod menu;
 mod open_dialogs;
 mod record_params;
 
-pub use carried::{CarriedText, CarriedValue, CarriedValues, ParamName, Pin};
+pub use expectation::{Expectation, MISSING_EXPECTATION, Pin};
 pub use menu::ask_refused;
 pub use open_dialogs::{DialogKey, OpenDialogs};
 
@@ -181,8 +181,6 @@ mod board_ask_tests;
 #[cfg(test)]
 mod board_create_wired_tests;
 #[cfg(test)]
-mod carried_tests;
-#[cfg(test)]
 mod clear_tests;
 #[cfg(test)]
 mod context_color_tests;
@@ -198,6 +196,8 @@ mod contract_title_tests;
 mod create_tests;
 #[cfg(test)]
 mod event_ask_tests;
+#[cfg(test)]
+mod expect_tests;
 #[cfg(test)]
 mod field_refusal_tests;
 #[cfg(test)]

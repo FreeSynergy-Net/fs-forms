@@ -158,6 +158,7 @@ pub use from_layout::view_of;
 pub use fs_components_core::{ask::CommandAsk, form_write::WriteRefused};
 /// The answer of a call to the module (the macro [`delegate_gestures`] names it).
 pub use fs_components_kanban::Answer;
+pub use fs_interfaces::module::RevisionToken;
 pub use fs_module::CommandKind;
 pub use fs_objects::UndoState;
 pub use host_word::HostFill;
@@ -194,6 +195,4 @@ pub use window_owner::{
 pub use word_key::word_key;
 pub use words::{TEXTS, session_locale, words};
 pub use write::{Invocation, Writer, allowed, args_of, command_key};
-pub use write_gate::{
-    CarriedText, CarriedValue, CarriedValues, DialogKey, OpenDialogs, ParamName, Pin, ask_refused,
-};
+pub use write_gate::{DialogKey, Expectation, MISSING_EXPECTATION, OpenDialogs, Pin, ask_refused};

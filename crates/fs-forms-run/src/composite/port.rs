@@ -6,6 +6,7 @@
 use std::sync::{Arc, PoisonError};
 
 use fs_components_kanban::Answer;
+use fs_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use super::{CompositeRecords, read};
@@ -141,6 +142,9 @@ impl Records for CompositeRecords {
     fn dialogs(&self, at: FormAt<'_>) -> Option<crate::OpenDialogs> {
         self.of_form(at)?.records.dialogs(at)
     }
+    fn revision(&self, at: FormAt<'_>, record: &str) -> Option<RevisionToken> {
+        self.of_form(at)?.records.revision(at, record)
+    }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         self.of_form(at)
             .map_or_else(Vec::new, |h| h.records.prefill(at, record, field))
@@ -205,6 +209,21 @@ impl Records for CompositeRecords {
             at,
             |a| (a, None),
             |r| r.invoke_command_made(at, command, record, args),
+        )
+    }
+
+    fn invoke_command_expecting(
+        &self,
+        at: FormAt<'_>,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+        expect: Option<&RevisionToken>,
+    ) -> (Answer, Option<String>) {
+        self.written(
+            at,
+            |a| (a, None),
+            |r| r.invoke_command_expecting(at, command, record, args, expect),
         )
     }
 

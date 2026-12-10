@@ -125,4 +125,5 @@ host-reason-form-write-unsupported-value = Diese Art von Wert kann nicht an das 
 host-reason-context-unbound = Dafür ist noch nichts gewählt: wähle oder erstelle es zuerst auf dieser Seite
 host-reason-conflict = Jemand hat das inzwischen geändert; sieh bitte noch einmal nach
 host-reason-form-source-conflict = Das hat sich inzwischen geändert; deine Änderung wurde nicht gespeichert. Der Eintrag ist so zu sehen, wie er jetzt ist
+host-reason-missing-expectation = Dieser Eintrag hat keinen Stand zum Abgleichen, deshalb wurde nichts gespeichert; sieh bitte noch einmal nach
 settings-not-changeable-yet = Diese Einstellung ist hier noch nicht änderbar.

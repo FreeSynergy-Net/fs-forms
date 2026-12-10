@@ -6,7 +6,7 @@
 //!
 //! Pattern: Tolerant Reader of the declaration (`one_of`) over the Port `Records` (`naming_field`, `prefill`); no new vocabulary.
 
-use super::WriteGate;
+use super::{CarriedValues, WriteGate};
 use crate::command_params::{DeclaredCommand, Param};
 use fs_components_words::Args;
 
@@ -28,14 +28,14 @@ impl WriteGate {
 
     /// The parameters the dialog of `command` asks for `record`: all the module declares except those the record supplies.
     pub(super) fn asked_params(&self, command: &str, record: Option<&str>) -> Vec<Param> {
-        let supplied = Self::supplied_by_record(
-            self.records.command_decl(self.source, command).as_ref(),
-            record,
-        );
+        let decl = self.records.command_decl(self.source, command);
+        let supplied = Self::supplied_by_record(decl.as_ref(), record);
+        // a carried value is the record's too: the dialog never asks it
+        let carried = CarriedValues::of(decl.as_ref());
         self.records
             .command_params(self.source, command)
             .into_iter()
-            .filter(|p| !supplied.contains(&p.name))
+            .filter(|p| !supplied.contains(&p.name) && !carried.hides(&p.name))
             .collect()
     }
 

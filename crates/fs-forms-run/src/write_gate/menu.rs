@@ -177,6 +177,8 @@ impl WriteGate {
         self.may_gesture(gesture, record)?;
         let decl = self.records.command_decl(self.source, &action.command);
         let items = self.items_of(&self.asked_params(&action.command, record), record);
+        // the pin of the carried values is taken HERE, with the values the dialog shows, and held until the dialog is done
+        self.pin_dialog(&action.command, record);
         let word = self.word_of(action, decl.as_ref());
         let confirm = self.asks_first(action).then(|| ConfirmAsk {
             message: self

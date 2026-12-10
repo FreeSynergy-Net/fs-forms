@@ -104,6 +104,10 @@ macro_rules! delegate_gestures {
             let $me = self;
             $inner.prefill(at, record, field)
         }
+        fn dialogs(&self, at: $crate::FormAt<'_>) -> Option<$crate::OpenDialogs> {
+            let $me = self;
+            $inner.dialogs(at)
+        }
         fn rescope(&self, scope: &str, chosen: Option<&str>) -> bool {
             let $me = self;
             $inner.rescope(scope, chosen)

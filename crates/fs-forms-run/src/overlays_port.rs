@@ -33,6 +33,7 @@ const REASONS: &[&str] = &[
     "form-write-unsupported-value",
     "context-unbound",
     "conflict",
+    "form-source-conflict",
 ];
 
 /// The sentences of the host's refusal codes as `reason.<code>`, for the words of a window: a component asks for its own

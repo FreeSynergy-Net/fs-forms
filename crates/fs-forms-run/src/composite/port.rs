@@ -138,6 +138,9 @@ impl Records for CompositeRecords {
     fn naming_field(&self, at: FormAt<'_>) -> Option<String> {
         self.of_form(at)?.records.naming_field(at)
     }
+    fn dialogs(&self, at: FormAt<'_>) -> Option<crate::OpenDialogs> {
+        self.of_form(at)?.records.dialogs(at)
+    }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         self.of_form(at)
             .map_or_else(Vec::new, |h| h.records.prefill(at, record, field))

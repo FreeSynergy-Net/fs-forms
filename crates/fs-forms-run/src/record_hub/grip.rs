@@ -127,6 +127,9 @@ impl Records for Inner {
     ) -> Option<crate::command_params::DeclaredCommand> {
         self.shared().command_decl(source, command)
     }
+    fn dialogs(&self, at: FormAt<'_>) -> Option<crate::OpenDialogs> {
+        self.shared().dialogs(at)
+    }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         self.shared().prefill(at, record, field)
     }

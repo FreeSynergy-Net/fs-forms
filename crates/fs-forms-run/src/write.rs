@@ -108,6 +108,7 @@ pub fn allowed_command(data: &FormData, key: &str, record: Option<&str>, creates
 }
 
 pub(crate) mod bound;
+pub(crate) mod conflict;
 pub(crate) mod declared;
 mod form_rules;
 pub(crate) mod log;

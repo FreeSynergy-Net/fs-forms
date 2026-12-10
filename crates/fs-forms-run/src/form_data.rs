@@ -116,6 +116,8 @@ pub struct FormRecords {
     /// The declarations of the commands of the module (`commands.json`, read by the starter with the reader of the contract); a command
     /// that is not here asks nothing and cannot be taken back.
     pub declared: Vec<crate::command_params::DeclaredCommand>,
+    /// The dialogs that are open and the carried values each holds from its opening (the revision of the record the reader saw).
+    pub dialogs: crate::OpenDialogs,
 }
 
 impl Records for FormRecords {
@@ -131,6 +133,9 @@ impl Records for FormRecords {
             || Err(Coded::new("form-source-unknown")),
             |w| w.page(at.form, scope),
         )
+    }
+    fn dialogs(&self, _at: FormAt<'_>) -> Option<crate::OpenDialogs> {
+        Some(self.dialogs.clone())
     }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         let forms = self.forms();

@@ -20,15 +20,20 @@ use crate::form_at::{FormAt, SourceId};
 use crate::records::Records;
 use crate::view::ActionView;
 
+mod carried;
+mod carry;
 mod choices_of;
 mod field_kind;
 mod field_rules;
 mod fire;
 mod fire_check;
 mod menu;
+mod open_dialogs;
 mod record_params;
 
+pub use carried::{CarriedText, CarriedValue, CarriedValues, ParamName, Pin};
 pub use menu::ask_refused;
+pub use open_dialogs::{DialogKey, OpenDialogs};
 
 /// The gate of one place of a form over the records.
 pub(crate) struct WriteGate {
@@ -175,6 +180,8 @@ mod ask_word_tests;
 mod board_ask_tests;
 #[cfg(test)]
 mod board_create_wired_tests;
+#[cfg(test)]
+mod carried_tests;
 #[cfg(test)]
 mod clear_tests;
 #[cfg(test)]

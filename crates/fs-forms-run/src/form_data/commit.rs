@@ -90,9 +90,20 @@ impl FormRecords {
         let answer = writer.invoke_made(&call);
         let said = answer.as_ref().map(|_| ()).map_err(Clone::clone);
         crate::write::log::say(&crate::write::log::line(&self.provider, &call, &said));
+        let dialog = call
+            .record
+            .as_deref()
+            .map(|r| crate::DialogKey::new(&call.form, &call.command, r));
         let made = match answer {
             Ok(made) => made.filter(|id| !id.is_empty()),
             Err(c) => {
+                // the record changed since the reader opened the dialog: the module wrote nothing. The host reads again, so the record
+                // and its carried value are the new ones, and the old pin goes with the dialog (the next opening pins the new record);
+                // never a retry with the old input
+                if crate::write::conflict::is_conflict(&c) {
+                    self.reread();
+                    self.close_dialog(dialog.as_ref());
+                }
                 // the module may say which argument it refuses (`field`): the dialog then shows the reason at that field
                 let refusal = match c.params.iter().find(|(k, _)| k == "field") {
                     Some((_, field)) => refused_field(&c.code, field),
@@ -101,19 +112,35 @@ impl FormRecords {
                 return (refusal, None);
             }
         };
+        self.close_dialog(dialog.as_ref());
+        self.reread();
+        (Answer::Accepted, made)
+    }
+
+    /// The dialog `key` is done: its pin goes.
+    fn close_dialog(&self, key: Option<&crate::DialogKey>) {
+        if let Some(key) = key {
+            self.dialogs.close(key);
+        }
+    }
+
+    /// Reads the forms of the module again: the board shows what the module now says, nothing is guessed here.
+    fn reread(&self) {
+        let Some(writer) = &self.writer else {
+            return;
+        };
         match writer.reload() {
             Ok(all) => {
                 *self.fresh.write().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(all));
                 *self.stale.write().unwrap_or_else(PoisonError::into_inner) = None;
             }
             Err(why) => {
-                // the call was accepted, the module has written: this is no refusal; the old state stays, the log says why and the
-                // window shows the notice (`Edit::install` reads `stale` after every accepted write)
+                // the module may have written (or refused): the old state stays, the log says why and the window shows the notice
+                // (`Edit::install` reads `stale` after every accepted write)
                 crate::write::log::say(&crate::write::log::reload_failed(&why));
                 *self.stale.write().unwrap_or_else(PoisonError::into_inner) =
                     Some("host-notice-data-reload".to_owned());
             }
         }
-        (Answer::Accepted, made)
     }
 }

@@ -282,3 +282,13 @@ fn ok_on_an_unchanged_choice_sends_nothing() {
         assert!(host.sent.0.lock().expect("lock").is_empty());
     }
 }
+
+#[test]
+fn a_row_without_a_reason_says_where_its_value_comes_from() {
+    let (here, ro) = (SettingsReach::everything(), SettingsReach::read_only());
+    let layer = here.rule().silent_state(Some("named-person"));
+    assert_eq!(layer.as_deref(), Some("setting-layer-named-person"));
+    assert_eq!(here.rule().silent_state(None), None, "no layer, no state");
+    let kept = ro.rule().silent_state(Some("default"));
+    assert_eq!(kept.as_deref(), Some("setting-reason-in-settings"));
+}

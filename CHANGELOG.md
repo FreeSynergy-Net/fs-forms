@@ -3,6 +3,7 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- fs-forms-run: the settings page fills the column "State" of a row the module gives no reason for with the layer the value comes from (`setting-layer-<layer>`, said only when the description has the word); `ChangeRule::silent_state` takes the layer. The settings description S-F1 has the words for the seven layers (en, de). Written with AI help (Claude Sonnet 5.5).
 
 ## 0.6.0
 **Breaking for the starter (and every host built on `fs-forms-run`/`fs-forms-simple`):** the pins moved from fs-components v0.6.3 to v0.7.0, so the starter must (1) pin the same fs-components tag v0.7.0 for every `fs-components*`, `fs-settings` and `fs-notification` line (one tag per graph, no mixed lines); (2) build `FieldInfo` only with `FieldInfo::new(name, block).labelled(label).referring(target)` (it is `#[non_exhaustive]` now, no struct literal); (3) answer the new required method `SettingsStore::known_rules()` in every settings store or wrapper it implements (`Known(self.program_rules())`, `NotKnown`, or forward it); (4) move off the deprecated `SettingsView`/`EntryView`/`EntryKind` to `ScopedView::of(&InScope::new(&surface, &scope), owner, key)` when it reads settings rows (SN-8, still works as an adapter); (5) take `fs-interfaces` 0.6.3 as before (not changed by this step).

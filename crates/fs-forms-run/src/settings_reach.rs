@@ -20,13 +20,14 @@ use crate::view::{ActionView, PlaceText, View};
 pub(crate) trait ChangeRule: fmt::Debug + Send + Sync {
     /// Whether a command may leave this page.
     fn sends(&self) -> bool;
-    /// The message key of the state of a row the module gives no reason for.
-    fn silent_state(&self) -> Option<&'static str>;
+    /// The message key of the state of a row the module gives no reason for; `layer` is where the value of the row comes from
+    /// (`default`, `system`, `person` ...), when the row says it.
+    fn silent_state(&self, layer: Option<&str>) -> Option<String>;
     /// The actions of the description that stay.
     fn keep(&self, actions: &mut Vec<ActionView>);
 }
 
-/// The settings program: a row offers exactly what the module says it may.
+/// The settings program: a row offers exactly what the module says it may; a row without a reason says where its value comes from.
 #[derive(Debug)]
 struct ChangedHere;
 
@@ -34,8 +35,8 @@ impl ChangeRule for ChangedHere {
     fn sends(&self) -> bool {
         true
     }
-    fn silent_state(&self) -> Option<&'static str> {
-        None
+    fn silent_state(&self, layer: Option<&str>) -> Option<String> {
+        layer.map(|l| format!("setting-layer-{}", crate::word_key::word_key(l)))
     }
     fn keep(&self, _actions: &mut Vec<ActionView>) {}
 }
@@ -48,8 +49,8 @@ impl ChangeRule for ChangedElsewhere {
     fn sends(&self) -> bool {
         false
     }
-    fn silent_state(&self) -> Option<&'static str> {
-        Some("setting-reason-in-settings")
+    fn silent_state(&self, _layer: Option<&str>) -> Option<String> {
+        Some("setting-reason-in-settings".to_owned())
     }
     fn keep(&self, actions: &mut Vec<ActionView>) {
         actions.clear();

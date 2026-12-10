@@ -28,6 +28,7 @@ const CONTRACT: &str = "settings";
 const REASON: &str = "reason";
 const LOCK_REASON: &str = "lock-reason";
 const GROUP: &str = "group";
+const LAYER: &str = "layer";
 /// The channels of `rows@1.0.0` this page words.
 const LABEL: &str = "label";
 const STATE: &str = "state";
@@ -99,7 +100,9 @@ impl SettingsRecords {
     /// Why the row cannot be changed here, in words; the lock reason is read from the row.
     fn state_of(&self, row: &FormRow) -> Option<String> {
         let Some(code) = field(row, REASON) else {
-            return self.reach.rule().silent_state().map(|k| self.worded(k));
+            // no reason: the state is the page's own word, or the layer the value comes from (said only when the description has the word)
+            let key = self.reach.rule().silent_state(field(row, LAYER))?;
+            return Some(self.worded(&key));
         };
         let word = self.worded(&format!(
             "setting-reason-{}",

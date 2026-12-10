@@ -2406,7 +2406,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-bind"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "fs-components-commands",
  "fs-forms-bind",
@@ -2415,7 +2415,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-client"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2429,7 +2429,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-core"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2446,7 +2446,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-exchange"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "fs-forms-layout",
  "serde_json",
@@ -2455,7 +2455,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-layout"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "fs-module",
  "semver",
@@ -2464,7 +2464,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-run"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "blinc_recorder",
  "chrono",
@@ -2503,7 +2503,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-server"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2514,7 +2514,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-simple"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "fs-components",
  "fs-components-app",
@@ -2529,7 +2529,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-store"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "fs-forms-exchange",
  "fs-forms-layout",
@@ -2540,7 +2540,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-testdata"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "capnp",
  "chrono",
@@ -2567,9 +2567,9 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.3"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "9f8556a412c4e1f51b8962bdba385b37ca4827cd8cd2e8e0e8a05a04f2b94614"
+checksum = "bea8a8e055d2a25cdc025283b9e87f185e499fe083fe20e65b6a9a2b1f7b56f8"
 dependencies = [
  "capnp",
  "fs-kernel-decision",
@@ -2598,9 +2598,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.6.3"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "efa68448a8ccc83a9ff5079b4db27a61866a9b5664c13b8fbac180d316edebd1"
+checksum = "200ccd936d4fe3b1528eb82ed4d09dde062d194f2af337e4bf9c8368aadf02bb"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -2608,22 +2608,22 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.3"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "cc1452dca279e18a87330768f842ba6d2b17de5250e74c6f241053b5d4373c1d"
+checksum = "efe009b0dbfb51db8687c1d9b252f9fbdd9f7085dd73481969495765f78d7037"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.3"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6e88e8318791ed3eb3cd814422318f1861f53be085e435c81c5be91aa07b9546"
+checksum = "933f3619eb290a7cb1371328432edda5bf2ad846fad4cbdf7f4c44b79c18e2f9"
 
 [[package]]
 name = "fs-layouts-rpc"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2638,9 +2638,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.6.1"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "7c457fbb185f93170d5d67d6d00163b72466920f0c23c1787464805a2fd75153"
+checksum = "df0ec8faf6feb50f6f77807fd794e927f46936e3554b21a8c86ef3310e5e5a56"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -3291,7 +3291,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.58.0",
+ "windows-core 0.62.2",
 ]
 
 [[package]]

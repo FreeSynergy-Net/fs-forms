@@ -18,7 +18,7 @@ path = "src/main.rs"
 
 [dependencies]
 # ONLY the client and fs-components (ADR 0094 draft, item 6): never -core and never -server (a test checks `cargo tree`).
-fs-forms-client = { path = "../fs-forms-client", version = "0.6.1" }
+fs-forms-client = { path = "../fs-forms-client", version = "0.6.2" }
 # One tag (v0.7.0) of fs-components for everything; Blinc comes only through it (`fs_components::blinc`), never as a dependency here.
 fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0", version = "0.7.0" }
 fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0", version = "0.7.0" }
@@ -44,6 +44,6 @@ assets = [
 
 [dev-dependencies]
 # The real server, started inside the tests only (a dev-dependency: `cargo tree -e normal` shows no way to -server).
-fs-forms-server = { path = "../fs-forms-server", version = "0.6.1" }
+fs-forms-server = { path = "../fs-forms-server", version = "0.6.2" }
 tempfile = "3"
 png = "0.18"
